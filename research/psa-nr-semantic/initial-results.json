@@ -1,0 +1,751 @@
+{
+  "realSummary": {
+    "n": 40,
+    "hogCorrect": 40,
+    "cnnCorrect": 35,
+    "hogByRow": [
+      "0000",
+      "1111",
+      "2222",
+      "3333",
+      "4444",
+      "5555",
+      "6666",
+      "7777",
+      "8888",
+      "9999"
+    ],
+    "cnnByRow": [
+      "0000",
+      "1199",
+      "2222",
+      "3333",
+      "4444",
+      "5555",
+      "8886",
+      "7777",
+      "8888",
+      "9999"
+    ],
+    "lattice": {
+      "status": "provisional",
+      "matched": 39,
+      "rows": 10,
+      "columns": 4,
+      "residual": 1.4413290092643907
+    },
+    "source": "40 isolated connected components from one earlier blank NR region, downsampled binary 8x12 descriptors, expected row identities annotated from sheet; private descriptors not saved"
+  },
+  "classRows": [
+    {
+      "f": 0,
+      "d": 0,
+      "digit": 0,
+      "alternative": 8,
+      "distance": 1.0365588248343733,
+      "margin": 0.5357767916763954,
+      "cnn": 0,
+      "cnnMargin": 5.222640878284668
+    },
+    {
+      "f": 0,
+      "d": 1,
+      "digit": 1,
+      "alternative": 0,
+      "distance": 0.7200889601832356,
+      "margin": 1.5306211964350314,
+      "cnn": 1,
+      "cnnMargin": 5.290414899370734
+    },
+    {
+      "f": 0,
+      "d": 2,
+      "digit": 2,
+      "alternative": 7,
+      "distance": 1.1914764595064593,
+      "margin": 0.92696286735258,
+      "cnn": 2,
+      "cnnMargin": 7.5210114954837435
+    },
+    {
+      "f": 0,
+      "d": 3,
+      "digit": 3,
+      "alternative": 8,
+      "distance": 1.012569157498146,
+      "margin": 0.5557418622847081,
+      "cnn": 3,
+      "cnnMargin": 6.7743755061549935
+    },
+    {
+      "f": 0,
+      "d": 4,
+      "digit": 4,
+      "alternative": 8,
+      "distance": 1.062496317032037,
+      "margin": 0.9901500814507136,
+      "cnn": 4,
+      "cnnMargin": 2.9476117801533093
+    },
+    {
+      "f": 0,
+      "d": 5,
+      "digit": 5,
+      "alternative": 6,
+      "distance": 1.1958785735874509,
+      "margin": 0.4503302232927653,
+      "cnn": 5,
+      "cnnMargin": 6.516636603086619
+    },
+    {
+      "f": 0,
+      "d": 6,
+      "digit": 6,
+      "alternative": 8,
+      "distance": 1.2395999180724293,
+      "margin": 0.38142708987688345,
+      "cnn": 8,
+      "cnnMargin": 2.712569527498657
+    },
+    {
+      "f": 0,
+      "d": 7,
+      "digit": 7,
+      "alternative": 2,
+      "distance": 1.3646546853031636,
+      "margin": 0.9923990976197363,
+      "cnn": 7,
+      "cnnMargin": 1.9263900132763299
+    },
+    {
+      "f": 0,
+      "d": 8,
+      "digit": 8,
+      "alternative": 3,
+      "distance": 0.9804733331774867,
+      "margin": 0.5205792061727955,
+      "cnn": 8,
+      "cnnMargin": 10.9294991612172
+    },
+    {
+      "f": 0,
+      "d": 9,
+      "digit": 9,
+      "alternative": 8,
+      "distance": 1.1383353197228487,
+      "margin": 0.39851820073568445,
+      "cnn": 9,
+      "cnnMargin": 1.0753202802254451
+    },
+    {
+      "f": 1,
+      "d": 0,
+      "digit": 0,
+      "alternative": 8,
+      "distance": 1.0282488903084666,
+      "margin": 0.4109175853800786,
+      "cnn": 0,
+      "cnnMargin": 4.078789911052027
+    },
+    {
+      "f": 1,
+      "d": 1,
+      "digit": 1,
+      "alternative": 0,
+      "distance": 0.9580384026659493,
+      "margin": 1.3942874785249075,
+      "cnn": 1,
+      "cnnMargin": 0.8461885616717071
+    },
+    {
+      "f": 1,
+      "d": 2,
+      "digit": 2,
+      "alternative": 7,
+      "distance": 0.939913438960313,
+      "margin": 1.156050731773749,
+      "cnn": 2,
+      "cnnMargin": 5.8433351711637
+    },
+    {
+      "f": 1,
+      "d": 3,
+      "digit": 3,
+      "alternative": 8,
+      "distance": 1.3762772583249892,
+      "margin": 0.35438558266293874,
+      "cnn": 3,
+      "cnnMargin": 6.846930513049618
+    },
+    {
+      "f": 1,
+      "d": 4,
+      "digit": 4,
+      "alternative": 3,
+      "distance": 0.9541361381126777,
+      "margin": 1.091682094646405,
+      "cnn": 4,
+      "cnnMargin": 1.2099182648719637
+    },
+    {
+      "f": 1,
+      "d": 5,
+      "digit": 5,
+      "alternative": 6,
+      "distance": 1.426275690608903,
+      "margin": 0.7288705168407299,
+      "cnn": 5,
+      "cnnMargin": 5.29974320893449
+    },
+    {
+      "f": 1,
+      "d": 6,
+      "digit": 6,
+      "alternative": 8,
+      "distance": 1.0961776947727275,
+      "margin": 0.41013565298054555,
+      "cnn": 5,
+      "cnnMargin": 0.7510783969658439
+    },
+    {
+      "f": 1,
+      "d": 7,
+      "digit": 7,
+      "alternative": 2,
+      "distance": 1.328082641160631,
+      "margin": 0.9196155599474141,
+      "cnn": 7,
+      "cnnMargin": 3.571651584250775
+    },
+    {
+      "f": 1,
+      "d": 8,
+      "digit": 8,
+      "alternative": 3,
+      "distance": 1.1688124423267046,
+      "margin": 0.46892940205988864,
+      "cnn": 8,
+      "cnnMargin": 7.730464085664007
+    },
+    {
+      "f": 1,
+      "d": 9,
+      "digit": 9,
+      "alternative": 8,
+      "distance": 1.322240097804626,
+      "margin": 0.44754819015127745,
+      "cnn": 9,
+      "cnnMargin": 3.6505029669075633
+    },
+    {
+      "f": 2,
+      "d": 0,
+      "digit": 0,
+      "alternative": 8,
+      "distance": 1.097573174638316,
+      "margin": 0.4862002444349298,
+      "cnn": 0,
+      "cnnMargin": 4.436102610453026
+    },
+    {
+      "f": 2,
+      "d": 1,
+      "digit": 1,
+      "alternative": 0,
+      "distance": 0.7658303176593165,
+      "margin": 1.5329742755205134,
+      "cnn": 1,
+      "cnnMargin": 3.75387590128351
+    },
+    {
+      "f": 2,
+      "d": 2,
+      "digit": 2,
+      "alternative": 9,
+      "distance": 1.2983810426112217,
+      "margin": 0.6463945783290328,
+      "cnn": 2,
+      "cnnMargin": 6.363433659915266
+    },
+    {
+      "f": 2,
+      "d": 3,
+      "digit": 3,
+      "alternative": 8,
+      "distance": 1.2481908262287578,
+      "margin": 0.3146079610537318,
+      "cnn": 3,
+      "cnnMargin": 6.408751508254779
+    },
+    {
+      "f": 2,
+      "d": 4,
+      "digit": 4,
+      "alternative": 3,
+      "distance": 1.197122077428501,
+      "margin": 0.9736582700676577,
+      "cnn": 4,
+      "cnnMargin": 5.735818757547958
+    },
+    {
+      "f": 2,
+      "d": 5,
+      "digit": 5,
+      "alternative": 6,
+      "distance": 1.3126907838054276,
+      "margin": 0.6061861998595248,
+      "cnn": 5,
+      "cnnMargin": 4.3572441175345356
+    },
+    {
+      "f": 2,
+      "d": 6,
+      "digit": 6,
+      "alternative": 8,
+      "distance": 1.3674521710619143,
+      "margin": 0.400933534776043,
+      "cnn": 6,
+      "cnnMargin": 3.33056112950194
+    },
+    {
+      "f": 2,
+      "d": 7,
+      "digit": 7,
+      "alternative": 2,
+      "distance": 1.266069901529436,
+      "margin": 0.9768135587699549,
+      "cnn": 7,
+      "cnnMargin": 3.7928105592339865
+    },
+    {
+      "f": 2,
+      "d": 8,
+      "digit": 8,
+      "alternative": 3,
+      "distance": 1.1191523902014204,
+      "margin": 0.5182405282280707,
+      "cnn": 8,
+      "cnnMargin": 9.261627773953856
+    },
+    {
+      "f": 2,
+      "d": 9,
+      "digit": 9,
+      "alternative": 3,
+      "distance": 1.1696727635530684,
+      "margin": 0.7743647300100427,
+      "cnn": 9,
+      "cnnMargin": 6.345932036287869
+    }
+  ],
+  "cases": [
+    {
+      "font": 0,
+      "scenario": "clean",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "no-rings",
+      "positive": true,
+      "status": "provisional",
+      "reason": null,
+      "matched": 40,
+      "rings": 0,
+      "decimalSupported": true,
+      "meanError": 0.524901389539722,
+      "maxError": 0.6764027359177037,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "broken-rings",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "search-budget",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "missing-glyphs",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "skew",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "permuted",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "five-columns",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "clutter",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "insufficient-consistent-sequences",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 0,
+      "scenario": "no-grid",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "insufficient-glyphs",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "clean",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "no-rings",
+      "positive": true,
+      "status": "provisional",
+      "reason": null,
+      "matched": 40,
+      "rings": 0,
+      "decimalSupported": true,
+      "meanError": 0.6100344005037796,
+      "maxError": 0.7571428571429618,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "broken-rings",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "search-budget",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "missing-glyphs",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "skew",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "permuted",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "five-columns",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "clutter",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "insufficient-consistent-sequences",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 1,
+      "scenario": "no-grid",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "insufficient-glyphs",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "clean",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "no-rings",
+      "positive": true,
+      "status": "provisional",
+      "reason": null,
+      "matched": 40,
+      "rings": 0,
+      "decimalSupported": true,
+      "meanError": 0.6581656083515331,
+      "maxError": 0.7211102550927924,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "broken-rings",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "search-budget",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "missing-glyphs",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "skew",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "permuted",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "five-columns",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "no-semantic-pitch",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "clutter",
+      "positive": true,
+      "status": "unresolved",
+      "reason": "insufficient-consistent-sequences",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    },
+    {
+      "font": 2,
+      "scenario": "no-grid",
+      "positive": false,
+      "status": "unresolved",
+      "reason": "insufficient-glyphs",
+      "matched": 0,
+      "rings": 0,
+      "decimalSupported": false,
+      "meanError": null,
+      "maxError": null,
+      "automaticAcceptance": false
+    }
+  ],
+  "counts": {
+    "clean": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "no-rings": {
+      "n": 3,
+      "proposed": 3,
+      "accurate": 3,
+      "max": 0.7571428571429618
+    },
+    "broken-rings": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "missing-glyphs": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "skew": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "permuted": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "five-columns": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "clutter": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    },
+    "no-grid": {
+      "n": 3,
+      "proposed": 0,
+      "accurate": 0,
+      "max": 0
+    }
+  },
+  "limits": "Real test is isolated glyph descriptor replay from one grid, not native image localization or end-to-end. Synthetic bitmaps from three font families rendered as binary masks. Native SVM binary unavailable. All outputs provisional. No private descriptors, coordinates, photos or keys committed."
+}
