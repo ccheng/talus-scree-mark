@@ -121,7 +121,7 @@ export function reconcilePsaPage(result, psa, exclusions) {
   const conflictRegions = psa.flatMap(({ invalidBounds, unlocalized }) =>
     invalidBounds && (unlocalized || !exclusions.some(zone => intersects(zone, invalidBounds))) ? [{
       bounds: invalidBounds, reason: 'A numerical response proposal could not be mapped. Inspect this area.',
-      requiresResolution: true, unlocalized,
+      requiresResolution: true, unlocalized, ...(!unlocalized && { recovery: 'nr' }),
     }] : []);
   let reviewCount = 0;
 
@@ -135,7 +135,7 @@ export function reconcilePsaPage(result, psa, exclusions) {
         equivalents.forEach((existing) => matched.add(existing));
         conflictRegions.push({ bounds: block.bounds, reason: 'PSA and Established disagree on the printed NR symbols', requiresResolution: true });
       } else if (incomplete) {
-        conflictRegions.push({ bounds: block.bounds, reason: 'An incomplete NR candidate needs bounded review', requiresResolution: true });
+        conflictRegions.push({ bounds: block.bounds, reason: 'An incomplete NR candidate needs bounded review', requiresResolution: true, recovery: 'nr' });
       }
       continue;
     }

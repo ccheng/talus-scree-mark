@@ -243,6 +243,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function updateNumericalControls() {
     const visible = Boolean(state.matrix && !state.scope && value('block-kind') === 'nr');
     byId('nr-fit-controls').hidden = !visible;
+    if (classroom) {
+      byId('item-start').labels[0].firstChild.textContent = visible ? 'NR question number ' : 'First item number ';
+      const confirmBlock = byId('confirm-block');
+      confirmBlock.textContent = visible ? 'Confirm NR question' : 'Confirm this block';
+      confirmBlock.disabled = Boolean(visible && state.recoveringNr && (!state.grid || state.discoveryWorker || state.endpoints));
+    }
     const cells = state.grid?.alberta ? state.grid.cells : null;
     const missing = cells?.filter((cell) => cell.missing && !cell.omit).length ?? 0;
     byId('accept-nr-fit').hidden = !cells || !missing || Boolean(state.endpoints);
@@ -726,7 +732,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       : 'Found 42 printed NR bubbles, including decimals in slots 2 and 3. Review the mapping and confirm this block.');
   }
 
-  async function fitPsaAlberta(region) {
+  async function fitPsaAlberta(region, guided = false) {
     const original = state;
     const job = startPsaDiscovery(state.image, state.matrix, region, page());
     state.psaJob = job;
@@ -737,20 +743,22 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state !== original || state.psaJob !== job) return;
       stopDiscovery();
       if (slots) showAlberta(slots, region);
+      else if (guided) finishGuidedNrFit(region);
       else say('PSA did not find a single reliable NR grid. Adjust the box, choose Established, or use four taps.');
       show();
     } catch (error) {
       if (state !== original || state.psaJob !== job) return;
       stopDiscovery();
+      if (guided) { finishGuidedNrFit(region); return; }
       show(`PSA search could not finish. ${error.message}. Choose Established or use four taps.`);
     }
   }
 
-  function fitAlberta(region, { required = true } = {}) {
+  function fitAlberta(region, { required = true, engine = value('nr-discovery-engine') } = {}) {
     if (region.width > 205 || region.height > 310) throw new Error('Narrow the box to one Alberta NR question.');
 
     if (state.discoveryWorker) return true;
-    if (value('nr-discovery-engine') === 'psa' && !state.editing) {
+    if (engine === 'psa' && !state.editing) {
       if (state.grid || state.endpoints) throw new Error('Finish or cancel the current block edit before starting another search.');
       void fitPsaAlberta(region);
       return true;
@@ -775,6 +783,41 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       return true;
     }
     return false;
+  }
+
+  function finishGuidedNrFit(region) {
+    try {
+      fitAlberta(region, { required: false, engine: 'established' });
+      if (state.grid) return;
+    } catch {
+      // The confirmed regions remain available when the bounded retry fails.
+    }
+    show('Could not fit this grid. Choose Place grid with four taps to mark four printed bubbles.');
+  }
+
+  function recoverNr(candidate) {
+    requireIdleRowEdit();
+    if (state.scope || !state.matrix || state.discoveryWorker) return;
+    const { x, y, width, height } = candidate.bounds;
+    // Digit-only proposals can start below the decimal row. Include the space
+    // above the digits, stopping at any neighboring mapping or exclusion.
+    const clearance = Math.max(0, Math.min(24, 310 - height));
+    const above = { x, y: Math.max(0, y - clearance), width, height: Math.min(y, clearance) };
+    const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
+    const top = above.height > 0 ? obstacles.filter(bounds => intersects(above, bounds))
+      .reduce((limit, bounds) => Math.min(y, Math.max(limit, bounds.y + bounds.height)), above.y) : y;
+    const region = setRegion({ x, y: top, width, height: y + height - top });
+    if (region.width > 205 || region.height > 310) throw new Error('Narrow the box to one numerical-response question.');
+    byId('block-kind').value = 'nr';
+    byId('item-prefix').value = 'NR';
+    const ids = new Set(state.blocks.flatMap(({ items }) => items.map(({ id }) => id)));
+    let next = 1;
+    while (ids.has('NR' + next)) next++;
+    write('item-start', next);
+    state.recoveringNr = candidate;
+    show('Looking for the bubbles in this question…');
+    canvas.scrollIntoView({ block: 'nearest' });
+    void fitPsaAlberta(region, true);
   }
 
   function detect() {
@@ -976,7 +1019,13 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       id: 'draft', revision: 1, name: 'Draft', page: page(), components: next,
     });
     state.blocks = next;
-    if (kind === 'nr') state.provisionalNr.delete(block.id);
+    if (kind === 'nr') {
+      state.provisionalNr.delete(block.id);
+      if (state.recoveringNr && intersects(bounds, state.recoveringNr.bounds)) {
+        state.conflictRegions = state.conflictRegions.filter(region => region !== state.recoveringNr);
+      }
+    }
+    state.recoveringNr = null;
     for (const id of replaced) state.drafts.delete(id);
     clearMcFit();
     state.kept.add(block.id);
@@ -1286,23 +1335,34 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     renderSaveStatus();
     const conflictsList = byId('profile-discovery-conflicts');
     conflictsList.replaceChildren();
-    state.conflictRegions.forEach(({ bounds, reason, requiresResolution }, index) => {
-      listEntry(conflictsList, reason, [['Show region', () => {
+    state.conflictRegions.forEach((candidate, index) => {
+      const { bounds, reason, requiresResolution, recovery } = candidate;
+      const overlaps = state.blocks.filter(block => intersects(block.bounds, bounds));
+      const offerRecovery = classroom && recovery === 'nr' && !state.scope && !overlaps.length;
+      const inspect = () => {
         requireIdleRowEdit();
+        state.recoveringNr = null;
         setRegion(bounds);
         show('Check the printed response in this region. Remove any incorrect proposal, then draw a box and fit the correct block if needed.');
         canvas.scrollIntoView({ block: 'nearest' });
-      }], ...(requiresResolution ? [['Resolve region after inspection', () => {
-        requireIdleRowEdit();
-        const overlaps = state.blocks.filter(block => intersects(block.bounds, bounds));
-        if (overlaps.some(block => !state.kept.has(block.id) || state.provisionalNr.has(block.id) ||
-            state.numberingReview.has(block.id))) {
-          return say('Confirm the intended overlapping block mapping or remove it before resolving this region.');
-        }
-        state.conflictRegions.splice(index, 1);
-        lists();
-        show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
-      }]] : [])]);
+      };
+      const actions = offerRecovery ? [['Finish NR grid', () => recoverNr(candidate)]] : [['Show region', inspect]];
+      if (requiresResolution) {
+        const label = classroom ? (overlaps.length ? 'Use confirmed mapping' : 'Omit this region') : 'Resolve region after inspection';
+        actions.push([label, () => {
+          requireIdleRowEdit();
+          if (classroom && !overlaps.length && !confirm('Leave this area out of the assessment? Answers here will not be graded.')) return;
+          if (overlaps.some(block => !state.kept.has(block.id) || state.provisionalNr.has(block.id) ||
+              state.numberingReview.has(block.id))) {
+            return say('Confirm the intended overlapping block mapping or remove it before resolving this region.');
+          }
+          if (state.recoveringNr === candidate) state.recoveringNr = null;
+          state.conflictRegions.splice(index, 1);
+          lists();
+          show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
+        }]);
+      }
+      listEntry(conflictsList, offerRecovery ? 'Numerical-response question needs a grid.' : reason, actions);
     });
     const zones = byId('profile-exclusions');
     zones.replaceChildren();
@@ -1575,6 +1635,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   handle('apply-cell', applyCell);
   function clearBlockEdit() {
+    state.recoveringNr = null;
     clearMcFit();
     state.grid = null;
     state.editing = null;
