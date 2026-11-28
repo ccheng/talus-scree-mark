@@ -56,12 +56,29 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   geometryTitle.textContent = 'Fix or add a response block';
   const region = byId('profile-region-options');
   region.before(geometry);
-  geometry.append(geometryTitle, region, byId('profile-block-options'));
+  const block = byId('profile-block-options');
+  const advanced = document.createElement('details');
+  advanced.id = 'advanced-layout-options';
+  const advancedTitle = document.createElement('summary');
+  advancedTitle.textContent = 'Advanced layout tools';
+  advanced.append(advancedTitle, region, ...block.querySelectorAll(':scope > details'));
+  geometry.append(geometryTitle, block, advanced);
+  block.querySelector('legend').textContent = 'Response question setup';
+  byId('block-kind').labels[0].firstChild.textContent = 'Question type ';
+  byId('grid-rows').labels[0].firstChild.textContent = 'Number of questions ';
+  byId('grid-columns').labels[0].firstChild.textContent = 'Choices per question ';
+  const nrControls = byId('nr-fit-controls');
+  nrControls.querySelector('.controls').before(byId('nr-fit-status'));
+  byId('accept-nr-fit').textContent = 'Accept estimated bubble positions';
   byId('nr-discovery-engine').closest('label').dataset.classroomHidden = '';
   byId('anchor-nr-grid').textContent = 'Place grid with four taps';
   byId('fit-nr-grid').textContent = 'Find bubbles in this box';
   function showGeometry(event) {
-    if (['Edit block', 'Insert row above', 'Insert row below', 'Show region', 'Finish NR grid'].includes(event.target.textContent)) geometry.open = true;
+    if (['Edit block', 'Insert row above', 'Insert row below', 'Show region', 'Finish NR grid'].includes(event.target.textContent)) {
+      geometry.open = true;
+      advanced.open = false;
+      for (const tools of advanced.querySelectorAll('details')) tools.open = false;
+    }
   }
   byId('profile-blocks').addEventListener('click', showGeometry);
   byId('profile-discovery-conflicts').addEventListener('click', showGeometry);

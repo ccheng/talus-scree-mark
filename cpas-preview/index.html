@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="edcd7d4e1364ace59d0ba16b">
+  <meta name="scree-release" content="1971aa200623281b190b4c42">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -175,6 +175,7 @@
           <button id="clear-discovery" type="button" hidden>Clear proposed blocks</button>
           <button id="review-discovery" type="button" hidden>Keep found blocks and check gaps</button>
         </div>
+        <p id="nr-tap-prompt" role="status" hidden></p>
         <div class="profile-viewport"><canvas id="profile-canvas" width="1" height="1" aria-label="Blank reference image and layout marks"></canvas></div>
         <div id="profile-grid-controls" hidden>
           <p>Bubble rings show placement. Green is observed, orange is estimated, and blue is manually adjusted. An orange block outline needs review.</p>
@@ -215,7 +216,7 @@
             </div>
             <p id="mc-fit-status" role="status"></p>
             <div id="nr-fit-controls" hidden>
-              <p>Box one Alberta NR question, including its writing boxes, decimal bubbles and ten digit rows.</p>
+              <p id="nr-box-instructions">Box one Alberta NR question, including its writing boxes, decimal bubbles and ten digit rows.</p>
               <label>NR discovery <select id="nr-discovery-engine">
                 <option value="established">Established</option>
                 <option value="psa">PSA structured</option>
