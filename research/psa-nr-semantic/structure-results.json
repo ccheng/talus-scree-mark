@@ -1,0 +1,233 @@
+[
+  {
+    "font": 0,
+    "scenario": "complete",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.5932223441869193,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 0,
+    "scenario": "no-digit-rings",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.5932223441869193,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 0,
+    "scenario": "missing-header",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": false,
+    "decimal": true,
+    "complete": false,
+    "maxDecimalError": 1.5932223441869193,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 0,
+    "scenario": "missing-dot",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": true,
+    "decimal": false,
+    "complete": false,
+    "maxDecimalError": null,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 0,
+    "scenario": "extra-dot",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": true,
+    "decimal": false,
+    "complete": false,
+    "maxDecimalError": null,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 0,
+    "scenario": "different-header",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": false,
+    "decimal": true,
+    "complete": false,
+    "maxDecimalError": 1.5932223441869193,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 0,
+    "scenario": "skew",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.7501985719690387,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "complete",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.5066193650543904,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "no-digit-rings",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.5066193650543904,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "missing-header",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": false,
+    "decimal": true,
+    "complete": false,
+    "maxDecimalError": 1.5066193650543904,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "missing-dot",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": true,
+    "decimal": false,
+    "complete": false,
+    "maxDecimalError": null,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "extra-dot",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": true,
+    "decimal": false,
+    "complete": false,
+    "maxDecimalError": null,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "different-header",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": false,
+    "decimal": true,
+    "complete": false,
+    "maxDecimalError": 1.5066193650543904,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 1,
+    "scenario": "skew",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.75138133204853,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "complete",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.5813321502377264,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "no-digit-rings",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.5813321502377264,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "missing-header",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": false,
+    "decimal": true,
+    "complete": false,
+    "maxDecimalError": 1.5813321502377264,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "missing-dot",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": true,
+    "decimal": false,
+    "complete": false,
+    "maxDecimalError": null,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "extra-dot",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": true,
+    "decimal": false,
+    "complete": false,
+    "maxDecimalError": null,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "different-header",
+    "expectedComplete": false,
+    "grid": "provisional",
+    "header": false,
+    "decimal": true,
+    "complete": false,
+    "maxDecimalError": 1.5813321502377264,
+    "automaticAcceptance": false
+  },
+  {
+    "font": 2,
+    "scenario": "skew",
+    "expectedComplete": true,
+    "grid": "provisional",
+    "header": true,
+    "decimal": true,
+    "complete": true,
+    "maxDecimalError": 1.7511292762001474,
+    "automaticAcceptance": false
+  }
+]
