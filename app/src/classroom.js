@@ -57,8 +57,11 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   const region = byId('profile-region-options');
   region.before(geometry);
   geometry.append(geometryTitle, region, byId('profile-block-options'));
+  byId('nr-discovery-engine').closest('label').dataset.classroomHidden = '';
+  byId('anchor-nr-grid').textContent = 'Place grid with four taps';
+  byId('fit-nr-grid').textContent = 'Find bubbles in this box';
   function showGeometry(event) {
-    if (['Edit block', 'Insert row above', 'Insert row below', 'Show region'].includes(event.target.textContent)) geometry.open = true;
+    if (['Edit block', 'Insert row above', 'Insert row below', 'Show region', 'Finish NR grid'].includes(event.target.textContent)) geometry.open = true;
   }
   byId('profile-blocks').addEventListener('click', showGeometry);
   byId('profile-discovery-conflicts').addEventListener('click', showGeometry);
