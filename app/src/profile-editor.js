@@ -245,7 +245,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('nr-fit-controls').hidden = !visible;
     if (classroom) {
       byId('item-start').labels[0].firstChild.textContent = visible ? 'NR question number ' : 'First item number ';
-      byId('confirm-block').textContent = visible ? 'Confirm NR question' : 'Confirm this block';
+      const confirmBlock = byId('confirm-block');
+      confirmBlock.textContent = visible ? 'Confirm NR question' : 'Confirm this block';
+      confirmBlock.disabled = Boolean(visible && state.recoveringNr && (!state.grid || state.discoveryWorker || state.endpoints));
     }
     const cells = state.grid?.alberta ? state.grid.cells : null;
     const missing = cells?.filter((cell) => cell.missing && !cell.omit).length ?? 0;
@@ -796,7 +798,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function recoverNr(candidate) {
     requireIdleRowEdit();
     if (state.scope || !state.matrix || state.discoveryWorker) return;
-    const region = setRegion(candidate.bounds);
+    const { x, y, width, height } = candidate.bounds;
+    // Digit-only proposals can start below the decimal row. Include the space
+    // above the digits, stopping at any neighboring mapping or exclusion.
+    const clearance = Math.max(0, Math.min(24, 310 - height));
+    const above = { x, y: Math.max(0, y - clearance), width, height: Math.min(y, clearance) };
+    const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
+    const top = above.height > 0 ? obstacles.filter(bounds => intersects(above, bounds))
+      .reduce((limit, bounds) => Math.min(y, Math.max(limit, bounds.y + bounds.height)), above.y) : y;
+    const region = setRegion({ x, y: top, width, height: y + height - top });
     if (region.width > 205 || region.height > 310) throw new Error('Narrow the box to one numerical-response question.');
     byId('block-kind').value = 'nr';
     byId('item-prefix').value = 'NR';
