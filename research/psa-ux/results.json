@@ -1,6 +1,6 @@
 {
-  "passed": 22,
-  "total": 22,
+  "passed": 24,
+  "total": 24,
   "checks": [
     {
       "name": "unresolved mapping blocks progress",
@@ -89,7 +89,57 @@
     {
       "name": "invalid numeric format blocked",
       "pass": true
+    },
+    {
+      "name": "parked capture results navigation",
+      "pass": true
+    },
+    {
+      "name": "validation retains entered draft",
+      "pass": true
     }
   ],
-  "execution": "JS isolate; state model only"
+  "smoke": [
+    {
+      "name": "home renders",
+      "pass": true
+    },
+    {
+      "name": "setup import renders",
+      "pass": true
+    },
+    {
+      "name": "mapping flags render",
+      "pass": true
+    },
+    {
+      "name": "key inputs render",
+      "pass": true
+    },
+    {
+      "name": "save navigates home",
+      "pass": true
+    },
+    {
+      "name": "review renders flags",
+      "pass": true
+    },
+    {
+      "name": "next capture after save",
+      "pass": true
+    },
+    {
+      "name": "wrong layout no corners",
+      "pass": true
+    },
+    {
+      "name": "cancel discard retains capture",
+      "pass": true
+    },
+    {
+      "name": "parked result navigation renders",
+      "pass": true
+    }
+  ],
+  "execution": "JS isolate state model + simulated DOM render/event smoke; no actual browser"
 }

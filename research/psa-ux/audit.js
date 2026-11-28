@@ -18,7 +18,7 @@ function transition(state,e){
  const fail=m=>({...state,error:m,notice:null});
  const guard=()=>s.pending?'Finish, park or discard the current sheet first.':null;
  switch(e.type){
- case 'home': if(s.pending)return fail('Finish or park this sheet first.');s.screen='home';break;
+ case 'home': if(s.pending&&!s.pending.parked)return fail('Finish or park this sheet first.');s.screen='home';break;
  case 'prepare':if(guard())return fail(guard());s.draft={name:'Physics — B2, B1/3',version:'D',pose:null,mc:0,nr:0,issues:[],key:blankKey(),keyConfirmed:false,keyMode:null};s.screen='import';break;
  case 'import':if(s.screen!=='import'||!s.draft)return fail('Open assessment setup first.');s.draft.pose='supported';s.draft.mc=14;s.draft.nr=4;s.draft.issues=e.scenario==='clean'?[]:[{id:'NR1–NR4',text:'Four inferred NR grids',resolved:false},{id:'MC10–MC14',text:'Check numbering in right column',resolved:false}];s.screen='mapping';break;
  case 'resolveMap':if(s.screen!=='mapping'||!s.draft?.issues.some(x=>x.id===e.id))return fail('Select a mapping issue.');s.draft.issues.find(x=>x.id===e.id).resolved=true;break;
@@ -27,6 +27,7 @@ function transition(state,e){
  case 'keyManual':if(s.screen!=='key'||!s.draft)return fail('Review mapping first.');s.draft.keyMode='manual';s.draft.keyConfirmed=false;break;
  case 'keyEdit':if(s.screen!=='key'||!s.draft||!IDS.includes(e.id)||typeof e.value!=='string')return fail('Invalid key field.');s.draft.key[e.id]=e.value.trim().toUpperCase();s.draft.keyConfirmed=false;break;
  case 'keyConfirm':if(s.screen!=='key'||!allMapped(s.draft)||!IDS.every(id=>valid(id,s.draft.key[id])))return fail('Check all 18 key answers first.');s.draft.keyConfirmed=true;s.screen='save';break;
+ case 'draftField':if(s.screen!=='save'||!s.draft||!['name','version'].includes(e.field)||typeof e.value!=='string')return fail('Invalid assessment field.');s.draft[e.field]=e.value;break;
  case 'saveAssessment':if(s.screen!=='save'||!allMapped(s.draft)||!s.draft.keyConfirmed||!IDS.every(id=>valid(id,s.draft.key[id]))||!e.name?.trim()||e.name.trim().length>80||!e.version?.trim())return fail('Confirm the mapping, key and assessment name.');s.assessment={id:'mock-new-'+(++s.sequence),name:e.name.trim(),version:e.version.trim(),layoutRev:1,keyRev:1,key:copy(s.draft.key)};s.batch=null;s.draft=null;s.screen='home';s.notice='Demo assessment saved in this session.';break;
  case 'cancelSetup':if(!['import','mapping','key','save'].includes(s.screen))return fail('No setup is open.');s.draft=null;s.screen='home';break;
  case 'scan':if(s.pending)return fail('Resolve the current capture first.');if(!ready(s.assessment))return fail('Prepare a complete key first.');if(!s.batch)s.batch={id:'batch-'+(++s.sequence),assessmentId:s.assessment.id,layoutRev:s.assessment.layoutRev,keyRev:s.assessment.keyRev,key:copy(s.assessment.key)};s.screen='capture';break;
@@ -77,6 +78,8 @@ function audit(){
  let c=run(initial(),e('scan'),{type:'capture',scenario:'wrong'},{type:'discard',confirm:false});ck('discard requires confirmation',c.pending&&c.error);
  c=run(c,{type:'discard',confirm:true});ck('explicit discard',!c.pending&&c.results.length===0);
  let d=run(initial(),e('prepare'),{type:'import',scenario:'clean'},e('mappingDone'),e('keyMock'),{type:'keyEdit',id:'NR1',value:'12345'},e('keyConfirm'));ck('invalid numeric format blocked',d.screen==='key'&&d.error);
+ let parked=run(initial(),e('scan'),{type:'capture',scenario:'pose'},e('park'),e('results'),e('home'));ck('parked capture results navigation',parked.screen==='home'&&parked.pending.parked&&!parked.error);
+ let draft=run(initial(),e('prepare'),{type:'import',scenario:'clean'},e('mappingDone'),e('keyMock'),e('keyConfirm'),{type:'draftField',field:'name',value:'Edited name'},{type:'saveAssessment',name:'',version:'D'});ck('validation retains entered draft',draft.screen==='save'&&draft.draft.name==='Edited name'&&draft.error);
  return checks;
 }
 
