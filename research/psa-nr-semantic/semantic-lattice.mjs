@@ -25,7 +25,7 @@ export function locateDigits(im,w,h,classify,{maxCandidates=240}={}){
  if(!(im instanceof Uint8Array)||im.length!==w*h||w<30||h<80||w>900||h>1400||w*h>700000)throw Error('bounded raster required');
  const integral=new Float64Array((w+1)*(h+1)),stride=w+1;
  for(let y=0;y<h;y++){let sum=0;for(let x=0;x<w;x++){sum+=im[y*w+x];integral[(y+1)*stride+x+1]=sum+integral[y*stride+x+1]}}
- const out=[],r=Math.max(5,Math.round(h*.025)),minH=Math.max(4,h*.021),maxH=h*.073;
+ const out=[],r=Math.max(5,Math.round(h*.025)),minH=Math.max(4,h*.021),maxH=h*.059;
  for(const delta of [8,15]){
   const m=new Uint8Array(w*h),q=new Int32Array(w*h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){let l=Math.max(0,x-r),t=Math.max(0,y-r),rr=Math.min(w,x+r+1),b=Math.min(h,y+r+1),mean=(integral[b*stride+rr]-integral[t*stride+rr]-integral[b*stride+l]+integral[t*stride+l])/((rr-l)*(b-t));m[y*w+x]=im[y*w+x]<mean-delta?1:0}
@@ -33,20 +33,20 @@ export function locateDigits(im,w,h,classify,{maxCandidates=240}={}){
    while(head<end){const p=q[head++],x=p%w,y=(p/w)|0;x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy;if(u>=0&&u<w&&v>=0&&v<h&&m[v*w+u]){m[v*w+u]=0;q[end++]=v*w+u}}}
    const a=x1-x0+1,b=y1-y0+1,aspect=a/b,fill=end/(a*b),x=(x0+x1)/2,y=(y0+y1)/2;
    if(b<minH||b>maxH||aspect<.19||aspect>1.05||fill<.11||fill>.89||x0===0||y0===0||x1===w-1||y1===h-1)continue;
-   if(out.some(p=>distance([x,y],p)<.18*b))continue;
-   if(out.length>=maxCandidates)throw Error('glyph candidate limit');
-   const mask=new Uint8Array(a*b);for(let j=0;j<end;j++){const p=q[j];mask[((p/w)|0)-y0>=0?(((p/w)|0)-y0)*a+p%w-x0:0]=1}
-   const c=classify(mask,a,b,aspect);out.push([x,y,a,b,c.digit,c.distance,c.margin,c.cnn,c.cnnMargin]);
+   
+   if(out.length>=maxCandidates*2)throw Error('glyph candidate limit');
+   const mask=new Uint8Array(a*b);for(let j=0;j<end;j++){const p=q[j];mask[(((p/w)|0)-y0)*a+p%w-x0]=1}
+   const c=classify(mask,a,b,aspect);const v=[x,y,a,b,c.digit,c.distance,c.margin,c.cnn,c.cnnMargin];const prev=out.findIndex(p=>distance([x,y],p)<.18*Math.min(b,p[3]));if(prev<0)out.push(v);else if(c.distance<out[prev][5]-.04)out[prev]=v;
   }
  }
- return out;
+ if(out.length>maxCandidates)throw Error('glyph candidate limit');return out;
 }
 function solve3(A,b){let m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let k=i;for(let j=i+1;j<3;j++)if(Math.abs(m[j][i])>Math.abs(m[k][i]))k=j;[m[i],m[k]]=[m[k],m[i]];if(Math.abs(m[i][i])<1e-8)return null;let d=m[i][i];for(let j=i;j<4;j++)m[i][j]/=d;for(let k=0;k<3;k++)if(k!==i){d=m[k][i];for(let j=i;j<4;j++)m[k][j]-=d*m[i][j]}}return m.map(r=>r[3])}
 function fit(matches){const A=Array.from({length:3},()=>[0,0,0]),bx=[0,0,0],by=[0,0,0];for(const [i,g] of matches){const v=[1,...cells[i]];for(let j=0;j<3;j++){bx[j]+=v[j]*g[0];by[j]+=v[j]*g[1];for(let k=0;k<3;k++)A[j][k]+=v[j]*v[k]}}const x=solve3(A,bx),y=solve3(A,by);return x&&y?x.map((v,i)=>[v,y[i]]):null}
 const at=(m,c,r)=>[m[0][0]+c*m[1][0]+r*m[2][0],m[0][1]+c*m[1][1]+r*m[2][1]];
 // Seed the lattice from independently recognized digit locations and a horizontal
 // same-digit pair, then vertical different-digit pairs. No ring association.
-export function reconstruct(glyphs,w,h,{maxSeeds=18000}={}){
+export function reconstruct(glyphs,w,h,{maxSeeds=25000}={}){
  if(!Array.isArray(glyphs)||glyphs.length>240||glyphs.length<8)return {status:'unresolved',reason:'insufficient-glyphs'};
  const g=glyphs.filter(q=>q.length>=9&&q.every(Number.isFinite)&&q[4]>=0&&q[4]<=9&&q[5]<2.2&&q[6]>.025);
  if(g.length<8)return {status:'unresolved',reason:'insufficient-classified-glyphs'};
@@ -56,7 +56,7 @@ export function reconstruct(glyphs,w,h,{maxSeeds=18000}={}){
   if(a[4]===b[4]&&dx>H*.8&&Math.abs(dy)<.25*dx)for(let k=1;k<=3;k++){const u=[dx/k,dy/k];if(u[0]>=H*.95&&u[0]<=H*4.0&&u[0]*3<w*.99)horizontal.push(u)}
   if(dr>=1&&dy>H*.85*dr&&dy<H*3.6*dr&&Math.abs(dx)<.23*dy)vertical.push([dx/dr,dy/dr]);
  }
- function cluster(a){const m=new Map();for(const p of a){const key=p.map(v=>Math.round(v/Math.max(1,H*.13))).join(',');const q=m.get(key)??[];q.push(p);m.set(key,q)}return [...m.values()].sort((a,b)=>b.length-a.length).slice(0,8).map(q=>[med(q.map(p=>p[0])),med(q.map(p=>p[1]))])}
+ function cluster(a){const m=new Map();for(const p of a){const key=p.map(v=>Math.round(v/Math.max(1,H*.13))).join(',');const q=m.get(key)??[];q.push(p);m.set(key,q)}return [...m.values()].sort((a,b)=>b.length-a.length).slice(0,5).map(q=>[med(q.map(p=>p[0])),med(q.map(p=>p[1]))])}
  const us=cluster(horizontal),vs=cluster(vertical);
  if(!us.length||!vs.length)return {status:'unresolved',reason:'no-semantic-pitch'};
  const by=Array.from({length:10},(_,i)=>g.filter(q=>q[4]===i));
@@ -85,6 +85,8 @@ export function reconstruct(glyphs,w,h,{maxSeeds=18000}={}){
  hyp.sort((a,b)=>b.score-a.score);const best=hyp[0];if(!best)return {status:'unresolved',reason:'insufficient-consistent-sequences',glyphs:g.length,seeds};
  const rival=hyp.find(q=>q.score>=best.score-2&&cells.some(([c,r])=>distance(at(q.m,c,r),at(best.m,c,r))>best.scale*.35));
  if(rival)return {status:'unresolved',reason:'competing-lattices',glyphs:g.length,seeds};
+ const extra=[-1,4].some(c=>Array.from({length:10},(_,r)=>by[r].some(q=>distance(at(best.m,c,r),q)<best.scale*.25)).filter(Boolean).length>=5);
+ if(extra)return {status:'unresolved',reason:'extra-semantic-column'};
  const centers=cells.map(([c,r])=>at(best.m,c,r)),observed=new Set(best.matches.map(q=>q[0]));
  const residual=Math.sqrt(best.matches.reduce((n,q)=>n+q[2]**2,0)/best.matches.length);
  return {status:'provisional',centers,observed:centers.map((_,i)=>observed.has(i)),matched:best.matches.length,rows:best.rows,columns:best.cols,contradictions:best.wrong.length,residual,affine:best.m,pitch:[norm(best.m[1]),norm(best.m[2])],glyphs:g.length,seeds};
