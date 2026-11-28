@@ -806,7 +806,13 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
     const top = above.height > 0 ? obstacles.filter(bounds => intersects(above, bounds))
       .reduce((limit, bounds) => Math.min(y, Math.max(limit, bounds.y + bounds.height)), above.y) : y;
-    const region = setRegion({ x, y: top, width, height: y + height - top });
+    const pageBounds = page();
+    const left = Math.max(0, x - 6);
+    const right = Math.min(pageBounds.width, x + width + 6);
+    const bottom = Math.min(pageBounds.height, y + height + 6);
+    const padded = { x: left, y: top, width: right - left, height: bottom - top };
+    const region = setRegion(padded.width <= 205 && padded.height <= 310 &&
+      !obstacles.some(bounds => intersects(padded, bounds)) ? padded : { x, y: top, width, height: y + height - top });
     if (region.width > 205 || region.height > 310) throw new Error('Narrow the box to one numerical-response question.');
     byId('block-kind').value = 'nr';
     byId('item-prefix').value = 'NR';
