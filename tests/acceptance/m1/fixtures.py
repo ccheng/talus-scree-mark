@@ -24,7 +24,7 @@ image.save(output / 'corners.png')
 expected['corners.png'] = {'corners': list('RGBY'), 'width': width, 'height': height}
 image.resize((6500, 3500)).save(output / 'normalize.jpeg', quality=85)
 expected['normalize.jpeg'] = {'corners': list('RGBY'), 'width': 2400, 'height': 1292}
-for label, size in [('dimension', (8193, 4)), ('pixels', (5001, 5000))]:
+for label, size in [('dimension', (8193, 4)), ('pixels', (8001, 6250))]:
     Image.new('RGB', size, color='white').save(output / f'oversized-{label}.jpeg')
 image.save(output / 'unsupported.gif')
 (output / 'truncated.jpeg').write_bytes((output / 'corners-1.jpeg').read_bytes()[:90])
