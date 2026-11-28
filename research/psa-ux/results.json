@@ -1,0 +1,95 @@
+{
+  "passed": 22,
+  "total": 22,
+  "checks": [
+    {
+      "name": "unresolved mapping blocks progress",
+      "pass": true
+    },
+    {
+      "name": "missing key blocks progress",
+      "pass": true
+    },
+    {
+      "name": "setup complete",
+      "pass": true
+    },
+    {
+      "name": "scan pinned layout/key",
+      "pass": true
+    },
+    {
+      "name": "clean score 12/18",
+      "pass": true
+    },
+    {
+      "name": "storage failure retains pending",
+      "pass": true
+    },
+    {
+      "name": "durable ack advances",
+      "pass": true
+    },
+    {
+      "name": "duplicate save blocked",
+      "pass": true
+    },
+    {
+      "name": "unresolved answers block save",
+      "pass": true
+    },
+    {
+      "name": "invalid correction blocked",
+      "pass": true
+    },
+    {
+      "name": "review then advance",
+      "pass": true
+    },
+    {
+      "name": "incompatible geometry no corner bypass",
+      "pass": true
+    },
+    {
+      "name": "rejected registration no grade",
+      "pass": true
+    },
+    {
+      "name": "failed corner recheck remains rejected",
+      "pass": true
+    },
+    {
+      "name": "successful simulated recheck permits review",
+      "pass": true
+    },
+    {
+      "name": "park blocks duplicate capture",
+      "pass": true
+    },
+    {
+      "name": "park blocks assessment switch",
+      "pass": true
+    },
+    {
+      "name": "resume original sheet and save",
+      "pass": true
+    },
+    {
+      "name": "end session preserves results",
+      "pass": true
+    },
+    {
+      "name": "discard requires confirmation",
+      "pass": true
+    },
+    {
+      "name": "explicit discard",
+      "pass": true
+    },
+    {
+      "name": "invalid numeric format blocked",
+      "pass": true
+    }
+  ],
+  "execution": "JS isolate; state model only"
+}
