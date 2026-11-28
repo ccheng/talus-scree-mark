@@ -27,8 +27,8 @@ test('image inspection rejects truncated, mislabeled unsupported and oversized b
 
   const frame = jpeg.indexOf(Buffer.from([0xff, 0xc0]));
   assert.ok(frame > 0);
-  jpeg.writeUInt16BE(5000, frame + 5);
-  jpeg.writeUInt16BE(5000, frame + 7);
+  jpeg.writeUInt16BE(7100, frame + 5);
+  jpeg.writeUInt16BE(7100, frame + 7);
   assert.throws(() => inspectImage(jpeg), /too large/);
 });
 
@@ -38,5 +38,10 @@ test('working dimensions bound the long edge, preserve aspect ratio and avoid up
   assert.deepEqual(workingDimensions(31, 17), { width: 31, height: 17 });
   assert.deepEqual(workingDimensions(1, 3000), { width: 1, height: 2400 });
   assert.throws(() => workingDimensions(0, 150), ImageInputError);
-  assert.throws(() => workingDimensions(5000, 5000), /too large/);
+  assert.throws(() => workingDimensions(7100, 7100), /too large/);
+});
+
+test('48-megapixel smartphone dimensions yield the same bounded working sizes', () => {
+  assert.deepEqual(workingDimensions(8064, 6048), { width: 2400, height: 1800 });
+  assert.deepEqual(workingDimensions(6048, 8064), { width: 1800, height: 2400 });
 });
