@@ -3,6 +3,7 @@ import { orderBlocks } from './layout-discovery.js';
 import { intersects } from './profile-authoring.js';
 import { grayAt, toGrayImage } from './omr-image.js';
 import { project } from './projective.js';
+import { mapSemanticGrid } from './semantic-nr-mapping.js';
 import { NRWorker } from './psa-nr/worker-client.js';
 
 const regionScale = 3;
@@ -174,8 +175,24 @@ function startSearch(image, matrix, region, page, scale, map) {
   return { result, terminate: () => worker.close() };
 }
 
-export function startPsaDiscovery(image, matrix, region, page) {
-  return startSearch(image, matrix, region, page, regionScale, (result) => mapPsaGrid(result, region));
+// Semantic-first bounded recovery; retain the existing PSA and Established fallback.
+export function startPsaDiscovery(image,matrix,region,page){
+ let current=new NRWorker({semantic:true}),cancelled=false;
+ const result=(async()=>{
+  try{
+   await current.init();
+   const {pixels,width,height}=rectifiedRegion(image,matrix,region,regionScale);
+   const output=await current.discover(pixels.buffer,width,height);
+   if(cancelled)throw Error('Worker cancelled');
+   const mapped=mapSemanticGrid(output,region,regionScale);
+   if(mapped)return mapped;
+  }catch(error){if(cancelled)throw error;}finally{current.close();}
+  if(cancelled)throw Error('Worker cancelled');
+  const legacy=startSearch(image,matrix,region,page,regionScale,output=>mapPsaGrid(output,region));
+  current={close:legacy.terminate};
+  try{return await legacy.result;}finally{current.close();}
+ })();
+ return {result,terminate:()=>{cancelled=true;current.close();}};
 }
 
 export function startPsaPageDiscovery(image, matrix, page) {

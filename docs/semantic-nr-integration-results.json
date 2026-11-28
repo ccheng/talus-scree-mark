@@ -1,0 +1,56 @@
+{
+  "base": "ac774e9b236f8ea3280f1ac5a1044d69671e408d",
+  "research": "89af73902c4f3c4d85ae4bcd47938d603fad4b9d",
+  "release": "b0b72734ab30a132571cb734",
+  "checks": [
+    {
+      "name": "42 inferred choices",
+      "pass": true
+    },
+    {
+      "name": "coordinate conversion and decimal radius",
+      "pass": true
+    },
+    {
+      "name": "one missing decimal retains digits",
+      "pass": true
+    },
+    {
+      "name": "two missing decimals flagged",
+      "pass": true
+    },
+    {
+      "name": "outer dot rejected",
+      "pass": true
+    },
+    {
+      "name": "unsupported header/decimals withheld",
+      "pass": true
+    },
+    {
+      "name": "inconsistent dots withheld",
+      "pass": true
+    },
+    {
+      "name": "auto acceptance refused",
+      "pass": true
+    },
+    {
+      "name": "out of bounds withheld",
+      "pass": true
+    },
+    {
+      "name": "low support withheld",
+      "pass": true
+    },
+    {
+      "name": "baseline release digest reproduced",
+      "pass": true
+    },
+    {
+      "name": "modified app module syntax",
+      "pass": true
+    }
+  ],
+  "execution": "JS isolate mapping using actual Alberta validator, syntax, baseline digest reproduction"
+}

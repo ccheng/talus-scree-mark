@@ -58,7 +58,8 @@ const staticFiles = [
   'src/profile-diagnostics.js',
   ...['raster', 'structure', 'worker', 'worker-client'].map((module) => `src/psa-mc/${module}.js`),
   'src/psa-nr-discovery.js',
-  ...['geometry', 'pixels', 'hog', 'verifier', 'svm', 'worker', 'worker-client']
+  'src/semantic-nr-mapping.js',
+  ...['geometry', 'pixels', 'hog', 'verifier', 'svm', 'worker', 'worker-client', 'semantic-lattice', 'semantic-structure', 'semantic-worker']
     .map((module) => `src/psa-nr/${module}.js`),
   'src/projective.js',
   'src/recognition-view.js',

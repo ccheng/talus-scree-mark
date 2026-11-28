@@ -245,10 +245,14 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('nr-fit-controls').hidden = !visible;
     const cells = state.grid?.alberta ? state.grid.cells : null;
     const missing = cells?.filter((cell) => cell.missing && !cell.omit).length ?? 0;
-    byId('accept-nr-fit').hidden = !cells || !missing || Boolean(state.endpoints);
+    const missingDecimals = cells?.filter(cell => cell.needsDecimal).length ?? 0;
+    const semantic = Boolean(state.grid?.semantic);
+    byId('accept-nr-fit').hidden = !cells || !missing || Boolean(state.endpoints) || missingDecimals > 0;
+    byId('accept-nr-fit').textContent = semantic ? 'Confirm NR question' : 'Confirm estimated NR positions';
+    byId('anchor-nr-grid').textContent = missingDecimals ? 'Locate missing decimal' : 'Place NR grid with four taps';
     if (classroom) {
       const guided = visible && Boolean(state.recoveringNr);
-      const tapping = visible && Boolean(state.endpoints?.alberta);
+      const tapping = visible && Boolean(state.endpoints?.alberta || state.endpoints?.semanticDecimals);
       const searching = visible && Boolean(state.psaJob);
       const dimensions = [byId('grid-rows').labels[0], byId('grid-columns').labels[0]];
       const fields = byId('block-kind').labels[0].parentElement;
@@ -268,7 +272,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       confirmBlock.hidden = guided && (!cells || tapping || searching || missing > 0);
       const tapPrompt = byId('nr-tap-prompt');
       tapPrompt.hidden = !tapping;
-      if (tapping) tapPrompt.textContent = `Tap ${state.endpoints.length + 1} of 4: ${nrAnchors[state.endpoints.length]}.`;
+      if (tapping) tapPrompt.textContent = state.endpoints.semanticDecimals ? `Tap the printed ${state.endpoints.semanticDecimals[0].column === 1 ? 'left' : 'right'} decimal bubble.` : `Tap ${state.endpoints.length + 1} of 4: ${nrAnchors[state.endpoints.length]}.`;
     }
     byId('cancel-nr-discovery').hidden = !state.psaJob || classroom && Boolean(state.recoveringNr);
     byId('fit-nr-grid').disabled = !!state.discoveryWorker;
@@ -276,7 +280,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('nr-fit-status').textContent = !visible ? '' : state.psaJob ? 'Searching for the printed grid…' : state.endpoints?.alberta
       ? `Tap the ${nrAnchors[state.endpoints.length]}.`
       : classroom && state.recoveringNr
-        ? cells ? (missing ? 'Check the orange bubble positions against the sheet. Accept them if they line up.'
+        ? cells ? (missingDecimals ? 'Digit grid recovered. Locate only the missing decimal bubbles, then check the overlay.' : semantic && missing ? 'Digit grid recovered. Check the question number, writing boxes and all orange positions against the print, then confirm.' : missing ? 'Check the orange bubble positions against the sheet. Accept them if they line up.'
           : 'Check the question number and the bubble positions, then confirm.')
           : 'Place the grid by tapping four printed bubbles on the sheet.'
         : cells ? `${cells.length - missing} placed · ${missing} estimates. Compare all 42 overlay rings with the print.` : '';
@@ -734,14 +738,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     }));
   }
 
-  function showAlberta(slots, region) {
+  function showAlberta(slots, region, semantic = null) {
     validateAlbertaMapping(slots, region);
     const existingIds = state.editing ? state.grid?.existingIds : undefined;
-    const cells = slots.flatMap(({ choices }, column) => choices.map(({ x, y, radius, symbol, observed, provenance }) => ({
+    const cells = slots.flatMap(({ choices }, column) => choices.map(({ x, y, radius, symbol, observed, provenance, needsDecimal }) => ({
       row: symbol === '.' ? 0 : Number(symbol) + 1, column, order: column, x, y, radius, symbol, missing: observed === false,
       provenance: provenance ?? (observed === false ? 'inferred' : 'observed'),
+      ...(needsDecimal ? {needsDecimal:true} : {}),
     })));
-    state.grid = { cells, rows: 11, columns: 4, alberta: true, existingIds };
+    state.grid = { cells, rows: 11, columns: 4, alberta: true, existingIds, ...(semantic ? {semantic:true} : {}) };
     byId('grid-axis').value = 'rows';
     byId('grid-symbols').value = '.,0,1,2,3,4,5,6,7,8,9';
     byId('decimal-slots').value = '2,3';
@@ -751,7 +756,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     setRegion(region);
     updateCellSelector();
     say(cells.some(({ missing }) => missing)
-      ? 'Check the orange estimates. Refit with four taps or correct an individual bubble before confirming.'
+      ? (semantic ? 'Digit positions recovered. Check the overlay and resolve any missing decimals before confirming.' : 'Check the orange estimates. Refit with four taps or correct an individual bubble before confirming.')
       : 'Found 42 printed NR bubbles, including decimals in slots 2 and 3. Review the mapping and confirm this block.');
   }
 
@@ -765,7 +770,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const slots = await job.result;
       if (state !== original || state.psaJob !== job) return;
       stopDiscovery();
-      if (slots) showAlberta(slots, region);
+      if (slots?.semantic) showAlberta(slots.slots, region, slots);
+      else if (slots) showAlberta(slots, region);
       else if (guided) finishGuidedNrFit(region);
       else say('PSA did not find a single reliable NR grid. Adjust the box, choose Established, or use four taps.');
       show();
@@ -968,6 +974,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const index = Number(value('cell-selector'));
     const cell = state.grid?.cells[index];
     if (!cell) throw new TypeError('Place a grid before changing a position.');
+    if (cell.needsDecimal) throw new Error('Use Locate missing decimal to mark its actual printed center.');
     Object.assign(cell, {
       x: number('cell-x'), y: number('cell-y'), radius: number('cell-radius'), symbol: value('cell-symbol').trim(),
       omit: byId('cell-omit').checked, missing: false, provenance: 'manual',
@@ -988,6 +995,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function confirmBlock() {
     if (!state.grid) throw new TypeError('Draw a response box and find or place a bubble grid before confirming.');
+    if (state.grid.cells.some(cell => cell.needsDecimal)) throw new Error('Locate the missing printed decimal bubbles first.');
     if (state.fittedMc && (counts().rows !== state.grid.rows || counts().columns !== state.grid.columns ||
         ['x', 'y', 'width', 'height'].some((field) => state.fittedMc.region[field] !== number('region-' + field)))) {
       throw new Error('The box or grid counts changed. Fit the new box before confirming.');
@@ -1629,6 +1637,14 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
   handle('anchor-nr-grid', () => {
     inputRegion();
+    const missingDecimals = state.grid?.semantic ? state.grid.cells.filter(cell => cell.needsDecimal) : [];
+    if (missingDecimals.length) {
+      state.endpoints = [];
+      state.endpoints.semanticDecimals = missingDecimals;
+      paint();
+      if (classroom) byId('nr-tap-prompt').scrollIntoView({block:'start'});
+      return;
+    }
     state.endpoints = Object.assign([], { alberta: true });
     say('Tap the left 0, right 0, left 9 and left decimal bubble on the sheet. Zoom in if needed.');
     paint();
@@ -1636,8 +1652,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   handle('accept-nr-fit', () => {
     if (!state.grid?.alberta) return;
+    if (state.grid.cells.some(cell => cell.needsDecimal)) throw new Error('Locate the missing printed decimals first.');
     validateAlbertaMapping(numericalSlots(state.grid), inputRegion());
     for (const cell of state.grid.cells) cell.missing = false;
+    if (state.grid.semantic) { try { confirmBlock(); } catch (error) { for (const cell of state.grid?.cells ?? []) if (cell.provenance === 'inferred') cell.missing=true; paint(); throw error; } return; }
     paint();
     say('Estimated positions reviewed. Confirm this block to use the mapping.');
   });
@@ -1816,6 +1834,17 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       else if (state.corners.length < 4) state.corners.push(end);
       state.cornerDrag = -1;
       show(state.corners.length < 4 ? `${state.corners.length} of 4 corners marked.` : 'Check corner order, then use these corners.');
+      return;
+    }
+    if (state.endpoints?.semanticDecimals) {
+      const remaining = state.endpoints.semanticDecimals;
+      const cell = remaining[0],prior={x:cell.x,y:cell.y};
+      if (Math.hypot(end.x-prior.x,end.y-prior.y)>2.0*cell.radius) {
+        show('Tap the printed decimal near the orange estimate. Zoom in if needed.');return;
+      }
+      cell.x=end.x;cell.y=end.y;
+      try{validateAlbertaMapping(numericalSlots(state.grid),state.region);cell.needsDecimal=false;cell.missing=false;cell.provenance='manual';remaining.shift();if(!remaining.length)state.endpoints=null;show(remaining.length?'Locate the other printed decimal.':'Decimals placed. Check the whole NR overlay, then confirm.');}
+      catch(error){Object.assign(cell,prior);show(error.message);}
       return;
     }
     if (state.endpoints) {
