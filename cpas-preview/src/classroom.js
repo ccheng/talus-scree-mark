@@ -1,0 +1,159 @@
+const byId = id => document.getElementById(id);
+
+export const classroomEnabled = new URLSearchParams(location.search).get('classroom') === '1';
+
+export function createClassroom({ state, closeCamera, focusResult }) {
+  const app = document.querySelector('.app');
+  const heading = byId('classroom-heading');
+  const nav = byId('classroom-nav');
+  const home = byId('classroom-start');
+  const capture = byId('capture-panel');
+  const editor = byId('profile-editor');
+  const grading = byId('grading');
+  const assessment = byId('assessment-controls');
+  const next = byId('scan-next');
+  const keyPanel = byId('grading-key-panel');
+  const sections = [
+    [capture, 'prepare mark'], [grading, 'key mark results'], [assessment, 'mark prepare results'],
+    [editor, 'prepare'], [byId('setup-profile'), 'prepare'], [byId('scan-completed'), 'mark'],
+    [byId('classroom-result-select'), 'results'], [byId('classroom-storage'), 'results'],
+    [byId('grading-edit-key'), 'key results'], [byId('grading-pending-panel'), 'mark results'],
+    [byId('grading-result'), 'mark results'], [byId('profile-advanced'), 'results mark'],
+    [next, 'mark'],
+  ];
+  for (const [element, screens] of sections) element.dataset.classroomSection = screens;
+  const details = document.createElement('details');
+  details.className = 'classroom-advanced-grade';
+  const detailsTitle = document.createElement('summary');
+  detailsTitle.textContent = 'All responses and manual grading controls';
+  details.append(detailsTitle);
+  const selector = byId('grading-item').closest('label');
+  const answer = byId('grading-answer').closest('label');
+  const controls = byId('grading-correct').parentElement;
+  const full = byId('full-grade-table');
+  full.before(details);
+  details.append(full, selector, answer, controls);
+  capture.before(assessment);
+  grading.after(next);
+  next.textContent = 'Save & scan next';
+  next.classList.add('classroom-next');
+  byId('profiles-heading').textContent = 'Choose an assessment';
+  byId('profile-selector').options[0].textContent = 'Select an assessment';
+  byId('profile-selector').labels[0].textContent = 'Saved assessments';
+  byId('scan-completed').textContent = 'Start marking';
+  byId('setup-profile').textContent = 'Import blank answer sheet';
+  byId('profile-editor-heading').textContent = 'Check the answer-sheet layout';
+  byId('profile-name').labels[0].firstChild.textContent = 'Assessment name ';
+  byId('enroll-profile').textContent = 'Confirm layout & continue';
+  byId('discover-psa-page').textContent = 'Find responses again';
+  byId('grading-edit-key').textContent = 'Edit answer key';
+  keyPanel.querySelector('button[type="submit"]').textContent = 'Confirm & save assessment';
+  byId('classroom-key-import').hidden = false;
+  byId('region-coordinate-details').open = false;
+  byId('legacy-grid-details').open = false;
+  const geometry = document.createElement('details');
+  const geometryTitle = document.createElement('summary');
+  geometryTitle.textContent = 'Fix or add a response block';
+  const region = byId('profile-region-options');
+  region.before(geometry);
+  geometry.append(geometryTitle, region, byId('profile-block-options'));
+  function showGeometry(event) {
+    if (['Edit block', 'Insert row above', 'Insert row below', 'Show region'].includes(event.target.textContent)) geometry.open = true;
+  }
+  byId('profile-blocks').addEventListener('click', showGeometry);
+  byId('profile-discovery-conflicts').addEventListener('click', showGeometry);
+  for (const id of ['discover-layout', 'rediscover-layout', 'export-template-diagnostics', 'scan-diagnostics']) {
+    byId(id).dataset.classroomHidden = '';
+  }
+  capture.querySelector('.reference-panel').dataset.classroomHidden = '';
+  app.classList.add('classroom');
+  nav.hidden = false;
+  let screen = 'home';
+  let resume = true;
+
+  function update() {
+    const { profile, batch, image, canAdvance, hasKey, editing, captureFailed } = state();
+    if (resume && screen === 'home' && batch) {
+      resume = false;
+      go('mark', false);
+    }
+    const marking = screen === 'mark';
+    const preparing = screen === 'prepare';
+    const recognizing = byId('recognition-status').dataset.status;
+    const review = marking && Boolean(image && ['processing', 'read'].includes(recognizing));
+    assessment.toggleAttribute('data-classroom-hidden', preparing && editing || marking && Boolean(batch));
+    byId('marked-capture-controls').toggleAttribute('data-classroom-hidden', preparing || review ||
+      marking && (!profile || !batch));
+    byId('image-preview').toggleAttribute('data-classroom-hidden', preparing || review);
+    byId('scan-registration').toggleAttribute('data-classroom-hidden', marking && recognizing !== 'retake');
+    byId('grading-result').toggleAttribute('data-classroom-hidden', marking && recognizing !== 'read');
+    byId('grading-pending-panel').toggleAttribute('data-classroom-hidden', review);
+    byId('classroom-retry-read').hidden = !(marking && image && recognizing === 'error');
+    next.disabled = !canAdvance;
+    next.toggleAttribute('data-classroom-hidden', !marking || !batch || !image || captureFailed ||
+      recognizing !== 'read');
+    byId('scan-completed').disabled = !profile || !hasKey;
+    byId('classroom-mark-key').hidden = !(marking && profile && !hasKey && !batch);
+    byId('classroom-session').hidden = !(marking && batch && profile);
+    byId('classroom-session-name').textContent = profile ? `${profile.name} · Revision ${profile.revision}` : '';
+    byId('classroom-legacy-session').hidden = !(marking && batch && !batch.keyId);
+    if (screen === 'key') byId('grading-edit-key').toggleAttribute('data-classroom-hidden', !keyPanel.hidden);
+    else byId('grading-edit-key').removeAttribute('data-classroom-hidden');
+  }
+
+  function go(nextScreen, focus = true) {
+    const previous = screen;
+    screen = nextScreen;
+    if (previous !== screen) closeCamera();
+    if (previous === 'results' && screen === 'mark') focusResult(state().image?.id);
+    app.dataset.classroomScreen = screen;
+    home.hidden = screen !== 'home';
+    heading.hidden = screen === 'home';
+    heading.textContent = ({ prepare: 'Prepare an assessment', mark: 'Mark an assessment',
+      results: 'Results and backup', key: 'Check the answer key' })[screen] ?? '';
+    for (const button of nav.querySelectorAll('button')) {
+      if (button.id === `classroom-${screen}`) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    update();
+    if (focus) {
+      window.scrollTo(0, 0);
+      (screen === 'home' ? byId('classroom-home') : heading).focus({ preventScroll: true });
+    }
+  }
+
+  for (const target of ['home', 'prepare', 'mark', 'results']) {
+    byId('classroom-' + target).onclick = () => {
+      if (state().editing && target !== 'prepare') {
+        byId('editor-status').textContent = 'Save or cancel the open layout before changing tasks.';
+        editor.scrollIntoView({ block: 'start' });
+        return;
+      }
+      if (screen === 'key' && !keyPanel.hidden && !confirm('Leave the answer key draft?')) return;
+      if (screen === 'key') byId('grading-key-cancel').click();
+      resume = false;
+      go(target);
+    };
+  }
+  byId('classroom-switch-assessment').onclick = () => {
+    byId('end-batch').click();
+    go('mark');
+  };
+  byId('classroom-mark-key').onclick = () => {
+    go('key');
+    byId('grading-edit-key').click();
+    update();
+  };
+  byId('grading-key-cancel').addEventListener('click', () => {
+    if (screen === 'key') go('mark');
+  });
+  byId('revise-profile').addEventListener('click', () => go('prepare'), { capture: true });
+  // The recognition view owns these states. The classroom shell only projects them.
+  new MutationObserver(update).observe(byId('recognition-status'), { attributes: true, attributeFilter: ['data-status'] });
+  go('home', false);
+  return { update, key() {
+    go('key');
+    byId('grading-edit-key').click();
+    update();
+  }, mark() { go('mark'); }, saved() { if (screen === 'key') go('mark'); } };
+}

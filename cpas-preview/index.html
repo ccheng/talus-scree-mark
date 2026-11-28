@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="eaa4ad85baa00fc1262c0856">
+  <meta name="scree-release" content="4e07a582ea5226af00c9d051">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -23,7 +23,25 @@
         <p id="build-id" class="build-id"></p>
       </div>
     </header>
-    <section class="capture-panel" aria-labelledby="capture-heading">
+    <nav id="classroom-nav" class="controls" aria-label="Classroom tasks" hidden>
+      <button id="classroom-home" type="button">Home</button>
+      <button id="classroom-prepare" type="button">Prepare assessment</button>
+      <button id="classroom-mark" type="button">Mark assessment</button>
+      <button id="classroom-results" type="button">Results and backup</button>
+    </nav>
+    <section id="classroom-start" hidden aria-labelledby="classroom-start-heading">
+      <h2 id="classroom-start-heading">Classroom marking</h2>
+      <p>Prepare a blank sheet and answer key, or mark sheets for a saved assessment.</p>
+      <a href="?cpas=preview">Advanced and research workspace</a>
+    </section>
+    <h2 id="classroom-heading" tabindex="-1" hidden></h2>
+    <div id="classroom-session" class="controls" hidden>
+      <strong id="classroom-session-name"></strong>
+      <button id="classroom-switch-assessment" type="button">Change assessment</button>
+    </div>
+    <p id="classroom-legacy-session" hidden>Resume a pending capture, or change assessment to start marking with its confirmed key.</p>
+    <button id="classroom-mark-key" type="button" hidden>Set up answer key</button>
+    <section class="capture-panel" id="capture-panel" aria-labelledby="capture-heading">
       <h2 id="capture-heading">Capture an answer sheet</h2>
       <p class="preview-note">Development preview. Use mock sheets only.</p>
       <p class="hint">Use the camera or choose a JPEG or PNG. The preview clears when you close this page.</p>
@@ -38,6 +56,7 @@
       </div>
       <p id="capture-status" class="capture-status" role="status"></p>
       <button id="retry-checkpoint" type="button" hidden>Retry saving captured sheet</button>
+      <button id="classroom-retry-read" type="button" hidden>Retry reading this sheet</button>
       <div id="camera-preview" class="preview" hidden>
         <video id="camera-video" aria-label="Live camera preview" autoplay playsinline muted></video>
       </div>
@@ -63,6 +82,7 @@
       </section>
       <section id="cpas-preview" class="profile-card" hidden>
         <h3>CPAS recognition preview</h3>
+        <a href="?classroom=1">Open the classroom workflow</a>
         <p>Established supplies the responses used for grading. Compare its reads with experimental CPAS observations below.</p>
         <details>
           <summary>Blank reference and handwriting setup</summary>
@@ -95,7 +115,7 @@
           <tbody id="recognition-items"></tbody>
         </table>
       </section>
-      <section class="profile-card" aria-labelledby="profiles-heading">
+      <section id="assessment-controls" class="profile-card" aria-labelledby="profiles-heading">
         <h3 id="profiles-heading">Answer-sheet profiles</h3>
         <label for="profile-selector">Profile for successive scans</label>
         <select id="profile-selector"><option value="reference">Coded reference sheet (M2)</option></select>
@@ -323,6 +343,11 @@
       <button id="grading-edit-key" type="button" disabled>Edit selected template’s key</button>
       <form id="grading-key-panel" hidden>
         <h3 id="grading-key-title"></h3>
+        <div id="classroom-key-import" hidden>
+          <label>Import answers from JSON <input id="classroom-key-file" type="file" accept=".json,application/json"></label>
+          <label>Read a photographed answer key <input id="classroom-key-photo" type="file" accept="image/jpeg,image/png"></label>
+          <p class="hint">Use question IDs and answers, such as {"MC1":"A","NR1":"1.25"}. Check the answers before confirming.</p>
+        </div>
         <div id="grading-key-inputs" class="grading-fields"></div>
         <details id="grading-categories">
           <summary>Question categories</summary>
@@ -363,7 +388,7 @@
       </section>
       <p id="grading-rescan-note"></p>
       <button id="grading-cancel-rescan" type="button" hidden>Cancel rescan</button>
-      <label>Results <select id="grading-saved"><option value="">Choose a result</option></select></label>
+      <label id="classroom-result-select">Results <select id="grading-saved"><option value="">Choose a result</option></select></label>
       <div id="grading-result" hidden>
         <h3 id="grading-label"></h3>
         <p id="grading-scope" hidden></p>
@@ -375,8 +400,9 @@
             <tbody id="grading-subtotals"></tbody>
           </table></div>
         </details>
+        <div id="classroom-review" aria-label="Responses to review" hidden></div>
         <button id="grading-save" type="button">Retry saving result</button>
-        <div class="grading-table">
+        <div id="full-grade-table" class="grading-table">
           <table>
             <thead><tr><th>Question</th><th>Observed</th><th>Effective</th><th>Status</th><th>Points</th><th>Review detail</th></tr></thead>
             <tbody id="grading-items"></tbody>
@@ -406,7 +432,7 @@
           <button id="grading-delete-batch" type="button">Delete batch</button>
         </details>
       </div>
-      <details>
+      <details id="classroom-storage">
         <summary>Local export and restore</summary>
         <button id="grading-csv" type="button">Export selected batch CSV</button>
         <button id="grading-json" type="button">Create JSON backup with photographs</button>

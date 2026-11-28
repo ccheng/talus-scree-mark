@@ -10,7 +10,7 @@ const byId = (id) => document.getElementById(id);
 const referenceKey = 'reference';
 const key = ({ id, revision }) => `${id}@${revision}`;
 
-export function createProfileWorkspace({ image, onChanged, requestBlank, read, onEditorClosed, onCaptureRequested, onBatchChanged, scope }) {
+export function createProfileWorkspace({ image, onChanged, requestBlank, read, onEditorClosed, onCaptureRequested, onBatchChanged, scope, classroom = false, canStart = () => true, canAdvance = () => true, sessionKey = () => undefined }) {
   const selector = byId('profile-selector');
   const profileStatus = byId('profile-status');
   const management = byId('profile-management');
@@ -44,7 +44,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       ? activeBatch
         ? `Batch active for ${active.name}, revision ${active.revision}.`
         : `${active.name}, revision ${active.revision}, selected.`
-      : 'Coded reference sheet selected.';
+      : classroom ? 'Import a blank answer sheet to prepare a new assessment.' : 'Coded reference sheet selected.';
     scanCompleted.hidden = !active || Boolean(activeBatch);
     scanNext.hidden = !activeBatch || !image();
     byId('profile-advanced').hidden = !active;
@@ -103,7 +103,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       latest = new Map();
       for (const profile of profiles) latest.set(profile.id, Math.max(latest.get(profile.id) ?? 0, profile.revision));
       const previous = selectedKey;
-      selector.replaceChildren(new Option('Coded reference sheet (M2)', referenceKey), ...profiles.map((profile) =>
+      selector.replaceChildren(new Option(classroom ? 'Select an assessment' : 'Coded reference sheet (M2)', referenceKey), ...profiles.map((profile) =>
         new Option(`${profile.name} (revision ${profile.revision})`, key(profile))));
       const resume = resumeInitial ? readActiveBatch(localStorage, scope) : undefined;
       resumeInitial = false;
@@ -130,6 +130,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   }
 
   const editor = createProfileEditor({
+    classroom,
     async onSave(profile, evidence) {
       const saved = await saveProfile(profile);
       let previewNote = '';
@@ -150,7 +151,8 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       }
       editor.close();
       await refresh(key(saved));
-      profileStatus.textContent = `Saved ${saved.name}, revision ${saved.revision}. Select Scan completed sheet when you are ready.${previewNote}`;
+      profileStatus.textContent = classroom ? `Saved the layout for ${saved.name}. Confirm its answer key before marking.` :
+        `Saved ${saved.name}, revision ${saved.revision}. Select Scan completed sheet when you are ready.${previewNote}`;
       onEditorClosed(true);
     },
     onClose() { actions(); onEditorClosed(false); },
@@ -209,9 +211,11 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   });
   scanCompleted.addEventListener('click', () => {
     const profile = selected();
-    if (!profile || activeBatch || editor.active) return;
+    if (!profile || activeBatch || editor.active || !canStart(profile)) return;
     closeManagement();
-    const next = Object.freeze({ id: crypto.randomUUID(), profileId: profile.id, revision: profile.revision });
+    const keyId = sessionKey(profile);
+    const next = Object.freeze({ id: crypto.randomUUID(), profileId: profile.id, revision: profile.revision,
+      ...(keyId ? { keyId } : {}) });
     try { writeActiveBatch(localStorage, scope, next); }
     catch (error) { profileStatus.textContent = `Could not save the batch checkpoint. ${error.message}`; return; }
     activeBatch = next;
@@ -221,9 +225,9 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     onCaptureRequested();
   });
   scanNext.addEventListener('click', () => {
-    if (!activeBatch || editor.active) return;
+    if (!activeBatch || editor.active || !canAdvance(image()?.id)) return;
     resetCapture();
-    onCaptureRequested();
+    onCaptureRequested({ next: true });
   });
   endBatch.addEventListener('click', () => {
     if (!activeBatch) return;

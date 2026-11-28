@@ -1,3 +1,4 @@
+import { classroomEnabled, createClassroom } from './classroom.js';
 import { createGradingView } from './grading-view.js';
 import { createCamera } from './camera.js';
 import { importWorkingImage, readWorkingImage, ImageInputError } from './image.js';
@@ -24,10 +25,13 @@ let pickerPending = false;
 const read = byId('read-bubbles');
 const scope = new URL('.', location.href).pathname;
 let captureOperation;
-const grading = createGradingView({ scope, async recover(entry) {
+let classroom;
+const grading = createGradingView({ scope, classroom: classroomEnabled, onUpdate: () => classroom?.update(),
+  onKeySaved: () => classroom?.saved(), async recover(entry) {
   if (workspace.activeBatch?.profileId !== entry.profileId || workspace.activeBatch?.revision !== entry.revision) {
     throw new Error('Start a batch with the original template revision before reopening this capture.');
   }
+  classroom?.mark();
   cancelImport();
   camera.close();
   const operation = new AbortController();
@@ -60,6 +64,10 @@ const recognition = createRecognitionView({
 const workspace = createProfileWorkspace({
   image: () => workingImage,
   scope,
+  classroom: classroomEnabled,
+  canStart: profile => !classroomEnabled || Boolean(grading.keyFor(profile)),
+  canAdvance: id => !classroomEnabled || grading.canAdvance(id),
+  sessionKey: profile => classroomEnabled ? grading.keyFor(profile)?.id : undefined,
   onBatchChanged: grading.setBatch,
   onChanged({ clearImage = false } = {}) {
     grading.select(workspace.selectedProfile, clearImage);
@@ -82,9 +90,11 @@ const workspace = createProfileWorkspace({
       workspace.resetCapture();
     }
     updatePreview();
+    if (saved) classroom?.key();
   },
   requestBlank: () => choose.click(),
-  onCaptureRequested() {
+  onCaptureRequested({ next = false } = {}) {
+    const continueCamera = classroomEnabled && next && workingImage?.source === 'camera';
     cancelImport();
     camera.close();
     workingImage = undefined;
@@ -92,7 +102,9 @@ const workspace = createProfileWorkspace({
     recognition.reset();
     showStatus('Open the camera or choose a completed sheet.');
     updatePreview();
-    start.focus();
+    classroom?.mark();
+    if (continueCamera) camera.open();
+    else start.focus();
   },
   read: runRecognition,
 });
@@ -115,6 +127,7 @@ function updatePreview() {
     caption.textContent = '';
     if (focused === clear) start.focus();
   }
+  classroom?.update();
 }
 
 function showWorkingImage(image) {
@@ -253,6 +266,7 @@ async function runRecognition() {
 }
 read.addEventListener('click', () => runRecognition());
 retryCheckpoint.addEventListener('click', runRecognition);
+byId('classroom-retry-read').addEventListener('click', runRecognition);
 
 clear.addEventListener('click', () => {
   recognition.reset();
@@ -282,6 +296,14 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', resetPage);
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) resetPage();
+});
+
+if (classroomEnabled) classroom = createClassroom({
+  state: () => ({ profile: workspace.selectedProfile, batch: workspace.activeBatch, image: workingImage,
+    canAdvance: grading.canAdvance(workingImage?.id), hasKey: grading.keyFor(workspace.selectedProfile),
+    editing: workspace.editing, captureFailed: !retryCheckpoint.hidden }),
+  closeCamera: () => { if (camera.state !== 'closed') camera.close(); },
+  focusResult: grading.focusResult,
 });
 
 const releaseId = document.querySelector('meta[name="scree-release"]').content;
