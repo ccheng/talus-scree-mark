@@ -243,21 +243,43 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function updateNumericalControls() {
     const visible = Boolean(state.matrix && !state.scope && value('block-kind') === 'nr');
     byId('nr-fit-controls').hidden = !visible;
-    if (classroom) {
-      byId('item-start').labels[0].firstChild.textContent = visible ? 'NR question number ' : 'First item number ';
-      const confirmBlock = byId('confirm-block');
-      confirmBlock.textContent = visible ? 'Confirm NR question' : 'Confirm this block';
-      confirmBlock.disabled = Boolean(visible && state.recoveringNr && (!state.grid || state.discoveryWorker || state.endpoints));
-    }
     const cells = state.grid?.alberta ? state.grid.cells : null;
     const missing = cells?.filter((cell) => cell.missing && !cell.omit).length ?? 0;
     byId('accept-nr-fit').hidden = !cells || !missing || Boolean(state.endpoints);
-    byId('cancel-nr-discovery').hidden = !state.psaJob;
+    if (classroom) {
+      const guided = visible && Boolean(state.recoveringNr);
+      const tapping = visible && Boolean(state.endpoints?.alberta);
+      const searching = visible && Boolean(state.psaJob);
+      const dimensions = [byId('grid-rows').labels[0], byId('grid-columns').labels[0]];
+      const fields = byId('block-kind').labels[0].parentElement;
+      const destination = visible ? byId('item-prefix').labels[0].parentElement : fields;
+      if (dimensions[0].parentElement !== destination) destination.prepend(...dimensions);
+      byId('block-kind').labels[0].toggleAttribute('data-classroom-hidden', guided);
+      const numberLabel = byId('item-start').labels[0];
+      numberLabel.firstChild.textContent = visible ? 'NR question number ' : 'First item number ';
+      numberLabel.toggleAttribute('data-classroom-hidden', guided && (!cells || tapping));
+      byId('nr-box-instructions').toggleAttribute('data-classroom-hidden', guided);
+      byId('fit-nr-grid').hidden = guided;
+      byId('cancel-block-edit').textContent = guided ? 'Cancel NR setup' : 'Cancel block edit';
+      byId('anchor-nr-grid').hidden = guided && (tapping || searching || Boolean(cells) && !missing);
+      const confirmBlock = byId('confirm-block');
+      confirmBlock.textContent = visible ? 'Confirm NR question' : 'Confirm this block';
+      confirmBlock.disabled = guided && (!state.grid || searching || tapping || missing > 0);
+      confirmBlock.hidden = guided && (!cells || tapping || searching || missing > 0);
+      const tapPrompt = byId('nr-tap-prompt');
+      tapPrompt.hidden = !tapping;
+      if (tapping) tapPrompt.textContent = `Tap ${state.endpoints.length + 1} of 4: ${nrAnchors[state.endpoints.length]}.`;
+    }
+    byId('cancel-nr-discovery').hidden = !state.psaJob || classroom && Boolean(state.recoveringNr);
     byId('fit-nr-grid').disabled = !!state.discoveryWorker;
     byId('anchor-nr-grid').disabled = !!state.discoveryWorker;
     byId('nr-fit-status').textContent = !visible ? '' : state.psaJob ? 'Searching for the printed grid…' : state.endpoints?.alberta
       ? `Tap the ${nrAnchors[state.endpoints.length]}.`
-      : cells ? `${cells.length - missing} placed · ${missing} estimates. Compare all 42 overlay rings with the print.` : '';
+      : classroom && state.recoveringNr
+        ? cells ? (missing ? 'Check the orange bubble positions against the sheet. Accept them if they line up.'
+          : 'Check the question number and the bubble positions, then confirm.')
+          : 'Place the grid by tapping four printed bubbles on the sheet.'
+        : cells ? `${cells.length - missing} placed · ${missing} estimates. Compare all 42 overlay rings with the print.` : '';
   }
 
   function renderSaveStatus() {
@@ -274,7 +296,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('template-save-status').textContent = blocked || (state.scope
       ? `${mcCount(state.blocks)} MC questions mapped. ${value('mc-completeness') === 'partial'
         ? 'Only these questions will be included.' : 'Compare the overlay with the sheet before saving.'}` : '');
-    byId('cancel-block-edit').hidden = !(state.grid || state.editing || state.rowTarget || state.endpoints);
+    byId('cancel-block-edit').hidden = !(state.recoveringNr || state.grid || state.editing || state.rowTarget || state.endpoints);
   }
 
   function recheckCoverage() {
@@ -285,6 +307,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
 
   function arrangeBlockOptions() {
+    if (classroom) return;
     const region = byId('profile-region-options');
     const block = byId('profile-block-options');
     if (state.scope) region.before(block);
@@ -1024,6 +1047,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     createMarkerlessProfile({
       id: 'draft', revision: 1, name: 'Draft', page: page(), components: next,
     });
+    const finishingGuidedNr = classroom && Boolean(state.recoveringNr);
     state.blocks = next;
     if (kind === 'nr') {
       state.provisionalNr.delete(block.id);
@@ -1052,6 +1076,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('cell-selector').replaceChildren();
     lists();
     show(`Confirmed ${items.length} ${kind.toUpperCase()} item${items.length === 1 ? '' : 's'}. Draw the next block or save the profile.`);
+    if (finishingGuidedNr) byId('profile-block-options').closest('details').open = false;
   }
 
   function restoreExisting(block) {
@@ -1607,6 +1632,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.endpoints = Object.assign([], { alberta: true });
     say('Tap the left 0, right 0, left 9 and left decimal bubble on the sheet. Zoom in if needed.');
     paint();
+    if (classroom) byId('nr-tap-prompt').scrollIntoView({ block: 'start' });
   });
   handle('accept-nr-fit', () => {
     if (!state.grid?.alberta) return;
@@ -1653,8 +1679,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
   handle('confirm-block', confirmBlock);
   handle('cancel-block-edit', () => {
+    const cancelingGuidedNr = classroom && Boolean(state.recoveringNr);
+    if (state.psaJob) stopDiscovery();
     clearBlockEdit();
     show('Block edit canceled. The confirmed mappings were preserved.');
+    if (cancelingGuidedNr) byId('profile-block-options').closest('details').open = false;
   });
   byId('profile-name').oninput = renderSaveStatus;
   byId('mc-expected-count').oninput = () => {
