@@ -1,5 +1,7 @@
-import { addDecision, gradeScan, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
+import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
 import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan } from './grading-store.js';
+import { importWorkingImage } from './image.js';
+import { project } from './projective.js';
 import { createBackup, exportCsv, parseBackupFile } from './grading-export.js';
 
 const byId = (id) => document.getElementById(id);
@@ -21,7 +23,7 @@ function photoOf(image) {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not retain this scan photograph.')), 'image/png'));
 }
 
-export function createGradingView({ scope, recover }) {
+export function createGradingView({ scope, recover, classroom = false, onUpdate, onKeySaved }) {
   const status = byId('grading-status');
   const say = (message) => { status.textContent = message; };
   const keyPanel = byId('grading-key-panel');
@@ -44,6 +46,9 @@ export function createGradingView({ scope, recover }) {
   let rescan;
   let busy = false;
   let keyTemplate;
+  let selectedProfile;
+  let keyRead;
+  const reviewCards = byId('classroom-review');
 
   const keyOf = (id) => stored.keys.find((key) => key.id === id);
   const latest = (template) => stored.keys.filter((key) => sameTemplate(template, key.template))
@@ -101,7 +106,10 @@ export function createGradingView({ scope, recover }) {
     const source = prior ? { scan: prior, reuse: false } : queued;
     if (queued && !prior) rescan = undefined;
     showRescan();
-    const key = source ? keyOf(source.scan.keyId) : latest(template);
+    const key = source ? keyOf(source.scan.keyId) : context.keyId ? keyOf(context.keyId) : latest(template);
+    if (classroom && (!key || !sameTemplate(template, key.template) || (!context.keyId && !source))) {
+      throw new Error('End this session and start marking with a confirmed answer key.');
+    }
     const entry = {
       id: stagedImage.id, corners, scope, sessionId: context.id, batchId: source?.scan.batchId ?? context.id,
       profileId: profile.id, revision: profile.revision, templateName: template.name, capturedAt: now(), keyId: key?.id ?? null,
@@ -147,7 +155,7 @@ export function createGradingView({ scope, recover }) {
     const scan = current();
     result.hidden = !scan;
     setPhoto(scan);
-    if (!scan) return;
+    if (!scan) { onUpdate?.(); return; }
     const { grade } = scan;
     const scope = byId('grading-scope');
     scope.hidden = scan.template.scope !== 'mc-only';
@@ -189,7 +197,76 @@ export function createGradingView({ scope, recover }) {
     }));
     byId('grading-history').replaceChildren(...scan.history.map(({ itemId, kind, value, at }) =>
       node('li', `${itemId} · ${kind}${kind === 'correct' ? ' ' + (value || '(blank)') : ''} · ${at}`)));
+    if (classroom) renderReview(scan, writing);
+    onUpdate?.();
+
   }
+
+  function renderReview(scan, writing) {
+    reviewCards.hidden = false;
+    const flags = scan.grade.items.filter(item => item.pending);
+    reviewCards.replaceChildren(node('h4', flags.length ? `${flags.length} answers to review` : 'Ready for the next sheet'));
+    for (const flag of flags) {
+      const card = node('article');
+      card.className = 'classroom-review-card';
+      card.append(node('strong', flag.id), node('p', 'Check the marks for this question.'));
+      const crop = node('canvas');
+      crop.hidden = true;
+      crop.setAttribute('role', 'img');
+      crop.setAttribute('aria-label', 'Photograph of question ' + flag.id);
+      crop.dataset.reviewItem = flag.id;
+      card.append(crop);
+      const label = node('label', 'Corrected answer (leave empty for blank) ');
+      const input = node('input');
+      input.maxLength = 5;
+      label.append(input);
+      const controls = node('div');
+      controls.className = 'controls';
+      for (const [kind, caption] of [['correct', 'Save correction'], ['award', 'Award credit'], ['deny', 'Deny credit']]) {
+        const button = node('button', caption);
+        button.type = 'button';
+        button.disabled = writing || isDraft(scan) || busy;
+        button.onclick = () => act(() => applyDecision(flag.id, kind, input.value));
+        controls.append(button);
+      }
+      card.append(label, controls);
+      reviewCards.append(card);
+    }
+    drawReviewCrops();
+  }
+
+  function drawReviewCrops() {
+    const scan = current();
+    if (!scan || !photo.complete || !photo.naturalWidth) return;
+    const items = new Map(scan.observation.items.map(item => [item.id, item]));
+    for (const crop of reviewCards.querySelectorAll('[data-review-item]')) {
+      const item = items.get(crop.dataset.reviewItem);
+      const bounds = item?.bounds;
+      if (!bounds) continue;
+      const { x, y, width, height } = bounds;
+      const registration = scan.observation.registration;
+      const choices = item.choices ?? item.slots?.flatMap(slot => slot.choices ?? []) ?? [];
+      const samples = choices.flatMap(({ evidence }) => evidence?.source && evidence.sourceRadius > 0 ? [
+        { x: evidence.source.x - evidence.sourceRadius, y: evidence.source.y - evidence.sourceRadius },
+        { x: evidence.source.x + evidence.sourceRadius, y: evidence.source.y + evidence.sourceRadius },
+      ] : []);
+      const points = samples.length ? samples : registration.pageToSource ?
+        [[x, y], [x + width, y], [x, y + height], [x + width, y + height]]
+          .map(([px, py]) => project(registration.pageToSource, px, py)) : [];
+      if (!points.length || points.some(point => !point)) continue;
+      const left = Math.max(0, Math.floor(Math.min(...points.map(point => point.x)) - 8));
+      const top = Math.max(0, Math.floor(Math.min(...points.map(point => point.y)) - 8));
+      const right = Math.min(photo.naturalWidth, Math.ceil(Math.max(...points.map(point => point.x)) + 8));
+      const bottom = Math.min(photo.naturalHeight, Math.ceil(Math.max(...points.map(point => point.y)) + 8));
+      if (right <= left || bottom <= top) continue;
+      const scale = Math.min(1, 540 / (right - left), 260 / (bottom - top));
+      crop.width = Math.max(1, Math.round((right - left) * scale));
+      crop.height = Math.max(1, Math.round((bottom - top) * scale));
+      crop.getContext('2d')?.drawImage(photo, left, top, right - left, bottom - top, 0, 0, crop.width, crop.height);
+      crop.hidden = false;
+    }
+  }
+  if (classroom) photo.addEventListener('load', drawReviewCrops);
 
   async function refresh() {
     stored = await loadGrading();
@@ -220,7 +297,9 @@ export function createGradingView({ scope, recover }) {
       batchId = batchContext?.id ?? uuid();
       if (!batchContext) sequence = 0;
     }
+    if (!sameTemplate(next, selected)) keyRead?.abort();
     selected = next;
+    selectedProfile = profile;
     byId('grading-edit-key').disabled = !selected;
     if (!sameTemplate(keyTemplate, selected)) keyPanel.hidden = true;
     if (rescan && (newBatch || !sameTemplate(rescan.scan.template, selected))) rescan = undefined;
@@ -376,13 +455,105 @@ export function createGradingView({ scope, recover }) {
     keyPanel.hidden = false;
   }
 
+  const keyFile = byId('classroom-key-file');
+  const keyPhoto = byId('classroom-key-photo');
+
+  function fillKeyDraft(answers) {
+    for (const input of byId('grading-key-inputs').querySelectorAll('input, select')) input.value = answers[input.name] ?? '';
+  }
+
+  if (classroom) keyPhoto.onchange = async () => {
+    const file = keyPhoto.files[0];
+    keyPhoto.value = '';
+    if (!file) return;
+    if (!sameTemplate(keyTemplate, selected) || !selectedProfile) {
+      say('Select the corresponding assessment before reading its marked answer key.');
+      return;
+    }
+    keyRead?.abort();
+    const controller = new AbortController();
+    keyRead = controller;
+    const { signal } = controller;
+    const timeout = setTimeout(() => controller.abort(new DOMException('Key read timed out.', 'TimeoutError')), 45_000);
+    const template = keyTemplate;
+    const profile = selectedProfile;
+    say('Reading the photographed key. You’ll confirm every suggested answer.');
+    try {
+      const image = await importWorkingImage(file, signal);
+      const observation = await new Promise((resolve, reject) => {
+        signal.throwIfAborted();
+        const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
+        function finish(error, result) {
+          signal.removeEventListener('abort', abort);
+          worker.terminate();
+          if (error) reject(error);
+          else resolve(result);
+        }
+        function abort() { finish(signal.reason); }
+        signal.addEventListener('abort', abort, { once: true });
+        worker.onmessage = ({ data }) => finish(data?.result ? null : new Error('The key could not be read.'), data?.result);
+        worker.onerror = worker.onmessageerror = () => finish(new Error('The key could not be read.'));
+        try {
+          worker.postMessage({ type: 'read-profile', jobId: 1, profile,
+            options: { batch: { profileId: profile.id, revision: profile.revision } },
+            image: { id: image.id, width: image.width, height: image.height, pixels: image.pixels.data },
+          }, [image.pixels.data.buffer]);
+        } catch (error) { finish(error); }
+      });
+      if (keyPanel.hidden || template !== keyTemplate || controller !== keyRead) return;
+      if (observation.status !== 'read' || observation.captureId !== image.id) {
+        throw new Error('This photo did not match the assessment layout. Try a clearer photo or enter the answers directly.');
+      }
+      const items = new Map(template.items.map(item => [item.id, item]));
+      const answers = {};
+      for (const item of observation.items) {
+        if (item.status === 'single' && !item.review && items.has(item.id) &&
+            normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') {
+          answers[item.id] = item.rawText.trimEnd();
+        }
+      }
+      const count = Object.keys(answers).length;
+      if (!count) throw new Error('No unambiguous answers were read. Try a clearer photo or enter the answers directly.');
+      fillKeyDraft(answers);
+      const missing = template.items.length - count;
+      say(`${count} suggested answers. ${missing ? `Check and fill the ${missing} unresolved or blank answers. ` : ''}Review the key before confirming.`);
+    } catch (error) {
+      if ((!signal.aborted || error.name === 'TimeoutError') && controller === keyRead && !keyPanel.hidden && template === keyTemplate) {
+        say(error.name === 'TimeoutError' ? 'Reading the key timed out. Try a clearer photo or enter the answers directly.' : error.message);
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (keyRead === controller) keyRead = undefined;
+    }
+  };
+
+  if (classroom) keyFile.onchange = async () => {
+    const file = keyFile.files[0];
+    keyFile.value = '';
+    if (!file) return;
+    keyRead?.abort();
+    const template = keyTemplate;
+    try {
+      if (file.size > 128 * 1024) throw new Error('Use a JSON answer list smaller than 128 KiB.');
+      const answers = validateKey(template, JSON.parse(await file.text()));
+      if (keyPanel.hidden || template !== keyTemplate) return;
+      if (!Object.keys(answers).length) throw new Error('The file has no answers for this assessment.');
+      fillKeyDraft(answers);
+      say(`${Object.keys(answers).length} answers loaded. Review the answers before confirming.`);
+    } catch (error) { say(error.message); }
+  };
+
   byId('grading-edit-key').onclick = () => showKey(selected);
   byId('grading-edit-saved-key').onclick = () => showKey(current()?.template);
-  byId('grading-key-cancel').onclick = () => { keyPanel.hidden = true; };
+  byId('grading-key-cancel').onclick = () => { keyRead?.abort(); keyPanel.hidden = true; };
   keyPanel.onsubmit = (event) => {
     event.preventDefault();
+    if (keyRead && !keyRead.signal.aborted) { say('Wait for the photographed key to finish reading.'); return; }
     act(async () => {
       const answers = Object.fromEntries([...new FormData(keyPanel)].filter(([, value]) => value !== ''));
+      if (classroom && !Object.keys(answers).length) throw new Error('Enter at least one answer before confirming the key.');
+      if (classroom && Object.keys(answers).length < keyTemplate.items.length &&
+          !confirm('Some questions have no answer. Leave them unscored?')) return;
       const dimensions = categoryFields();
       const configured = dimensions.some(({ name, values }) => name || values.length);
       if (configured && JSON.stringify(dimensions) !== JSON.stringify(activeDimensions)) {
@@ -395,6 +566,7 @@ export function createGradingView({ scope, recover }) {
       stored.keys.push(key);
       keyPanel.hidden = true;
       say('Answer key saved locally as a new revision.');
+      onKeySaved?.();
     });
   };
 
@@ -434,14 +606,17 @@ export function createGradingView({ scope, recover }) {
     }
   }
 
+  async function applyDecision(itemId, kind, answer) {
+    const scan = current();
+    if (!scan || isDraft(scan)) return;
+    await update(scan, addDecision(scan, itemId, kind, answer), keyOf(scan.keyId));
+    say('Review updated locally.');
+  }
+
   for (const kind of ['correct', 'award', 'deny', 'undo']) {
     byId('grading-' + kind).onclick = () => act(async () => {
-      const scan = current();
-      if (!scan || isDraft(scan)) return;
-      const itemId = byId('grading-item').value;
-      await update(scan, addDecision(scan, itemId, kind, byId('grading-answer').value), keyOf(scan.keyId));
+      await applyDecision(byId('grading-item').value, kind, byId('grading-answer').value);
       byId('grading-answer').value = '';
-      say(isDraft(scan) ? 'Review updated in this session.' : 'Review updated locally.');
     });
   }
 
@@ -535,5 +710,12 @@ export function createGradingView({ scope, recover }) {
     render();
   });
   ready.catch((error) => say(`Saved results unavailable. ${error.message}`));
-  return { select, observe, ready, stageCapture, setBatch };
+  return { select, observe, ready, stageCapture, setBatch,
+    focusResult(id) { if (id && id !== active) { active = id; render(); } },
+    keyFor(profile) { return profile ? latest(templateSnapshot(profile)) : undefined; },
+    canAdvance(id) {
+      const scan = stored.scans.find(scan => scan.id === id);
+      return Boolean(scan?.keyId && scan.grade.pending === 0 && !busy && !saving.has(id) && !pending.has(id));
+    },
+  };
 }

@@ -103,7 +103,7 @@ function rectifiedOnCanvas(canvas, image, matrix, page, virtual = false) {
   ctx.putImageData(output, 0, 0);
 }
 
-export function createProfileEditor({ onSave, onClose }) {
+export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const panel = byId('profile-editor');
   const cpas = new URLSearchParams(location.search).get('cpas') === 'preview';
   const enrollment = byId('template-cpas-enrollment');
@@ -1788,7 +1788,7 @@ export function createProfileEditor({ onSave, onClose }) {
       if (state.corners.length === 4) confirmCorners();
       else say('Place four page corners in sheet order, starting at top left.');
     } else {
-      try { findLayout(); }
+      try { findLayout(false, classroom); }
       catch { discoveryMessage('needs-corners', 'Discovery could not start. Place the page corners and set up the response regions manually.'); }
     }
     lists();

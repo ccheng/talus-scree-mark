@@ -1,9 +1,9 @@
 {
   "id": "./",
   "name": "Talus Scree Mark",
-  "short_name": "Scree Mark CPAS",
+  "short_name": "Scree Mark",
   "lang": "en",
-  "start_url": "./?cpas=preview",
+  "start_url": "./?classroom=1",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#eff3ec",

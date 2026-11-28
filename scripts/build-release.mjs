@@ -41,6 +41,7 @@ const staticFiles = [
   'src/block-refinement.js',
   'src/printed-landmarks.js',
   'src/main.js',
+  'src/classroom.js',
   'src/markerless-registration.js',
   'src/offline.js',
   'src/marks.js',

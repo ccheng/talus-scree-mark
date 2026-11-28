@@ -216,3 +216,31 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 .cpas-item p {
   margin-block: 0.35rem 0.65rem;
 }
+
+#classroom-nav { margin-bottom: 1.1rem; }
+#classroom-nav [aria-current="page"] { background: var(--primary); color: white; }
+#classroom-heading { margin: 1rem 0 .65rem; }
+#classroom-start { padding: 1.2rem; background: #fffdf8; border: 1px solid var(--line); border-radius: 1rem; }
+.classroom [data-classroom-section] { display: none; }
+.classroom[data-classroom-screen="prepare"] [data-classroom-section~="prepare"],
+.classroom[data-classroom-screen="mark"] [data-classroom-section~="mark"],
+.classroom[data-classroom-screen="results"] [data-classroom-section~="results"],
+.classroom[data-classroom-screen="key"] [data-classroom-section~="key"] { display: revert; }
+.classroom[data-classroom-screen="mark"] #grading > h2,
+.classroom #grading > p:not([id]),
+.classroom #capture-heading,
+.classroom #capture-panel > .hint,
+.classroom #capture-panel > .preview-note,
+.classroom[data-classroom-screen="mark"] #recognition-results { display: none; }
+.classroom[data-classroom-screen="mark"] #grading-result .classroom-advanced-grade { margin-top: .8rem; }
+.classroom #scan-next { margin: .6rem 0; }
+.classroom-review-card { padding: .8rem; margin: .6rem 0; background: #fff1e4; border: 1px solid var(--line); border-radius: .65rem; }
+.classroom-review-card canvas { max-height: 10rem; }
+.classroom-review-card label { display: block; margin: .5rem 0; }
+.classroom #scan-next.classroom-next {
+  position: sticky;
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  width: 100%;
+}
+.classroom [data-classroom-hidden] { display: none !important; }

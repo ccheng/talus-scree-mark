@@ -82,6 +82,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   let url = event.request.url;
   if (event.request.mode === 'navigate' &&
-      [base.href, base.href + '?cpas=preview', entry + '?cpas=preview'].includes(url)) url = entry;
+      [base.href, base.href + '?cpas=preview', entry + '?cpas=preview', base.href + '?classroom=1', entry + '?classroom=1'].includes(url)) url = entry;
   if (expected.has(url)) event.respondWith(serveKnown(url));
 });
