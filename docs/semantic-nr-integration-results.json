@@ -1,7 +1,7 @@
 {
   "base": "ac774e9b236f8ea3280f1ac5a1044d69671e408d",
   "research": "89af73902c4f3c4d85ae4bcd47938d603fad4b9d",
-  "release": "b0b72734ab30a132571cb734",
+  "release": "6f6b88c26d87b7d45fbf36cd",
   "checks": [
     {
       "name": "42 inferred choices",
@@ -52,5 +52,31 @@
       "pass": true
     }
   ],
-  "execution": "JS isolate mapping using actual Alberta validator, syntax, baseline digest reproduction"
+  "execution": "JS isolate mapping using actual Alberta validator, syntax, baseline digest reproduction",
+  "modelReplay": {
+    "modelLabels": 540,
+    "bankFloats": 174960,
+    "cnnFloats": 9098,
+    "validLattice": 21,
+    "recoveredLattice": 21,
+    "negativeLattice": 15,
+    "withheldLattice": 15,
+    "completeStructureMapped": 9,
+    "missingDecimalPartialMapped": 3,
+    "extraDecimalWithheld": 3,
+    "unverifiedHeaderReviewOnly": 6,
+    "execution": "actual product native model code in JS isolate; previously authored synthetic research fixture families; no browser"
+  },
+  "orchestrationChecks": {
+    "semanticSuccessNoLegacy": true,
+    "semanticUnresolvedFallback": true,
+    "semanticInitErrorFallback": true,
+    "cancelSemanticNoFallback": true,
+    "cancelLegacyClosesBoth": true,
+    "execution": "actual bounded application function with simulated worker"
+  },
+  "correctionChecks": {
+    "editorSyntax": true,
+    "priorReleaseReproduced": true
+  }
 }

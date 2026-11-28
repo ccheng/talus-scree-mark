@@ -277,13 +277,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('cancel-nr-discovery').hidden = !state.psaJob || classroom && Boolean(state.recoveringNr);
     byId('fit-nr-grid').disabled = !!state.discoveryWorker;
     byId('anchor-nr-grid').disabled = !!state.discoveryWorker;
-    byId('nr-fit-status').textContent = !visible ? '' : state.psaJob ? 'Searching for the printed grid…' : state.endpoints?.alberta
+    const decimalTarget = state.endpoints?.semanticDecimals?.[0];
+    const semanticReview = semantic && !state.grid.headerVerified ? 'Writing boxes were not verified. Confirm only if four printed boxes align with the columns and the two inner decimals are present.' : 'Digit grid recovered. Check the question number, writing boxes and all orange positions against the print, then confirm.';
+    byId('nr-fit-status').textContent = !visible ? '' : state.psaJob ? 'Searching for the printed grid…' : decimalTarget ? `Tap the printed ${decimalTarget.column === 1 ? 'left' : 'right'} decimal bubble.` : state.endpoints?.alberta
       ? `Tap the ${nrAnchors[state.endpoints.length]}.`
       : classroom && state.recoveringNr
-        ? cells ? (missingDecimals ? 'Digit grid recovered. Locate only the missing decimal bubbles, then check the overlay.' : semantic && missing ? 'Digit grid recovered. Check the question number, writing boxes and all orange positions against the print, then confirm.' : missing ? 'Check the orange bubble positions against the sheet. Accept them if they line up.'
+        ? cells ? (missingDecimals ? 'Digit grid recovered. Locate only the missing decimal bubbles, then check the overlay.' : semantic && missing ? semanticReview : missing ? 'Check the orange bubble positions against the sheet. Accept them if they line up.'
           : 'Check the question number and the bubble positions, then confirm.')
           : 'Place the grid by tapping four printed bubbles on the sheet.'
-        : cells ? `${cells.length - missing} placed · ${missing} estimates. Compare all 42 overlay rings with the print.` : '';
+        : cells ? (missingDecimals ? 'Digit grid recovered. Locate only the missing decimal bubbles.' : semantic && missing ? semanticReview : `${cells.length - missing} placed · ${missing} estimates. Compare all 42 overlay rings with the print.`) : '';
   }
 
   function renderSaveStatus() {
@@ -746,7 +748,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       provenance: provenance ?? (observed === false ? 'inferred' : 'observed'),
       ...(needsDecimal ? {needsDecimal:true} : {}),
     })));
-    state.grid = { cells, rows: 11, columns: 4, alberta: true, existingIds, ...(semantic ? {semantic:true} : {}) };
+    state.grid = { cells, rows: 11, columns: 4, alberta: true, existingIds, ...(semantic ? {semantic:true,headerVerified:semantic.headerVerified} : {}) };
     byId('grid-axis').value = 'rows';
     byId('grid-symbols').value = '.,0,1,2,3,4,5,6,7,8,9';
     byId('decimal-slots').value = '2,3';
@@ -1001,6 +1003,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       throw new Error('The box or grid counts changed. Fit the new box before confirming.');
     }
     const bounds = inputRegion();
+    if (state.grid.semantic && state.exclusions.some(zone => intersects(bounds,zone))) throw new Error('The proposed NR box crosses an exclusion. Tighten the box or cancel this proposal.');
     const kind = value('block-kind');
     if (state.scope && kind !== 'mc') throw new TypeError('Confirm only MC blocks in this profile.');
     const prefix = value('item-prefix').trim();
@@ -1641,6 +1644,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (missingDecimals.length) {
       state.endpoints = [];
       state.endpoints.semanticDecimals = missingDecimals;
+      state.pan = false;
       paint();
       if (classroom) byId('nr-tap-prompt').scrollIntoView({block:'start'});
       return;
