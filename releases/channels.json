@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "12fb053f9fca04c03f9bcf43676ae445ccaa452d",
-      "release": "098f91a2868a19ab33547dde",
-      "status": "QI-LR question identity and compact review; 93/93 Node, photographic characterization, Chromium and WebKit end-to-end passed; independent ISTE and physical iPhone pending; mock sheets only"
+      "source": "170b805b9d7537fb840ae0d029b3d2122406de69",
+      "release": "89192256f5edec6424834496",
+      "status": "EVR enrollment validation and recovery; 95/95 Node, photographic characterization, Chromium and WebKit end-to-end passed; independent ISTE and physical iPhone pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",

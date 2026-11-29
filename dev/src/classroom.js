@@ -82,9 +82,12 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   }
   byId('profile-blocks').addEventListener('click', showGeometry);
   byId('profile-discovery-conflicts').addEventListener('click', showGeometry);
-  for (const id of ['discover-layout', 'rediscover-layout', 'export-template-diagnostics', 'scan-diagnostics']) {
+  for (const id of ['discover-layout', 'rediscover-layout', 'scan-diagnostics']) {
     byId(id).dataset.classroomHidden = '';
   }
+  const diagnostic=byId('export-template-diagnostics');
+  diagnostic.textContent='Download layout diagnostics (no photo)';
+  byId('template-save-status').before(diagnostic);
   capture.querySelector('.reference-panel').dataset.classroomHidden = '';
   app.classList.add('classroom');
   nav.hidden = false;
