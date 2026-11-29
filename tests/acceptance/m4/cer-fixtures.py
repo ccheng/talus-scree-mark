@@ -1,0 +1,39 @@
+"""Public synthetic classroom fixture. No original answer sheet or student data."""
+from importlib.util import spec_from_file_location, module_from_spec
+from pathlib import Path
+from copy import deepcopy
+import json
+from PIL import ImageDraw
+spec=spec_from_file_location('numerical',Path(__file__).with_name('numerical-photos.py'))
+n=module_from_spec(spec)
+spec.loader.exec_module(n)
+P=n.P
+P.OUT.mkdir(exist_ok=True)
+# Four narrow NR regions across the top, two MC columns, two writing areas.
+blocks=[
+ P.mc_block('left',78,[91.5,112.5,154.75,176,197.25,218.5,240,261,282.25],1),
+ P.mc_block('right',205,[91.5,112.5,133.75,176,197.25],10),
+ *[P.nr_block(i,x,pitch,163.7,11.4,122,22,4.15) for i,(x,pitch) in enumerate(zip([321,389,457,525],[14.1]*4),1)]
+]
+written=[P.bounds(42,313,529,201),P.bounds(42,531,529,212)]
+for b in blocks:
+ if b['kind']=='nr':
+  for s in b['items'][0]['slots']:
+   for c in s['choices']:
+    if c['symbol']=='0': c['radius']*=.82
+    if c['symbol']=='.': c['radius']*=.65
+blank=P.render(blocks,written,'Classroom CER')
+# Use filled-circle marks and nonzero NR digits to avoid ambiguous blank/format scoring.
+answers={f'MC{i}':'ABCD'[(i-1)%4] for i in range(1,15)}
+answers.update(NR1='12.7',NR2='7.25',NR3='3142',NR4='9.65')
+key,_=P.marked(blank,blocks,[],answers,pencil=True)
+student,_=P.marked(blank,blocks,written,answers,pencil=True)
+wrong=deepcopy(blocks)
+for slot in wrong[-1]['items'][0]['slots']:
+ next(c for c in slot['choices'] if c['symbol']=='4')['y']+=5.8
+wrong_image=P.render(wrong,written,'Classroom CER')
+def photo(name,image,pose):
+ return n.photo('cer-'+name,image,pose,0,(147,144,145))
+data={'blank':photo('blank',blank,0),'key':photo('key',key,1),'student':photo('student',student,3),'wrong':photo('wrong',wrong_image,1),'components':blocks,'answers':answers}
+(P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
+print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')

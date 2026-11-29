@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {openServer,projectPath} from '../m1/server.mjs';
+const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright');
+const browserName=process.env.CER_BROWSER||'chromium';
+const folder=resolve('tests/acceptance/m4/fixtures');
+const oracle=JSON.parse(await readFile(resolve(folder,'cer-oracle.json'),'utf8'));
+const server=await openServer(resolve('app'));
+const browser=await PW[browserName].launch({headless:true});
+const target=server.origin+projectPath+'?classroom=1';
+const check=(cond,msg)=>assert.ok(cond,msg);
+try{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ // Teacher verification of known synthetic printed symbols, not automatic acceptance.
+ page.on('dialog',async d=>{if(d.type()==='prompt'){const row=/digit row (\d+)/.exec(d.message());if(!row)throw Error('Unexpected prompt '+d.message());await d.accept(String(Number(row[1])-1));}else await d.accept();});
+ // Fault injection only at initial WHOLE-PAGE discovery. No saved profile is seeded.
+ // The actual local semantic worker, image metrology, enrollment, key reader and
+ // completed-sheet reader are not replaced. This deterministically exercises
+ // two missed blocks and one geometrically inaccurate proposed block.
+ const initial=structuredClone(oracle.components.filter(b=>!['numeric-1','numeric-2'].includes(b.id)));
+ const bad=initial.find(b=>b.id==='numeric-4');bad.bounds.x+=7;
+ for(const item of bad.items){item.bounds.x+=7;for(const slot of item.slots)for(const c of slot.choices){c.x+=7;c.provenance='inferred';}}
+ await page.addInitScript(({initial,blank})=>{
+  const Native=window.Worker;window.cer={requests:[],reads:0,discovery:0};
+  window.Worker=class extends EventTarget{
+   constructor(url,opts){super();this.path=String(url);this.native=new Native(url,opts);this.native.addEventListener('message',e=>this.deliver(e.data));this.native.addEventListener('error',e=>{this.dispatchEvent(new Event('error'));this.onerror?.(e);});}
+   deliver(data){if(this.closed)return;const e=new MessageEvent('message',{data});this.dispatchEvent(e);this.onmessage?.(e);}
+   terminate(){this.closed=true;this.native.terminate();}
+   postMessage(m,...args){
+    const path=this.path;
+    if(path.endsWith('/omr-worker.js')&&m.type==='discover-layout'){
+     window.cer.discovery++;
+     const diagnostics=initial.flatMap(b=>b.kind==='mc'?b.items.map(i=>({id:b.id,row:i.id,decision:'confirmed',number:Number(i.id.slice(2))})):[{id:b.id,numberSuggestion:Number(b.items[0].id.slice(2))}]);
+     setTimeout(()=>this.deliver({jobId:m.jobId,result:{status:'proposed',pagePose:'page-boundary',corners:blank.corners,components:initial,issues:[],diagnostics,conflictRegions:[]}}),0);return;
+    }
+    if(/\/psa-(mc|nr)\/worker\.js$/.test(path)&&m.type==='init'){setTimeout(()=>this.deliver({id:m.id,type:'ready'}),0);return;}
+    if(/\/psa-(mc|nr)\/worker\.js$/.test(path)&&m.type==='discover'&&m.width>1000){setTimeout(()=>this.deliver({id:m.id,type:'result',result:{status:'ok',proposals:[],rows:[],observations:[],outlines:[]}}),0);return;}
+    if(path.endsWith('/psa-nr/semantic-worker.js')&&m.type==='discover')window.cer.requests.push({anchors:m.anchors??null,width:m.width,height:m.height});
+    if(path.endsWith('/omr-worker.js')&&m.type==='read-profile')window.cer.reads++;
+    return this.native.postMessage(m,...args);
+   }
+  };
+ },{initial,blank:oracle.blank});
+ await page.goto(target);
+ await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:60000});
+ await page.locator('#classroom-prepare').click();
+ const chooser=page.waitForEvent('filechooser');await page.locator('#setup-profile').click();await (await chooser).setFiles(resolve(folder,oracle.blank.file));
+ await page.waitForFunction(()=>document.querySelector('#discovery-status').dataset.status!=='processing'&&document.querySelectorAll('#profile-blocks > li').length===4,null,{timeout:60000});
+ const save=page.locator('#enroll-profile'),status=page.locator('#template-save-status'),canvas=page.locator('#profile-canvas');
+ const rows=page.locator('#profile-blocks > li');
+ const log=async msg=>console.log(browserName,msg,await status.textContent(),await page.locator('#nr-fit-status').textContent());
+ const confirmNumbers=async()=>{const buttons=page.locator('#profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});while(await buttons.count())await buttons.first().click();};
+ await page.locator('#profile-name').fill('CER fresh classroom assessment');
+ await page.locator('#mc-expected-count').fill('14');
+ await page.locator('#review-discovery').click().catch(()=>{});
+ await confirmNumbers();
+ // Correct NR3 was allocated by printed suggestion; NR4's initial mapping is deliberately shifted.
+ const details=page.locator('#profile-block-options').locator('..');
+ await details.evaluate(el=>{el.open=true});
+ const setBox=async(b)=>{
+  await details.evaluate(el=>{el.open=true;const a=el.querySelector('#advanced-layout-options');if(a)a.open=true;const d=el.querySelector('#region-coordinate-details');if(d)d.open=true});
+  for(const [k,v] of Object.entries(b))await page.locator('#region-'+k).fill(String(v));
+  await page.locator('#preview-region').click();
+ };
+ const bbox=b=>{const x=b.bounds.x-1,y=b.writingBoxes[0].y-13,right=b.bounds.x+b.bounds.width+1,bottom=b.bounds.y+b.bounds.height+1;return{x,y,width:right-x,height:bottom-y};};
+ const waitFit=async()=>{await page.waitForFunction(()=>!document.querySelector('#nr-fit-status').textContent.includes('Searching for the printed grid'),null,{timeout:60000});};
+ const confirmGrid=async()=>{
+  await waitFit();
+  const locks=page.getByRole('button',{name:'Review printed digits',exact:true});
+  if(await locks.count()){
+   await locks.first().click();
+   const retained=page.getByRole('button',{name:'Review recovered NR grid',exact:true});
+   if(await retained.count())await retained.first().click();
+   else throw Error('Real semantic review did not retain a recoverable grid');
+  }
+  const accept=page.locator('#accept-nr-fit'),confirm=page.locator('#confirm-block');
+  if(await accept.isVisible())await accept.click();
+  if(await confirm.isVisible()&&await confirm.isEnabled()&&!(await page.locator('#block-confirm-status').textContent()).includes('Block confirmed'))await confirm.click();
+  await confirmNumbers();
+ };
+ await page.locator('#block-kind').selectOption('nr');
+ // Bounded recovery from a teacher-supplied rectangle.
+ const nr1=oracle.components.find(b=>b.id==='numeric-1');
+ await setBox(bbox(nr1));await page.locator('#item-start').fill('1');
+ await page.locator('#fit-nr-grid').click();await confirmGrid();
+ check((await rows.allTextContents()).some(s=>s.includes('NR1 · Numerical response')),'NR1 must be authored from a box');
+ // Four approximate taps with zoom and a temporary pan. Actual touch events.
+ const nr2=oracle.components.find(b=>b.id==='numeric-2');
+ await details.evaluate(el=>el.open=true);
+ await setBox(bbox(nr2));await page.locator('#item-start').fill('2');
+ await page.locator('#editor-zoom-in').click();
+ await page.locator('#editor-pan').click();
+ await page.locator('#anchor-nr-grid').click();
+ assert.equal(await page.locator('#editor-pan').getAttribute('aria-pressed'),'false');
+ const tap=async(p)=>{
+  await canvas.evaluate((el,point)=>{const v=el.parentElement;v.scrollLeft=Math.max(0,point.x/612*el.clientWidth-v.clientWidth/2);},p);
+  const box=await canvas.boundingBox(),view=await page.evaluate(()=>innerWidth);
+  const px=p.x/612*box.width,py=p.y/792*box.height;
+  await page.evaluate(y=>window.scrollBy(0,y-innerHeight/2),box.y+py);
+  const now=await canvas.boundingBox();check(now.x+px>0&&now.x+px<view,'tap visible horizontally');
+  await canvas.tap({position:{x:px,y:py}});
+ };
+ const cell=(c,s)=>nr2.items[0].slots[c].choices.find(p=>p.symbol===s);
+ const anchors=[cell(0,'0'),cell(3,'0'),cell(0,'9'),cell(1,'.')].map((p,i)=>({x:p.x+[3,-3,3,-2][i],y:p.y+[-2,2,3,-2][i]}));
+ for(let i=0;i<anchors.length;i++){
+  await tap(anchors[i]);
+  if(i<3)await page.waitForFunction(n=>document.querySelector('#nr-tap-prompt').textContent.includes('Tap '+n+' of 4'),i+2);
+ }
+ await page.waitForFunction(()=>window.cer.requests.some(r=>r.anchors?.length===4),null,{timeout:30000});
+ await confirmGrid();
+ check((await rows.allTextContents()).some(s=>s.includes('NR2 · Numerical response')),'NR2 must be authored after four taps');
+ await page.locator('#editor-zoom-out').click();
+ await confirmNumbers();
+ await log('Before failed enrollment');
+ await save.click();
+ await page.waitForFunction(()=>document.querySelector('#template-save-status').textContent.includes('does not yet match'),null,{timeout:30000});
+ assert.match(await status.textContent(),/NR4/);
+ await page.locator('#profile-name').fill('CER verified classroom assessment');
+ assert.match(await status.textContent(),/NR4/);
+ // Targeted refit must actually repair the template, not just start a worker.
+ const refit=page.locator('#refit-enrollment-nr');await refit.click();await confirmGrid();
+ await log('After refit');
+ await confirmNumbers();
+ await page.waitForFunction(()=>!document.querySelector('#enroll-profile').disabled,null,{timeout:30000});
+ await save.click();
+ const keyPanel=page.locator('#grading-key-panel');await keyPanel.waitFor({timeout:30000});
+ const inputs=page.locator('#grading-key-inputs [name]');
+ assert.equal(await inputs.count(),18);
+ const profile=await page.evaluate(async()=>{const p=await(await import('./src/profile-store.js')).listProfiles({allRevisions:true});return p.find(q=>q.name==='CER verified classroom assessment')});
+ assert.equal(profile.components.flatMap(b=>b.items).length,18);
+ // Check actual enrolled NR positions against fixture truth, not just overlay count.
+ for(const b of profile.components.filter(b=>b.kind==='nr'))for(const item of b.items){
+  const truth=oracle.components.flatMap(b=>b.items).find(i=>i.id===item.id);
+  assert.equal(item.slots.flatMap(s=>s.choices).length,42);
+  for(const [c,s] of item.slots.entries())for(const p of s.choices){
+   const t=truth.slots[c].choices.find(x=>x.symbol===p.symbol);
+   check(Math.hypot(p.x-t.x,p.y-t.y)<2,'enrolled center '+item.id+' '+p.symbol);
+   check(Math.abs(p.radius-t.radius)<1.6,'enrolled radius '+item.id+' '+p.symbol);
+  }
+ }
+ console.log('PASS fresh 18-question authoring, real rectangle and four-tap recovery, persistent failed enrollment and successful re-enrollment');
+ await page.locator('#classroom-key-photo').setInputFiles(resolve(folder,oracle.key.file));
+ await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('suggested answers'),null,{timeout:60000});
+ let suggestions=0;
+ for(const [id,answer] of Object.entries(oracle.answers)){
+  const field=page.locator('#grading-key-inputs [name="'+id+'"]'),actual=await field.inputValue();
+  if(actual&&actual!=='Unkeyed'){assert.equal(actual,answer,id);suggestions++;}
+  else if(id.startsWith('MC'))await field.selectOption(answer);else await field.fill(answer);
+ }
+ check(suggestions>=14,'At least 14 exact key suggestions; got '+suggestions);
+ await keyPanel.locator('button[type=submit]').click();
+ await page.locator('#scan-completed').waitFor();await page.locator('#scan-completed').click();
+ const marked=page.waitForEvent('filechooser');await page.locator('#choose-image').click();await (await marked).setFiles(resolve(folder,oracle.student.file));
+ await page.waitForFunction(()=>document.querySelector('#recognition-status').dataset.status==='read',null,{timeout:60000});
+ await page.waitForFunction(()=>document.querySelector('#grading-score').textContent.includes('/18'),null,{timeout:30000});
+ const score=await page.locator('#grading-score').textContent();
+ console.log('CER key suggestions',suggestions,'score',score);
+ assert.match(score,/^18\/18 .*0 pending/);
+ assert.deepEqual(errors,[]);
+ console.log('PASS photographed key, saved key and completed-sheet grading');
+ await context.close();
+}finally{await browser.close();await server.close();}
