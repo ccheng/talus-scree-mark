@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reprojectWarningRegions,reconcileCornerWarnings} from '../app/src/corner-recheck.js';
+const page={width:612,height:792},identity=[1,0,0,0,1,0,0,0,1],moved=[1,0,10,0,1,20,0,0,1];
+const old={bounds:{x:120,y:180,width:50,height:100},semanticBlocked:{sites:[{x:130,y:190,expected:0}]}};
+test('changed pose carries physical warning area, not stale digit evidence',()=>{
+ const [r]=reprojectWarningRegions([old],identity,moved,page);
+ assert.deepEqual(r,{bounds:{x:110,y:160,width:50,height:100}});
+ const missing=reconcileCornerWarnings([r],[],[],[]);
+ assert.equal(missing.conflicts[0].poseRecheck,true);
+ assert.equal(missing.conflicts[0].requiresResolution,true);
+ const matched=reconcileCornerWarnings([r],[],[],[{id:'nr',kind:'nr',bounds:r.bounds}]);
+ assert.deepEqual(matched.review,['nr']);
+ assert.equal(matched.conflicts[0].requiresResolution,true);
+ const fresh={bounds:r.bounds,requiresResolution:true,recovery:'nr',semanticRecovery:{mapping:{}}};
+ assert.deepEqual(reconcileCornerWarnings([r],[],[fresh],[]).conflicts,[{...fresh,poseRecheck:true}]);
+ assert.equal(reconcileCornerWarnings([r],[{bounds:r.bounds}],[],[]).conflicts.length,0);
+ const [unknown]=reprojectWarningRegions([old],null,moved,page);
+ assert.equal(unknown.unlocalized,true);
+ assert.equal(reconcileCornerWarnings([unknown],[],[],[]).conflicts[0].requiresResolution,true);
+});
