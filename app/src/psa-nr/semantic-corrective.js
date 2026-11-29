@@ -116,7 +116,8 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
   a={...a,structure,numberSuggestion:suggestHeaderNumber(structure,direct)};
  }
  // Structure-first fallback is review-only. Existing hard semantic results remain untouched.
- if(anchors||a.status!=='provisional-review'||!a.structure?.headerVerified)a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify,anchors});
+ const incomplete=a.status==='provisional-review'&&(!a.structure||a.structure.centers?.length!==40||a.structure.decimals?.length!==2);
+ if(a.status!=='provisional-review'||incomplete)a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete:incomplete});
  return {...a,directCount:direct.length,ringCount:ring.length};
 }
 // R4: explicitly bounded candidate question-number strip; no sequential assumption.

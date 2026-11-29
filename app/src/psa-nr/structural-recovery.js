@@ -3,7 +3,8 @@ import {refineRingSet} from '../nr-metrology.js';
 
 // Bound computation independently of the semantic raster resolution. Coordinates
 // returned to the semantic audit and mapping are always in original raster units.
-export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify,anchors}){
+export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete=false}){
+ if(prior?.status==='provisional-review'&&!allowIncomplete&&!anchors)return prior;
  const hard=['blocked-symbols','blocked-uncertain'].includes(prior?.status);
  const oldWarnings=prior?.semantic?.sites?.filter(s=>['contradictory','uncertain'].includes(s.state))??[];
  if(!['unresolved','blocked-geometry','blocked-symbols','blocked-uncertain','provisional-review'].includes(prior?.status)||hard&&!oldWarnings.length||!hard&&(prior.semantic?.contradictions?.length||prior.semantic?.uncertain?.length)||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||im.length!==w*h)return prior;
