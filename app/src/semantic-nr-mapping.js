@@ -11,6 +11,6 @@ export function mapSemanticGrid(grid,region,scale=3){
  const choice=([x,y],radius,symbol,needsDecimal=false)=>({x:region.x+x/scale,y:region.y+y/scale,radius:radius/scale,symbol,observed:false,provenance:'inferred',...(needsDecimal?{needsDecimal:true}:{})});
  try{
  const slots=Array.from({length:4},(_,c)=>{const choices=Array.from({length:10},(_,r)=>choice(grid.centers[r*4+c],grid.radius,String(r)));if(c===1||c===2){const dot=d[c];choices.unshift(choice(dot?[dot.x,dot.y]:at(c,known?.r??-.9),dot?.radius??known?.radius??Math.min(...grid.pitch)*.25,'.',!dot))}return {choices}});
- validateAlbertaMapping(slots,region);return {slots,semantic:true,headerVerified:!!grid.headerVerified,matched:grid.matched,missingDecimals:slots.flatMap(s=>s.choices).filter(c=>c.needsDecimal).length};
+ validateAlbertaMapping(slots,region);return {slots,semantic:true,headerVerified:!!grid.headerVerified,matched:grid.matched,primaryMatched:grid.primaryMatched??grid.matched,consensus:grid.consensus===true,missingDecimals:slots.flatMap(s=>s.choices).filter(c=>c.needsDecimal).length};
  }catch{return null}
 }

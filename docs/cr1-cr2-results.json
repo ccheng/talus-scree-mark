@@ -1,6 +1,6 @@
 {
   "base": "cebeb0dce4b2e92612764412a8e66ff779722265",
-  "release": "836f34c41cfaa899b0c2a8fe",
+  "release": "5f9a026b7cd5ca4b3a480aa1",
   "checks": [
     {
       "name": "padded candidate includes header",
@@ -72,5 +72,94 @@
     }
   ],
   "fixture": "authored 42-position coordinate fixture; no raw image replay",
-  "registration": "diagnostic only; no grading authorization"
+  "registration": "diagnostic only; no grading authorization",
+  "orchestrationChecks": [
+    {
+      "name": "two localized grids recovered in one worker",
+      "pass": true
+    },
+    {
+      "name": "partial and complete regions coexist",
+      "pass": true
+    },
+    {
+      "name": "failed worker recreated, next region recovered",
+      "pass": true
+    },
+    {
+      "name": "cancel does not start another region",
+      "pass": true
+    },
+    {
+      "name": "six-region cap preserved",
+      "pass": true
+    },
+    {
+      "name": "excluded region never launches worker",
+      "pass": true
+    },
+    {
+      "name": "unlocalized region never launches worker",
+      "pass": true
+    }
+  ],
+  "consensusAssertions": [
+    {
+      "name": "strict rejects low-margin wrong row; fallback recovers supported sequence",
+      "pass": true
+    },
+    {
+      "name": "both classifiers agree on incompatible permutation; withheld",
+      "pass": true
+    },
+    {
+      "name": "extra semantic column remains withheld",
+      "pass": true
+    },
+    {
+      "name": "clean grid stays on strict path",
+      "pass": true
+    }
+  ],
+  "modelReplay": {
+    "validLattices": 21,
+    "recovered": 21,
+    "negativeLattices": 15,
+    "withheld": 15,
+    "completeStructuralCases": 9,
+    "completeStructuralRecovered": 9,
+    "incompleteStructuralCases": 12,
+    "notComplete": 12,
+    "execution": "native product model code in JS isolate, frozen authored binary-font families; no browser"
+  },
+  "photoDescriptorReplay": {
+    "source": "private previously provided blank photograph; independently extracted components using local OpenCV adaptive mean thresholds 8 and 15, nearest-center deduplication, 8x12 binary masks and original component aspect; 65% downsampled crops; approximate annotated expected centers used only to measure classification, not seed lattice; no private descriptors persisted",
+    "regions": [
+      {
+        "region": 1,
+        "candidates": 45,
+        "annotated": 38,
+        "hogCorrect": 37,
+        "cnnCorrect": 35,
+        "strict": "provisional",
+        "strictMatches": 37,
+        "residual": 0.8462484509262317
+      },
+      {
+        "region": 4,
+        "candidates": 38,
+        "annotated": 34,
+        "hogCorrect": 29,
+        "cnnCorrect": 30,
+        "strict": "unresolved",
+        "consensus": "provisional",
+        "matches": 32,
+        "primaryMatches": 29,
+        "rows": 9,
+        "columns": 4,
+        "residual": 0.8253607641593589
+      }
+    ],
+    "limits": "Not original raster localization or complete structural evidence; masks downsampled to 8x12, no native raw-image full workflow; open set used to choose exploratory HOG margin .40, not independent."
+  }
 }

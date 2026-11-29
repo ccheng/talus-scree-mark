@@ -55,7 +55,7 @@ export function applySemanticRecovery(result,index,mapping,region,page,exclusion
  const issues=new Set(result.issues);issues.delete('no-grid');issues.add('psa-provisional-grids');
  if(!conflicts.some(c=>c.requiresResolution))issues.delete('psa-conflicting-grids');
  return {...result,components,issues:[...issues],status:'review',conflictRegions:conflicts,
-  diagnostics:[...result.diagnostics,{id,bounds,kind:'nr',mappingReview:true,psaReview:true,provisionalNr:true,semanticRecovery:true,headerVerified:true,matchedDigits:mapping.matched}],
+  diagnostics:[...result.diagnostics,{id,bounds,kind:'nr',mappingReview:true,psaReview:true,provisionalNr:true,semanticRecovery:true,headerVerified:true,matchedDigits:mapping.matched,primaryMatched:mapping.primaryMatched??mapping.matched,cnnAssisted:mapping.consensus===true}],
   psa:{...result.psa,added:(result.psa?.added??0)+1,reviewCount:(result.psa?.reviewCount??0)+1,conflicts:conflicts.length,semanticAdded:(result.psa?.semanticAdded??0)+1}};
 }
 export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[]){
