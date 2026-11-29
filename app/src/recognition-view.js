@@ -407,7 +407,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
         if (!counts.length) counts.push(`only ${block.supported} of ${block.checked} expected outlines supported`);
         const item = document.createElement('li');
         const offset = stages.localNrRecovery?.proposals?.find(p=>p.id===block.id);
-        item.textContent = `${label}: ${counts.join(', ')}.${offset ? ' A small local shift would align this grid, but the printed layout is not verified. Check the matching blank or retake.' : ''}`;
+        item.textContent = `${label}: ${counts.join(', ')}.${offset ? ' A small local shift would align this grid, but the correction is not qualified for grading. Check the matching blank or retake.' : ''}`;
         list.append(item);
       }
       row.append(list);
@@ -424,7 +424,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     }[landmarks.status] ?? landmarks.status));
     const semanticRow=diagnostics.querySelector('[data-stage="semantic-identity"]');
     const semantic=stages.semanticIdentity;
-    if(semanticRow){semanticRow.hidden=!semantic;if(semantic)stage('semantic-identity',semantic.status,'Printed digit identity — '+({unavailable:'no digit references enrolled; existing checks only',corroborated:'saved digit shapes corroborated',insufficient:'limited readable digit evidence; existing checks only',uncertain:'some digit evidence disagrees or is unclear',incompatible:'printed digits conflict with the selected template'}[semantic.status]??semantic.status));}
+    if(semanticRow){semanticRow.hidden=!semantic;if(semantic)stage('semantic-identity',semantic.status,'Printed digit identity — '+({unavailable:'no digit references enrolled; existing checks only',corroborated:'saved digit shapes corroborated',insufficient:'limited readable digit evidence; existing checks only',uncertain:'strong alternative printed digit evidence requires review',incompatible:'printed digits conflict with the selected template'}[semantic.status]??semantic.status));}
     diagnostics.hidden = false;
   }
 

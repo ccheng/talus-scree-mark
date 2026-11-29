@@ -532,8 +532,6 @@ function refineCornerPose(gray, profile, pose) {
   return refined.length >= 2 ? inspectPose(gray, profile, pose.pageToSource, pose.mirrored, pose.corners, refined) : null;
 }
 
-// Do not change registration outcome or sampling transforms. Only test whether
-// a bounded local NR displacement could explain a rejected direct pose.
 // New recovery requires confirmed blank-derived digit evidence, reserved print
 // correspondences and the original complete response-geometry verification.
 function recoverPrintedPose(gray,profile,pose){
@@ -542,28 +540,11 @@ function recoverPrintedPose(gray,profile,pose){
  const corners=pagePoints(profile.page).map(p=>project(fit.matrix,p.x,p.y));
  if(!stableOutlineProjection(profile.page,fit.matrix,corners,gray,pose.mirrored,fit)||corners.some((p,i)=>distance(p,pose.corners[i])>Math.min(gray.width,gray.height)*.024))return null;
  const result=inspectPose(gray,profile,fit.matrix,pose.mirrored,corners);
- if(!result?.geometry.verified||inspectSemanticIdentity(gray,profile,result).status!=='corroborated')return null;
- return {...result,virtual:!plausible(corners,gray,pose.mirrored),semanticFit:{...fit,matrix:undefined}};
+ if(!result?.geometry.verified)return null;
+ const semanticIdentity=inspectSemanticIdentity(gray,profile,result);
+ return {...result,semanticIdentity,virtual:!plausible(corners,gray,pose.mirrored),semanticFit:{...fit,matrix:undefined}};
 }
-function recoverMixedBlocks(gray,profile,pose){
- if(!profile.semanticReferences?.length||!pose?.inFrame||pose.mirrored||pose.score<.55)return null;
- const choices=profile.components.flatMap(b=>b.items.flatMap(choicesFor)),refined=[];
- for(const [i,block] of profile.components.entries()){
-  if(pose.geometry.blocks[i].verified)continue;
-  const fit=block.kind==='nr'?refineNrBlockAdvisory(gray,pose.pageToSource,profile.page,block,choices):refineMcBlock(gray,pose.pageToSource,profile.page,block,choices);
-  if(!fit)return null;
-  // Do not promote a lone displaced block or a geometry-only NR fit.
-  if(block.kind==='nr'&&!profile.semanticReferences.some(r=>r.blockId===block.id))return null;
-  const matrix=pose.pageToSource.map((v,j,m)=>j%3===2?v+m[j-2]*fit.dx+m[j-1]*fit.dy:v);
-  if(!containsBlock(gray,block,matrix)||!blockGeometry(gray,profile,block,matrix).verified)return null;
-  const {diagnosticOnly,...evidence}=fit;
-  refined.push({id:block.id,itemIds:block.items.map(i=>i.id),matrix,...evidence});
- }
- if(refined.length<2||!refined.some(b=>profile.components.find(c=>c.id===b.id)?.kind==='nr'))return null;
- const result=inspectPose(gray,profile,pose.pageToSource,pose.mirrored,pose.corners,refined);
- if(!result?.geometry.verified||inspectSemanticIdentity(gray,profile,result).status!=='corroborated'||checkPrintedLandmarks(gray,profile,result).status!=='corroborated')return null;
- return result;
-}
+// Local NR corrections remain advisory; a corroborated global pose does not grant a local correction authority.
 function diagnoseNrOffsets(gray,profile,pose){
  if(!pose?.inFrame||pose.mirrored||!pose.pageToSource)return undefined;
  const choices=profile.components.flatMap(b=>b.items.flatMap(choicesFor));
@@ -575,7 +556,10 @@ function diagnoseNrOffsets(gray,profile,pose){
    if(!fit)continue;
    const matrix=pose.pageToSource.map((v,i,m)=>i%3===2?v+m[i-2]*fit.dx+m[i-1]*fit.dy:v);
    const geometry=blockGeometry(gray,profile,block,matrix);
-   if(containsBlock(gray,block,matrix)&&geometry.verified)proposals.push({id:block.id,itemIds:block.items.map(i=>i.id),...fit,geometryVerifiedLocally:true});
+   if(containsBlock(gray,block,matrix)&&geometry.verified){
+     const identity=inspectSemanticIdentity(gray,{...profile,semanticReferences:(profile.semanticReferences??[]).filter(r=>r.blockId===block.id)},{pageToSource:pose.pageToSource,refined:[{id:block.id,matrix}]});
+     proposals.push({id:block.id,itemIds:block.items.map(i=>i.id),...fit,geometryVerifiedLocally:true,semanticIdentity:identity.status});
+   }
   }catch{/* Optional diagnostics cannot interrupt or authorize recognition. */}
  }
  return {diagnosticOnly:true,identity:'unverified',attempted:Math.min(3,eligible.length),proposals};
@@ -740,7 +724,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const gray = toGrayImage(image);
   const measured = corners ?? preferredPageCorners(gray);
   let path = corners ? 'manual-corners' : 'page-boundary';
-  let discardedOutline;
+  let discardedOutline,discardedPrinted;
   if (corners && !plausible(corners, gray)) {
     const mirrored = plausible(corners, gray, true);
     return failure(mirrored ? 'mirrored-registration' : 'page-corners', {
@@ -762,11 +746,15 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     // Preserve all existing orientation/geometry gates; new paths are attempted only
     // when the established direct candidates did not pass.
     const recovered=candidates.slice(0,3).map(p=>recoverPrintedPose(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
-    if(recovered.length){path='printed-feature-fit';candidates=recovered;eligible=recovered;}
-    else{
-      const local=candidates.filter(p=>!p.mirrored&&p.score>=.55).slice(0,2).map(p=>recoverMixedBlocks(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
-      if(local.length){path='semantic-block-refinement';candidates=local;eligible=local;}
-    }
+    const conflict=recovered.find(p=>!p.mirrored&&['uncertain','incompatible'].includes(p.semanticIdentity.status));
+    if(conflict)return failure('printed-symbol-conflict',{geometry:conflict.geometry,canSetCorners:true,diagnostics:{
+      ...stages(conflict.corners,'printed-feature-fit','review','unchecked','verified',conflict.geometry,{virtual:conflict.virtual,printedFit:conflict.semanticFit}),
+      semanticIdentity:conflict.semanticIdentity,semanticFit:conflict.semanticFit,
+    }});
+    const supported=recovered.filter(p=>p.semanticIdentity.status==='corroborated');
+    if(supported.length){path='printed-feature-fit';candidates=supported;eligible=supported;}
+    else if(recovered.length)discardedPrinted={status:'insufficient-semantic-evidence',fit:recovered[0].semanticFit,identity:recovered[0].semanticIdentity};
+
   }
   if (!eligible.length && !corners) {
     const faint = pageCorners(gray, true);
@@ -836,6 +824,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
       canSetCorners: true, diagnostics: stages(measured, path, 'failed', 'unchecked', 'unchecked', undefined, outlineFailure),
     });
     const diagnostics = stages(measured, path, first.score >= .55 ? 'verified' : 'review', 'unchecked', 'failed', first.geometry, outlineFailure);
+    if(discardedPrinted)diagnostics.printedRecovery=discardedPrinted;
     if (first.inFrame && !first.mirrored && first.score >= .45) {
       const local = diagnoseNrOffsets(gray,profile,first);
       if (local?.attempted) diagnostics.localNrRecovery = local;
@@ -860,7 +849,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   // must have passed exactly the same complete response-geometry checks.
   const aligned = best.mirrored ? competitor : best;
   const printedLandmarks = checkPrintedLandmarks(gray, profile, aligned);
-  const semanticIdentity=inspectSemanticIdentity(gray,profile,aligned);
+  const semanticIdentity=aligned.semanticIdentity??inspectSemanticIdentity(gray,profile,aligned);
   const diagnostics = {
     ...stages(aligned.corners, path, poseStatus, 'verified', 'verified', aligned.geometry, fitDetail),
     printedLandmarks,semanticIdentity,...(aligned.semanticFit?{semanticFit:aligned.semanticFit}:{}),

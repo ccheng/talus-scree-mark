@@ -111,8 +111,8 @@ export function inspectSemanticIdentity(gray,profile,pose){
    const same=Math.max(...scores.map(q=>q.same)),own=Math.max(...scores.map(q=>q.own)),other=Math.max(...scores.map(q=>q.other));
    const alternative=scores.find(q=>q.other===other)?.alternative;
    const agree=same>=.78&&same-other>=.09&&own>=.76;
-   const contradict=other>=.87&&other-same>=.19&&own<.65;
-   observations.push({column:site.column,symbol:site.symbol,state:agree?'agree':contradict?'contradiction':'uncertain',alternative,score:contradict?other:same});
+   const contradict=other>=.87&&other-same>=.19&&own<.74;
+   observations.push({column:site.column,symbol:site.symbol,state:agree?'agree':contradict?'contradiction':'uncertain',alternative,score:contradict?other:same,expectedScore:same,alternativeScore:other,ownScore:own});
   }
   const good=observations.filter(o=>o.state==='agree'),bad=observations.filter(o=>o.state==='contradiction');
   const incompatible=bad.length>=2&&new Set(bad.map(o=>o.symbol)).size>=2;
