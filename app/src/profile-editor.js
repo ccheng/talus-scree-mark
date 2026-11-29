@@ -334,7 +334,6 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('cancel-blank-corners').hidden = !placingCorners;
     byId('replace-blank-corners').hidden = !placingCorners;
     byId('blank-corner-target').hidden = !placingCorners || state.corners.length !== 4;
-    blocksList.inert = placingCorners || Boolean(state.pagePsaJob);
     byId('profile-orientation').disabled = placingCorners || Boolean(state.pagePsaJob);
     byId('reset-blank-corners').disabled = state.saving || Boolean(state.discoveryWorker) || placingCorners;
     byId('review-discovery').hidden = placingCorners || state.discoveryStale || discoveryStatus.dataset.status !== 'review' ||
@@ -1883,7 +1882,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   byId('profile-orientation').addEventListener('change', (event) => {
     if (!state) return;
-    if(state.semanticLocks.some(l=>!l.reviewed)){event.target.value=state.orientation;return say('Resolve printed-digit warnings before changing page orientation.');}
+    if(state.cornerRecheckPending||state.conflictRegions.some(c=>c.poseRecheck&&c.requiresResolution)||state.semanticLocks.some(l=>!l.reviewed)){event.target.value=state.orientation;return say('Finish the pending printed-region review before changing page orientation.');}
     if (state.exclusions.length || state.kept.size) {
       event.target.value = state.orientation;
       return say('Remove existing exclusions and release kept blocks before changing orientation.');
@@ -1910,7 +1909,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.drag = { start, current: start, pointerId: event.pointerId };
     if (!state.matrix) {
       const selected=state.cornerEdit&&byId('blank-corner-target-select').value;
-      state.cornerDrag = selected!==false&&selected!==''&&selected!==undefined&&state.corners.length===4?Number(selected):nearestCorner(canvas, state.image, state.corners, start);
+      state.cornerDrag = typeof selected==='string'&&selected!==''&&state.corners.length===4?Number(selected):nearestCorner(canvas, state.image, state.corners, start);
       state.drag.originalCorner = state.corners[state.cornerDrag];
     }
     canvas.setPointerCapture(event.pointerId);
