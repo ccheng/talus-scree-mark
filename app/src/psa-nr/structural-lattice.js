@@ -10,11 +10,11 @@ export function recoverLattice(im,w,h,b,{prior=null}={}){
  const anchors=Array.isArray(prior?.anchors)&&prior.anchors.length===4&&prior.anchors.every(a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite))?prior.anchors:null;
  const guided=anchors&&[(anchors[1][0]-anchors[0][0])/3,(anchors[2][1]-anchors[0][1])/9].every(v=>v>=3);
  const q0=guided?[anchors[0][0],anchors[0][1],(anchors[1][0]-anchors[0][0])/3,(anchors[2][1]-anchors[0][1])/9,(anchors[2][0]-anchors[0][0])/9,(anchors[1][1]-anchors[0][1])/3]:null;
- const p=q0?Math.min(q0[2],q0[3]):Math.min(W/4,H/10), rad=[.22,.29,.36,.43,.50].map(k=>Math.max(1.4,k*p));
+ const p=q0?Math.min(q0[2],q0[3]):Math.min(W/4,H/10), rad=[.15,.18,.22,.29,.36,.43,.50].map(k=>Math.max(1.4,k*p));
  const at=(a,b)=>{const i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i+1>=w||j+1>=h)return NaN;const u=a-i,v=b-j;return (1-v)*((1-u)*im[j*w+i]+u*im[j*w+i+1])+v*((1-u)*im[(j+1)*w+i]+u*im[(j+1)*w+i+1])};
  function ring(a,b,r){let sum=0,hit=0;for(const [u,v] of angles){const z=at(a+1.32*r*u,b+1.32*r*v),rim=Math.min(at(a+.87*r*u,b+.87*r*v),at(a+r*u,b+r*v),at(a+1.10*r*u,b+1.10*r*v));if(!Number.isFinite(z-rim))return 0;const d=z-rim;sum+=clamp(d,0,100);if(d>14)hit++;}return sum/1600*(hit/16)**1.5;}
  const M=new Float32Array(W*H),R=new Float32Array(W*H),D=new Float32Array(W*H);
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){for(const r of rad){const s=ring(x+i,y+j,r);if(s>M[j*W+i]){M[j*W+i]=s;R[j*W+i]=r}}for(const f of [.13,.18,.23,.28])D[j*W+i]=Math.max(D[j*W+i],ring(x+i,y+j,Math.max(1.2,f*p)));}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){for(const r of rad){const s=ring(x+i,y+j,r);if(s>M[j*W+i]){M[j*W+i]=s;R[j*W+i]=r}}for(const f of [.10,.13,.18,.23,.28])D[j*W+i]=Math.max(D[j*W+i],ring(x+i,y+j,Math.max(1.2,f*p)));}
  function site(a,b,map=M){const i=Math.round(a-x),j=Math.round(b-y);return i>=0&&j>=0&&i<W&&j<H?map[j*W+i]:0}
  function coords(q,c,r){return [q[0]+c*q[2]+r*q[4],q[1]+r*q[3]+c*q[5]]}
  function decimalContrast(q){let best=0;for(const r of [-1.5,-1.25,-1,-.75]){const v=[0,1,2,3].map(c=>{let s=0;for(const off of [-.1,0,.1])s=Math.max(s,site(...coords(q,c+off,r),D));return s;});best=Math.max(best,Math.min(v[1],v[2])-.65*Math.max(v[0],v[3]));}return best;}
@@ -34,6 +34,23 @@ export function recoverLattice(im,w,h,b,{prior=null}={}){
     for(const k of [0,1])add([a+u*p,b+v*p,dx*f,dy*g,k?sx:0,k?sy:0]);
  }
  for(let dx=W*.17;dx<=W*.30;dx+=pitchStep)for(let dy=H*.055;dy<=H*.105;dy+=pitchStep){if(dx<3||dy<3)continue;for(let a=x+W*.04;a<=x+W*.33&&a+3*dx<x+W-1;a+=step)for(let b=y+H*.025;b<=y+H*.49&&b+9*dy<y+H-1;b+=step)add([a,b,dx,dy,0,0]);}
+ // Projection seeds make the search less dependent on how tightly the teacher
+ // drew the box. Squared evidence emphasizes repeated ring centres over text.
+ function axisSeeds(n,count,vertical){
+  const profile=Array(n).fill(0);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++)profile[vertical?j:i]+=M[j*W+i]**2;
+  const best=[];
+  const minPitch=Math.max(3,n/(count+6)),maxPitch=(n-3)/(count-1);
+  for(let pitch=minPitch;pitch<=maxPitch;pitch+=Math.max(.5,pitchStep)){
+   for(let start=1;start+(count-1)*pitch<n-1;start+=Math.max(1,step)){
+    const values=Array.from({length:count},(_,i)=>profile[Math.round(start+i*pitch)]??0);
+    const score=.8*mean(values)+.2*Math.min(...values);
+    best.push({start,pitch,score});best.sort((a,b)=>b.score-a.score);if(best.length>20)best.pop();
+   }
+  }
+  return best;
+ }
+ for(const X of axisSeeds(W,4,false))for(const Y of axisSeeds(H,10,true))add([x+X.start,y+Y.start,X.pitch,Y.pitch,0,0]);
  if(!seeds.length)return {status:'unresolved',reason:'no-feasible-lattice'};
  // Coordinate search with affine skew, then separate competing geometric modes.
  const refined=seeds.map(({q,score})=>{q=[...q];for(const k of [1,.5,.25])for(let pass=0;pass<5;pass++){let changed=false;for(let d=0;d<6;d++)for(const sign of [-1,1]){const t=[...q];t[d]+=sign*k*(d<2?step:pitchStep);const raw=assess(t),s=raw===null?null:objective(t,raw);if(s!==null&&s>score+1e-7){q=t;score=s;changed=true}}if(!changed)break;}return {q,score}}).sort((a,b)=>b.score-a.score);
