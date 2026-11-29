@@ -18,7 +18,7 @@ export function contentPoseCandidates(profile,observed){
  const cx=median(sites.map(s=>s.x)),cy=median(sites.map(s=>s.y));
  const bins=new Map(),bin=7,key=(x,y)=>x+','+y;
  for(const p of observed){const k=key(Math.floor(p.x/bin),Math.floor(p.y/bin));if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p);}
- function nearest(x,y,r,tol){let best=tol*tol,found=null;const X=Math.floor(x/bin),Y=Math.floor(y/bin),n=Math.ceil(tol/bin);for(let j=Y-n;j<=Y+n;j++)for(let i=X-n;i<=X+n;i++)for(const p of bins.get(key(i,j))??[]){if(p.radius<r*.55||p.radius>r*1.8)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<best){best=d;found=p;}}return found?{p,d:best}:null;}
+ function nearest(x,y,r,tol){let best=tol*tol,found=null;const X=Math.floor(x/bin),Y=Math.floor(y/bin),n=Math.ceil(tol/bin);for(let j=Y-n;j<=Y+n;j++)for(let i=X-n;i<=X+n;i++)for(const p of bins.get(key(i,j))??[]){if(p.radius<r*.55||p.radius>r*1.8)continue;const d=(p.x-x)**2+(p.y-y)**2;if(d<best){best=d;found=p;}}return found?{p:found,d:best}:null;}
  const map=(s,t)=>({x:cx+(s.x-cx)*t.sx+t.dx,y:cy+(s.y-cy)*t.sy+t.dy});
  function associate(sites,t,tol){const used=new Map();for(const s of sites){const p=map(s,t),q=nearest(p.x,p.y,s.radius*Math.sqrt(t.sx*t.sy),tol);if(q&&(!used.has(q.p)||used.get(q.p).d>q.d))used.set(q.p,{s,...q});}return [...used.values()];}
  const scouts=blocks.flatMap(b=>{const a=train.filter(s=>s.block===b.id);return a.filter((_,i)=>i%Math.max(1,Math.ceil(a.length/7))===0);});
