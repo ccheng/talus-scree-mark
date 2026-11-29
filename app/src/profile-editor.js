@@ -3,7 +3,7 @@ import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
 import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './markerless-registration.js';
-import {refineEnrollment} from './nr-metrology.js';
+import {refineEnrollment,refineReviewSlots} from './nr-metrology.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
 import { cross, project } from './projective.js';
 import {reprojectWarningRegions,reconcileCornerWarnings} from './corner-recheck.js';
@@ -306,9 +306,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       : `${coverage.mapped} of ${coverage.expected} expected MC questions mapped.`;
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
-    byId('template-save-status').textContent = blocked || (state.scope
+    byId('template-save-status').textContent = state.enrollmentError || blocked || (state.scope
       ? `${mcCount(state.blocks)} MC questions mapped. ${value('mc-completeness') === 'partial'
         ? 'Only these questions will be included.' : 'Compare the overlay with the sheet before saving.'}` : '');
+    byId('refit-enrollment-nr').hidden=!(state.enrollmentFailed??[]).some(id=>state.blocks.some(b=>b.id===id&&b.kind==='nr'));
+    byId('refit-enrollment-nr').disabled=Boolean(state.discoveryWorker||state.saving||state.cornerEdit);
     byId('cancel-block-edit').hidden = !(state.recoveringNr || state.grid || state.editing || state.rowTarget || state.endpoints);
   }
 
@@ -804,6 +806,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function showAlberta(slots, region, semantic = null) {
     validateAlbertaMapping(slots, region);
+    const refined=refineReviewSlots(state.image,state.matrix,slots,region);
+    try{validateAlbertaMapping(refined,region);slots=refined;}catch{/* retain the valid original */}
     const existingIds = state.editing ? state.grid?.existingIds : undefined;
     if(semantic?.numberSuggestion&&!state.editing)write('item-start',semantic.numberSuggestion);
     const cells = slots.flatMap(({ choices }, column) => choices.map(({ x, y, radius, symbol, observed, provenance, needsDecimal }) => ({
@@ -825,9 +829,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       : 'Found 42 printed NR bubbles, including decimals in slots 2 and 3. Review the mapping and confirm this block.');
   }
 
-  async function fitPsaAlberta(region, guided = false) {
+  async function fitPsaAlberta(region, guided = false, anchors = undefined) {
     const original = state;
-    const job = startPsaDiscovery(state.image, state.matrix, region, page());
+    const job = startPsaDiscovery(state.image, state.matrix, region, page(), {anchors});
     state.psaJob = job;
     state.discoveryWorker = job;
     show();
@@ -842,24 +846,25 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       }
       if (slots?.semantic) showAlberta(slots.slots, region, slots);
       else if (slots) showAlberta(slots, region);
-      else if (guided) finishGuidedNrFit(region);
-      else say('PSA did not find a single reliable NR grid. Adjust the box, choose Established, or use four taps.');
+      else if (anchors) {say('The approximate taps could not be corroborated by the printed rings. Try again with the box around just this question; the previous mapping was preserved.');}
+      else finishGuidedNrFit(region);
       show();
     } catch (error) {
       if (state !== original || state.psaJob !== job) return;
       stopDiscovery();
+      if (anchors) {show('Could not refine the approximate taps. '+error.message+'. The previous mapping was preserved.');return;}
       if (guided) { finishGuidedNrFit(region); return; }
       show(`PSA search could not finish. ${error.message}. Choose Established or use four taps.`);
     }
   }
 
-  function fitAlberta(region, { required = true, engine = value('nr-discovery-engine') } = {}) {
+  function fitAlberta(region, { required = true, engine = classroom ? 'psa' : value('nr-discovery-engine') } = {}) {
     if (region.width > 205 || region.height > 310) throw new Error('Narrow the box to one Alberta NR question.');
 
     if (state.discoveryWorker) return true;
     if (semanticLockAt(state.semanticLocks,region)) throw new Error('Review the printed digits in this question first. Switching engines cannot resolve this warning.');
-    if (engine === 'psa' && !state.editing) {
-      if (state.grid || state.endpoints) throw new Error('Finish or cancel the current block edit before starting another search.');
+    if (engine === 'psa') {
+      if (state.endpoints) throw new Error('Finish or cancel the current tap sequence before starting another search.');
       void fitPsaAlberta(region);
       return true;
     }
@@ -1122,6 +1127,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     });
     const finishingGuidedNr = classroom && Boolean(state.recoveringNr);
     state.blocks = next;
+    state.enrollmentError='';state.enrollmentFailed=[];
     if (kind === 'nr') {
       state.provisionalNr.delete(block.id);
       state.numberingReview.set(block.id,items.map(item=>({id:item.id,reason:'unverified',claims:[]})));
@@ -1730,6 +1736,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       return;
     }
     state.endpoints = Object.assign([], { alberta: true });
+    state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');
     say('Tap the left 0, right 0, left 9 and left decimal bubble on the sheet. Zoom in if needed.');
     paint();
     if (classroom) byId('nr-tap-prompt').scrollIntoView({ block: 'start' });
@@ -1834,9 +1841,23 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     }
     paint();
   });
+  handle('refit-enrollment-nr',()=>{
+    requireIdleRowEdit();
+    const block=state.blocks.find(b=>b.kind==='nr'&&(state.enrollmentFailed??[]).includes(b.id));
+    if(!block)return;
+    state.editing=block.id;restoreExisting(block);
+    byId('profile-block-options').closest('details').open=true;
+    const bounds=block.bounds,pad=Math.max(2,bounds.height*.035);
+    const region={x:Math.max(0,bounds.x-pad),y:Math.max(0,bounds.y-pad),width:0,height:0};
+    region.width=Math.min(page().width,bounds.x+bounds.width+pad)-region.x;
+    region.height=Math.min(page().height,bounds.y+bounds.height+pad)-region.y;
+    const safe=state.blocks.some(b=>b!==block&&intersects(b.bounds,region))||state.exclusions.some(b=>intersects(b,region))?bounds:region;
+    setRegion(safe);canvas.scrollIntoView({block:'nearest'});void fitPsaAlberta(safe,true);
+  });
   handle('enroll-profile', async () => {
     const blocked = saveBlocker();
     if (blocked) return say(blocked);
+    state.enrollmentError='';state.enrollmentFailed=[];renderSaveStatus();
     try {
       const blankGray=toGrayImage(state.image);
       const hasInferred=state.blocks.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>s.choices.some(c=>c.provenance==='inferred'))));
@@ -1847,7 +1868,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const check=inspectEnrollmentGeometry(blankGray,{page:page(),components},state.matrix,state.corners);
         if(!check.verified){
           const failed=check.blocks.filter(b=>!b.verified).flatMap(b=>components.find(c=>c.id===b.id)?.items.map(i=>i.id)??[b.id]);
-          throw Error('The recovered template does not yet match its own blank sheet'+(failed.length?' ('+failed.join(', ')+')':'')+'. Review those bubble positions before saving.');
+          state.enrollmentFailed=check.blocks.filter(b=>!b.verified).map(b=>b.id);
+          throw Error('The recovered template does not yet match its own blank sheet'+(failed.length?' ('+failed.join(', ')+')':'')+'. Refit failed NR below, or edit the indicated block before retrying.');
         }
       }
       const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
@@ -1875,8 +1897,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       }
     } catch (error) {
       if (state) {
+        state.enrollmentError=error.message;renderSaveStatus();paint();
         say(error.message);
-        byId('template-save-status').textContent = error.message;
+        byId('template-save-status').scrollIntoView({block:'center'});
       }
     }
   });
@@ -1952,8 +1975,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         state.endpoints = null;
         try {
           const region = inputRegion();
-          const retained = state.grid?.alberta ? numericalSlots(state.grid) : undefined;
-          showAlberta(fitAlbertaAnchors(anchors, region, retained), region);
+          if(semanticLockAt(state.semanticLocks,region))throw Error('Review the printed digit warning before fitting.');
+          void fitPsaAlberta(region,true,anchors);
         } catch (error) { say(error.message); }
       } else if (!state.endpoints.alberta && state.endpoints.length === 3) {
         try {
@@ -1994,7 +2017,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     boxStatus.textContent = '';
     byId('template-cpas-blank').checked = true;
     clearMcFit();
-    byId('nr-discovery-engine').value = 'established';
+    byId('nr-discovery-engine').value = classroom?'psa':'established';
     byId('mc-expected-count').value = prior?.mcExpectedCount ?? '';
     byId('profile-name').value = prior?.name ?? '';
     byId('mc-completeness').value = prior?.mcCompleteness ?? '';
