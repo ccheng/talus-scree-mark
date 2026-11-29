@@ -21,7 +21,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm run check:release
+      - name: Generate candidate shell
+        run: |
+          npm run build
+          echo PC_MANIFEST_BEGIN
+          cat app/precache.generated.js
+          echo PC_MANIFEST_END
+          npm run check:release
       - run: npm test
   photographic-characterization:
     runs-on: ubuntu-24.04
@@ -40,6 +46,7 @@ jobs:
       - run: python -B tests/acceptance/m4/numerical-photos.py
       - run: node tests/acceptance/m4/nr-ar-photo.mjs
       - run: node tests/acceptance/m4/akr-photo.mjs
+      - run: node tests/acceptance/m4/nr-pc-photo.mjs
       - name: Prepare desktop Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2
