@@ -32,7 +32,7 @@ export function recoverLattice(im,w,h,b,{prior=null}={}){
  const tail=[0,1,2,3].map(c=>{const [X,Y]=coords(best.q,c,10);return X>=x+2&&X<x+W-2&&Y>=y+2&&Y<y+H-2?site(X,Y):0});
  if(tail.every(v=>v>.14)&&mean(tail)>.65*mean(a.v.slice(4)))return {status:'unresolved',reason:'extra-digit-row',score:a.score};
  if(other&&other.score>best.score*.94)return {status:'unresolved',reason:'competing-lattices',score:a.score,alternative:other.score};
- const rawR=a.P.map(([a,b])=>R[Math.round(b-y)*W+Math.round(a-x)]),median=v=>[...v].sort((a,b)=>a-b)[Math.floor(v.length/2)];
+ const rawR=a.P.map(([a,b],i)=>R[Math.round(b-y)*W+Math.round(a-x)]),median=v=>[...v].sort((a,b)=>a-b)[Math.floor(v.length/2)];
  const typical=median(rawR.slice(4)),zero=median(rawR.slice(0,4));
  const centers=a.P.map(([a,b],i)=>{let r=i<4?clamp(zero,.20*Math.min(dx,dy),.35*Math.min(dx,dy)):clamp(typical,.28*Math.min(dx,dy),.46*Math.min(dx,dy));let best={x:a,y:b,radius:r,evidence:ring(a,b,r),objective:ring(a,b,r)};const pitch=Math.min(dx,dy);for(let u=-.16;u<=.161;u+=.08)for(let v=-.20;v<=.201;v+=.10)for(const f of (i<4?[.24,.29,.34]:[r/pitch])){const X=a+u*pitch,Y=b+v*pitch,R=f*pitch,score=ring(X,Y,R),objective=score-.20*Math.hypot(u,v);if(objective>best.objective)best={x:X,y:Y,radius:R,evidence:score,objective};}delete best.objective;return {...best,symbol:String(Math.floor(i/4)),column:i%4,observed:false}});
  // Decimal searches use smaller rings and independent local evidence.
