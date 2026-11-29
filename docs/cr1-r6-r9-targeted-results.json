@@ -1,0 +1,112 @@
+{
+  "source": "343c10ef333a3a7c8d2a16558afb70a48485dff1",
+  "method": "Actual product functions in isolated JS runtime with imports adapted; authored coordinate fixtures and mocked workers; no browser or full Node suite",
+  "assertions": [
+    {
+      "name": "actual mapper creates 42 inferred choices",
+      "pass": true
+    },
+    {
+      "name": "number suggestion remains a suggestion",
+      "pass": true
+    },
+    {
+      "name": "unaudited raster cannot enter mapping",
+      "pass": true
+    },
+    {
+      "name": "contradiction survives worker-to-editor conversion",
+      "pass": true
+    },
+    {
+      "name": "known contradiction blocks region fitting",
+      "pass": true
+    },
+    {
+      "name": "known contradiction blocks empty and populated draft saves",
+      "pass": true
+    },
+    {
+      "name": "unrelated geometry does not inherit lock",
+      "pass": true
+    },
+    {
+      "name": "same warning deduplicated",
+      "pass": true
+    },
+    {
+      "name": "actual nonstandard printed digit cannot be normalized",
+      "pass": true
+    },
+    {
+      "name": "partial answers cannot bypass warning",
+      "pass": true
+    },
+    {
+      "name": "explicit printed verification resolves this warning",
+      "pass": true
+    },
+    {
+      "name": "no omission while overlapping block present",
+      "pass": true
+    },
+    {
+      "name": "omitted region may not be reintroduced silently",
+      "pass": true
+    },
+    {
+      "name": "one missing decimal stays targeted",
+      "pass": true
+    },
+    {
+      "name": "page recovery retains blocked region, adds no grid",
+      "pass": true
+    },
+    {
+      "name": "page recovery passes suggestion to numbering diagnostics",
+      "pass": true
+    },
+    {
+      "name": "suggested nonconsecutive number stays unverified",
+      "pass": true
+    },
+    {
+      "name": "sequential fallback remains unverified",
+      "pass": true
+    },
+    {
+      "name": "claimed number cannot collide with kept slot",
+      "pass": true
+    },
+    {
+      "name": "bounded header number suggestion, only with corroborated header",
+      "pass": true
+    },
+    {
+      "name": "stale audited centers never enter mapping",
+      "pass": true
+    }
+  ],
+  "workerOrchestration": [
+    {
+      "scenario": "mapped",
+      "workers": 1,
+      "pass": true
+    },
+    {
+      "scenario": "blocked",
+      "workers": 1,
+      "pass": true
+    },
+    {
+      "scenario": "unresolved",
+      "workers": 2,
+      "pass": true
+    },
+    {
+      "scenario": "error",
+      "workers": 2,
+      "pass": true
+    }
+  ]
+}
