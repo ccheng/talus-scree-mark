@@ -48,6 +48,8 @@ jobs:
       - run: node tests/acceptance/m4/nr-ar-photo.mjs
       - run: node tests/acceptance/m4/akr-photo.mjs
       - run: node tests/acceptance/m4/nr-pc-photo.mjs
+      - run: python -B tests/acceptance/m4/cer-fixtures.py
+      - run: node tests/acceptance/m4/sc-cr-photo.mjs
       - name: Prepare desktop Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2

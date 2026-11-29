@@ -3,7 +3,7 @@ from importlib.util import spec_from_file_location, module_from_spec
 from pathlib import Path
 from copy import deepcopy
 import json
-from PIL import ImageDraw
+from PIL import ImageDraw, Image
 spec=spec_from_file_location('numerical',Path(__file__).with_name('numerical-photos.py'))
 n=module_from_spec(spec)
 spec.loader.exec_module(n)
@@ -34,6 +34,11 @@ for slot in wrong[-1]['items'][0]['slots']:
 wrong_image=P.render(wrong,written,'Classroom CER')
 def photo(name,image,pose):
  return n.photo('cer-'+name,image,pose,0,(147,144,145))
-data={'blank':photo('blank',blank,0),'key':photo('key',key,1),'student':photo('student',student,3),'wrong':photo('wrong',wrong_image,1),'components':blocks,'answers':answers}
+def print_shift(image):
+    # Different placement/scale of the *print*, not a change to the paper pose.
+    sx,sy,dx,dy=.98,1.06,7,-37
+    return image.transform(image.size,Image.Transform.AFFINE,(1/sx,0,-dx*P.SCALE/sx,0,1/sy,-dy*P.SCALE/sy),Image.Resampling.BICUBIC,fillcolor=(250,249,247))
+wrong_key,_=P.marked(wrong_image,wrong,[],answers,pencil=True)
+data={'shiftedKey':photo('shifted-key',print_shift(key),1),'shiftedStudent':photo('shifted-student',print_shift(student),3),'shiftedWrong':photo('shifted-wrong',print_shift(wrong_key),1),'blank':photo('blank',blank,0),'key':photo('key',key,1),'student':photo('student',student,3),'wrong':photo('wrong',wrong_image,1),'components':blocks,'answers':answers}
 (P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
 print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')
