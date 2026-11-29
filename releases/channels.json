@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "87c7d068d52927774a91f9b985f9afd1a8c74a91",
-      "release": "8800e872e8a0c38bfe3e421c",
-      "status": "CR2 printed-feature registration and digit identity safeguards; local NR alignment advisory; independent and device qualification pending"
+      "source": "aa781812096566fb71771c81345065dfb5d975c2",
+      "release": "4ca549b1ed9b1d53275c999b",
+      "status": "NR-AR automatic structural recovery; 83/83 Node tests and release integrity passed; independent ISTE and iPhone qualification pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
