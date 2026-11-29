@@ -54,8 +54,8 @@ test('structure-first fallback stays inferred and preserves existing hard semant
  assert.equal(next.components.length,0);
  assert.equal(next.conflictRegions.length,1);
  assert.equal(next.conflictRegions[0].semanticRecovery.mapping.structural,true);
- const lock={...candidate,semanticBlocked:{hard:true}};
- const locked={...initial,conflictRegions:[lock]};
+ const lockedCandidate={...candidate,semanticBlocked:{hard:true}};
+ const locked={...initial,conflictRegions:[lockedCandidate]};
  assert.equal(applySemanticRecovery(locked,0,mapping,region,page,[]),locked);
  assert.equal(applySemanticRecovery(initial,0,mapping,region,page,[region]),initial);
 });
