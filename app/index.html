@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="d1b1b5999ebbadf28cb19eff">
+  <meta name="scree-release" content="098f91a2868a19ab33547dde">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -153,7 +153,7 @@
         </div>
         <label><input id="profile-mc-only" type="checkbox"> MC-only grading (NR and WR excluded)</label>
         <div>
-          <label>Expected MC questions (optional) <input id="mc-expected-count" type="number" min="1" max="1536" step="1" inputmode="numeric"></label>
+          <label>Expected MC questions, numbered 1–N (optional) <input id="mc-expected-count" type="number" min="1" max="1536" step="1" inputmode="numeric"></label>
           <p id="mc-expected-status" role="status"></p>
         </div>
         <div id="profile-mc-review" hidden>
@@ -286,7 +286,12 @@
             </details>
 
           </fieldset>
-          <h4>Response blocks</h4>
+          <h4>Review response blocks</h4>
+          <p id="layout-identity-summary" role="status"></p>
+          <p id="layout-number-review"></p>
+          <button id="suggest-question-number" type="button" hidden>Check suggested question number</button>
+          <button id="review-all-numbers" type="button" hidden>Verify proposed question numbers</button>
+          <button id="acknowledge-custom-numbering" type="button" hidden>Confirm intentional numbering gaps</button>
           <p id="numbering-conflicts" role="status" hidden></p>
           <ol id="profile-blocks"></ol>
           <section id="renumber-block" hidden aria-labelledby="renumber-block-heading">

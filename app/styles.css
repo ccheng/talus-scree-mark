@@ -244,3 +244,10 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
   width: 100%;
 }
 .classroom [data-classroom-hidden] { display: none !important; }
+
+/* Compact classroom review; individual recovery controls remain accessible. */
+#profile-blocks > li > details { margin: .25rem 0 .6rem; }
+#profile-blocks > li > details > summary { cursor:pointer; }
+#profile-blocks > li > .block-actions:empty { display:none; }
+#layout-identity-summary { font-weight:600; overflow-wrap:anywhere; }
+#layout-number-review { overflow-wrap:anywhere; }
