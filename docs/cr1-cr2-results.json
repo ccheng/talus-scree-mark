@@ -1,0 +1,76 @@
+{
+  "base": "cebeb0dce4b2e92612764412a8e66ff779722265",
+  "release": "836f34c41cfaa899b0c2a8fe",
+  "checks": [
+    {
+      "name": "padded candidate includes header",
+      "pass": true
+    },
+    {
+      "name": "exclusion prevents recovery",
+      "pass": true
+    },
+    {
+      "name": "oversize withheld",
+      "pass": true
+    },
+    {
+      "name": "whole-page recovered provisional",
+      "pass": true
+    },
+    {
+      "name": "all 42 choices remain inferred",
+      "pass": true
+    },
+    {
+      "name": "partial retains conflict",
+      "pass": true
+    },
+    {
+      "name": "unverified header retains conflict",
+      "pass": true
+    },
+    {
+      "name": "overlap exclusion not added",
+      "pass": true
+    },
+    {
+      "name": "competing region not added",
+      "pass": true
+    },
+    {
+      "name": "source remains unchanged",
+      "pass": true
+    },
+    {
+      "name": "independent fit and hold recover small translation",
+      "pass": true
+    },
+    {
+      "name": "unchanged not proposed",
+      "pass": true
+    },
+    {
+      "name": "whole-row shift not proposed",
+      "pass": true
+    },
+    {
+      "name": "large translation rejected",
+      "pass": true
+    },
+    {
+      "name": "missing slot rejected",
+      "pass": true
+    },
+    {
+      "name": "inconsistent slot translation rejected",
+      "pass": true
+    },
+    {
+      "name": "new modules parse",
+      "pass": true
+    }
+  ],
+  "fixture": "authored 42-position coordinate fixture; no raw image replay",
+  "registration": "diagnostic only; no grading authorization"
+}
