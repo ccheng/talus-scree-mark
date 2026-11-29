@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "sourcePolicy": "https://github.com/ccheng/talus-scree-mark/blob/develop/docs/RELEASE_MANAGEMENT.md",
+  "channels": {
+    "production": {
+      "path": "/",
+      "source": "896cabc04ecb2a468a0a76d0b69a117afc73d855",
+      "release": "17240ea326d6d2fe470c5270"
+    },
+    "beta": {
+      "path": "/beta/",
+      "source": "896cabc04ecb2a468a0a76d0b69a117afc73d855",
+      "release": "17240ea326d6d2fe470c5270",
+      "status": "stable baseline; no new beta candidate"
+    },
+    "development": {
+      "path": "/dev/",
+      "entry": "/dev/?classroom=1",
+      "source": "cebeb0dce4b2e92612764412a8e66ff779722265",
+      "release": "6f6b88c26d87b7d45fbf36cd",
+      "status": "unverified development"
+    }
+  },
+  "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+  "legacy": [
+    {
+      "path": "/cpas-preview/",
+      "release": "1971aa200623281b190b4c42",
+      "role": "legacy CPAS / classroom",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/semantic-nr-preview/",
+      "release": "6f6b88c26d87b7d45fbf36cd",
+      "role": "legacy semantic NR",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/app/",
+      "release": "eda8c3a2f9c800b471b13acb",
+      "role": "legacy development",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/baseline-99e32750/app/",
+      "release": "99e32750c03b93b6c4a5e028",
+      "role": "legacy comparison",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/classroom/app/",
+      "release": "fc07ccae54ea5a85fde1c2ba",
+      "role": "legacy persistence",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/mixed/app/",
+      "release": "f0ecaee1737929c4275ec27e",
+      "role": "legacy mixed",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/psa-nr/",
+      "release": "47cd5f2f8503992c0372dd78",
+      "role": "legacy bounded NR",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/psa-page/",
+      "release": "a6336153135e073e78b4607e",
+      "role": "legacy whole-page",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    }
+  ]
+}
