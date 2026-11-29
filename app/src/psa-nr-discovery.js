@@ -176,18 +176,19 @@ function startSearch(image, matrix, region, page, scale, map) {
 }
 
 // Semantic-first bounded recovery; retain the existing PSA and Established fallback.
-export function startPsaDiscovery(image,matrix,region,page){
+export function startPsaDiscovery(image,matrix,region,page,{anchors}={}){
  let current=new NRWorker({semantic:true}),cancelled=false;
  const result=(async()=>{
   try{
    await current.init();
    const {pixels,width,height}=rectifiedRegion(image,matrix,region,regionScale);
-   const output=await current.discover(pixels.buffer,width,height);
+   const output=await current.discover(pixels.buffer,width,height,{anchors:anchors?.map(p=>[(p.x-region.x)*regionScale,(p.y-region.y)*regionScale])});
    if(cancelled)throw Error('Worker cancelled');
    const mapped=resolveSemanticOutput(output,region,regionScale);
    if(mapped)return mapped;
   }catch(error){if(cancelled)throw error;}finally{current.close();}
   if(cancelled)throw Error('Worker cancelled');
+  if(anchors)return null;
   const legacy=startSearch(image,matrix,region,page,regionScale,output=>mapPsaGrid(output,region));
   current={close:legacy.terminate};
   try{return await legacy.result;}finally{current.close();}

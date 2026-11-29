@@ -21,7 +21,10 @@ function photoOf(image) {
   canvas.height = image.height;
   canvas.getContext('2d').putImageData(image.pixels, 0, 0);
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Could not retain this scan photograph.')), 'image/png'));
+    canvas.toBlob((blob) => {
+      canvas.width=canvas.height=1;
+      if(blob)resolve(blob);else reject(new Error('Could not retain this scan photograph.'));
+    }, 'image/png'));
 }
 
 export function createGradingView({ scope, recover, classroom = false, onUpdate, onKeySaved }) {
