@@ -12,7 +12,7 @@ import { measureNumericalBlankInk } from './marks.js';
 import { pageScale, startPsaDiscovery } from './psa-nr-discovery.js';
 import { reconcileStructured, startStructuredDiscovery } from './psa-structured.js';
 import { startSemanticPageRecovery, semanticRecoveryRegion } from './semantic-page-recovery.js';
-import { mergeSemanticLock,semanticLockAt,semanticSaveBlocker,verifyPrintedSites,omitSemanticLock } from './semantic-review.js';
+import { mergeSemanticLock,semanticLockAt,semanticSaveBlocker,verifyPrintedSites,verifiedStructuralRecovery,omitSemanticLock } from './semantic-review.js';
 import { downloadProfileDiagnostics } from './profile-diagnostics.js';
 import { toGrayImage } from './omr-image.js';
 
@@ -428,7 +428,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       box(dragBox(state.drag.start, state.drag.current), '#245c8e');
       ctx.setLineDash([]);
     }
-    if(state.matrix)for(const lock of state.semanticLocks??[])if(!lock.reviewed&&!lock.omitted)for(const site of lock.semanticBlocked.sites)dot(site,5,'#a33415','?');
+    if(state.matrix)for(const lock of state.semanticLocks??[])if(!lock.reviewed&&!lock.omitted){
+      const draft=lock.semanticBlocked.structuralDraft;
+      if(draft)for(const choice of draft.mapping.slots.flatMap(s=>s.choices))dot(choice,choice.radius,placementColors.inferred);
+      for(const site of lock.semanticBlocked.sites)dot(site,5,'#a33415','?');
+    }
     for (const cell of (state.grid?.cells ?? [])) {
       if (!cell.omit) dot(cell, cell.radius + 1, cell.missing ? placementColors.inferred :
         placementColors[cell.provenance] ?? placementColors.manual, cell.symbol || '?');
@@ -861,10 +865,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (state.scope || !state.matrix || state.discoveryWorker) return;
     const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
     byId('profile-block-options').closest('details').open=true;
-    const safe = semanticRecoveryRegion(candidate.bounds,page(),obstacles);
-    if (!safe) throw new Error('Narrow the box to one numerical-response question without crossing another block or exclusion.');
     const cached = candidate.semanticRecovery;
-    const region = setRegion(cached && !obstacles.some(b=>intersects(b,cached.region)) ? cached.region : safe);
+    const safe = cached && !obstacles.some(b=>intersects(b,cached.region)) ? cached.region : semanticRecoveryRegion(candidate.bounds,page(),obstacles);
+    if (!safe) throw new Error('Narrow the box to one numerical-response question without crossing another block or exclusion.');
+    const region = setRegion(safe);
     byId('block-kind').value = 'nr';
     byId('item-prefix').value = 'NR';
     const ids = new Set(state.blocks.flatMap(({ items }) => items.map(({ id }) => id)));
@@ -1403,11 +1407,14 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const conflictsList = byId('profile-discovery-conflicts');
     conflictsList.replaceChildren();
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
-      const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the highlighted printed digit positions, then enter the digits actually printed.');};
+      const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the highlighted printed digit positions, then enter the digits actually printed.');};
       listEntry(conflictsList,'Printed NR digits require review', [['Show conflicting digits',inspect],['Review printed digits',()=>{
         inspect(); const answers=[];for(const site of lock.semanticBlocked.sites){const answer=prompt(`Read the printed digit in column ${site.column+1}, digit row ${site.row+1} (row 1 is the top digit row). Enter the actual printed digit, or cancel.`);if(answer===null)return;answers.push(answer);}
         const reviewed=verifyPrintedSites(lock,answers);if(!reviewed)return say('The printed symbols do not match the standard NR order. This layout cannot be mapped automatically. Omit it only if it is not part of this assessment.');
-        state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Printed digits explicitly checked. Refit the question and review its mapping.');
+        state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));
+        const retained=verifiedStructuralRecovery(reviewed,state.semanticLocks,[...state.blocks.map(b=>b.bounds),...state.exclusions,...state.conflictRegions.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)],page());
+        if(retained)state.conflictRegions.push(retained);
+        lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits explicitly checked. Refit the question and review its mapping.');
       }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
     }
     state.conflictRegions.forEach((candidate, index) => {

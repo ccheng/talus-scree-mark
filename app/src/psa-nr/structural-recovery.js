@@ -3,7 +3,9 @@ import {recoverLattice} from './structural-lattice.js';
 // Bound computation independently of the semantic raster resolution. Coordinates
 // returned to the semantic audit and mapping are always in original raster units.
 export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify}){
- if(!['unresolved','blocked-geometry'].includes(prior?.status)||prior.semantic?.contradictions?.length||prior.semantic?.uncertain?.length||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||im.length!==w*h)return prior;
+ const hard=['blocked-symbols','blocked-uncertain'].includes(prior?.status);
+ const oldWarnings=prior?.semantic?.sites?.filter(s=>['contradictory','uncertain'].includes(s.state))??[];
+ if(!['unresolved','blocked-geometry','blocked-symbols','blocked-uncertain'].includes(prior?.status)||hard&&!oldWarnings.length||!hard&&(prior.semantic?.contradictions?.length||prior.semantic?.uncertain?.length)||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||im.length!==w*h)return prior;
  const factor=Math.max(1,Math.max(w,h)/220),width=Math.floor((w-1)/factor)+1,height=Math.floor((h-1)/factor)+1;
  const pixels=new Uint8Array(width*height);
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
@@ -21,15 +23,35 @@ export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractI
   const g=extractInterior(im,w,h,[c.x,c.y,c.ringRadius,c.ringRadius],classify);
   if(g)witnesses.push([...g.glyph,'ring-interior',c.ringRadius,c.ringRadius]);
  }
- const semantic=auditSites(grid,witnesses);
- if(semantic.status==='contradictory'||semantic.contradictions?.length)return {...prior,status:'blocked-symbols',grid,semantic,automaticAcceptance:false};
- if(semantic.status!=='review'||semantic.sites?.length!==40)return prior;
- return {status:'structural-review',automaticAcceptance:false,centers,decimals,score:proposal.score,semantic,geometry:{status:'structural-review'}};
+ let semantic=auditSites(grid,witnesses);
+ if(!['review','contradictory'].includes(semantic.status)||semantic.sites?.length!==40)return prior;
+ // A previously blocked interpretation cannot be silently replaced. Retain its
+ // physical warnings only when they correspond to the same sites in this lattice.
+ if(hard){
+  const limit=.25*Math.min(...pitch);
+  if(oldWarnings.some(s=>!Number.isInteger(s.index)||s.index<0||s.index>=40||s.row!==Math.floor(s.index/4)||s.column!==s.index%4||s.expected!==s.row||!Array.isArray(s.center)||s.center.length!==2||!s.center.every(Number.isFinite)||Math.hypot(s.center[0]-grid.centers[s.index][0],s.center[1]-grid.centers[s.index][1])>limit))return prior;
+  const sites=semantic.sites.map(s=>{const old=oldWarnings.find(t=>t.index===s.index);return old?{...s,center:old.center,state:old.state==='contradictory'||s.state==='contradictory'?'contradictory':'uncertain',observations:[...old.observations,...s.observations]}:s;});
+  const contradictions=sites.filter(s=>s.state==='contradictory').map(s=>s.index),uncertain=sites.filter(s=>s.state==='uncertain').map(s=>s.index);
+  semantic={status:contradictions.length?'contradictory':'review',sites,contradictions,uncertain};
+ }
+ const draft={status:'structural-draft',automaticAcceptance:false,centers,decimals,score:proposal.score};
+ if(hard||semantic.status==='contradictory'||semantic.contradictions?.length)return {...prior,status:prior.status==='blocked-symbols'||semantic.contradictions?.length?'blocked-symbols':'blocked-uncertain',grid,semantic,structuralDraft:draft,automaticAcceptance:false};
+ return {...draft,status:'structural-review',semantic,geometry:{status:'structural-review'}};
 }
 
 // Inferred positional labels are deliberately not printed-digit classifications.
 export function mapStructuralOutput(output,region,scale,validate){
- if(output?.status!=='structural-review'||output.automaticAcceptance!==false||output.semantic?.status!=='review'||output.semantic.contradictions?.length!==0||output.semantic.sites?.length!==40||output.centers?.length!==40||output.decimals?.length!==2||!Number.isFinite(scale)||scale<=0)return null;
+ if(output?.status!=='structural-review'||output.automaticAcceptance!==false||output.semantic?.status!=='review'||output.semantic.contradictions?.length!==0||output.semantic.sites?.length!==40)return null;
+ return mapInferredSlots(output,region,scale,validate);
+}
+// This mapping can only travel inside a hard semantic lock. It is not an admitted
+// review result and may not enter ordinary reconciliation before printed verification.
+export function mapStructuralDraft(output,region,scale,validate){
+ if(!['blocked-symbols','blocked-uncertain'].includes(output?.status)||output.automaticAcceptance!==false||output.structuralDraft?.status!=='structural-draft'||!output.semantic?.sites?.some(s=>['contradictory','uncertain'].includes(s.state)))return null;
+ return mapInferredSlots(output.structuralDraft,region,scale,validate);
+}
+function mapInferredSlots(output,region,scale,validate){
+ if(output.automaticAcceptance!==false||output.centers?.length!==40||output.decimals?.length!==2||!Number.isFinite(scale)||scale<=0)return null;
  const cells=[...output.centers,...output.decimals];
  if(cells.some(c=>!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0||c.observed!==false))return null;
  if(output.centers.some((c,i)=>c.column!==i%4||c.symbol!==String(Math.floor(i/4)))||output.decimals.some((c,i)=>c.column!==i+1||c.symbol!=='.'))return null;
