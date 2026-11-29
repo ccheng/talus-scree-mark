@@ -110,6 +110,7 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
   const second=reconstructWithConsensus(ring.map(g=>g.slice(0,9)),w,h);
   if(second.status==='provisional')a=evaluateProposal(second,[...direct,...ring]);
  }
+ if(a.status==='provisional-review')a={...a,semantic:collectiveDigitReview(a.semantic)};
  if(a.status==='provisional-review'&&a.semantic.uncertain.length){a={...a,status:'blocked-uncertain'};}
  if(a.status==='provisional-review'){
   const structure=corroborateStructure(im,w,h,corroborate(im,w,h,a.grid));
@@ -148,4 +149,14 @@ export function suggestHeaderNumber(grid,glyphs){
  const [o,u,v]=grid.affine,det=u[0]*v[1]-u[1]*v[0];if(!Number.isFinite(det)||Math.abs(det)<1e-6)return null;
  const tokens=glyphs.filter(g=>{const x=g[0]-o[0],y=g[1]-o[1],c=(x*v[1]-y*v[0])/det,r=(u[0]*y-u[1]*x)/det;return c>=1.55&&c<=3.4&&r>=grid.header.top-1.45&&r<=grid.header.top-.18;});
  const s=suggestNumber(tokens);return s.status==='suggested'?s:null;
+}
+
+export function collectiveDigitReview(audit){
+ if(audit?.sites?.length!==40||audit.contradictions?.length||audit.status!=='review')return audit;
+ const supported=s=>['supported','alternative-supported'].includes(s.state);
+ const rows=Array.from({length:10},(_,r)=>audit.sites.filter(s=>s.row===r&&supported(s)).length);
+ const columns=Array.from({length:4},(_,c)=>audit.sites.filter(s=>s.column===c&&supported(s)).length);
+ if(rows.some(n=>n<2)||columns.some(n=>n<6))return audit;
+ const sites=audit.sites.map(s=>s.state==='uncertain'&&rows[s.row]>=3?{...s,state:'missing',collectiveEvidence:'three matching peers in row; position inferred, not OCR verified'}:s);
+ return {...audit,sites,uncertain:sites.filter(s=>s.state==='uncertain').map(s=>s.index),collective:{rows,columns}};
 }

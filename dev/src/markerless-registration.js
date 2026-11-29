@@ -1,3 +1,4 @@
+import {proposeContentPoses} from './content-registration.js';
 import { checkPrintedLandmarks,fitPrintedPose } from './printed-landmarks.js';
 import {inspectSemanticIdentity} from './semantic-registration.js';
 import { cross, fitProjective, fitProjectiveSamples, invertProjective, project } from './projective.js';
@@ -730,7 +731,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const gray = toGrayImage(image);
   const measured = corners ?? preferredPageCorners(gray);
   let path = corners ? 'manual-corners' : 'page-boundary';
-  let discardedOutline,discardedPrinted;
+  let discardedOutline,discardedPrinted,contentRecovery;
   if (corners && !plausible(corners, gray)) {
     const mirrored = plausible(corners, gray, true);
     return failure(mirrored ? 'mirrored-registration' : 'page-corners', {
@@ -762,6 +763,26 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     if(supported.length){path='printed-feature-fit';candidates=supported;eligible=supported;}
     else if(recovered.length)discardedPrinted={status:'insufficient-semantic-evidence',fit:recovered[0].semanticFit,identity:recovered[0].semanticIdentity};
 
+  }
+  if(!eligible.length&&measured&&profile.components.filter(b=>b.kind==='nr').length>=2){
+    // The physical boundary is a prior, not the printed coordinate system.
+    // Examine plausible near-upright candidates; don't extrapolate a new paper
+    // boundary from a compact top-loaded response field.
+    const recovered=[];contentRecovery=[];
+    for(const seed of candidates.filter(p=>!p.mirrored).slice(0,2)){
+      const proposals=proposeContentPoses(gray,profile,seed.pageToSource);
+      for(const fit of proposals){
+        const pose=inspectPose(gray,profile,fit.matrix,false,seed.corners);
+        const evidence={transform:fit.matrix,parameters:fit.parameters,witnesses:fit.witnesses,verified:pose?.geometry.verified??false,supported:pose?.geometry.supported??0};
+        contentRecovery.push(evidence);
+        if(!pose?.geometry.verified)continue;
+        const identity=inspectSemanticIdentity(gray,profile,pose);
+        evidence.semanticStatus=identity.status;
+        if(['incompatible','uncertain'].includes(identity.status))continue;
+        recovered.push({...pose,semanticIdentity:identity,contentFit:evidence});
+      }
+    }
+    if(recovered.length){path='content-fit';candidates=recovered.sort((a,b)=>b.score-a.score);eligible=candidates;}
   }
   if (!eligible.length && !corners && measured) {
     // Try a supported global fit even when the alternate paper detector gives
@@ -838,6 +859,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     });
     const diagnostics = stages(measured, path, first.score >= .55 ? 'verified' : 'review', 'unchecked', 'failed', first.geometry, outlineFailure);
     if(discardedPrinted)diagnostics.printedRecovery=discardedPrinted;
+    if(contentRecovery)diagnostics.contentRecovery=contentRecovery;
     if (first.inFrame && !first.mirrored && first.score >= .45) {
       const local = diagnoseNrOffsets(gray,profile,first);
       if (local?.attempted) diagnostics.localNrRecovery = local;
@@ -847,7 +869,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const competitor = eligible[1];
   const tied = competitor && best.score - competitor.score < .075;
   const evidence = { geometry: best.geometry, canSetCorners: true, orientationMargin: competitor ? best.score - competitor.score : null };
-  const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || best.refined ? 'recovered' : 'verified';
+  const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || path === 'content-fit' || best.refined ? 'recovered' : 'verified';
   const fitDetail = best.fit ? { ...best.fit, discarded: discardedOutline } : best.semanticFit?{virtual:best.virtual,printedFit:best.semanticFit}:undefined;
   if (additionalSheet(gray, profile, best, eligible)) return failure('multiple-sheets', {
     geometry: best.geometry, canSetCorners: false, diagnostics: stages(null, path, 'review', 'unchecked', 'verified', best.geometry),
@@ -865,7 +887,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const semanticIdentity=aligned.semanticIdentity??inspectSemanticIdentity(gray,profile,aligned);
   const diagnostics = {
     ...stages(aligned.corners, path, poseStatus, 'verified', 'verified', aligned.geometry, fitDetail),
-    printedLandmarks,semanticIdentity,...(aligned.semanticFit?{semanticFit:aligned.semanticFit}:{}),
+    printedLandmarks,semanticIdentity,...(aligned.semanticFit?{semanticFit:aligned.semanticFit}:{}),...(contentRecovery?{contentRecovery}:{}),...(aligned.contentFit?{contentFit:aligned.contentFit}:{}),
   };
   if (printedLandmarks.status === 'incompatible') {
     return failure('printed-landmark-conflict', { ...evidence, diagnostics });

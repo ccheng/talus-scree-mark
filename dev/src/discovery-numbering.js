@@ -85,7 +85,9 @@ export function questionCoverage(items,kind,expected=null){
   // No expected count is not a license to reject custom numbering. For standard
   // identifiers surface apparent gaps relative to the number of mapped rows.
   const standard=ids.every(id=>new RegExp('^'+prefix+'[1-9][0-9]*$').test(id));
-  const n=inferred?ids.length:expected;
+  // During incremental NR authoring the largest already mapped ID is not
+  // unexpected merely because earlier questions are still being recovered.
+  const n=inferred?(kind==='nr'&&standard?Math.max(0,...ids.map(id=>Number(id.slice(2)))):ids.length):expected;
   const check=Number.isInteger(n)&&n>=0&&n<=1536&&(!inferred||standard);
   const intended=check?Array.from({length:n},(_,i)=>prefix+(i+1)):[];
   const allowed=new Set(intended);
