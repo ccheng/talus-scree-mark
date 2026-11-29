@@ -114,7 +114,7 @@ export function refineFailedNr(image,matrix,block,diagnostic){
    const dx=median(slopes.map(s=>s.x)),dy=median(slopes.map(s=>s.y)),ox=median(stable.map(c=>c.x-Number(c.symbol)*dx)),oy=median(stable.map(c=>c.y-Number(c.symbol)*dy));
    for(const choice of slot.choices){
     const site=evidence.find(s=>s.symbol===choice.symbol);
-    if(!site||(!site.weak&&!diagnostic.spacingMismatch))continue;
+    if(!site||(!site.weak&&!site.spacingSuspect))continue;
     const i=all.indexOf(choice),ordinary=/^[1-9]$/.test(choice.symbol);
     const radii=stable.filter(c=>/^[1-9]$/.test(c.symbol)).map(c=>c.radius);
     const typical=ordinary&&radii.length>=4?median(radii):choice.radius;

@@ -339,7 +339,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const details=byId('enrollment-diagnostics');
     const checks=enrollmentDetails(state.draftValidation??state.enrollmentCheck,state.draftValidation?state.draftComponents??[]:state.blocks).filter(d=>state.draftValidation||state.blocks.some(b=>b.id===d.id));
     details.hidden=!checks.length;
-    details.replaceChildren(...checks.map(d=>{const p=document.createElement('p');p.textContent=d.summary+(d.weak.length?' Check '+d.weak.join('; ')+'.':'');return p;}));
+    details.replaceChildren(...checks.map(d=>{
+      const div=document.createElement('div'),p=document.createElement('p');p.textContent=d.summary;div.append(p);
+      const positions=[...d.weak.map(s=>s+' — weak outline'),...d.spacing.map(s=>s+' — spacing suspect')];
+      if(positions.length){const more=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Inspect '+positions.length+' flagged position(s)';more.append(summary);const list=document.createElement('ul');for(const position of positions){const li=document.createElement('li');li.textContent=position;list.append(li);}more.append(list);div.append(more);}
+      return div;
+    }));
     const failed=state.blocks.find(b=>b.kind==='nr'&&(state.enrollmentFailed??[]).includes(b.id));
     byId('refit-enrollment-nr').hidden=!failed;
     if(failed)byId('refit-enrollment-nr').textContent='Automatically refine '+itemLabel(failed);
@@ -477,7 +482,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (!cell.omit) dot(cell, cell.radius + 1, cell.missing ? placementColors.inferred :
         placementColors[cell.provenance] ?? placementColors.manual, cell.symbol || '?');
     }
-    for(const b of (state.draftValidation??state.enrollmentCheck)?.blocks??[])if(!b.verified||b.inFrame===false)for(const s of b.sites??[])if(s.weak)dot(s,s.radius+1.7,'#b3261e',s.item+' '+s.column+':'+s.symbol);
+    for(const b of (state.draftValidation??state.enrollmentCheck)?.blocks??[])if(!b.verified||b.inFrame===false)for(const s of b.sites??[])if(s.weak||s.spacingSuspect)dot(s,s.radius+1.7,'#b3261e',s.item+' '+s.column+':'+s.symbol);
     state.endpoints?.forEach((point, index) => dot(point, 4, '#a33415', String(index + 1)));
   }
 
@@ -548,6 +553,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       state.cornerRecheckPending=true;
       state.cornerEdit=null;
       state.blocks=[];state.kept.clear();state.drafts.clear();state.provisionalNr.clear();state.numberingReview.clear();
+      state.enrollmentCheck=undefined;state.enrollmentFailed=[];state.enrollmentError='';state.validatedNr=undefined;
       state.exclusions=[];state.exclusionEdit=undefined;state.semanticLocks=[];state.semanticLockPose=undefined;
       state.conflictRegions=[];state.discoveryIssues=[];state.discoveryDiagnostics=[];state.structuredDiagnostics=undefined;
       state.cpasProposals=undefined;state.cpasConfirmed=new Set();boxList.replaceChildren();boxStatus.textContent='';
@@ -683,6 +689,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       });
       for (const id of state.drafts.keys()) if (!state.kept.has(id)) state.drafts.delete(id);
       state.blocks = [...kept, ...added];
+      state.enrollmentCheck=undefined;state.enrollmentFailed=[];state.enrollmentError='';state.draftValidation=undefined;state.draftComponents=undefined;state.validatedNr=undefined;
       state.discoveryStale = false;
       if (state.scope) byId('mc-completeness').value = '';
       state.discoveryDiagnostics = [
@@ -821,6 +828,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function assignGrid(grid, auto = false) {
     if (grid !== state.grid) clearMcFit();
+    state.draftValidation=undefined;state.draftComponents=undefined;byId('block-confirm-status').textContent='';
     state.grid = grid;
     labelGrid(grid);
     updateCellSelector();
@@ -1086,6 +1094,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const cell = state.grid?.cells[index];
     if (!cell) throw new TypeError('Place a grid before changing a position.');
     if (cell.needsDecimal) throw new Error('Use Locate missing decimal to mark its actual printed center.');
+    state.draftValidation=undefined;state.draftComponents=undefined;byId('block-confirm-status').textContent='';
     Object.assign(cell, {
       x: number('cell-x'), y: number('cell-y'), radius: number('cell-radius'), symbol: value('cell-symbol').trim(),
       omit: byId('cell-omit').checked, missing: false, provenance: 'manual',
@@ -1201,7 +1210,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(state.grid.alberta&&(classroom||state.grid.structural)&&!confirm(`Confirm ${prefix}${start}: the printed question number, 0–9 row order, two decimals and writing boxes match. Bubble geometry passed the blank-sheet check. Confirm the recovered mapping?`))throw Error('NR verification canceled; the proposal is still open.');
       next[next.indexOf(block)]=candidate;
       block=candidate;
-      state.validatedNr??=new Set();state.validatedNr.add(block);
+      state.validatedNr??=new WeakSet();state.validatedNr.add(block);
     }
     state.draftValidation=undefined;state.draftComponents=undefined;
     const finishingGuidedNr = classroom && Boolean(state.recoveringNr);
@@ -1237,7 +1246,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.region = null;
     state.endpoints=null;
     recheckCoverage();
-    byId('block-confirm-status').textContent = 'Block confirmed.';
+    byId('block-confirm-status').textContent = kind==='nr'?itemLabel(block)+' confirmed — blank geometry checked.':'Block confirmed.';
     write('item-start', start + items.length);
     byId('cell-selector').replaceChildren();
     lists();
@@ -1639,7 +1648,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           requireIdleRowEdit();
           if(semanticLockAt(state.semanticLocks,block.bounds))throw new Error('Review the printed digits before confirming this grid.');
           // Use the same atomic confirmation path for provisional discovered NR.
-          if(classroom){chooseDraft(block);byId('profile-block-options').closest('details').open=true;return;}
+          if(classroom){chooseDraft(block);byId('profile-block-options').closest('details').open=true;if(state.editing===block.id)confirmBlock();return;}
            for (const item of block.items) validateAlbertaMapping(item.slots, item.bounds);
           state.provisionalNr.delete(block.id);
           for (const entry of state.discoveryDiagnostics) {

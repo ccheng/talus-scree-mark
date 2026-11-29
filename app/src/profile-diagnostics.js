@@ -14,6 +14,7 @@ export function enrollmentDetails(check,components){
   const label=components.find(c=>c.id===b.id)?.items.map(i=>i.id).join(', ')??b.id;
   const reasons=[b.inFrame===false?'response area clipped':null,b.missingRows?b.missingRows+' unsupported row(s)':null,b.missingSlots?b.missingSlots+' unsupported NR column(s)':null,b.missingColumns?b.missingColumns+' unsupported MC choice column(s)':null,b.extraRows?b.extraRows+' unexpected row(s)':null,b.spacingMismatch?'inconsistent spacing':null,b.relocatedChoices?b.relocatedChoices+' displaced centre(s)':null].filter(Boolean);
   const weak=(b.sites??[]).filter(s=>s.weak).map(s=>s.item+' '+(label.startsWith('NR')?'column '+s.column+', ':'')+(s.symbol==='.'?'decimal':s.symbol));
-  return {id:b.id,label,summary:label+': '+b.supported+'/'+b.checked+' printed outlines supported'+(reasons.length?' — '+reasons.join('; '):'')+'.',weak};
+  const spacing=(b.sites??[]).filter(s=>s.spacingSuspect).map(s=>s.item+' '+(label.startsWith('NR')?'column '+s.column+', ':'')+(s.symbol==='.'?'decimal':s.symbol));
+  return {id:b.id,label,spacing,summary:label+': '+b.supported+'/'+b.checked+' printed outlines supported'+(reasons.length?' — '+reasons.join('; '):'')+'.',weak};
  });
 }

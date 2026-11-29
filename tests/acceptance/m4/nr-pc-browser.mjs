@@ -55,6 +55,16 @@ try{
  await page.locator('#cancel-block-edit').click();
  assert.equal(await page.locator('#profile-editor').isVisible(),true);
  assert.match(await status.textContent(),/NR4/);
+ // Reopen the old displaced mapping; attempting to confirm it must fail locally,
+ // not advance enrollment or change the committed draft.
+ const row=page.locator('#profile-blocks > li').filter({hasText:'NR4 · Numerical response'});
+ await row.locator('summary').first().click();await row.getByRole('button',{name:'Edit block',exact:true}).click();
+ const accept=page.locator('#accept-nr-fit'),confirm=page.locator('#confirm-block');
+ assert.equal(Number(await accept.isVisible())+Number(await confirm.isVisible()),1);
+ if(await accept.isVisible())await accept.click();else await confirm.click();
+ assert.match(await page.locator('#block-confirm-status').textContent(),/NR grid not confirmed/);
+ assert.equal(await save.isEnabled(),false);assert.match(await page.locator('#enrollment-diagnostics').textContent(),/NR4:/);
+ await page.locator('#cancel-block-edit').click();assert.match(await status.textContent(),/NR4/);
  assert.deepEqual(errors,[]);
  console.log('PASS enrollment failure persists, names failed NR, and refit invokes semantic bounded recovery; cancel preserves draft');
  await context.close();
