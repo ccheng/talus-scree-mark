@@ -101,6 +101,7 @@ export function profileRecord(profile) {
     ...(profile.mcExpectedCount === undefined ? {} : { mcExpectedCount: profile.mcExpectedCount }),
     ...(profile.exclusions?.length ? { exclusions: profile.exclusions.map(copyBounds) } : {}),
     ...(profile.printedLandmarks?.length ? { printedLandmarks: profile.printedLandmarks.map(({ x, y, patch }) => ({ x, y, patch })) } : {}),
+    ...(profile.semanticReferences?.length?{semanticReferences:profile.semanticReferences.map(({blockId,itemId,sites})=>({blockId,itemId,sites:sites.map(({column,symbol,mask})=>({column,symbol,mask}))}))}:{}),
     components: profile.components.map(({ id, kind, bounds, items }) => ({
       id, kind, bounds: copyBounds(bounds),
       items: items.map(({ id, kind, bounds, choices, slots }) => ({

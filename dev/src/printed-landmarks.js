@@ -1,5 +1,5 @@
 import { grayAt } from './omr-image.js';
-import { project } from './projective.js';
+import { project,fitProjectiveSamples,invertProjective } from './projective.js';
 
 const scale = 2;
 const patchRadius = 12;
@@ -11,6 +11,7 @@ const windowWidth = 2 * halfWindow + 1;
 const minimumSeparation = 11;
 const maximumDistance = 70;
 const maxPerBlock = 6;
+const maxMixedPerBlock = 10;
 const maxSites = 96;
 const margin = halfWindow / scale;
 
@@ -93,7 +94,6 @@ function patchAt(values, width, x, y) {
 }
 
 export function enrollPrintedLandmarks(gray, matrix, page, components) {
-  if (!components.every(({ kind }) => kind === 'mc')) return [];
   const width = Math.ceil(page.width * scale);
   const height = Math.ceil(page.height * scale);
   const values = raster(gray, matrix, 0, 0, width, height);
@@ -116,7 +116,7 @@ export function enrollPrintedLandmarks(gray, matrix, page, components) {
     const cx = x / scale, cy = y / scale;
     if (sites.some((site) => Math.hypot(site.x - cx, site.y - cy) < minimumSeparation)) continue;
     const nearby = components.filter(({ bounds }) => distanceToBlock(cx, cy, bounds) <= maximumDistance);
-    if (nearby.every(({ id }) => (coverage.get(id) ?? 0) >= maxPerBlock)) continue;
+    if (nearby.every(({ id }) => (coverage.get(id) ?? 0) >= (components.some(b=>b.kind==='nr')?maxMixedPerBlock:maxPerBlock))) continue;
     const patch = patchAt(values, width, x, y);
     if (!patch) continue;
     sites.push({ x: cx, y: cy, patch });
@@ -220,4 +220,30 @@ export function checkPrintedLandmarks(gray, profile, pose) {
   const status = blocks.some(({ disagreement }) => disagreement >= 2) ? 'incompatible'
     : blocks.every(({ agreement, disagreement }) => agreement >= 2 && disagreement === 0) ? 'corroborated' : 'insufficient';
   return { status, enrolled: sites.length, blocks };
+}
+
+// Use non-response print as a separate geometric witness. Select spatially
+// distributed landmarks before matching; split fitting and holdout before looking.
+export function fitPrintedPose(gray,profile,seed){
+ const sites=profile.printedLandmarks??[];
+ if(sites.length<10||!seed)return null;
+ const ordered=[...sites].sort((a,b)=>a.y-b.y||a.x-b.x);
+ const n=Math.min(16,ordered.length),selected=Array.from({length:n},(_,i)=>ordered[Math.floor(i*(ordered.length-1)/(n-1))]);
+ const fit=[],held=[];
+ for(const [i,site] of selected.entries()){
+  const q=match(gray,seed,site);if(!q)continue;
+  const actual=project(seed,site.x+q.x,site.y+q.y);
+  if(!actual)continue;
+  (i%3===0?held:fit).push({site,actual});
+ }
+ const coverage=group=>({width:(Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x)))/profile.page.width,height:(Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y)))/profile.page.height});
+ if(fit.length<6||held.length<4)return null;
+ const fitCoverage=coverage(fit),heldOutCoverage=coverage(held);
+ if([fitCoverage,heldOutCoverage].some(c=>c.width<.27||c.height<.27))return null;
+ const matrix=fitProjectiveSamples(fit.map(q=>q.site),fit.map(q=>q.actual)),inverse=matrix&&invertProjective(matrix),old=invertProjective(seed);
+ if(!inverse||!old)return null;
+ const residual=(group,inv)=>group.map(q=>{const p=project(inv,q.actual.x,q.actual.y);return p?Math.hypot(p.x-q.site.x,p.y-q.site.y):Infinity});
+ const before=residual(held,old),after=residual(held,inverse),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ if(Math.max(...after)>1.2||mean(after)>.60||mean(before)-mean(after)<.45||Math.max(...residual(fit,inverse))>1.5)return null;
+ return {matrix,fit:fit.length,heldOut:held.length,fitCoverage,heldOutCoverage,meanBefore:mean(before),meanAfter:mean(after),maxHeldOut:Math.max(...after)};
 }

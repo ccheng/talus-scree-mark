@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "245a90be295618004df4fd8913e984eb9f17e319",
-      "release": "d68b48f6328956c54dece2f7",
-      "status": "CR1-R6–R9 corrective semantic discovery and numbering; independent and physical-device qualification pending"
+      "source": "87c7d068d52927774a91f9b985f9afd1a8c74a91",
+      "release": "8800e872e8a0c38bfe3e421c",
+      "status": "CR2 printed-feature registration and digit identity safeguards; local NR alignment advisory; independent and device qualification pending"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
