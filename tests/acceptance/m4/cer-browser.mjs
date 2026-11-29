@@ -158,7 +158,9 @@ try{
  await keyPanel.locator('button[type=submit]').click();
  await page.locator('#scan-completed').waitFor();await page.locator('#scan-completed').click();
  const marked=page.waitForEvent('filechooser');await page.locator('#choose-image').click();await (await marked).setFiles(resolve(folder,oracle.student.file));
- await page.waitForFunction(()=>document.querySelector('#recognition-status').dataset.status==='read',null,{timeout:60000});
+ try{await page.waitForFunction(()=>['read','retake','error'].includes(document.querySelector('#recognition-status').dataset.status),null,{timeout:50000});}catch(e){console.log('CER scan wait',await page.locator('#capture-status').textContent(),await page.locator('#recognition-status').textContent(),await page.locator('#grading-status').textContent(),errors,JSON.stringify(await page.evaluate(()=>window.cer)));throw e;}
+ console.log('CER scan registration',await page.locator('#recognition-status').textContent(),await page.locator('#capture-status').textContent(),JSON.stringify(await page.evaluate(()=>window.cer.readResult)),errors);
+ assert.equal(await page.locator('#recognition-status').getAttribute('data-status'),'read');
  await page.waitForFunction(()=>document.querySelector('#grading-score').textContent.includes('/18'),null,{timeout:30000});
  const score=await page.locator('#grading-score').textContent();
  console.log('CER key suggestions',suggestions,'score',score);
