@@ -1,4 +1,4 @@
-import { planDiscoveryIds } from './discovery-numbering.js';
+import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
@@ -197,9 +197,22 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function mcCoverage() {
     const field = byId('mc-expected-count');
     const expected = field.value ? field.valueAsNumber : null;
-    const mapped = mcCount(state.blocks);
     const invalid = !field.validity.valid;
-    return { expected, mapped, invalid, mismatch: !invalid && expected !== null && expected !== mapped };
+    const coverage=questionCoverage(state.blocks.flatMap(b=>b.items),'mc',invalid?null:expected);
+    return {...coverage,invalid,mismatch:!invalid&&expected!==null&&(coverage.missing.length>0||coverage.unexpected.length>0||coverage.duplicates.length>0)};
+  }
+  function identityCoverage(){
+    const mc=mcCoverage(),nr=questionCoverage(state.blocks.flatMap(b=>b.items),'nr');
+    return [mc,nr];
+  }
+  function coverageText(c){
+    return [c.missing.length?'Missing '+c.missing.join(', '):'',c.unexpected.length?'Unexpected '+c.unexpected.join(', '):'',c.duplicates.length?'Duplicate '+c.duplicates.join(', '):'',c.nonstandard?'Nonstandard question identifiers':''].filter(Boolean).join('; ');
+  }
+  function identityExceptions(){
+    return identityCoverage().filter(c=>c.inferred&&coverageText(c));
+  }
+  function identitySignature(){
+    return JSON.stringify(identityExceptions().map(coverageSignature));
   }
 
   function saveBlocker() {
@@ -218,6 +231,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (state.blocks.some(block => state.provisionalNr.has(block.id))) {
       return 'Confirm or remove each provisional NR grid before saving.';
     }
+    const coverage=mcCoverage();
+    if(coverage.invalid)return 'Enter a whole expected question count from 1 to 1536.';
+    if(coverage.expected!==null&&(coverage.unexpected.length||coverage.duplicates.length||coverage.missing.length&&!(state.scope&&value('mc-completeness')==='partial')))return 'Question identity mismatch: '+coverageText(coverage)+'. Correct the question identifiers.';
+    if(identityExceptions().length&&state.identityAcknowledged!==identitySignature())return 'Review numbering gaps or nonstandard identifiers before saving.';
     if (state.blocks.some(block => state.numberingReview.has(block.id))) {
       return 'Check the printed question numbers and resolve any conflicts before saving.';
     }
@@ -230,7 +247,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     }
     const { expected, mapped, invalid, mismatch } = mcCoverage();
     if (invalid) return 'Enter a whole expected question count from 1 to 1536.';
-    if (mismatch && !(state.scope && value('mc-completeness') === 'partial')) {
+    if (mismatch && !(state.scope && value('mc-completeness') === 'partial' && !coverage.unexpected.length && !coverage.duplicates.length)) {
       return `Mapped ${mapped} of ${expected} expected MC questions. Correct the mapping.`;
     }
     if (state.scope && state.coverageReview && !value('mc-completeness')) {
@@ -304,6 +321,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('mc-expected-status').textContent = coverage.invalid ? 'Enter a whole question count.' : coverage.expected === null
       ? `${coverage.mapped} MC questions mapped.`
       : `${coverage.mapped} of ${coverage.expected} expected MC questions mapped.`;
+    const identity=identityCoverage();
+    byId('layout-identity-summary').textContent=identity.map((c,i)=>(i===0?'MC: ':'NR: ')+c.mapped+' mapped'+(coverageText(c)?' — '+coverageText(c):'')).join('. ');
+    const pending=[...state.numberingReview.values()].flat();
+    const confirmable=pending.filter(p=>p.reason!=='conflict');
+    byId('review-all-numbers').hidden=!confirmable.length;
+    byId('review-all-numbers').disabled=Boolean(state.discoveryWorker||state.cornerEdit||state.grid||state.editing);
+    byId('review-all-numbers').textContent='Verify '+confirmable.length+' proposed question number'+(confirmable.length===1?'':'s');
+    byId('acknowledge-custom-numbering').hidden=!identityExceptions().length||state.identityAcknowledged===identitySignature();
+    byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):'No outstanding numbering checks.';
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
     byId('template-save-status').textContent = state.enrollmentError || blocked || (state.scope
@@ -1138,7 +1164,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.enrollmentError='';state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>id!==block.id);
     if (kind === 'nr') {
       state.provisionalNr.delete(block.id);
-      state.numberingReview.set(block.id,items.map(item=>({id:item.id,reason:'unverified',claims:[]})));
+      if(state.grid.structural)state.numberingReview.delete(block.id);
+      else state.numberingReview.set(block.id,items.map(item=>({id:item.id,reason:'unverified',claims:[]})));
       if (state.recoveringNr && intersects(bounds, state.recoveringNr.bounds)) {
         state.conflictRegions = state.conflictRegions.filter(region => region !== state.recoveringNr);
       }
@@ -1225,7 +1252,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
 
   function requireIdleRowEdit() {
-    if (state.discoveryWorker || state.grid || state.editing || state.rowTarget || state.mappingBlock ||
+    if (state.cornerEdit || state.discoveryWorker || state.grid || state.editing || state.rowTarget || state.mappingBlock ||
         state.renumberBlock || state.exclusionEdit !== undefined || state.endpoints) {
       throw new Error('Finish or cancel the current edit first.');
     }
@@ -1375,6 +1402,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const block = state.blocks.find(({ id }) => id === state.renumberBlock);
     if (!block) return;
     state.blocks = renumberProfileBlock(page(), state.blocks, block.id, number('block-first-number'), { draft: true });
+    state.numberingReview.delete(block.id);
     state.kept.add(block.id);
     state.drafts.delete(block.id);
     closeMapping();
@@ -1531,7 +1559,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       row.dataset.exclusion = String(index);
     });
     blocksList.replaceChildren();
-    for (const [index, block] of state.blocks.entries()) {
+    const display=classroom?[...state.blocks].sort((a,b)=>compareQuestionIds(a.items.map(i=>i.id).sort(compareQuestionIds)[0],b.items.map(i=>i.id).sort(compareQuestionIds)[0])):state.blocks;
+    for (const block of display) {
+      const index=state.blocks.indexOf(block);
       const move = (delta) => {
         const target = index + delta;
         [state.blocks[index], state.blocks[target]] = [state.blocks[target], state.blocks[index]];
@@ -1576,8 +1606,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         ['Renumber block', () => startRenumber(block), 'renumber-block'],
         ['Edit numbering and symbols', () => editMapping(block)],
         ['Edit block', () => chooseDraft(block)],
-        ...(index ? [['Move up', () => move(-1)]] : []),
-        ...(index + 1 < state.blocks.length ? [['Move down', () => move(1)]] : []),
+        ...(!classroom&&index ? [['Move up', () => move(-1)]] : []),
+        ...(!classroom&&index + 1 < state.blocks.length ? [['Move down', () => move(1)]] : []),
         ['Remove', () => {
           state.kept.delete(block.id);
           state.provisionalNr.delete(block.id);
@@ -1607,6 +1637,16 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         row.append(note);
       }
       if (block.kind === 'mc') addMcRowControls(row, block);
+      if(classroom){
+        const controls=row.querySelector('.block-actions');
+        const details=document.createElement('details'),summary=document.createElement('summary');
+        summary.textContent='Edit '+itemLabel(block);details.append(summary);
+        const advanced=document.createElement('div');advanced.className='block-actions';
+        for(const button of [...controls.children])if(!['Confirm displayed numbers','Confirm NR grid'].includes(button.textContent))advanced.append(button);
+        details.append(advanced);
+        for(const child of [...row.children])if(child.tagName==='DETAILS')details.append(child);
+        row.append(details);
+      }
       row.dataset.numberingConflict = String(conflicts.has(block.id) || block.items.some(({ id, slots }) =>
         conflicts.has(id) || slots?.some((slot) => conflicts.has(slot.id))));
     }
@@ -1727,6 +1767,19 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   handle('apply-block-mapping', saveMapping);
   handle('cancel-block-mapping', closeMapping);
+  handle('review-all-numbers',()=>{
+    requireIdleRowEdit();
+    const eligible=[...state.numberingReview].filter(([,p])=>p.length&&!p.some(q=>q.reason==='conflict'));
+    if(!eligible.length)return;
+    if(!confirm('Compare each displayed question number with the printed sheet: '+eligible.flatMap(([,p])=>p.map(q=>q.id)).sort(compareQuestionIds).join(', ')+'. Confirm only if all match.'))return;
+    for(const [id] of eligible){state.numberingReview.delete(id);state.kept.add(id);}
+    lists();show('Displayed question numbers confirmed together.');
+  });
+  handle('acknowledge-custom-numbering',()=>{
+    requireIdleRowEdit();
+    if(!confirm('Confirm that these nonconsecutive or nonstandard identifiers are intentional: '+identityExceptions().map(coverageText).join('; ')+'. No question will be silently renumbered.'))return;
+    state.identityAcknowledged=identitySignature();renderSaveStatus();
+  });
   handle('apply-block-renumber', saveRenumber);
   handle('cancel-block-renumber', closeMapping);
   handle('preview-region', () => { inputRegion(); say('Box previewed.'); });
@@ -1817,6 +1870,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   byId('profile-name').oninput = renderSaveStatus;
   byId('mc-expected-count').oninput = () => {
     byId('mc-completeness').value = '';
+    state.identityAcknowledged=undefined;
     renderSaveStatus();
   };
   byId('mc-completeness').onchange = () => {

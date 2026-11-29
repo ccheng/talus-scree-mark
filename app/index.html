@@ -153,7 +153,7 @@
         </div>
         <label><input id="profile-mc-only" type="checkbox"> MC-only grading (NR and WR excluded)</label>
         <div>
-          <label>Expected MC questions (optional) <input id="mc-expected-count" type="number" min="1" max="1536" step="1" inputmode="numeric"></label>
+          <label>Expected MC questions, numbered 1–N (optional) <input id="mc-expected-count" type="number" min="1" max="1536" step="1" inputmode="numeric"></label>
           <p id="mc-expected-status" role="status"></p>
         </div>
         <div id="profile-mc-review" hidden>
@@ -286,7 +286,11 @@
             </details>
 
           </fieldset>
-          <h4>Response blocks</h4>
+          <h4>Review response blocks</h4>
+          <p id="layout-identity-summary" role="status"></p>
+          <p id="layout-number-review"></p>
+          <button id="review-all-numbers" type="button" hidden>Verify proposed question numbers</button>
+          <button id="acknowledge-custom-numbering" type="button" hidden>Confirm intentional numbering gaps</button>
           <p id="numbering-conflicts" role="status" hidden></p>
           <ol id="profile-blocks"></ol>
           <section id="renumber-block" hidden aria-labelledby="renumber-block-heading">

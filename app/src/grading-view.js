@@ -1,3 +1,4 @@
+import {compareQuestionIds} from './discovery-numbering.js';
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
 import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan } from './grading-store.js';
 import { importWorkingImage } from './image.js';
@@ -437,7 +438,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     keyTemplate = template;
     const key = latest(template);
     byId('grading-key-title').textContent = `Answer key · ${template.name}, revision ${template.revision}`;
-    byId('grading-key-inputs').replaceChildren(...template.items.map(({ id, kind, choices }) => {
+    byId('grading-key-inputs').replaceChildren(...[...template.items].sort((a,b)=>compareQuestionIds(a.id,b.id)).map(({ id, kind, choices }) => {
       const label = node('label', id + ' ');
       const input = kind === 'mc' ? node('select') : node('input');
       if (kind === 'mc') input.replaceChildren(new Option('Unkeyed', ''), ...choices.map((choice) => new Option(choice)));
