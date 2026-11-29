@@ -55,3 +55,10 @@ export function refineEnrollment(image,matrix,components){
   return {...block,items,...(items.length===1?{bounds:items[0].bounds}:{})};
  });
 }
+
+// Refine a review overlay in original photo coordinates, before teacher review.
+export function refineReviewSlots(image,matrix,slots,bounds){
+ const gray=toGrayImage(image),sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
+ const all=slots.flatMap(s=>s.choices),fitted=refineRingSet(sample,all,bounds,c=>c.observed===false||c.provenance==='inferred');let i=0;
+ return slots.map(s=>({...s,choices:s.choices.map(()=>fitted[i++])}));
+}

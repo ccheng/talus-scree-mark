@@ -3,17 +3,18 @@ import {refineRingSet} from '../nr-metrology.js';
 
 // Bound computation independently of the semantic raster resolution. Coordinates
 // returned to the semantic audit and mapping are always in original raster units.
-export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify}){
+export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify,anchors}){
  const hard=['blocked-symbols','blocked-uncertain'].includes(prior?.status);
  const oldWarnings=prior?.semantic?.sites?.filter(s=>['contradictory','uncertain'].includes(s.state))??[];
- if(!['unresolved','blocked-geometry','blocked-symbols','blocked-uncertain'].includes(prior?.status)||hard&&!oldWarnings.length||!hard&&(prior.semantic?.contradictions?.length||prior.semantic?.uncertain?.length)||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||im.length!==w*h)return prior;
+ if(!['unresolved','blocked-geometry','blocked-symbols','blocked-uncertain','provisional-review'].includes(prior?.status)||hard&&!oldWarnings.length||!hard&&(prior.semantic?.contradictions?.length||prior.semantic?.uncertain?.length)||!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||im.length!==w*h)return prior;
  const factor=Math.max(1,Math.max(w,h)/220),width=Math.floor((w-1)/factor)+1,height=Math.floor((h-1)/factor)+1;
  const pixels=new Uint8Array(width*height);
  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
   const x=i*factor,y=j*factor,x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(w-1,x0+1),y1=Math.min(h-1,y0+1),u=x-x0,v=y-y0;
   pixels[j*width+i]=Math.round((1-v)*((1-u)*im[y0*w+x0]+u*im[y0*w+x1])+v*((1-u)*im[y1*w+x0]+u*im[y1*w+x1]));
  }
- const proposal=recoverLattice(pixels,width,height,{x:0,y:0,width,height});
+ const hint=Array.isArray(anchors)&&anchors.length===4?{anchors:anchors.map(([x,y])=>[x/factor,y/factor])}:null;
+ const proposal=recoverLattice(pixels,width,height,{x:0,y:0,width,height},{prior:hint});
  if(proposal.status!=='review-only'||proposal.automaticAcceptance!==false)return prior;
  const convert=c=>({...c,x:c.x*factor,y:c.y*factor,radius:c.radius*factor,ringRadius:c.ringRadius*factor});
  const at=(x,y)=>{if(x<0||y<0||x>=w-1||y>=h-1)return NaN;const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;return (1-v)*((1-u)*im[j*w+i]+u*im[j*w+i+1])+v*((1-u)*im[(j+1)*w+i]+u*im[(j+1)*w+i+1]);};
