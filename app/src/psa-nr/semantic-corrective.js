@@ -1,4 +1,5 @@
 // CR1-R6–R8: corrective blank-template evidence. Never authorizes grading.
+import {structuralProposal} from './structural-recovery.js';
 const median=a=>{const z=[...a].sort((a,b)=>a-b);return z.length?(z[(z.length-1)>>1]+z[z.length>>1])/2:NaN};
 const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
 const pitch=g=>Math.min(...g.pitch);
@@ -114,6 +115,8 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
   const structure=corroborateStructure(im,w,h,corroborate(im,w,h,a.grid));
   a={...a,structure,numberSuggestion:suggestHeaderNumber(structure,direct)};
  }
+ // Structure-first fallback is review-only. Existing hard semantic results remain untouched.
+ a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify});
  return {...a,directCount:direct.length,ringCount:ring.length};
 }
 // R4: explicitly bounded candidate question-number strip; no sequential assumption.
