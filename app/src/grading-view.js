@@ -192,9 +192,10 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     byId('grading-regrade').disabled = isDraft(scan) || !latest(scan.template) || latest(scan.template).id === scan.keyId;
     const itemPicker = byId('grading-item');
     const itemId = itemPicker.value;
-    itemPicker.replaceChildren(...grade.items.map(({ id, pending }) => new Option(id + (pending ? ' · review' : ''), id)));
+    const orderedItems=[...grade.items].sort((a,b)=>compareQuestionIds(a.id,b.id));
+    itemPicker.replaceChildren(...orderedItems.map(({ id, pending }) => new Option(id + (pending ? ' · review' : ''), id)));
     if (grade.items.some(({ id }) => id === itemId)) itemPicker.value = itemId;
-    byId('grading-items').replaceChildren(...grade.items.map((item) => {
+    byId('grading-items').replaceChildren(...orderedItems.map((item) => {
       const tr = node('tr');
       for (const value of [item.id, item.raw ?? '—', item.effective ?? '—',
         item.pending ? `${item.status} · review` : item.status, item.points,
@@ -210,7 +211,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
 
   function renderReview(scan, writing) {
     reviewCards.hidden = false;
-    const flags = scan.grade.items.filter(item => item.pending);
+    const flags = scan.grade.items.filter(item => item.pending).sort((a,b)=>compareQuestionIds(a.id,b.id));
     reviewCards.replaceChildren(node('h4', flags.length ? `${flags.length} answers to review` : 'Ready for the next sheet'));
     for (const flag of flags) {
       const card = node('article');
@@ -368,7 +369,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
 
   function renderCategoryEditor(dimensions, storedAssignments = {}) {
     activeDimensions = dimensions;
-    const items = keyTemplate.items;
+    const items = [...keyTemplate.items].sort((a,b)=>compareQuestionIds(a.id,b.id));
     byId('grading-category-controls').hidden = !dimensions;
     categoryRows.replaceChildren();
     if (!dimensions) return;

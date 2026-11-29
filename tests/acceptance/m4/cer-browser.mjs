@@ -174,6 +174,7 @@ try{
  const score=await page.locator('#grading-score').textContent();
  console.log('CER key suggestions',suggestions,'score',score);
  assert.match(score,/^18\/18 .*0 pending/);
+ assert.deepEqual(await page.locator('#grading-item option').evaluateAll(els=>els.map(e=>e.value)),[...Array.from({length:14},(_,i)=>'MC'+(i+1)),...Array.from({length:4},(_,i)=>'NR'+(i+1))]);
  // The journal must be committed before recognition and the final source
  // photograph must survive the real IndexedDB transaction/reopen.
  await page.waitForFunction(()=>document.querySelector('#grading-label').textContent.includes('Saved locally'),null,{timeout:30000});

@@ -245,11 +245,6 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (state.scope && state.blocks.some(({ kind }) => kind !== 'mc')) {
       return 'Remove numerical response blocks or rediscover with exclusions before saving an MC-only profile.';
     }
-    const { expected, mapped, invalid, mismatch } = mcCoverage();
-    if (invalid) return 'Enter a whole expected question count from 1 to 1536.';
-    if (mismatch && !(state.scope && value('mc-completeness') === 'partial' && !coverage.unexpected.length && !coverage.duplicates.length)) {
-      return `Mapped ${mapped} of ${expected} expected MC questions. Correct the mapping.`;
-    }
     if (state.scope && state.coverageReview && !value('mc-completeness')) {
       return 'Check the overlay and choose whether all intended MC questions are mapped or only a subset.';
     }
@@ -431,7 +426,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     ctx.setLineDash([]);
     for (const block of state.blocks) {
       const diagnostic = state.discoveryDiagnostics.find(({ id }) => id === block.id);
-      const color = (state.enrollmentFailed??[]).includes(block.id)?'#b3261e':diagnostic?.psaReview || state.provisionalNr.has(block.id) ? '#a94e17' : '#287651';
+      const color = (state.enrollmentFailed??[]).includes(block.id)?'#b3261e':diagnostic?.psaReview || state.provisionalNr.has(block.id) || state.numberingReview.has(block.id) ? '#a94e17' : '#287651';
       box(block.bounds, color, itemLabel(block));
       for (const item of block.items) {
         if (item.kind === 'mc') {
@@ -1779,6 +1774,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const {from,to}=suggestion,block=state.blocks.find(b=>b.kind==='mc'&&b.items.some(i=>i.id===from));
     if(!block)return;
     setRegion(block.items.find(i=>i.id===from).bounds);paint();
+    canvas.scrollIntoView({block:'nearest'});
     if(!confirm('The row labelled '+from+' is between '+ 'MC'+(Number(to.slice(2))-1)+' and MC'+(Number(to.slice(2))+1)+'. Does the printed row actually say '+to+'? Confirm only after checking the sheet.'))return;
     const next=state.blocks.map(b=>b===block?{...b,items:b.items.map(i=>i.id===from?{...i,id:to}:i)}:b);
     if(duplicateDetails(next))throw Error('Correction would create a duplicate identifier.');
