@@ -62,6 +62,7 @@ const staticFiles = [
   'src/psa-nr-discovery.js',
   'src/semantic-nr-mapping.js',
   'src/nr-metrology.js',
+  'src/corner-recheck.js',
   'src/semantic-review.js',
   'src/semantic-page-recovery.js',
   'src/nr-registration-advice.js',
