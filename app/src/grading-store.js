@@ -9,6 +9,19 @@ export async function encodeStoredPhoto(record) {
   const { photo }=record;
   return {...record,photo:{encoding:'arraybuffer-v1',type:photo.type,bytes:await photo.arrayBuffer()}};
 }
+let binaryPhotos=false;
+const blobWriteFailure=error=>error?.name==='DataCloneError'||/preparing Blob\/File data/i.test(String(error?.message??error));
+// Keep the legacy representation on browsers that can store it; retry only
+// a photo serialization failure (never quota, duplicate ID or version errors).
+async function writePhotoRecords(records,write){
+  if(binaryPhotos)return write(await Promise.all(records.map(encodeStoredPhoto)));
+  try{return await write(records);}
+  catch(error){
+    if(!records.some(r=>r?.photo instanceof Blob)||!blobWriteFailure(error))throw error;
+    binaryPhotos=true;
+    return write(await Promise.all(records.map(encodeStoredPhoto)));
+  }
+}
 export function decodeStoredPhoto(record) {
   const photo=record?.photo;
   if(photo?.encoding!=='arraybuffer-v1')return record;
@@ -75,8 +88,7 @@ export function saveKey(key) {
 }
 
 export async function saveScan(scan, { create = false } = {}) {
-  const encoded=await encodeStoredPhoto(scan);
-  const result=await transaction('readwrite', ({ scans }, complete, abort) => {
+  const result=await writePhotoRecords([scan],([encoded])=>transaction('readwrite', ({ scans }, complete, abort) => {
     if (create) {
       scans.add(encoded);
       return;
@@ -91,7 +103,7 @@ export async function saveScan(scan, { create = false } = {}) {
       scans.put(record);
       complete(record);
     };
-  });
+  }));
   return decodeStoredPhoto(result);
 }
 
@@ -102,13 +114,10 @@ export function deleteScans(ids) {
 }
 
 export async function restoreGrading(backup) {
-  // Encode outside the transaction; no asynchronous Blob operation may expire
-  // an IndexedDB transaction. The restore itself remains all-or-nothing.
-  const encoded=[];
-  for(const scan of backup.scans)encoded.push(await encodeStoredPhoto(scan));
+  // If necessary encode outside the transaction. Restore remains atomic.
   // add() aborts the whole transaction on an existing scan ID. Existing
   // byte-equivalent key records may be shared by older and restored batches.
-  return transaction('readwrite', ({ keys, scans, captures }, _complete, abort) => {
+  return writePhotoRecords(backup.scans,encoded=>transaction('readwrite', ({ keys, scans, captures }, _complete, abort) => {
     for (const key of backup.keys) {
       const request = keys.get(key.id);
       request.onsuccess = () => {
@@ -124,7 +133,7 @@ export async function restoreGrading(backup) {
       scans.add(scan).onsuccess = writeNext;
     }
     writeNext();
-  });
+  }));
 }
 
 export async function loadPendingCaptures(scope) {
@@ -136,8 +145,7 @@ export async function loadPendingCaptures(scope) {
 }
 
 export async function savePendingCapture(capture) {
-  const encoded=await encodeStoredPhoto(capture);
-  return transaction('readwrite', ({ captures }) => captures.add(encoded));
+  return writePhotoRecords([capture],([encoded])=>transaction('readwrite', ({ captures }) => captures.add(encoded)));
 }
 
 export function deletePendingCapture(id) {
