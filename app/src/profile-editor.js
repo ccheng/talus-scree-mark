@@ -1,6 +1,7 @@
 import { planDiscoveryIds } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
+import {enrollSemanticReferences} from './semantic-registration.js';
 import { pageTransform, proposePageCorners } from './markerless-registration.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
 import { cross, project } from './projective.js';
@@ -1787,9 +1788,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     try {
       const components = state.blocks.some(({ kind }) => kind === 'nr')
         ? measureNumericalBlankInk(toGrayImage(state.image), state.matrix, state.blocks) : state.blocks;
-      const printedLandmarks = enrollPrintedLandmarks(toGrayImage(state.image), state.matrix, page(), components);
+      const blankGray=toGrayImage(state.image);
+      const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
+      const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
       const profile = createMarkerlessProfile({
-        printedLandmarks, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
+        printedLandmarks, semanticReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
         name: value('profile-name'), page: page(), components, scope: state.scope, exclusions: state.exclusions,
         mcCompleteness: state.scope ? value('mc-completeness') || undefined : undefined,
         mcExpectedCount: mcCoverage().expected ?? undefined,

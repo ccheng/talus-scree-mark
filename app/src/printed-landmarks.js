@@ -1,5 +1,5 @@
 import { grayAt } from './omr-image.js';
-import { project } from './projective.js';
+import { project,fitProjectiveSamples,invertProjective } from './projective.js';
 
 const scale = 2;
 const patchRadius = 12;
@@ -93,7 +93,6 @@ function patchAt(values, width, x, y) {
 }
 
 export function enrollPrintedLandmarks(gray, matrix, page, components) {
-  if (!components.every(({ kind }) => kind === 'mc')) return [];
   const width = Math.ceil(page.width * scale);
   const height = Math.ceil(page.height * scale);
   const values = raster(gray, matrix, 0, 0, width, height);
@@ -220,4 +219,28 @@ export function checkPrintedLandmarks(gray, profile, pose) {
   const status = blocks.some(({ disagreement }) => disagreement >= 2) ? 'incompatible'
     : blocks.every(({ agreement, disagreement }) => agreement >= 2 && disagreement === 0) ? 'corroborated' : 'insufficient';
   return { status, enrolled: sites.length, blocks };
+}
+
+// Use non-response print as a separate geometric witness. Select spatially
+// distributed landmarks before matching; split fitting and holdout before looking.
+export function fitPrintedPose(gray,profile,seed){
+ const sites=profile.printedLandmarks??[];
+ if(sites.length<10||!seed)return null;
+ const ordered=[...sites].sort((a,b)=>a.y-b.y||a.x-b.x);
+ const n=Math.min(16,ordered.length),selected=Array.from({length:n},(_,i)=>ordered[Math.floor(i*(ordered.length-1)/(n-1))]);
+ const fit=[],held=[];
+ for(const [i,site] of selected.entries()){
+  const q=match(gray,seed,site);if(!q)continue;
+  const actual=project(seed,site.x+q.x,site.y+q.y);
+  if(!actual)continue;
+  (i%3===0?held:fit).push({site,actual});
+ }
+ const coverage=group=>group.length&&Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x))>=profile.page.width*.24&&Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y))>=profile.page.height*.24;
+ if(fit.length<6||held.length<4||!coverage(fit)||!coverage(held))return null;
+ const matrix=fitProjectiveSamples(fit.map(q=>q.site),fit.map(q=>q.actual)),inverse=matrix&&invertProjective(matrix),old=invertProjective(seed);
+ if(!inverse||!old)return null;
+ const residual=(group,inv)=>group.map(q=>{const p=project(inv,q.actual.x,q.actual.y);return p?Math.hypot(p.x-q.site.x,p.y-q.site.y):Infinity});
+ const before=residual(held,old),after=residual(held,inverse),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ if(Math.max(...after)>1.2||mean(after)>.60||mean(before)-mean(after)<.45||Math.max(...residual(fit,inverse))>1.5)return null;
+ return {matrix,fit:fit.length,heldOut:held.length,meanBefore:mean(before),meanAfter:mean(after),maxHeldOut:Math.max(...after)};
 }

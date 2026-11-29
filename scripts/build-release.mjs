@@ -40,6 +40,7 @@ const staticFiles = [
   'src/bubble-registration.js',
   'src/block-refinement.js',
   'src/printed-landmarks.js',
+  'src/semantic-registration.js',
   'src/main.js',
   'src/classroom.js',
   'src/markerless-registration.js',
