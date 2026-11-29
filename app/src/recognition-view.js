@@ -1,3 +1,4 @@
+import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import { isCompactReference } from './cpas-recognition/compact-reference.js';
 import { blankReference, referenceKey } from './cpas-recognition/reference-store.js';
 import { showComparison } from './cpas-recognition/comparison-view.js';
@@ -334,7 +335,11 @@ export function createRecognitionView({ button, status, results, table, overlay,
     button.disabled = active !== undefined;
   }
 
+  const scanDownload=document.getElementById('download-scan-registration');
+  let scanDiagnostic;
+  scanDownload.onclick=()=>{if(scanDiagnostic)downloadRegistrationDiagnostics(scanDiagnostic);};
   function reset() {
+    scanDiagnostic=undefined;scanDownload.hidden=true;
     active?.worker.terminate();
     active = undefined;
     setStatus('idle');
@@ -452,6 +457,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
         setStatus('error', 'Recognition did not finish. Try reading the bubbles again.');
         return;
       }
+      scanDiagnostic=registrationDiagnostic(result.registration,request?.profile,image,'scan');scanDownload.hidden=false;
       onRegistration(result.registration);
       showDiagnostics(result.registration, request?.profile);
       if (result.registration.strategy) status.dataset.strategy = result.registration.strategy;

@@ -18,3 +18,13 @@ export function enrollmentDetails(check,components){
   return {id:b.id,label,spacing,summary:label+': '+b.supported+'/'+b.checked+' printed outlines supported'+(reasons.length?' — '+reasons.join('; '):'')+'.',weak};
  });
 }
+
+export function registrationDiagnostic(registration,profile,image,stage){
+ // Only registration evidence, not answers, photos, digit masks, names or
+ // full assessment profiles. Source image is used for dimensions only.
+ const {status,strategy,reasons,cornerPath,corners,pageToSource,sourceToPage,geometry,diagnostics,orientationMargin,refinedBlocks}=registration??{};
+ return {format:'talus-registration-diagnostics',version:1,stage,release:typeof document==='undefined'?undefined:document.querySelector('meta[name="scree-release"]')?.content,sourceSize:{width:image?.width,height:image?.height},page:profile?.page,questionIds:profile?.components.map(b=>({id:b.id,items:b.items.map(i=>i.id)})),registration:{status,strategy,reasons,cornerPath,corners,pageToSource,sourceToPage,geometry,diagnostics,orientationMargin,refinedBlocks}};
+}
+export function downloadRegistrationDiagnostics(data){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='scree-'+data.stage+'-registration.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}

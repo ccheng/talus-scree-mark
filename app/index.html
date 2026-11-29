@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="89192256f5edec6424834496">
+  <meta name="scree-release" content="a7d37a2ad7f317f46d5b3c51">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -101,6 +101,7 @@
         <button id="cpas-download" type="button" hidden>Download CPAS diagnostics</button>
       </section>
       <p id="recognition-status" class="capture-status" role="status" data-status="idle"></p>
+      <button type="button" id="download-scan-registration" hidden>Download scan registration diagnostics (no photo)</button>
       <ol id="scan-diagnostics" aria-label="Scan checks" hidden>
         <li data-stage="page-pose"></li>
         <li data-stage="orientation"></li>
@@ -358,6 +359,7 @@
           <label>Import answers from JSON <input id="classroom-key-file" type="file" accept=".json,application/json"></label>
           <label>Read a photographed answer key <input id="classroom-key-photo" type="file" accept="image/jpeg,image/png"></label>
           <p class="hint">Use question IDs and answers, such as {"MC1":"A","NR1":"1.25"}. Check the answers before confirming.</p>
+          <button type="button" id="download-key-registration" hidden>Download key registration diagnostics (no photo)</button>
           <section id="classroom-key-recovery" hidden aria-label="Photographed key alignment">
             <h4>Check photographed key alignment</h4>
             <div id="classroom-key-details" role="status"></div>

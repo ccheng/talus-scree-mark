@@ -55,12 +55,14 @@ function refineAlbertaOutliers(sample,choices,bounds,eligible){
   const pitch=Math.hypot(dx,dy);
   if(!Number.isFinite(pitch)||pitch<2*typical)continue;
   for(let row=1;row<10;row++){
-   const c=rows[row][col];if(!eligible(c)||good(c))continue;
+   const c=rows[row][col];if(!eligible(c))continue;
+   const predicted={x:ox+row*dx,y:oy+row*dy};
+   if(good(c)&&Math.hypot(c.x-predicted.x,c.y-predicted.y)<=.12*pitch)continue;
    const x=ox+row*dx,y=oy+row*dy;
    if(Math.hypot(x-c.x,y-c.y)>.40*pitch)continue;
    const seed={...c,x,y,radius:typical},i=choices.indexOf(c);
    const neighbors=result.map((v,j)=>i===j?seed:v);
-   const fit=refinePrintedRing(sample,seed,neighbors,bounds,{strict:true,minRadius:.78*typical,maxRadius:1.25*typical});
+   const fit=refinePrintedRing(sample,seed,neighbors,bounds,{strict:true,minRadius:.85*typical,maxRadius:1.18*typical});
    if(fit&&!result.some((v,j)=>j!==i&&overlap(v,fit)))result[i]=fit;
   }
  }
