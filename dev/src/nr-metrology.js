@@ -1,0 +1,57 @@
+// Blank-only, local ring metrology. Never changes symbol/column identity.
+import {grayAt,toGrayImage} from './omr-image.js';
+import {project} from './projective.js';
+const dirs=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function refinePrintedRing(sample,choice,neighbors,bounds){
+ const {x,y,radius:r}=choice;
+ const pitch=Math.min(...neighbors.filter(q=>q!==choice).map(q=>Math.hypot(q.x-x,q.y-y)));
+ if(!Number.isFinite(pitch)||r<=0)return choice;
+ const cap=Math.min(.48*pitch,1.65*r);
+ const min=Math.max(.16*pitch,.58*r);
+ if(cap<=min)return choice;
+ function evaluate(X,Y,R){
+  if(R<min||R>cap||Math.hypot(X-x,Y-y)>.24*pitch||X-R<bounds.x||Y-R<bounds.y||X+R>bounds.x+bounds.width||Y+R>bounds.y+bounds.height)return null;
+  let hit=0,sum=0,inside=0;
+  for(const [u,v] of dirs){
+   const at=t=>sample(X+u*R*t,Y+v*R*t);
+   const mid=(at(.97)+at(1)+at(1.03))/3,outer=(at(1.22)+at(1.31))/2,inner=(at(.73)+at(.80))/2;
+   if(!Number.isFinite(mid+outer+inner))return null;
+   const contrast=outer-mid,innerContrast=inner-mid;
+   if(contrast>=22)hit++;
+   if(innerContrast>=14)inside++;
+   sum+=clamp(contrast,0,120)*.72+clamp(innerContrast,0,120)*.28;
+  }
+  return {x:X,y:Y,radius:R,hit,inside,score:sum/24*(hit/24)**1.2};
+ }
+ let best=null;
+ const consider=(X,Y,R)=>{const v=evaluate(X,Y,R);if(v&&(!best||v.score>best.score))best=v;};
+ for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=0;k<=12;k++)consider(x+i*.085*pitch,y+j*.085*pitch,min+(cap-min)*k/12);
+ if(!best)return choice;
+ for(const step of [.045,.0225,.01125]){const p=best;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)consider(p.x+i*step*pitch,p.y+j*step*pitch,p.radius+k*step*pitch);}
+ const baseline=evaluate(x,y,clamp(r,min,cap));
+ if(best.hit<15||best.inside<8||best.score<20||best.score<(baseline?.score??0)+.5)return choice;
+ return {...choice,x:best.x,y:best.y,radius:best.radius};
+}
+export function refineRingSet(sample,choices,bounds,eligible=()=>true){
+ const proposed=choices.map(c=>eligible(c)?refinePrintedRing(sample,c,choices,bounds):c);
+ // Reject entire refinement if any rings overlap; no arbitrary radius shrink.
+ if(proposed.some((a,i)=>proposed.slice(0,i).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<=a.radius+b.radius)))return choices;
+ return proposed;
+}
+export function refineEnrollment(image,matrix,components){
+ const gray=toGrayImage(image);
+ const sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
+ return components.map(block=>{
+  if(block.kind!=='nr'||!block.items.some(i=>i.slots.some(s=>s.choices.some(c=>c.provenance==='inferred'))))return block;
+  const items=block.items.map(item=>{
+   const all=item.slots.flatMap(s=>s.choices),fitted=refineRingSet(sample,all,item.bounds,c=>c.provenance==='inferred');
+   let i=0;
+   const slots=item.slots.map(s=>({...s,choices:s.choices.map(()=>fitted[i++])}));
+   const left=Math.max(item.bounds.x,Math.min(...fitted.map(c=>c.x-c.radius))-.25),top=Math.max(item.bounds.y,Math.min(...fitted.map(c=>c.y-c.radius))-.25);
+   const right=Math.min(item.bounds.x+item.bounds.width,Math.max(...fitted.map(c=>c.x+c.radius))+.25),bottom=Math.min(item.bounds.y+item.bounds.height,Math.max(...fitted.map(c=>c.y+c.radius))+.25);
+   return {...item,slots,bounds:{x:left,y:top,width:right-left,height:bottom-top}};
+  });
+  return {...block,items,...(items.length===1?{bounds:items[0].bounds}:{})};
+ });
+}

@@ -515,6 +515,10 @@ function inspectPose(gray, profile, pageToSource, mirrored, corners, refined) {
   };
 }
 
+// Enrollment uses its exact confirmed pose, not a new orientation inference.
+export function inspectEnrollmentGeometry(gray,profile,matrix,corners){
+ return inspectPose(gray,profile,matrix,false,corners)?.geometry??{verified:false,blocks:[]};
+}
 function refineCornerPose(gray, profile, pose) {
   if (!pose.inFrame) return null;
   const allChoices = profile.components.flatMap(({ items }) => items.flatMap(choicesFor));
@@ -756,6 +760,12 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     if(supported.length){path='printed-feature-fit';candidates=supported;eligible=supported;}
     else if(recovered.length)discardedPrinted={status:'insufficient-semantic-evidence',fit:recovered[0].semanticFit,identity:recovered[0].semanticIdentity};
 
+  }
+  if (!eligible.length && !corners && measured) {
+    // Try a supported global fit even when the alternate paper detector gives
+    // the same corners. All held-out, geometry, orientation and identity gates remain.
+    const recovered=measureHypotheses(gray,profile,measured,false,bubblePose).filter(p=>p.geometry.verified&&stableOutlineProjection(profile.page,p.pageToSource,p.corners,gray,p.mirrored,p.witnesses));
+    if(recovered.length){path='bubble-fit';candidates=recovered;eligible=recovered;}
   }
   if (!eligible.length && !corners) {
     const faint = pageCorners(gray, true);
