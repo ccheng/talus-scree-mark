@@ -236,12 +236,14 @@ export function fitPrintedPose(gray,profile,seed){
   if(!actual)continue;
   (i%3===0?held:fit).push({site,actual});
  }
- const coverage=group=>group.length&&Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x))>=profile.page.width*.24&&Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y))>=profile.page.height*.24;
- if(fit.length<6||held.length<4||!coverage(fit)||!coverage(held))return null;
+ const coverage=group=>({width:(Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x)))/profile.page.width,height:(Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y)))/profile.page.height});
+ if(fit.length<6||held.length<4)return null;
+ const fitCoverage=coverage(fit),heldOutCoverage=coverage(held);
+ if([fitCoverage,heldOutCoverage].some(c=>c.width<.27||c.height<.27))return null;
  const matrix=fitProjectiveSamples(fit.map(q=>q.site),fit.map(q=>q.actual)),inverse=matrix&&invertProjective(matrix),old=invertProjective(seed);
  if(!inverse||!old)return null;
  const residual=(group,inv)=>group.map(q=>{const p=project(inv,q.actual.x,q.actual.y);return p?Math.hypot(p.x-q.site.x,p.y-q.site.y):Infinity});
  const before=residual(held,old),after=residual(held,inverse),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
  if(Math.max(...after)>1.2||mean(after)>.60||mean(before)-mean(after)<.45||Math.max(...residual(fit,inverse))>1.5)return null;
- return {matrix,fit:fit.length,heldOut:held.length,meanBefore:mean(before),meanAfter:mean(after),maxHeldOut:Math.max(...after)};
+ return {matrix,fit:fit.length,heldOut:held.length,fitCoverage,heldOutCoverage,meanBefore:mean(before),meanAfter:mean(after),maxHeldOut:Math.max(...after)};
 }

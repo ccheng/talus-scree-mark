@@ -540,10 +540,10 @@ function recoverPrintedPose(gray,profile,pose){
  if(!profile.semanticReferences?.length||!pose?.pageToSource)return null;
  const fit=fitPrintedPose(gray,profile,pose.pageToSource);if(!fit)return null;
  const corners=pagePoints(profile.page).map(p=>project(fit.matrix,p.x,p.y));
- if(!plausible(corners,gray,pose.mirrored)||corners.some((p,i)=>distance(p,pose.corners[i])>Math.min(gray.width,gray.height)*.024))return null;
+ if(!stableOutlineProjection(profile.page,fit.matrix,corners,gray,pose.mirrored,fit)||corners.some((p,i)=>distance(p,pose.corners[i])>Math.min(gray.width,gray.height)*.024))return null;
  const result=inspectPose(gray,profile,fit.matrix,pose.mirrored,corners);
  if(!result?.geometry.verified||inspectSemanticIdentity(gray,profile,result).status!=='corroborated')return null;
- return {...result,semanticFit:{...fit,matrix:undefined}};
+ return {...result,virtual:!plausible(corners,gray,pose.mirrored),semanticFit:{...fit,matrix:undefined}};
 }
 function recoverMixedBlocks(gray,profile,pose){
  if(!profile.semanticReferences?.length||!pose?.inFrame||pose.mirrored||pose.score<.55)return null;
@@ -846,7 +846,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const tied = competitor && best.score - competitor.score < .075;
   const evidence = { geometry: best.geometry, canSetCorners: true, orientationMargin: competitor ? best.score - competitor.score : null };
   const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || best.refined ? 'recovered' : 'verified';
-  const fitDetail = best.fit ? { ...best.fit, discarded: discardedOutline } : undefined;
+  const fitDetail = best.fit ? { ...best.fit, discarded: discardedOutline } : best.semanticFit?{virtual:best.virtual,printedFit:best.semanticFit}:undefined;
   if (additionalSheet(gray, profile, best, eligible)) return failure('multiple-sheets', {
     geometry: best.geometry, canSetCorners: false, diagnostics: stages(null, path, 'review', 'unchecked', 'verified', best.geometry),
   });
