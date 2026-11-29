@@ -34,17 +34,20 @@ const recovered=components.map(block=>{
  return {...block,bounds:region,items:[{...truth,bounds:region,slots}]};
 });
 function variant(mode){return recovered.map((b,i)=>{if(b.kind!=='nr')return b;const truth=components[i].items[0];return {...b,items:b.items.map(item=>({...item,slots:item.slots.map((s,c)=>({...s,choices:s.choices.map(v=>{const p=truth.slots[c].choices.find(p=>p.symbol===v.symbol);return {...v,...(mode==='oracle-radius'?{radius:p.radius}:{}),...(mode==='oracle-center'?{x:p.x,y:p.y}:{})};})}))}))};});}
-const inputs=[['oracle',components],['recovered',recovered],['oracle-radius',variant('oracle-radius')],['oracle-center',variant('oracle-center')]];
+const paddedOracle=components.map((b,i)=>b.kind==='nr'?{...b,bounds:recovered[i].bounds,items:b.items.map(it=>({...it,bounds:recovered[i].bounds}))}:b);
+const narrowRecovered=recovered.map((b,i)=>b.kind==='nr'?{...b,bounds:components[i].bounds,items:b.items.map(it=>({...it,bounds:components[i].bounds}))}:b);
+const inputs=[['oracle',components],['recovered',recovered],['oracle-radius',variant('oracle-radius')],['oracle-center',variant('oracle-center')],['oracle-padded',paddedOracle],['recovered-narrow',narrowRecovered],['only-nr2-recovered',components.map((b,i)=>b.items[0].id==='NR2'?recovered[i]:b)],['oracle-without-references',components]];
+
 const samples=[{...blank,name:'enrollment-photo',valid:true},...cases.filter(f=>['pencil','pen','shifted-nr-row'].includes(f.name))].map(f=>({f,im:image(f)}));
 for(const [name,blocks] of inputs){
  try{
  const calibrated=measureNumericalBlankInk(gray,matrix,blocks);
- const semanticReferences=enrollSemanticReferences(gray,matrix,calibrated);
- const printedLandmarks=enrollPrintedLandmarks(gray,matrix,page,calibrated);
+ const semanticReferences=name==='oracle-without-references'?[]:enrollSemanticReferences(gray,matrix,calibrated);
+ const printedLandmarks=name==='oracle-without-references'?[]:enrollPrintedLandmarks(gray,matrix,page,calibrated);
  const profile=createMarkerlessProfile({id:'diagnostic-'+name,revision:1,name,page,components:calibrated,semanticReferences,printedLandmarks});
  console.log(JSON.stringify({profile:name,refs:semanticReferences.length,landmarks:printedLandmarks.length}));
- for(const {f,im} of samples){
-  for(const mode of (name==='oracle'||name==='recovered')&&f.name==='pencil'?['manual','automatic']:['manual']){
+ for(const {f,im} of samples.filter(s=>s.f.name==='pencil'||s.f.name==='shifted-nr-row')){
+  for(const mode of f.name==='pencil'?['manual','automatic']:['manual']){
    const t=performance.now(),q=readProfileSheet(im,profile,{batch:{profileId:profile.id,revision:1},...(mode==='manual'?{corners:f.corners}:{})});
    const d=q.registration.diagnostics,failed=q.registration.geometry?.blocks?.filter(b=>!b.verified)??d?.responseGeometry?.blocks?.filter(b=>!b.verified)??[];
    console.log(JSON.stringify({profile:name,photo:f.name,mode,status:q.status,reasons:q.registration.reasons,failed:failed.map(b=>({id:b.id,supported:b.supported,checked:b.checked,missingRows:b.missingRows,missingSlots:b.missingSlots,extraRows:b.extraRows,spacingMismatch:b.spacingMismatch,relocatedChoices:b.relocatedChoices})),semantic:d?.semanticIdentity?.status,landmarks:d?.printedLandmarks?.status,items:q.items.length,exact:f.truth?q.items.filter(i=>i.rawText===f.truth[i.id]).length:null,ms:Math.round(performance.now()-t)}));
