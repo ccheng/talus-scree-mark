@@ -1,0 +1,1490 @@
+{
+  "source": "d68b92e35c005e0a9821cefec1f856f634f6b772",
+  "method": "Actual application source and authored raster fixtures executed in isolated JS runtime with imports adapted; timing not device performance; not independent or physical qualification",
+  "rows": [
+    {
+      "font": 0,
+      "mode": "clean",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 999,
+      "fit": null
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 1005,
+      "fit": null
+    },
+    {
+      "font": 0,
+      "mode": "shadow",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 1025,
+      "fit": null
+    },
+    {
+      "font": 0,
+      "mode": "partial",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 1056,
+      "fit": null
+    },
+    {
+      "font": 0,
+      "mode": "occluded",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "insufficient",
+      "items": 2,
+      "ms": 763,
+      "fit": null
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 0,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 887,
+      "fit": null
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 1.5,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4249,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 2.0627510415926875,
+        "meanAfter": 0.15615825851822768,
+        "maxHeldOut": 0.20605307017857247
+      }
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 1.5,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2796,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 2.0627510415926875,
+        "meanAfter": 0.15615825851822768,
+        "maxHeldOut": 0.20605307017857247
+      }
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4248,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225895,
+        "meanAfter": 0.1639384130529466,
+        "maxHeldOut": 0.20712195284468407
+      }
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2740,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225895,
+        "meanAfter": 0.1639384130529466,
+        "maxHeldOut": 0.20712195284468407
+      }
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 4,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4121,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 4.653053133358963,
+        "meanAfter": 0.16393841305304177,
+        "maxHeldOut": 0.2071219528450303
+      }
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 4,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2620,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 4.653053133358963,
+        "meanAfter": 0.16393841305304177,
+        "maxHeldOut": 0.2071219528450303
+      }
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 5,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4143,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 5.654040921070608,
+        "meanAfter": 0.23022808021705257,
+        "maxHeldOut": 0.3213779953089799
+      }
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 5,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2745,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 5.654040921070608,
+        "meanAfter": 0.23022808021705257,
+        "maxHeldOut": 0.3213779953089799
+      }
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 2,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4114,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5256737532840354,
+        "meanAfter": 0.12088179669683567,
+        "maxHeldOut": 0.18808778388367114
+      }
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 2,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 2440,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5256737532840354,
+        "meanAfter": 0.12088179669683567,
+        "maxHeldOut": 0.18808778388367114
+      }
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 4,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4540,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225873,
+        "meanAfter": 0.16394037405500578,
+        "maxHeldOut": 0.20712722372969222
+      }
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 4,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 2791,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225873,
+        "meanAfter": 0.16394037405500578,
+        "maxHeldOut": 0.20712722372969222
+      }
+    },
+    {
+      "font": 1,
+      "mode": "clean",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 776,
+      "fit": null
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 725,
+      "fit": null
+    },
+    {
+      "font": 1,
+      "mode": "shadow",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 728,
+      "fit": null
+    },
+    {
+      "font": 1,
+      "mode": "partial",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 798,
+      "fit": null
+    },
+    {
+      "font": 1,
+      "mode": "occluded",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "insufficient",
+      "items": 2,
+      "ms": 579,
+      "fit": null
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 0,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 599,
+      "fit": null
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 1.5,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3847,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 2.0627510415926875,
+        "meanAfter": 0.15615825851822768,
+        "maxHeldOut": 0.20605307017857247
+      }
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 1.5,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2513,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 2.0627510415926875,
+        "meanAfter": 0.15615825851822768,
+        "maxHeldOut": 0.20605307017857247
+      }
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4051,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225895,
+        "meanAfter": 0.1639384130529466,
+        "maxHeldOut": 0.20712195284468407
+      }
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 2582,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225895,
+        "meanAfter": 0.1639384130529466,
+        "maxHeldOut": 0.20712195284468407
+      }
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 4,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4166,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 4.653053133358963,
+        "meanAfter": 0.16393841305304177,
+        "maxHeldOut": 0.2071219528450303
+      }
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 4,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2586,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 4.653053133358963,
+        "meanAfter": 0.16393841305304177,
+        "maxHeldOut": 0.2071219528450303
+      }
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 5,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4101,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 5.654040921070608,
+        "meanAfter": 0.23022808021705257,
+        "maxHeldOut": 0.3213779953089799
+      }
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 5,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 2485,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 5.654040921070608,
+        "meanAfter": 0.23022808021705257,
+        "maxHeldOut": 0.3213779953089799
+      }
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 2,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3636,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5256737532840354,
+        "meanAfter": 0.12088179669683567,
+        "maxHeldOut": 0.18808778388367114
+      }
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 2,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2319,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5256737532840354,
+        "meanAfter": 0.12088179669683567,
+        "maxHeldOut": 0.18808778388367114
+      }
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 4,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4184,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225873,
+        "meanAfter": 0.16394037405500578,
+        "maxHeldOut": 0.20712722372969222
+      }
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 4,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 2748,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225873,
+        "meanAfter": 0.16394037405500578,
+        "maxHeldOut": 0.20712722372969222
+      }
+    },
+    {
+      "font": 2,
+      "mode": "clean",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 800,
+      "fit": null
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 767,
+      "fit": null
+    },
+    {
+      "font": 2,
+      "mode": "shadow",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 757,
+      "fit": null
+    },
+    {
+      "font": 2,
+      "mode": "partial",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 806,
+      "fit": null
+    },
+    {
+      "font": 2,
+      "mode": "occluded",
+      "shift": 0,
+      "scale": 3,
+      "status": "read",
+      "path": "manual-corners",
+      "reason": null,
+      "identity": "insufficient",
+      "items": 2,
+      "ms": 614,
+      "fit": null
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 0,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 633,
+      "fit": null
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 1.5,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3872,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 2.0627510415926875,
+        "meanAfter": 0.15615825851822768,
+        "maxHeldOut": 0.20605307017857247
+      }
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 1.5,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2411,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 2.0627510415926875,
+        "meanAfter": 0.15615825851822768,
+        "maxHeldOut": 0.20605307017857247
+      }
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3787,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225895,
+        "meanAfter": 0.1639384130529466,
+        "maxHeldOut": 0.20712195284468407
+      }
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2600,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225895,
+        "meanAfter": 0.1639384130529466,
+        "maxHeldOut": 0.20712195284468407
+      }
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 4,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3799,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 4.653053133358963,
+        "meanAfter": 0.16393841305304177,
+        "maxHeldOut": 0.2071219528450303
+      }
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 4,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2483,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 4.653053133358963,
+        "meanAfter": 0.16393841305304177,
+        "maxHeldOut": 0.2071219528450303
+      }
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 5,
+      "scale": 3,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3864,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 5.654040921070608,
+        "meanAfter": 0.23022808021705257,
+        "maxHeldOut": 0.3213779953089799
+      }
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 5,
+      "scale": 3,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2421,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 5.654040921070608,
+        "meanAfter": 0.23022808021705257,
+        "maxHeldOut": 0.3213779953089799
+      }
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 2,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 3647,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5256737532840354,
+        "meanAfter": 0.12088179669683567,
+        "maxHeldOut": 0.18808778388367114
+      }
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 2,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "items": 0,
+      "ms": 2458,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5256737532840354,
+        "meanAfter": 0.12088179669683567,
+        "maxHeldOut": 0.18808778388367114
+      }
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "shift": 3,
+      "scale": 4,
+      "status": "read",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "items": 2,
+      "ms": 4029,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225873,
+        "meanAfter": 0.16394037405500578,
+        "maxHeldOut": 0.20712722372969222
+      }
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "shift": 3,
+      "scale": 4,
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "items": 0,
+      "ms": 2569,
+      "fit": {
+        "fit": 10,
+        "heldOut": 5,
+        "fitCoverage": {
+          "width": 0.86,
+          "height": 0.6175
+        },
+        "heldOutCoverage": {
+          "width": 0.8566666666666667,
+          "height": 0.58875
+        },
+        "meanBefore": 3.5356158009225873,
+        "meanAfter": 0.16394037405500578,
+        "maxHeldOut": 0.20712722372969222
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "name": "enrollment font 0",
+      "pass": true
+    },
+    {
+      "name": "profile storage roundtrip 0",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"clean\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"shadow\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"partial\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"occluded\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":1.5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":1.5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":3,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":3,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":4,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":4,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":3,\"scale\":2}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":3,\"scale\":2}]",
+      "pass": true
+    },
+    {
+      "name": "valid [0,{\"mode\":\"filled\",\"shift\":3,\"scale\":4}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [0,{\"mode\":\"swapped\",\"shift\":3,\"scale\":4}]",
+      "pass": true
+    },
+    {
+      "name": "batch mismatch 0",
+      "pass": true
+    },
+    {
+      "name": "legacy compatibility 0",
+      "pass": true
+    },
+    {
+      "name": "invalid reference 0",
+      "pass": true
+    },
+    {
+      "name": "enrollment font 1",
+      "pass": true
+    },
+    {
+      "name": "profile storage roundtrip 1",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"clean\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"shadow\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"partial\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"occluded\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":1.5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":1.5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":3,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":3,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":4,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":4,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":3,\"scale\":2}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":3,\"scale\":2}]",
+      "pass": true
+    },
+    {
+      "name": "valid [1,{\"mode\":\"filled\",\"shift\":3,\"scale\":4}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [1,{\"mode\":\"swapped\",\"shift\":3,\"scale\":4}]",
+      "pass": true
+    },
+    {
+      "name": "batch mismatch 1",
+      "pass": true
+    },
+    {
+      "name": "legacy compatibility 1",
+      "pass": true
+    },
+    {
+      "name": "invalid reference 1",
+      "pass": true
+    },
+    {
+      "name": "enrollment font 2",
+      "pass": true
+    },
+    {
+      "name": "profile storage roundtrip 2",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"clean\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"shadow\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"partial\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"occluded\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":0,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":1.5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":1.5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":3,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":3,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":4,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":4,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":5,\"scale\":3}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":3,\"scale\":2}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":3,\"scale\":2}]",
+      "pass": true
+    },
+    {
+      "name": "valid [2,{\"mode\":\"filled\",\"shift\":3,\"scale\":4}]",
+      "pass": true
+    },
+    {
+      "name": "reject swapped [2,{\"mode\":\"swapped\",\"shift\":3,\"scale\":4}]",
+      "pass": true
+    },
+    {
+      "name": "batch mismatch 2",
+      "pass": true
+    },
+    {
+      "name": "legacy compatibility 2",
+      "pass": true
+    },
+    {
+      "name": "invalid reference 2",
+      "pass": true
+    }
+  ]
+}
