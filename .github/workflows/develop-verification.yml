@@ -39,3 +39,4 @@ jobs:
       - run: python -m pip install Pillow==11.3.0
       - run: python -B tests/acceptance/m4/numerical-photos.py
       - run: node tests/acceptance/m4/nr-ar-photo.mjs
+      - run: node tests/acceptance/m4/key-registration-diagnostic.mjs
