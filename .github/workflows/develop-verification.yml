@@ -21,13 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate shell for candidate verification
-        run: |
-          npm run build
-          echo CORNER_MANIFEST_BEGIN
-          cat app/precache.generated.js
-          echo CORNER_MANIFEST_END
-          npm run check:release
+      - run: npm run check:release
       - run: npm test
   photographic-characterization:
     runs-on: ubuntu-24.04
