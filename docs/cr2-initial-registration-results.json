@@ -1,0 +1,229 @@
+{
+  "source": "cb38b365b63555df9bebbeb7d2fc3637e3c69390",
+  "method": "Actual application functions in isolated JS runtime; synthetic authored bitmap glyphs and manually supplied corners; no full Node suite",
+  "refs": [
+    40,
+    40
+  ],
+  "landmarks": 9,
+  "results": [
+    {
+      "mode": "clean",
+      "status": "read",
+      "reasons": [],
+      "path": "manual-corners",
+      "identity": "insufficient",
+      "geometry": [
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        },
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        }
+      ],
+      "items": 2
+    },
+    {
+      "mode": "filled",
+      "status": "read",
+      "reasons": [],
+      "path": "manual-corners",
+      "identity": "insufficient",
+      "geometry": [
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        },
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        }
+      ],
+      "items": 2
+    },
+    {
+      "mode": "shadow",
+      "status": "read",
+      "reasons": [],
+      "path": "manual-corners",
+      "identity": "insufficient",
+      "geometry": [
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        },
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        }
+      ],
+      "items": 2
+    },
+    {
+      "mode": "partial",
+      "status": "read",
+      "reasons": [],
+      "path": "manual-corners",
+      "identity": "insufficient",
+      "geometry": [
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        },
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        }
+      ],
+      "items": 2
+    },
+    {
+      "mode": "occluded",
+      "status": "read",
+      "reasons": [],
+      "path": "manual-corners",
+      "identity": "insufficient",
+      "geometry": [
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        },
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        }
+      ],
+      "items": 2
+    },
+    {
+      "mode": "swapped",
+      "status": "read",
+      "reasons": [],
+      "path": "manual-corners",
+      "identity": "insufficient",
+      "geometry": [
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        },
+        {
+          "verified": true,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "supported": 42,
+          "checked": 42,
+          "extraRows": 0,
+          "relocatedChoices": 0,
+          "spacingMismatch": false
+        }
+      ],
+      "items": 2
+    }
+  ],
+  "poses": [
+    {
+      "shift": 1.5,
+      "fit": null,
+      "status": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "score": 0.09523809523809523
+    },
+    {
+      "shift": 3,
+      "fit": null,
+      "status": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "score": 0.011904761904761904
+    },
+    {
+      "shift": 4,
+      "fit": null,
+      "status": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "score": 0.011904761904761904
+    },
+    {
+      "shift": 5,
+      "fit": null,
+      "status": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "score": 0
+    }
+  ]
+}
