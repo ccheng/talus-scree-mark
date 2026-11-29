@@ -84,8 +84,10 @@ try{
    else if(!(await page.locator('#accept-nr-fit').isVisible())&&!(await page.locator('#nr-fit-status').textContent()).includes('42'))throw Error('Real semantic review did not retain a recoverable grid: '+JSON.stringify(await page.evaluate(()=>window.cer)));
   }
   const accept=page.locator('#accept-nr-fit'),confirm=page.locator('#confirm-block');
-  if(await accept.isVisible())await accept.click();
-  if(await confirm.isVisible()&&await confirm.isEnabled()&&(await page.locator('#cell-selector option').count())>0)await confirm.click();
+  assert.equal(Number(await accept.isVisible())+Number(await confirm.isVisible()),1,'exactly one confirmation action while reviewing NR');
+  if(await accept.isVisible())await accept.click();else await confirm.click();
+  assert.equal(await page.locator('#cell-selector option').count(),0,'one confirmation commits grid and closes edit: '+await page.locator('#block-confirm-status').textContent());
+  assert.equal(await accept.isVisible(),false);assert.equal(await confirm.isVisible(),false);
   await confirmNumbers();
  };
  await page.locator('#block-kind').selectOption('nr');
@@ -125,6 +127,8 @@ try{
  await save.click();
  await page.waitForFunction(()=>document.querySelector('#template-save-status').textContent.includes('does not yet match'),null,{timeout:30000});
  assert.match(await status.textContent(),/NR4/);
+ assert.match(await page.locator('#enrollment-diagnostics').textContent(),/NR4: \d+\/42 printed outlines supported/);
+ assert.equal(await page.locator('#export-template-diagnostics').isVisible(),true);
  await page.locator('#profile-name').fill('CER verified classroom assessment');
  assert.match(await status.textContent(),/NR4/);
  // Targeted refit must actually repair the template, not just start a worker.

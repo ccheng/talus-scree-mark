@@ -432,8 +432,8 @@ function extraRows(gray, transform, band, bounds, expectedChoices, neighbors, pa
   })).length;
 }
 
-function spacingConflicts(groups, centers) {
-  const differences = groups.flatMap(({ choices }) => {
+function spacingDifferences(groups, centers) {
+  return groups.flatMap(({ choices }) => {
     if (choices.length < 2) return [];
     const axis = perpendicular(choices[0], choices.at(-1));
     if (!axis) return [];
@@ -443,13 +443,12 @@ function spacingConflicts(groups, centers) {
       const a = ordered[index];
       if (!centers.get(a) || !centers.get(b)) return [];
       const radius = (a.radius + b.radius) / 2;
-      return [Math.abs(distance(a, b) - distance(centers.get(a), centers.get(b))) / radius];
+      return [{a,b,difference:Math.abs(distance(a, b) - distance(centers.get(a), centers.get(b))) / radius}];
     });
   });
-  return differences.filter((difference) => difference >= .48).length >= 2 || differences.some((difference) => difference >= .80);
 }
 
-function blockGeometry(gray, profile, block, transform) {
+function blockGeometry(gray, profile, block, transform, detailed=false) {
   const choices = block.items.flatMap(choicesFor);
   const support = new Map(choices.map((choice) => [choice, outlineSupport(gray, transform, choice)]));
   const supported = supportCount(choices, support);
@@ -482,12 +481,15 @@ function blockGeometry(gray, profile, block, transform) {
   }
   const basic = supported >= Math.ceil(choices.length * .70) && !missingRows && !missingSlots && !missingColumns && !excess;
   const centers = basic ? new Map(choices.map((choice) => [choice, outlineCenter(gray, transform, choice)])) : new Map();
-  const spacingMismatch = basic && spacingConflicts(spacingGroups, centers);
+  const differences=basic?spacingDifferences(spacingGroups,centers):[];
+  const spacingMismatch = basic && (differences.filter(({difference})=>difference>=.48).length>=2 || differences.some(({difference})=>difference>=.80));
+  const spacingSites=detailed&&spacingMismatch?new Set(differences.filter(d=>d.difference>=.48).flatMap(d=>[d.a,d.b])):null;
   const relocatedChoices = basic ? choices.filter((choice) => support.get(choice) < 8 && centers.get(choice) &&
     distance(choice, centers.get(choice)) >= .65 * choice.radius).length : 0;
   return {
     id: block.id, checked: choices.length, supported, missingRows, missingSlots, missingColumns, extraRows: excess,
     spacingMismatch, relocatedChoices, verified: basic && !spacingMismatch && !relocatedChoices,
+    ...(detailed?{inFrame:containsBlock(gray,block,transform),sites:block.items.flatMap(item=>(item.kind==='mc'?[{choices:item.choices}]:item.slots).flatMap((slot,column)=>slot.choices.map(choice=>{const center=centers.get(choice);return {item:item.id,column:column+1,symbol:choice.symbol,x:choice.x,y:choice.y,radius:choice.radius,sectors:support.get(choice),requiredSectors:8,displacement:center?distance(choice,center):null,weak:support.get(choice)<8,spacingSuspect:spacingSites?.has(choice)??false};})))}:{}),
   };
 }
 
@@ -499,11 +501,11 @@ function containsBlock(gray, { bounds }, transform) {
   });
 }
 
-function inspectPose(gray, profile, pageToSource, mirrored, corners, refined) {
+function inspectPose(gray, profile, pageToSource, mirrored, corners, refined, detailed=false) {
   const sourceToPage = pageToSource && invertProjective(pageToSource);
   if (!sourceToPage) return null;
   const matrices = profile.components.map((block) => refined?.find(({ id }) => id === block.id)?.matrix ?? pageToSource);
-  const blocks = profile.components.map((block, index) => blockGeometry(gray, profile, block, matrices[index]));
+  const blocks = profile.components.map((block, index) => blockGeometry(gray, profile, block, matrices[index],detailed));
   const total = (key) => blocks.reduce((sum, block) => sum + block[key], 0);
   const checked = total('checked');
   const supported = total('supported');
@@ -517,7 +519,7 @@ function inspectPose(gray, profile, pageToSource, mirrored, corners, refined) {
 
 // Enrollment uses its exact confirmed pose, not a new orientation inference.
 export function inspectEnrollmentGeometry(gray,profile,matrix,corners){
- return inspectPose(gray,profile,matrix,false,corners)?.geometry??{verified:false,blocks:[]};
+ return inspectPose(gray,profile,matrix,false,corners,undefined,true)?.geometry??{verified:false,blocks:[]};
 }
 function refineCornerPose(gray, profile, pose) {
   if (!pose.inFrame) return null;

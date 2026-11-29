@@ -39,17 +39,32 @@ try{
  await save.click();
  await page.waitForFunction(()=>document.querySelector('#template-save-status').textContent.includes('does not yet match'));
  assert.match(await status.textContent(),/NR4/);
+ assert.match(await page.locator('#enrollment-diagnostics').textContent(),/NR4: \d+\/42 printed outlines supported/);
+ assert.equal(await page.locator('#export-template-diagnostics').isVisible(),true);
  // A subsequent status refresh must not hide the enrollment failure.
  await page.locator('#profile-name').fill('PC displaced NR renamed');
  assert.match(await status.textContent(),/NR4/);
  assert.equal(await page.locator('#profile-editor').isVisible(),true);
- const refit=page.locator('#refit-enrollment-nr');await refit.waitFor();await refit.click();
+ const downloading=page.waitForEvent('download');await page.locator('#export-template-diagnostics').click();
+ const download=await downloading;const diagnostic=JSON.parse(await readFile(await download.path(),'utf8'));
+ assert.equal(diagnostic.format,'talus-template-diagnostics');assert.ok(diagnostic.enrollment.blocks.some(b=>!b.verified&&b.sites.length===42));assert.equal(diagnostic.image,undefined);assert.equal(diagnostic.pixels,undefined);
+ const refit=page.locator('#refit-enrollment-nr');await refit.waitFor();assert.match(await refit.textContent(),/NR4/);await refit.click();
  await page.waitForFunction(()=>window.pcRequests.length===1,null,{timeout:30000});
  assert.equal((await page.evaluate(()=>window.pcRequests[0])).anchors,null);
  // Cancel the actual worker; no mapping is silently committed by the refit.
  await page.locator('#cancel-block-edit').click();
  assert.equal(await page.locator('#profile-editor').isVisible(),true);
  assert.match(await status.textContent(),/NR4/);
+ // Reopen the old displaced mapping; attempting to confirm it must fail locally,
+ // not advance enrollment or change the committed draft.
+ const row=page.locator('#profile-blocks > li').filter({hasText:'NR4 · Numerical response'});
+ await row.locator('summary').first().click();await row.getByRole('button',{name:'Edit block',exact:true}).click();
+ const accept=page.locator('#accept-nr-fit'),confirm=page.locator('#confirm-block');
+ assert.equal(Number(await accept.isVisible())+Number(await confirm.isVisible()),1);
+ if(await accept.isVisible())await accept.click();else await confirm.click();
+ assert.match(await page.locator('#block-confirm-status').textContent(),/NR grid not confirmed/);
+ assert.equal(await save.isEnabled(),false);assert.match(await page.locator('#enrollment-diagnostics').textContent(),/NR4:/);
+ await page.locator('#cancel-block-edit').click();assert.match(await status.textContent(),/NR4/);
  assert.deepEqual(errors,[]);
  console.log('PASS enrollment failure persists, names failed NR, and refit invokes semantic bounded recovery; cancel preserves draft');
  await context.close();
