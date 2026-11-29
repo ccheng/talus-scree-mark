@@ -33,8 +33,8 @@ export function refinePrintedRing(sample,choice,neighbors,bounds){
  if(best.hit<15||best.inside<8||best.score<20||best.score<(baseline?.score??0)+.5)return choice;
  return {...choice,x:best.x,y:best.y,radius:best.radius};
 }
-export function refineRingSet(sample,choices,bounds){
- const proposed=choices.map(c=>refinePrintedRing(sample,c,choices,bounds));
+export function refineRingSet(sample,choices,bounds,eligible=()=>true){
+ const proposed=choices.map(c=>eligible(c)?refinePrintedRing(sample,c,choices,bounds):c);
  // Reject entire refinement if any rings overlap; no arbitrary radius shrink.
  if(proposed.some((a,i)=>proposed.slice(0,i).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<=a.radius+b.radius)))return choices;
  return proposed;
@@ -45,7 +45,7 @@ export function refineEnrollment(image,matrix,components){
  return components.map(block=>{
   if(block.kind!=='nr'||!block.items.some(i=>i.slots.some(s=>s.choices.some(c=>c.provenance==='inferred'))))return block;
   const items=block.items.map(item=>{
-   const all=item.slots.flatMap(s=>s.choices),fitted=refineRingSet(sample,all,item.bounds);
+   const all=item.slots.flatMap(s=>s.choices),fitted=refineRingSet(sample,all,item.bounds,c=>c.provenance==='inferred');
    let i=0;
    const slots=item.slots.map(s=>({...s,choices:s.choices.map(()=>fitted[i++])}));
    const left=Math.max(item.bounds.x,Math.min(...fitted.map(c=>c.x-c.radius))-.25),top=Math.max(item.bounds.y,Math.min(...fitted.map(c=>c.y-c.radius))-.25);

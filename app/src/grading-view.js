@@ -1,6 +1,7 @@
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
 import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan } from './grading-store.js';
 import { importWorkingImage } from './image.js';
+import {describeKeyRegistration,validKeyCorners} from './key-registration.js';
 import { project } from './projective.js';
 import { createBackup, exportCsv, parseBackupFile } from './grading-export.js';
 
@@ -48,6 +49,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   let keyTemplate;
   let selectedProfile;
   let keyRead;
+  let keyCapture, keyCorners = [], keyFailure, keyManual = false;
   const reviewCards = byId('classroom-review');
 
   const keyOf = (id) => stored.keys.find((key) => key.id === id);
@@ -297,7 +299,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       batchId = batchContext?.id ?? uuid();
       if (!batchContext) sequence = 0;
     }
-    if (!sameTemplate(next, selected)) keyRead?.abort();
+    if (!sameTemplate(next, selected)) { keyRead?.abort(); clearKeyCapture(); }
     selected = next;
     selectedProfile = profile;
     byId('grading-edit-key').disabled = !selected;
@@ -428,6 +430,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
 
   function showKey(template) {
     if (!template) return;
+    keyRead?.abort(); clearKeyCapture();
     keyTemplate = template;
     const key = latest(template);
     byId('grading-key-title').textContent = `Answer key · ${template.name}, revision ${template.revision}`;
@@ -462,76 +465,113 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     for (const input of byId('grading-key-inputs').querySelectorAll('input, select')) input.value = answers[input.name] ?? '';
   }
 
-  if (classroom) keyPhoto.onchange = async () => {
-    const file = keyPhoto.files[0];
-    keyPhoto.value = '';
-    if (!file) return;
+  const keyRecovery=byId('classroom-key-recovery'),keyCanvas=byId('classroom-key-canvas');
+  const keyRetry=byId('classroom-key-retry'),keyPlace=byId('classroom-key-place');
+  const keyHint=byId('classroom-key-recovery-hint'),keyDetails=byId('classroom-key-details');
+  function clearKeyCapture(){
+    keyCapture=undefined;keyCorners=[];keyFailure=undefined;keyManual=false;
+    keyRecovery.hidden=true;keyCanvas.width=1;keyCanvas.height=1;keyDetails.replaceChildren();
+  }
+  function paintKeyCapture(){
+    if(!keyCapture)return;
+    const image=keyCapture.image,scale=Math.min(1,1000/Math.max(image.width,image.height));
+    const canvas=keyCanvas;canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+    const scratch=document.createElement('canvas');scratch.width=image.width;scratch.height=image.height;
+    scratch.getContext('2d').putImageData(image.pixels,0,0);
+    const ctx=canvas.getContext('2d');ctx.drawImage(scratch,0,0,canvas.width,canvas.height);scratch.width=1;scratch.height=1;
+    ctx.strokeStyle='#d45d22';ctx.fillStyle='#d45d22';ctx.lineWidth=Math.max(2,canvas.width/180);ctx.font=Math.max(16,canvas.width/22)+'px system-ui';
+    const points=keyManual?keyCorners:keyFailure?.corners??[];
+    if(points.length===4){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*scale,p.y*scale):ctx.moveTo(p.x*scale,p.y*scale));ctx.closePath();ctx.stroke();}
+    points.forEach((p,i)=>{const x=p.x*scale,y=p.y*scale;ctx.beginPath();ctx.arc(x,y,Math.max(5,canvas.width/100),0,Math.PI*2);ctx.stroke();ctx.fillText(String(i+1),Math.max(3,Math.min(canvas.width-25,x+8)),Math.max(20,Math.min(canvas.height-4,y-8)));});
+    if(keyManual)keyHint.textContent=keyCorners.length===4?'Check the numbered corners, then retry.':'Tap '+['top-left','top-right','bottom-right','bottom-left'][keyCorners.length]+' paper corner ('+(keyCorners.length+1)+'/4).';
+    else keyHint.textContent='Inspect the detected page outline. Set the four paper corners if the outline is incorrect.';
+    keyRetry.hidden=!keyManual;keyRetry.disabled=!validKeyCorners(keyCorners,image.width,image.height)||Boolean(keyRead);
+  }
+  keyPlace.onclick=()=>{if(!keyCapture||keyRead)return;keyManual=true;keyCorners=[];paintKeyCapture();};
+  keyCanvas.onclick=(event)=>{
+    if(!keyManual||!keyCapture||keyRead||keyCorners.length===4)return;
+    const rect=keyCanvas.getBoundingClientRect(),im=keyCapture.image;
+    keyCorners.push({x:Math.max(0,Math.min(im.width-1,(event.clientX-rect.left)/rect.width*im.width)),y:Math.max(0,Math.min(im.height-1,(event.clientY-rect.top)/rect.height*im.height))});
+    paintKeyCapture();
+  };
+  keyRetry.onclick=()=>{if(keyCapture&&!keyRead&&validKeyCorners(keyCorners,keyCapture.image.width,keyCapture.image.height))readKeyPhoto(null,keyCorners.map(p=>({...p})));};
+  async function readKeyPhoto(file,corners){
     if (!sameTemplate(keyTemplate, selected) || !selectedProfile) {
       say('Select the corresponding assessment before reading its marked answer key.');
       return;
     }
     keyRead?.abort();
+    if(file)clearKeyCapture();
     const controller = new AbortController();
     keyRead = controller;
     const { signal } = controller;
     const timeout = setTimeout(() => controller.abort(new DOMException('Key read timed out.', 'TimeoutError')), 45_000);
-    const template = keyTemplate;
-    const profile = selectedProfile;
+    const template = keyTemplate, profile = selectedProfile;
+    const current=()=>!keyPanel.hidden&&template===keyTemplate&&controller===keyRead;
     say('Reading the photographed key. You’ll confirm every suggested answer.');
     try {
-      const image = await importWorkingImage(file, signal);
+      const image = file ? await importWorkingImage(file, signal) : keyCapture?.image;
+      signal.throwIfAborted();if(!image||!current())return;
+      keyCapture={image,template};
       const observation = await new Promise((resolve, reject) => {
         signal.throwIfAborted();
         const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
         function finish(error, result) {
-          signal.removeEventListener('abort', abort);
-          worker.terminate();
-          if (error) reject(error);
-          else resolve(result);
+          signal.removeEventListener('abort', abort);worker.terminate();
+          if (error) reject(error);else resolve(result);
         }
         function abort() { finish(signal.reason); }
         signal.addEventListener('abort', abort, { once: true });
         worker.onmessage = ({ data }) => finish(data?.result ? null : new Error('The key could not be read.'), data?.result);
         worker.onerror = worker.onmessageerror = () => finish(new Error('The key could not be read.'));
         try {
+          // Retain only a local in-memory working copy for same-photo retry.
+          const pixels=image.pixels.data.slice();
           worker.postMessage({ type: 'read-profile', jobId: 1, profile,
-            options: { batch: { profileId: profile.id, revision: profile.revision } },
-            image: { id: image.id, width: image.width, height: image.height, pixels: image.pixels.data },
-          }, [image.pixels.data.buffer]);
+            options: { batch: { profileId: profile.id, revision: profile.revision },...(corners?{corners}:{}) },
+            image: { id: image.id, width: image.width, height: image.height, pixels },
+          }, [pixels.buffer]);
         } catch (error) { finish(error); }
       });
-      if (keyPanel.hidden || template !== keyTemplate || controller !== keyRead) return;
-      if (observation.status !== 'read' || observation.captureId !== image.id) {
-        throw new Error('This photo did not match the assessment layout. Try a clearer photo or enter the answers directly.');
+      if (!current()) return;
+      if(observation.captureId!==image.id)throw Error('The key read returned a stale photograph. No answers were imported.');
+      if(observation.status!=='read'){
+        keyFailure=describeKeyRegistration(observation,profile);
+        keyManual=false;keyCorners=[];keyRecovery.hidden=false;keyPlace.hidden=!keyFailure.canSetCorners;
+        keyDetails.replaceChildren(node('p',keyFailure.message),...keyFailure.details.map(d=>node('p',d)));
+        paintKeyCapture();
+        if(!keyFailure.canSetCorners)keyHint.textContent='Choose another photograph or enter answers directly.';
+        say('Key not registered. No answers imported. '+keyFailure.message);
+        return;
       }
-      const items = new Map(template.items.map(item => [item.id, item]));
-      const answers = {};
+      const items = new Map(template.items.map(item => [item.id, item])), answers = {};
       for (const item of observation.items) {
         if (item.status === 'single' && !item.review && items.has(item.id) &&
-            normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') {
-          answers[item.id] = item.rawText.trimEnd();
-        }
+            normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') answers[item.id] = item.rawText.trimEnd();
       }
       const count = Object.keys(answers).length;
-      if (!count) throw new Error('No unambiguous answers were read. Try a clearer photo or enter the answers directly.');
-      fillKeyDraft(answers);
+      clearKeyCapture();
+      if (!count) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
+      // Preserve manually entered answers for unresolved responses.
+      for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name))input.value=answers[input.name];
       const missing = template.items.length - count;
-      say(`${count} suggested answers. ${missing ? `Check and fill the ${missing} unresolved or blank answers. ` : ''}Review the key before confirming.`);
+      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.`);
     } catch (error) {
-      if ((!signal.aborted || error.name === 'TimeoutError') && controller === keyRead && !keyPanel.hidden && template === keyTemplate) {
-        say(error.name === 'TimeoutError' ? 'Reading the key timed out. Try a clearer photo or enter the answers directly.' : error.message);
+      if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
+        say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);
       }
     } finally {
       clearTimeout(timeout);
-      if (keyRead === controller) keyRead = undefined;
+      if (keyRead === controller){keyRead = undefined;if(keyCapture&&!keyRecovery.hidden)paintKeyCapture();}
     }
-  };
+  }
+  if(classroom)keyPhoto.onchange=()=>{const file=keyPhoto.files[0];keyPhoto.value='';if(file)readKeyPhoto(file);};
 
   if (classroom) keyFile.onchange = async () => {
     const file = keyFile.files[0];
     keyFile.value = '';
     if (!file) return;
-    keyRead?.abort();
+    keyRead?.abort(); clearKeyCapture();
     const template = keyTemplate;
     try {
       if (file.size > 128 * 1024) throw new Error('Use a JSON answer list smaller than 128 KiB.');
@@ -545,7 +585,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
 
   byId('grading-edit-key').onclick = () => showKey(selected);
   byId('grading-edit-saved-key').onclick = () => showKey(current()?.template);
-  byId('grading-key-cancel').onclick = () => { keyRead?.abort(); keyPanel.hidden = true; };
+  byId('grading-key-cancel').onclick = () => { keyRead?.abort(); clearKeyCapture(); keyPanel.hidden = true; };
   keyPanel.onsubmit = (event) => {
     event.preventDefault();
     if (keyRead && !keyRead.signal.aborted) { say('Wait for the photographed key to finish reading.'); return; }
@@ -564,7 +604,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         ...(categories ? { categories } : {}) };
       await saveKey(key);
       stored.keys.push(key);
-      keyPanel.hidden = true;
+      clearKeyCapture(); keyPanel.hidden = true;
       say('Answer key saved locally as a new revision.');
       onKeySaved?.();
     });

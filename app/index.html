@@ -349,6 +349,14 @@
           <label>Import answers from JSON <input id="classroom-key-file" type="file" accept=".json,application/json"></label>
           <label>Read a photographed answer key <input id="classroom-key-photo" type="file" accept="image/jpeg,image/png"></label>
           <p class="hint">Use question IDs and answers, such as {"MC1":"A","NR1":"1.25"}. Check the answers before confirming.</p>
+          <section id="classroom-key-recovery" hidden aria-label="Photographed key alignment">
+            <h4>Check photographed key alignment</h4>
+            <div id="classroom-key-details" role="status"></div>
+            <p id="classroom-key-recovery-hint"></p>
+            <canvas id="classroom-key-canvas" width="1" height="1" style="display:block;width:100%;height:auto;max-width:540px;touch-action:manipulation" aria-label="Key photo with numbered paper corners"></canvas>
+            <button id="classroom-key-place" type="button">Set four paper corners / start over</button>
+            <button id="classroom-key-retry" type="button" hidden>Retry with these corners</button>
+          </section>
         </div>
         <div id="grading-key-inputs" class="grading-fields"></div>
         <details id="grading-categories">

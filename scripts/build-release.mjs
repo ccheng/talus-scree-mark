@@ -33,6 +33,7 @@ const staticFiles = [
   'src/grading-export.js',
   'src/backup-stream.js',
   'src/grading-view.js',
+  'src/key-registration.js',
   'src/image.js',
   'src/layout-discovery.js',
   'src/alberta-nr-detection.js',
