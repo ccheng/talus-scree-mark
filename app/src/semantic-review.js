@@ -2,8 +2,11 @@
 // The compact blocked record deliberately keeps printed alternatives and page-space sites.
 import {guardedMapping} from './psa-nr/semantic-corrective.js';
 import {mapSemanticGrid} from './semantic-nr-mapping.js';
+import {mapStructuralOutput} from './psa-nr/structural-recovery.js';
+import {validateAlbertaMapping} from './alberta-nr-grid.js';
 import {intersects,validBounds} from './profile-authoring.js';
 export function resolveSemanticOutput(output,region,scale=3){
+ if(output?.status==='structural-review')return mapStructuralOutput(output,region,scale,validateAlbertaMapping);
  const mapped=guardedMapping(output,region,(g,r)=>mapSemanticGrid(g,r,scale));
  if(mapped)return {...mapped,numberSuggestion:output.numberSuggestion?.status==='suggested'?output.numberSuggestion.number:null};
  if(!['blocked-symbols','blocked-uncertain','blocked-geometry'].includes(output?.status))return null;

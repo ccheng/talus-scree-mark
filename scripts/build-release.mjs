@@ -63,7 +63,7 @@ const staticFiles = [
   'src/semantic-review.js',
   'src/semantic-page-recovery.js',
   'src/nr-registration-advice.js',
-  ...['geometry', 'pixels', 'hog', 'verifier', 'svm', 'worker', 'worker-client', 'semantic-lattice', 'semantic-structure', 'semantic-corrective', 'semantic-worker']
+  ...['geometry', 'pixels', 'hog', 'verifier', 'svm', 'worker', 'worker-client', 'semantic-lattice', 'semantic-structure', 'semantic-corrective', 'semantic-worker', 'structural-lattice', 'structural-recovery']
     .map((module) => `src/psa-nr/${module}.js`),
   'src/projective.js',
   'src/recognition-view.js',

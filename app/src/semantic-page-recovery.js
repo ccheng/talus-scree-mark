@@ -33,7 +33,7 @@ function coversCandidate(b,c){
 // Missing/unverified structures retain a review region and an ephemeral local overlay.
 export function applySemanticRecovery(result,index,mapping,region,page,exclusions){
  const candidate=result.conflictRegions?.[index];
- if(!candidate||candidate.recovery!=='nr'||!candidate.requiresResolution||candidate.unlocalized)return result;
+ if(!candidate||candidate.recovery!=='nr'||!candidate.requiresResolution||candidate.unlocalized||candidate.semanticBlocked?.hard)return result;
  if(mapping?.semanticBlocked){const conflicts=[...result.conflictRegions];conflicts[index]={...candidate,...semanticConflict(mapping,candidate.bounds)};return {...result,conflictRegions:conflicts,status:'review',psa:{...result.psa,semanticBlocked:(result.psa?.semanticBlocked??0)+1}};}
  if(!mapping?.semantic)return result;
  const choices=mapping.slots?.flatMap(s=>s.choices)??[];
@@ -42,7 +42,7 @@ export function applySemanticRecovery(result,index,mapping,region,page,exclusion
  const obstacles=[...exclusions,...result.components.map(b=>b.bounds),...result.conflictRegions.filter((_,i)=>i!==index).filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)];
  if(!frameContains(bounds,page)||!coversCandidate(bounds,candidate.bounds)||obstacles.some(b=>intersects(b,bounds)))return result;
  const conflicts=[...result.conflictRegions];
- if(mapping.missingDecimals||!mapping.headerVerified){
+ if(mapping.structural||mapping.missingDecimals||!mapping.headerVerified){
   conflicts[index]={...candidate,semanticRecovery:{mapping,region}};
   return {...result,conflictRegions:conflicts,psa:{...result.psa,semanticPartial:(result.psa?.semanticPartial??0)+1}};
  }
@@ -65,7 +65,7 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
  const terminate=()=>{canceled=true;worker?.close();};
  const result=(async()=>{
   let next=initial,attempted=0,failed=0;
-  const candidates=(initial.conflictRegions??[]).filter(c=>c.requiresResolution&&c.recovery==='nr'&&!c.unlocalized);
+  const candidates=(initial.conflictRegions??[]).filter(c=>c.requiresResolution&&c.recovery==='nr'&&!c.unlocalized&&!c.semanticBlocked?.hard);
   if(!candidates.length)return initial;
   try{
    for(const candidate of candidates){

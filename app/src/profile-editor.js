@@ -282,7 +282,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('fit-nr-grid').disabled = !!state.discoveryWorker;
     byId('anchor-nr-grid').disabled = !!state.discoveryWorker;
     const decimalTarget = state.endpoints?.semanticDecimals?.[0];
-    const semanticReview = semantic && !state.grid.headerVerified ? 'Writing boxes were not verified. Confirm only if four printed boxes align with the columns and the two inner decimals are present.' : 'Digit grid recovered. Check the question number, writing boxes and all orange positions against the print, then confirm.';
+    const semanticReview = state.grid?.structural ? 'Grid automatically recovered. Check all orange rings, printed 0–9 row order, both decimal bubbles, writing boxes and the NR question number, then confirm.' : semantic && !state.grid.headerVerified ? 'Writing boxes were not verified. Confirm only if four printed boxes align with the columns and the two inner decimals are present.' : 'Digit grid recovered. Check the question number, writing boxes and all orange positions against the print, then confirm.';
     byId('nr-fit-status').textContent = !visible ? '' : state.psaJob ? 'Searching for the printed grid…' : decimalTarget ? `Tap the printed ${decimalTarget.column === 1 ? 'left' : 'right'} decimal bubble.` : state.endpoints?.alberta
       ? `Tap the ${nrAnchors[state.endpoints.length]}.`
       : classroom && state.recoveringNr
@@ -413,6 +413,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const chosen = state.cpasConfirmed.has(proposal.id);
         for (const [index, bounds] of proposal.boxes.entries()) box(bounds, chosen ? '#287651' : '#74528d', String(index + 1));
       }
+    }
+    for (const candidate of state.conflictRegions ?? []) {
+      const mapping = candidate.semanticRecovery?.mapping;
+      if (!mapping?.structural || candidate === state.recoveringNr || candidate.semanticBlocked?.hard || semanticLockAt(state.semanticLocks,candidate.bounds)) continue;
+      box(candidate.bounds, placementColors.inferred, 'NR — review');
+      for (const choice of mapping.slots.flatMap(s=>s.choices)) dot(choice,choice.radius,placementColors.inferred);
     }
     if (state.region) box(state.region, '#245c8e');
     const draggingRegion = Boolean(state.drag && !state.endpoints);
@@ -766,7 +772,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       provenance: provenance ?? (observed === false ? 'inferred' : 'observed'),
       ...(needsDecimal ? {needsDecimal:true} : {}),
     })));
-    state.grid = { cells, rows: 11, columns: 4, alberta: true, existingIds, ...(semantic ? {semantic:true,headerVerified:semantic.headerVerified} : {}) };
+    state.grid = { cells, rows: 11, columns: 4, alberta: true, existingIds, ...(semantic ? {semantic:true,headerVerified:semantic.headerVerified,structural:semantic.structural===true} : {}) };
     byId('grid-axis').value = 'rows';
     byId('grid-symbols').value = '.,0,1,2,3,4,5,6,7,8,9';
     byId('decimal-slots').value = '2,3';
@@ -1028,6 +1034,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       throw new TypeError('Use a valid item prefix and positive starting number.');
     }
     if (state.grid.alberta && kind !== 'nr') throw new Error('Select Numerical response to confirm this Alberta NR mapping.');
+    if (state.grid.structural && !confirm(`Confirm ${prefix}${start}: all 42 rings align with the print, the printed digits run 0–9 from top to bottom in each column, the two middle decimal bubbles and writing boxes are correct, and the printed question number matches. If any are wrong, cancel and adjust the grid.`)) throw new Error('NR verification canceled; the proposal is still open.');
     const available = state.grid.cells.filter((cell) => !cell.omit);
     const missing = available.filter((cell) => cell.missing);
     if (available.some(({ x, y, radius }) => x - radius < bounds.x || y - radius < bounds.y ||
@@ -1430,7 +1437,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
         }]);
       }
-      listEntry(conflictsList, offerRecovery ? (candidate.semanticRecovery ? 'NR digit grid recovered — check the remaining printed positions.' : 'Numerical-response question needs a grid.') : reason, actions);
+      listEntry(conflictsList, offerRecovery ? (candidate.semanticRecovery ? (candidate.semanticRecovery.mapping.structural ? 'NR grid automatically recovered — review all printed positions.' : 'NR digit grid recovered — check the remaining printed positions.') : 'Numerical-response question needs a grid.') : reason, actions);
     });
     const zones = byId('profile-exclusions');
     zones.replaceChildren();
