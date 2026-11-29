@@ -20,3 +20,18 @@ test('key import identifies failed block and retains safety policy',()=>{
  const c=[{x:2,y:2},{x:98,y:2},{x:98,y:98},{x:2,y:98}];
  assert.equal(validKeyCorners(c,100,100),true);assert.equal(validKeyCorners([...c].reverse(),100,100),false);assert.equal(validKeyCorners(c.slice(0,3),100,100),false);
 });
+
+test('Alberta outlier ring recovery distinguishes digit loops from small zero and decimal rings',()=>{
+ const truth=[];
+ for(let c=0;c<4;c++){
+  if(c===1||c===2)truth.push({x:25+c*15,y:16,radius:2.5,symbol:'.'});
+  for(let r=0;r<10;r++)truth.push({x:25+c*15,y:28+r*12,radius:r===0?3.1:4.4,symbol:String(r)});
+ }
+ const ring=(x,y,c)=>Math.max(0,1-Math.abs(Math.hypot(x-c.x,y-c.y)-c.radius)/.7);
+ const inner={x:25,y:28+8*12,radius:1.9};
+ const sample=(x,y)=>235-180*Math.max(ring(x,y,inner),...truth.map(c=>ring(x,y,c)));
+ const prior=truth.map(c=>c.x===25&&c.symbol==='8'?{...c,radius:1.9}:c.x===25&&c.symbol==='1'?{...c,x:c.x+2,radius:2.6}:c);
+ const fitted=refineRingSet(sample,prior,{x:0,y:0,width:100,height:160});
+ for(let i=0;i<42;i++){assert.equal(fitted[i].symbol,truth[i].symbol);assert.ok(Math.abs(fitted[i].radius-truth[i].radius)<.8,'radius '+i);assert.ok(Math.hypot(fitted[i].x-truth[i].x,fitted[i].y-truth[i].y)<.8,'center '+i);}
+ assert.deepEqual(refineRingSet(()=>235,prior,{x:0,y:0,width:100,height:160}),prior);
+});
