@@ -39,6 +39,7 @@ const staticFiles = [
   'src/alberta-nr-detection.js',
   'src/alberta-nr-grid.js',
   'src/bubble-registration.js',
+  'src/content-registration.js',
   'src/block-refinement.js',
   'src/printed-landmarks.js',
   'src/semantic-registration.js',
@@ -88,6 +89,20 @@ const assets = new Map(await Promise.all(staticFiles.map(async (file) => [
     ? indexSource.replace(releaseTag, '$1release-template$2')
     : await readFile(new URL(file, app)),
 ])));
+// Every relative JavaScript import in the shipped shell must also be cached.
+for (const [file, bytes] of assets) {
+  if (!file.endsWith('.js')) continue;
+  const source = String(bytes);
+  const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+\.js)['"]/g;
+  for (const [, dependency] of source.matchAll(pattern)) {
+    if (!dependency.startsWith('.')) continue;
+    const resolved = new URL(dependency, new URL(file, app));
+    const relative = resolved.href.slice(app.href.length);
+    if (!resolved.href.startsWith(app.href) || !assets.has(relative)) {
+      throw new Error(`Offline dependency missing: ${file} -> ${dependency}`);
+    }
+  }
+}
 const inputs = Object.fromEntries([...assets].map(([file, value]) => [file, sha256(value)]));
 inputs['sw.js'] = sha256(await readFile(new URL('sw.js', app)));
 const releaseId = sha256(JSON.stringify(inputs)).slice(0, 24);

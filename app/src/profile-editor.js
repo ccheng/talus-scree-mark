@@ -1546,7 +1546,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     conflictsList.replaceChildren();
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
       let reviewPanel;
-      const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the highlighted printed digit positions, then enter the digits actually printed.');};
+      const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the enlarged crop and verify the printed grid. No individual digit entry is needed.');};
       listEntry(conflictsList,'Printed NR digits require review', [['Show conflicting digits',inspect],['Review printed digits',()=>{
         inspect();
         if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'nearest'});}
