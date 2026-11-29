@@ -20,6 +20,7 @@ try{
  // completed-sheet reader are not replaced. This deterministically exercises
  // two missed blocks and one geometrically inaccurate proposed block.
  const initial=structuredClone(oracle.components.filter(b=>!['numeric-1','numeric-2'].includes(b.id)));
+ // Reproduce a confidently wrong printed-number claim from the PO's screenshot.
  const bad=initial.find(b=>b.id==='numeric-4');bad.bounds.x+=7;
  for(const item of bad.items){item.bounds.x+=7;for(const slot of item.slots)for(const c of slot.choices){c.x+=7;c.provenance='inferred';}}
  await page.addInitScript(({initial,blank})=>{
@@ -32,7 +33,7 @@ try{
     const path=this.path;
     if(path.endsWith('/omr-worker.js')&&m.type==='discover-layout'){
      window.cer.discovery++;
-     const diagnostics=initial.flatMap(b=>b.kind==='mc'?b.items.map(i=>({id:b.id,row:i.id,decision:'confirmed',number:Number(i.id.slice(2))})):[{id:b.id,numberSuggestion:Number(b.items[0].id.slice(2))}]);
+     const diagnostics=initial.flatMap(b=>b.kind==='mc'?b.items.map(i=>({id:b.id,row:i.id,decision:'confirmed',number:i.id==='MC2'?15:Number(i.id.slice(2))})):[{id:b.id,numberSuggestion:Number(b.items[0].id.slice(2))}]);
      setTimeout(()=>this.deliver({jobId:m.jobId,result:{status:'proposed',pagePose:'page-boundary',corners:blank.corners,components:initial,issues:[],diagnostics,conflictRegions:[]}}),0);return;
     }
     if(/\/psa-(mc|nr)\/worker\.js$/.test(path)&&m.type==='init'){setTimeout(()=>this.deliver({id:m.id,type:'ready'}),0);return;}
@@ -51,9 +52,16 @@ try{
  const save=page.locator('#enroll-profile'),status=page.locator('#template-save-status'),canvas=page.locator('#profile-canvas');
  const rows=page.locator('#profile-blocks > li');
  const log=async msg=>console.log(browserName,msg,await status.textContent(),await page.locator('#nr-fit-status').textContent());
- const confirmNumbers=async()=>{const buttons=page.locator('#profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});while(await buttons.count())await buttons.first().click();};
+ const confirmNumbers=async()=>{const batch=page.locator('#review-all-numbers');if(await batch.isVisible())await batch.click();const buttons=page.locator('#profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});while(await buttons.count())await buttons.first().click();};
  await page.locator('#profile-name').fill('CER fresh classroom assessment');
  await page.locator('#mc-expected-count').fill('14');
+ const summary=page.locator('#layout-identity-summary');
+ assert.match(await summary.textContent(),/Missing MC2/);assert.match(await summary.textContent(),/Unexpected MC15/);
+ assert.equal(await save.isEnabled(),false);
+ assert.equal(await page.locator('#profile-blocks').getByRole('button',{name:'Renumber block',exact:true}).count(),0);
+ const suggestion=page.locator('#suggest-question-number');await suggestion.waitFor();await suggestion.click();
+ assert.doesNotMatch(await summary.textContent(),/Missing MC2|Unexpected MC15/);
+ console.log('PASS 14 mapped but wrong question identity detected and explicitly corrected');
  if(await page.locator('#review-discovery').isVisible())await page.locator('#review-discovery').click();
  await confirmNumbers();
  // Correct NR3 was allocated by printed suggestion; NR4's initial mapping is deliberately shifted.
@@ -128,6 +136,7 @@ try{
  const keyPanel=page.locator('#grading-key-panel');await keyPanel.waitFor({timeout:30000});
  const inputs=page.locator('#grading-key-inputs [name]');
  assert.equal(await inputs.count(),18);
+ assert.deepEqual(await inputs.evaluateAll(els=>els.map(e=>e.name)),[...Array.from({length:14},(_,i)=>'MC'+(i+1)),...Array.from({length:4},(_,i)=>'NR'+(i+1))]);
  const profile=await page.evaluate(async()=>{const p=await(await import('./src/profile-store.js')).listProfiles({allRevisions:true});return p.find(q=>q.name==='CER verified classroom assessment')});
  assert.equal(profile.components.flatMap(b=>b.items).length,18);
  // Check actual enrolled NR positions against fixture truth, not just overlay count.

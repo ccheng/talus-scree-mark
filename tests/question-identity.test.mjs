@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {planDiscoveryIds,compareQuestionIds,questionCoverage,coverageSignature} from '../app/src/discovery-numbering.js';
+import {planDiscoveryIds,compareQuestionIds,questionCoverage,coverageSignature,contextualCorrection} from '../app/src/discovery-numbering.js';
 const row=(id,x,y)=>({id,kind:'mc',bounds:{x,y,width:40,height:8},choices:[0,1,2,3].map(i=>({x:x+12*i,y,radius:3,symbol:'ABCD'[i]}))});
 const block=(id,item)=>({id,kind:'mc',items:[item],bounds:item.bounds});
 const claim=(id,item,number)=>({id,row:item.id,decision:'confirmed',number});
@@ -41,4 +41,12 @@ test('14 mapped is not 14 correct: missing MC2 and unexpected MC15',()=>{
 });
 test('natural presentation order is type then integer, not lexical or physical order',()=>{
  assert.deepEqual(['MC10','NR4','MC2','NR1','MC1','MC15','NR2'].sort(compareQuestionIds),['MC1','MC2','MC10','MC15','NR1','NR2','NR4']);
+});
+
+test('targeted MC15 to MC2 correction is suggested only with unique physical bracket',()=>{
+ const items=[row('MC1',20,10),row('MC15',20,25),row('MC3',20,50),...Array.from({length:11},(_,i)=>row('MC'+(i+4),150,i*20))];
+ assert.deepEqual(contextualCorrection(items,questionCoverage(items,'mc',14)),{from:'MC15',to:'MC2'});
+ const wrong=items.map(i=>i.id==='MC15'?row('MC15',150,25):i);
+ assert.equal(contextualCorrection(wrong,questionCoverage(wrong,'mc',14)),null);
+ assert.equal(contextualCorrection(items,questionCoverage(items,'mc',15)),null);
 });

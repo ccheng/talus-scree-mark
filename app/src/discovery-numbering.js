@@ -94,3 +94,26 @@ export function questionCoverage(items,kind,expected=null){
 export function coverageSignature(coverage){
  return JSON.stringify([coverage.expected,coverage.missing,coverage.unexpected,coverage.duplicates,coverage.nonstandard]);
 }
+
+// Suggest (never apply) a correction when an unexpected identifier is the only
+// row between two adjacent reliable-looking physical neighbors. The teacher
+// must compare it with print even when the contextual case is strong.
+export function contextualCorrection(items,coverage){
+ if(coverage.missing.length!==1||coverage.unexpected.length!==1||coverage.duplicates.length)return null;
+ const [from]=coverage.unexpected,[to]=coverage.missing;
+ const n=Number(to.slice(2)),kind=to.startsWith('MC')?'mc':null;
+ if(!kind||n<=1)return null;
+ const match=id=>items.find(i=>i.kind===kind&&i.id===id);
+ const row=match(from),before=match('MC'+(n-1)),after=match('MC'+(n+1));
+ const loc=i=>{
+   if(!i?.choices||i.choices.length<2||i.choices.some(c=>!Number.isFinite(c.x)||!Number.isFinite(c.y)))return null;
+   return {left:Math.min(...i.choices.map(c=>c.x)),right:Math.max(...i.choices.map(c=>c.x)),y:i.choices.reduce((s,c)=>s+c.y,0)/i.choices.length};
+ };
+ const p=loc(row),a=loc(before),b=loc(after);
+ if(!p||!a||!b||!(a.y<p.y&&p.y<b.y))return null;
+ const width=p.right-p.left;
+ const same=q=>q&&width>0&&Math.abs(q.left-p.left)<=.2*width&&Math.abs(q.right-p.right)<=.2*width;
+ if(!same(a)||!same(b)||Math.min(p.y-a.y,b.y-p.y)<.25*Math.max(p.y-a.y,b.y-p.y))return null;
+ if(items.some(i=>i.kind===kind&&i!==row&&i!==before&&i!==after&&(()=>{const q=loc(i);return same(q)&&q.y>a.y&&q.y<b.y})()))return null;
+ return {from,to};
+}

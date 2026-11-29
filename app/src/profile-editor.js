@@ -1,4 +1,4 @@
-import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature } from './discovery-numbering.js';
+import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
@@ -324,11 +324,16 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const identity=identityCoverage();
     byId('layout-identity-summary').textContent=identity.map((c,i)=>(i===0?'MC: ':'NR: ')+c.mapped+' mapped'+(coverageText(c)?' — '+coverageText(c):'')).join('. ');
     const pending=[...state.numberingReview.values()].flat();
-    const confirmable=pending.filter(p=>p.reason!=='conflict');
+    const confirmable=[...state.numberingReview.values()].filter(p=>!p.some(q=>q.reason==='conflict')).flat();
     byId('review-all-numbers').hidden=!confirmable.length;
     byId('review-all-numbers').disabled=Boolean(state.discoveryWorker||state.cornerEdit||state.grid||state.editing);
     byId('review-all-numbers').textContent='Verify '+confirmable.length+' proposed question number'+(confirmable.length===1?'':'s');
     byId('acknowledge-custom-numbering').hidden=!identityExceptions().length||state.identityAcknowledged===identitySignature();
+    const suggestion=contextualCorrection(state.blocks.flatMap(b=>b.items),identity[0]);
+    const correction=byId('suggest-question-number');
+    correction.hidden=!suggestion;
+    correction.disabled=Boolean(state.discoveryWorker||state.cornerEdit||state.grid||state.editing);
+    if(suggestion)correction.textContent='Check '+suggestion.from+' → '+suggestion.to;
     byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):'No outstanding numbering checks.';
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
@@ -1112,7 +1117,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       throw new TypeError('Use a valid item prefix and positive starting number.');
     }
     if (state.grid.alberta && kind !== 'nr') throw new Error('Select Numerical response to confirm this Alberta NR mapping.');
-    if (state.grid.structural && !confirm(`Confirm ${prefix}${start}: all 42 rings align with the print, the printed digits run 0–9 from top to bottom in each column, the two middle decimal bubbles and writing boxes are correct, and the printed question number matches. If any are wrong, cancel and adjust the grid.`)) throw new Error('NR verification canceled; the proposal is still open.');
+    if (kind==='nr' && (classroom||state.grid.structural) && !confirm(`Confirm ${prefix}${start}: all 42 rings align with the print, the printed digits run 0–9 from top to bottom in each column, the two middle decimal bubbles and writing boxes are correct, and the printed question number matches. If any are wrong, cancel and adjust the grid.`)) throw new Error('NR verification canceled; the proposal is still open.');
     const available = state.grid.cells.filter((cell) => !cell.omit);
     const missing = available.filter((cell) => cell.missing);
     if (available.some(({ x, y, radius }) => x - radius < bounds.x || y - radius < bounds.y ||
@@ -1164,7 +1169,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.enrollmentError='';state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>id!==block.id);
     if (kind === 'nr') {
       state.provisionalNr.delete(block.id);
-      if(state.grid.structural)state.numberingReview.delete(block.id);
+      if(classroom||state.grid.structural)state.numberingReview.delete(block.id);
       else state.numberingReview.set(block.id,items.map(item=>({id:item.id,reason:'unverified',claims:[]})));
       if (state.recoveringNr && intersects(bounds, state.recoveringNr.bounds)) {
         state.conflictRegions = state.conflictRegions.filter(region => region !== state.recoveringNr);
@@ -1767,6 +1772,24 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   handle('apply-block-mapping', saveMapping);
   handle('cancel-block-mapping', closeMapping);
+  handle('suggest-question-number',()=>{
+    requireIdleRowEdit();
+    const suggestion=contextualCorrection(state.blocks.flatMap(b=>b.items),mcCoverage());
+    if(!suggestion)return;
+    const {from,to}=suggestion,block=state.blocks.find(b=>b.kind==='mc'&&b.items.some(i=>i.id===from));
+    if(!block)return;
+    setRegion(block.items.find(i=>i.id===from).bounds);paint();
+    if(!confirm('The row labelled '+from+' is between '+ 'MC'+(Number(to.slice(2))-1)+' and MC'+(Number(to.slice(2))+1)+'. Does the printed row actually say '+to+'? Confirm only after checking the sheet.'))return;
+    const next=state.blocks.map(b=>b===block?{...b,items:b.items.map(i=>i.id===from?{...i,id:to}:i)}:b);
+    if(duplicateDetails(next))throw Error('Correction would create a duplicate identifier.');
+    createMarkerlessProfile({id:'draft',revision:1,name:'Draft',page:page(),components:next});
+    state.blocks=next;state.drafts.delete(block.id);
+    const pending=(state.numberingReview.get(block.id)??[]).filter(p=>p.id!==from);
+    if(pending.length)state.numberingReview.set(block.id,pending);else state.numberingReview.delete(block.id);
+    state.kept.add(block.id);state.identityAcknowledged=undefined;
+    state.enrollmentError='';state.enrollmentFailed=[];
+    lists();show('Corrected '+from+' to '+to+' without moving the bubble positions.');
+  });
   handle('review-all-numbers',()=>{
     requireIdleRowEdit();
     const eligible=[...state.numberingReview].filter(([,p])=>p.length&&!p.some(q=>q.reason==='conflict'));
