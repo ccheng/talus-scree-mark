@@ -44,7 +44,7 @@ function fit(matches){const A=Array.from({length:3},()=>[0,0,0]),bx=[0,0,0],by=[
 const at=(m,c,r)=>[m[0][0]+c*m[1][0]+r*m[2][0],m[0][1]+c*m[1][1]+r*m[2][1]];
 // Seed the lattice from independently recognized digit locations and a horizontal
 // same-digit pair, then vertical different-digit pairs. No ring association.
-export function reconstruct(glyphs,w,h,{maxSeeds=25000}={}){
+export function reconstruct(glyphs,w,h,{maxSeeds=25000,consensus=false}={}){
  if(!Array.isArray(glyphs)||glyphs.length>240||glyphs.length<8)return {status:'unresolved',reason:'insufficient-glyphs'};
  const g=glyphs.filter(q=>q.length>=9&&q.every(Number.isFinite)&&q[4]>=0&&q[4]<=9&&q[5]<2.2&&q[6]>.025);
  if(g.length<8)return {status:'unresolved',reason:'insufficient-classified-glyphs'};
@@ -57,7 +57,9 @@ export function reconstruct(glyphs,w,h,{maxSeeds=25000}={}){
  function cluster(a){const m=new Map();for(const p of a){const key=p.map(v=>Math.round(v/Math.max(1,H*.13))).join(',');const q=m.get(key)??[];q.push(p);m.set(key,q)}return [...m.values()].sort((a,b)=>b.length-a.length).slice(0,5).map(q=>[med(q.map(p=>p[0])),med(q.map(p=>p[1]))])}
  const us=cluster(horizontal),vs=cluster(vertical);
  if(!us.length||!vs.length)return {status:'unresolved',reason:'no-semantic-pitch'};
- const by=Array.from({length:10},(_,i)=>g.filter(q=>q[4]===i));
+ // The HOG model still seeds geometry. CNN evidence only resolves lower-margin HOG disagreements.
+ const label=(q,i)=>q[4]===i || (consensus && q[7]===i && q[8]>0 && q[6]<.40);
+ const by=Array.from({length:10},(_,i)=>g.filter(q=>label(q,i)));
  function evaluate(m){
   const scale=Math.min(norm(m[1]),norm(m[2])),tol=scale*.29,matches=[],wrong=[],used=new Set();
   if(scale<2||cells.some(([c,r])=>{const p=at(m,c,r);return p[0]<0||p[1]<0||p[0]>=w||p[1]>=h}))return null;
@@ -65,11 +67,12 @@ export function reconstruct(glyphs,w,h,{maxSeeds=25000}={}){
    const p=at(m,c,r);let best=null,bd=tol;
    for(const q of by[r]){const d=distance(p,q);if(d<bd&&!used.has(q)){bd=d;best=q}}
    if(best){matches.push([i,best,bd]);used.add(best)}
-   else {const q=g.find(z=>z[4]!==r&&distance(p,z)<scale*.22&&z[6]>.09);if(q)wrong.push(i)}
+   else {const q=g.find(z=>!label(z,r)&&distance(p,z)<scale*.22&&z[6]>.09);if(q)wrong.push(i)}
   }
   const rows=new Set(matches.map(([i])=>Math.floor(i/4))).size,cols=new Set(matches.map(([i])=>i%4)).size;
-  const score=matches.length-1.6*wrong.length-.5*matches.reduce((n,z)=>n+z[2]/tol,0);
-  return {m,matches,wrong,rows,cols,score,scale};
+  const primary=matches.filter(([i,q])=>q[4]===Math.floor(i/4)).length;
+ const score=matches.length-1.6*wrong.length-.5*matches.reduce((n,z)=>n+z[2]/tol,0)-(matches.length-primary)*.35;
+  return {m,matches,wrong,rows,cols,score,scale,primary};
  }
  const seen=new Set(),hyp=[];let seeds=0;
  for(const u of us)for(const v of vs)for(const a of g)for(let c=0;c<4;c++){
@@ -78,7 +81,7 @@ export function reconstruct(glyphs,w,h,{maxSeeds=25000}={}){
   const k=m.flat().map(x=>Math.round(x/Math.max(1,H*.12))).join(',');if(seen.has(k))continue;seen.add(k);
   let z=evaluate(m);if(!z||z.matches.length<12)continue;
   for(let i=0;i<2;i++){const q=fit(z.matches);if(!q)break;const zz=evaluate(q);if(!zz||zz.score<z.score-1)break;z=zz}
-  if(z.matches.length>=24&&z.rows>=8&&z.cols===4&&z.wrong.length<=2)hyp.push(z);
+  if(z.matches.length>=24&&z.rows>=8&&z.cols===4&&z.wrong.length<=2&&(!consensus||(z.matches.length>=29&&z.primary>=24&&[0,1,2,3].every(c=>z.matches.filter(([i])=>i%4===c).length>=6))))hyp.push(z);
  }
  hyp.sort((a,b)=>b.score-a.score);const best=hyp[0];if(!best)return {status:'unresolved',reason:'insufficient-consistent-sequences',glyphs:g.length,seeds};
  const rival=hyp.find(q=>q.score>=best.score-2&&cells.some(([c,r])=>distance(at(q.m,c,r),at(best.m,c,r))>best.scale*.35));
@@ -87,7 +90,7 @@ export function reconstruct(glyphs,w,h,{maxSeeds=25000}={}){
  if(extra)return {status:'unresolved',reason:'extra-semantic-column'};
  const centers=cells.map(([c,r])=>at(best.m,c,r)),observed=new Set(best.matches.map(q=>q[0]));
  const residual=Math.sqrt(best.matches.reduce((n,q)=>n+q[2]**2,0)/best.matches.length);
- return {status:'provisional',centers,observed:centers.map((_,i)=>observed.has(i)),matched:best.matches.length,rows:best.rows,columns:best.cols,contradictions:best.wrong.length,residual,affine:best.m,pitch:[norm(best.m[1]),norm(best.m[2])],glyphs:g.length,seeds};
+ return {status:'provisional',centers,observed:centers.map((_,i)=>observed.has(i)),matched:best.matches.length,primaryMatched:best.primary,consensus,rows:best.rows,columns:best.cols,contradictions:best.wrong.length,residual,affine:best.m,pitch:[norm(best.m[1]),norm(best.m[2])],glyphs:g.length,seeds};
 }
 // Supplemental image evidence: test radius range around inferred centers and
 // decimal candidates. Never invent a decimal or treat ink as a verified outline.
@@ -101,4 +104,9 @@ export function corroborate(im,w,h,grid){
  // Header evidence is not evaluated here; geometry is only a review proposal.
  return {...grid,radius,ringsObserved:rings.filter(x=>x>.08).length,decimals,decimalSupported:decimals.every(Boolean),headerVerified:false,automaticAcceptance:false};
 }
-export function discoverSemantic(im,w,h,classify){return corroborate(im,w,h,reconstruct(locateDigits(im,w,h,classify),w,h))}
+export function reconstructWithConsensus(glyphs,w,h){
+ const strict=reconstruct(glyphs,w,h);
+ // Never retry a competing lattice, extra column, missing pitch or exhausted search.
+ return strict.reason==='insufficient-consistent-sequences'?reconstruct(glyphs,w,h,{consensus:true}):strict;
+}
+export function discoverSemantic(im,w,h,classify){return corroborate(im,w,h,reconstructWithConsensus(locateDigits(im,w,h,classify),w,h))}

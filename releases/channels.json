@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "cebeb0dce4b2e92612764412a8e66ff779722265",
-      "release": "6f6b88c26d87b7d45fbf36cd",
-      "status": "unverified development"
+      "source": "441c2b449713c281b16521f1c2e04d99f3279d5c",
+      "release": "5f9a026b7cd5ca4b3a480aa1",
+      "status": "CR1 automatic semantic recovery and CNN fallback; CR2 diagnostic NR alignment; independent and physical-device qualification pending"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",

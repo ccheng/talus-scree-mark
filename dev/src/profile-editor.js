@@ -10,6 +10,7 @@ import { discoverBoxedAlberta } from './layout-discovery.js';
 import { measureNumericalBlankInk } from './marks.js';
 import { pageScale, startPsaDiscovery } from './psa-nr-discovery.js';
 import { reconcileStructured, startStructuredDiscovery } from './psa-structured.js';
+import { startSemanticPageRecovery, semanticRecoveryRegion } from './semantic-page-recovery.js';
 import { downloadProfileDiagnostics } from './profile-diagnostics.js';
 import { toGrayImage } from './omr-image.js';
 
@@ -526,6 +527,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             const proposals = await psaSearch.result;
             if (state !== original || state.discoveryWorker !== job) return;
             result = reconcileStructured(result, proposals, exclusions, frame);
+            if (!state.scope && result.conflictRegions.some(c => c.recovery === 'nr')) {
+              discoveryMessage('processing', 'Recovering numerical-response grids from printed digits…');
+              psaSearch = startSemanticPageRecovery(state.image, pose, frame, result, exclusions);
+              result = await psaSearch.result;
+              if (state !== original || state.discoveryWorker !== job) return;
+            }
             state.structuredDiagnostics = {
               summary: result.psa,
               mc: proposals.mc.rows.map(({ points, observed, number, decision, review_reasons, arbitration }) =>
@@ -538,7 +545,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
               })),
             };
             const { added, reviewCount, mcAdded, mcRefined } = result.psa;
-            psaSummary = ` PSA Structured added ${mcAdded} MC rows, corroborated ${mcRefined}, and proposed ${added} NR grids${reviewCount ? ` (${reviewCount} to review)` : ''}.`;
+            psaSummary = ` PSA Structured added ${mcAdded} MC rows, corroborated ${mcRefined}, and proposed ${added} NR grids${reviewCount ? ` (${reviewCount} to review)` : ''}.${result.psa.semanticAdded ? ` Recovered ${result.psa.semanticAdded} NR grids from printed digits.` : ''}`;
           } catch {
             if (state !== original || state.discoveryWorker !== job) return;
             psaSummary = ' PSA could not finish. Showing Established results. Try a bounded PSA search for individual NR blocks.';
@@ -829,22 +836,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function recoverNr(candidate) {
     requireIdleRowEdit();
     if (state.scope || !state.matrix || state.discoveryWorker) return;
-    const { x, y, width, height } = candidate.bounds;
-    // Digit-only proposals can start below the decimal row. Include the space
-    // above the digits, stopping at any neighboring mapping or exclusion.
-    const clearance = Math.max(0, Math.min(24, 310 - height));
-    const above = { x, y: Math.max(0, y - clearance), width, height: Math.min(y, clearance) };
     const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
-    const top = above.height > 0 ? obstacles.filter(bounds => intersects(above, bounds))
-      .reduce((limit, bounds) => Math.min(y, Math.max(limit, bounds.y + bounds.height)), above.y) : y;
-    const pageBounds = page();
-    const left = Math.max(0, x - 6);
-    const right = Math.min(pageBounds.width, x + width + 6);
-    const bottom = Math.min(pageBounds.height, y + height + 6);
-    const padded = { x: left, y: top, width: right - left, height: bottom - top };
-    const region = setRegion(padded.width <= 205 && padded.height <= 310 &&
-      !obstacles.some(bounds => intersects(padded, bounds)) ? padded : { x, y: top, width, height: y + height - top });
-    if (region.width > 205 || region.height > 310) throw new Error('Narrow the box to one numerical-response question.');
+    const safe = semanticRecoveryRegion(candidate.bounds,page(),obstacles);
+    if (!safe) throw new Error('Narrow the box to one numerical-response question without crossing another block or exclusion.');
+    const cached = candidate.semanticRecovery;
+    const region = setRegion(cached && !obstacles.some(b=>intersects(b,cached.region)) ? cached.region : safe);
     byId('block-kind').value = 'nr';
     byId('item-prefix').value = 'NR';
     const ids = new Set(state.blocks.flatMap(({ items }) => items.map(({ id }) => id)));
@@ -854,7 +850,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.recoveringNr = candidate;
     show('Looking for the bubbles in this question…');
     canvas.scrollIntoView({ block: 'nearest' });
-    void fitPsaAlberta(region, true);
+    if (cached && region === cached.region) { showAlberta(cached.mapping.slots,region,cached.mapping); show(); }
+    else void fitPsaAlberta(region, true);
   }
 
   function detect() {
@@ -1388,7 +1385,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         show('Check the printed response in this region. Remove any incorrect proposal, then draw a box and fit the correct block if needed.');
         canvas.scrollIntoView({ block: 'nearest' });
       };
-      const actions = offerRecovery ? [['Finish NR grid', () => recoverNr(candidate)]] : [['Show region', inspect]];
+      const actions = offerRecovery ? [[candidate.semanticRecovery ? 'Review recovered NR grid' : 'Finish NR grid', () => recoverNr(candidate)]] : [['Show region', inspect]];
       if (requiresResolution) {
         const label = classroom ? (overlaps.length ? 'Use confirmed mapping' : 'Omit this region') : 'Resolve region after inspection';
         actions.push([label, () => {
@@ -1404,7 +1401,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
         }]);
       }
-      listEntry(conflictsList, offerRecovery ? 'Numerical-response question needs a grid.' : reason, actions);
+      listEntry(conflictsList, offerRecovery ? (candidate.semanticRecovery ? 'NR digit grid recovered — check the remaining printed positions.' : 'Numerical-response question needs a grid.') : reason, actions);
     });
     const zones = byId('profile-exclusions');
     zones.replaceChildren();

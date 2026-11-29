@@ -405,7 +405,8 @@ export function createRecognitionView({ button, status, results, table, overlay,
         if (block.spacingMismatch) counts.push('choice spacing differs');
         if (!counts.length) counts.push(`only ${block.supported} of ${block.checked} expected outlines supported`);
         const item = document.createElement('li');
-        item.textContent = `${label}: ${counts.join(', ')}.`;
+        const offset = stages.localNrRecovery?.proposals?.find(p=>p.id===block.id);
+        item.textContent = `${label}: ${counts.join(', ')}.${offset ? ' A small local shift would align this grid, but the printed layout is not verified. Check the matching blank or retake.' : ''}`;
         list.append(item);
       }
       row.append(list);
@@ -461,7 +462,8 @@ export function createRecognitionView({ button, status, results, table, overlay,
         const next = result.registration.reasons.includes('batch-not-confirmed') ? '' : request
           ? ' Check the selected profile, retake or set scan corners.'
           : ' Retake the photo or choose a clear image of the reference sheet.';
-        setStatus('retake', explanation + next);
+        const local = result.registration.diagnostics?.localNrRecovery?.proposals?.length;
+        setStatus('retake', explanation + next + (local ? ` ${local} NR grid${local===1?' appears':'s appear'} locally displaced; see registration details. No answers were graded.` : ''));
         compare(image, request, result);
         return;
       }

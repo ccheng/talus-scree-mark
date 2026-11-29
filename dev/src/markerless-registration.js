@@ -2,6 +2,7 @@ import { checkPrintedLandmarks } from './printed-landmarks.js';
 import { cross, fitProjective, fitProjectiveSamples, invertProjective, project } from './projective.js';
 import { grayAt, quantile, toGrayImage } from './omr-image.js';
 import { refineMcBlock } from './block-refinement.js';
+import { refineNrBlockAdvisory } from './nr-registration-advice.js';
 import { observeOutlines, outlinePoseProposals } from './bubble-registration.js';
 
 export const markerlessThresholdVersion = 'batch-geometry-v6';
@@ -530,6 +531,24 @@ function refineCornerPose(gray, profile, pose) {
   return refined.length >= 2 ? inspectPose(gray, profile, pose.pageToSource, pose.mirrored, pose.corners, refined) : null;
 }
 
+// Do not change registration outcome or sampling transforms. Only test whether
+// a bounded local NR displacement could explain a rejected direct pose.
+function diagnoseNrOffsets(gray,profile,pose){
+ if(!pose?.inFrame||pose.mirrored||!pose.pageToSource)return undefined;
+ const choices=profile.components.flatMap(b=>b.items.flatMap(choicesFor));
+ const eligible=profile.components.filter((b,i)=>b.kind==='nr'&&!pose.geometry.blocks[i]?.verified);
+ const proposals=[];
+ for(const block of eligible.slice(0,3)){
+  try{
+   const fit=refineNrBlockAdvisory(gray,pose.pageToSource,profile.page,block,choices);
+   if(!fit)continue;
+   const matrix=pose.pageToSource.map((v,i,m)=>i%3===2?v+m[i-2]*fit.dx+m[i-1]*fit.dy:v);
+   const geometry=blockGeometry(gray,profile,block,matrix);
+   if(containsBlock(gray,block,matrix)&&geometry.verified)proposals.push({id:block.id,itemIds:block.items.map(i=>i.id),...fit,geometryVerifiedLocally:true});
+  }catch{/* Optional diagnostics cannot interrupt or authorize recognition. */}
+ }
+ return {diagnosticOnly:true,identity:'unverified',attempted:Math.min(3,eligible.length),proposals};
+}
 function rotations(corners) {
   return corners.map((_, index) => [...corners.slice(index), ...corners.slice(0, index)]);
 }
@@ -775,10 +794,12 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     if (!first) return failure('page-corners', {
       canSetCorners: true, diagnostics: stages(measured, path, 'failed', 'unchecked', 'unchecked', undefined, outlineFailure),
     });
-    return failure(first?.inFrame ? 'response-geometry' : 'clipped-content', {
-      canSetCorners: true, geometry: first?.geometry,
-      diagnostics: stages(measured, path, first.score >= .55 ? 'verified' : 'review', 'unchecked', 'failed', first.geometry, outlineFailure),
-    });
+    const diagnostics = stages(measured, path, first.score >= .55 ? 'verified' : 'review', 'unchecked', 'failed', first.geometry, outlineFailure);
+    if (first.inFrame && !first.mirrored && first.score >= .45) {
+      const local = diagnoseNrOffsets(gray,profile,first);
+      if (local?.attempted) diagnostics.localNrRecovery = local;
+    }
+    return failure(first?.inFrame ? 'response-geometry' : 'clipped-content', {canSetCorners:true,geometry:first?.geometry,diagnostics});
   }
   const competitor = eligible[1];
   const tied = competitor && best.score - competitor.score < .075;
