@@ -1,0 +1,96 @@
+{
+  "source": "8bb5bd525283e6aae9dc20d44764503ef2528b1c",
+  "method": "Authored padded raster fixtures, actual registration with no manually supplied corners, isolated JS runtime",
+  "rows": [
+    {
+      "font": 0,
+      "shift": 0,
+      "mode": "filled",
+      "status": "registered",
+      "path": "page-boundary",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 2669
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "mode": "filled",
+      "status": "registered",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 10773
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "mode": "swapped",
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "incompatible",
+      "ms": 8782
+    },
+    {
+      "font": 1,
+      "shift": 0,
+      "mode": "filled",
+      "status": "registered",
+      "path": "page-boundary",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 2645
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "mode": "filled",
+      "status": "registered",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 10390
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "mode": "swapped",
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "ms": 8498
+    },
+    {
+      "font": 2,
+      "shift": 0,
+      "mode": "filled",
+      "status": "registered",
+      "path": "page-boundary",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 2801
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "mode": "filled",
+      "status": "registered",
+      "path": "printed-feature-fit",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 10370
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "mode": "swapped",
+      "status": "retake",
+      "path": null,
+      "reason": "printed-symbol-conflict",
+      "identity": "uncertain",
+      "ms": 7965
+    }
+  ]
+}
