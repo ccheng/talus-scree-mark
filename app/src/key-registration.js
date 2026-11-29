@@ -1,0 +1,30 @@
+// Key import uses the same fail-closed reader as completed sheets.
+const reasonText={
+ 'invalid-profile':'The saved assessment template is invalid. Reopen its setup.',
+ 'batch-not-confirmed':'The selected assessment does not match this read request.',
+ 'page-corners':'The four page corners could not be located reliably.',
+ 'mirrored-registration':'The photograph appears mirrored or the corners are in the wrong order.',
+ 'ambiguous-orientation':'The page orientation could not be established.',
+ 'response-geometry':'Some expected bubble outlines or spacing did not match.',
+ 'printed-symbol-conflict':'Printed digit identity disagrees with the template or needs review.',
+ 'printed-landmark-conflict':'Printed layout landmarks disagree with the template.',
+ 'clipped-content':'Required response regions extend outside the photograph.',
+ 'multiple-sheets':'More than one possible answer sheet was detected.'
+};
+export function describeKeyRegistration(observation,profile){
+ const r=observation?.registration??{},d=r.diagnostics??{};
+ const labels=id=>profile.components.find(b=>b.id===id)?.items.map(i=>i.id).join(', ')??id;
+ const failures=(r.geometry?.blocks??d.responseGeometry?.blocks??[]).filter(b=>!b.verified);
+ const details=failures.map(b=>{
+  const issues=[b.missingRows&&b.missingRows+' missing row(s)',b.missingSlots&&b.missingSlots+' missing NR column(s)',b.missingColumns&&b.missingColumns+' missing MC choice column(s)',b.extraRows&&b.extraRows+' unexpected row(s)',b.spacingMismatch&&'spacing mismatch',b.relocatedChoices&&b.relocatedChoices+' displaced bubble(s)'].filter(Boolean);
+  return labels(b.id)+': '+b.supported+'/'+b.checked+' outlines supported'+(issues.length?' — '+issues.join(', '):'')+'.';
+ });
+ for(const b of d.semanticIdentity?.blocks??[])if(['incompatible','uncertain'].includes(b.status))details.push(labels(b.id)+': '+b.status+' printed digit evidence.');
+ for(const b of d.localNrRecovery?.proposals??[])details.push(labels(b.id)+': a local offset was found but is not authorized for grading.');
+ return {message:(r.reasons??[]).map(x=>reasonText[x]??'Registration failed ('+x+').').join(' ')||'The image could not be registered.',details,canSetCorners:r.canSetCorners===true,corners:d.pagePose?.corners??r.corners??[]};
+}
+export function validKeyCorners(points,width,height){
+ if(!Array.isArray(points)||points.length!==4||points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>=width||p.y>=height))return false;
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+ return points.every((p,i)=>cross(p,points[(i+1)%4],points[(i+2)%4])>0);
+}

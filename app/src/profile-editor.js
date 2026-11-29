@@ -2,7 +2,8 @@ import { planDiscoveryIds } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
-import { pageTransform, proposePageCorners } from './markerless-registration.js';
+import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './markerless-registration.js';
+import {refineEnrollment} from './nr-metrology.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
 import { cross, project } from './projective.js';
 import { inspectBoundedAlberta } from './alberta-nr-detection.js';
@@ -1800,9 +1801,18 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const blocked = saveBlocker();
     if (blocked) return say(blocked);
     try {
-      const components = state.blocks.some(({ kind }) => kind === 'nr')
-        ? measureNumericalBlankInk(toGrayImage(state.image), state.matrix, state.blocks) : state.blocks;
       const blankGray=toGrayImage(state.image);
+      const hasInferred=state.blocks.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>s.choices.some(c=>c.provenance==='inferred'))));
+      const refined=hasInferred?refineEnrollment(state.image,state.matrix,state.blocks):state.blocks;
+      const components = refined.some(({ kind }) => kind === 'nr')
+        ? measureNumericalBlankInk(blankGray, state.matrix, refined) : refined;
+      if(hasInferred){
+        const check=inspectEnrollmentGeometry(blankGray,{page:page(),components},state.matrix,state.corners);
+        if(!check.verified){
+          const failed=check.blocks.filter(b=>!b.verified).flatMap(b=>components.find(c=>c.id===b.id)?.items.map(i=>i.id)??[b.id]);
+          throw Error('The recovered template does not yet match its own blank sheet'+(failed.length?' ('+failed.join(', ')+')':'')+'. Review those bubble positions before saving.');
+        }
+      }
       const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
       const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
       const profile = createMarkerlessProfile({

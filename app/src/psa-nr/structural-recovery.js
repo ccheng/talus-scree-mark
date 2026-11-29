@@ -1,4 +1,5 @@
 import {recoverLattice} from './structural-lattice.js';
+import {refineRingSet} from '../nr-metrology.js';
 
 // Bound computation independently of the semantic raster resolution. Coordinates
 // returned to the semantic audit and mapping are always in original raster units.
@@ -15,7 +16,9 @@ export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractI
  const proposal=recoverLattice(pixels,width,height,{x:0,y:0,width,height});
  if(proposal.status!=='review-only'||proposal.automaticAcceptance!==false)return prior;
  const convert=c=>({...c,x:c.x*factor,y:c.y*factor,radius:c.radius*factor,ringRadius:c.ringRadius*factor});
- const centers=proposal.centers.map(convert),decimals=proposal.decimals.map(convert);
+ const at=(x,y)=>{if(x<0||y<0||x>=w-1||y>=h-1)return NaN;const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;return (1-v)*((1-u)*im[j*w+i]+u*im[j*w+i+1])+v*((1-u)*im[(j+1)*w+i]+u*im[(j+1)*w+i+1]);};
+ const all=refineRingSet(at,[...proposal.centers,...proposal.decimals].map(convert),{x:0,y:0,width:w-1,height:h-1});
+ const centers=all.slice(0,40).map(c=>({...c,ringRadius:c.radius})),decimals=all.slice(40).map(c=>({...c,ringRadius:c.radius}));
  const q=proposal.affine,pitch=[Math.hypot(q[2],q[5])*factor,Math.hypot(q[3],q[4])*factor];
  const grid={status:'provisional',centers:centers.map(c=>[c.x,c.y]),pitch};
  const witnesses=[...direct,...ring];
