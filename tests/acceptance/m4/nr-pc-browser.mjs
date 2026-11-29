@@ -39,11 +39,16 @@ try{
  await save.click();
  await page.waitForFunction(()=>document.querySelector('#template-save-status').textContent.includes('does not yet match'));
  assert.match(await status.textContent(),/NR4/);
+ assert.match(await page.locator('#enrollment-diagnostics').textContent(),/NR4: \d+\/42 printed outlines supported/);
+ assert.equal(await page.locator('#export-template-diagnostics').isVisible(),true);
  // A subsequent status refresh must not hide the enrollment failure.
  await page.locator('#profile-name').fill('PC displaced NR renamed');
  assert.match(await status.textContent(),/NR4/);
  assert.equal(await page.locator('#profile-editor').isVisible(),true);
- const refit=page.locator('#refit-enrollment-nr');await refit.waitFor();await refit.click();
+ const downloading=page.waitForEvent('download');await page.locator('#export-template-diagnostics').click();
+ const download=await downloading;const diagnostic=JSON.parse(await readFile(await download.path(),'utf8'));
+ assert.equal(diagnostic.format,'talus-template-diagnostics');assert.ok(diagnostic.enrollment.blocks.some(b=>!b.verified&&b.sites.length===42));assert.equal(diagnostic.image,undefined);assert.equal(diagnostic.pixels,undefined);
+ const refit=page.locator('#refit-enrollment-nr');await refit.waitFor();assert.match(await refit.textContent(),/NR4/);await refit.click();
  await page.waitForFunction(()=>window.pcRequests.length===1,null,{timeout:30000});
  assert.equal((await page.evaluate(()=>window.pcRequests[0])).anchors,null);
  // Cancel the actual worker; no mapping is silently committed by the refit.
