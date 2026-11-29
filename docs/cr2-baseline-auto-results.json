@@ -1,0 +1,266 @@
+{
+  "method": "prior markerless registration implementation with shared unchanged geometry helpers on same synthetic displaced fixtures; automatic corner test uses padded contrast background and current full registration; authored only",
+  "rows": [
+    {
+      "font": 0,
+      "shift": 1.5,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 0,
+      "shift": 4,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 0,
+      "shift": 5,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "scale": 2,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "scale": 4,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 0,
+      "shift": 0,
+      "mode": "filled",
+      "cornerMode": "automatic",
+      "status": "registered",
+      "path": "page-boundary",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 2733
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "mode": "filled",
+      "cornerMode": "automatic",
+      "status": "retake",
+      "path": null,
+      "reason": "response-geometry",
+      "identity": null,
+      "ms": 3135
+    },
+    {
+      "font": 0,
+      "shift": 3,
+      "mode": "swapped",
+      "cornerMode": "automatic",
+      "status": "retake",
+      "path": null,
+      "reason": "response-geometry",
+      "identity": null,
+      "ms": 3282
+    },
+    {
+      "font": 1,
+      "shift": 1.5,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 1,
+      "shift": 4,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 1,
+      "shift": 5,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "scale": 2,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "scale": 4,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 1,
+      "shift": 0,
+      "mode": "filled",
+      "cornerMode": "automatic",
+      "status": "registered",
+      "path": "page-boundary",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 2551
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "mode": "filled",
+      "cornerMode": "automatic",
+      "status": "retake",
+      "path": null,
+      "reason": "response-geometry",
+      "identity": null,
+      "ms": 3253
+    },
+    {
+      "font": 1,
+      "shift": 3,
+      "mode": "swapped",
+      "cornerMode": "automatic",
+      "status": "retake",
+      "path": null,
+      "reason": "response-geometry",
+      "identity": null,
+      "ms": 3274
+    },
+    {
+      "font": 2,
+      "shift": 1.5,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 2,
+      "shift": 4,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 2,
+      "shift": 5,
+      "scale": 3,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "scale": 2,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "scale": 4,
+      "mode": "filled",
+      "cornerMode": "manual",
+      "baseline": "retake",
+      "reason": "response-geometry"
+    },
+    {
+      "font": 2,
+      "shift": 0,
+      "mode": "filled",
+      "cornerMode": "automatic",
+      "status": "registered",
+      "path": "page-boundary",
+      "reason": null,
+      "identity": "corroborated",
+      "ms": 2573
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "mode": "filled",
+      "cornerMode": "automatic",
+      "status": "retake",
+      "path": null,
+      "reason": "response-geometry",
+      "identity": null,
+      "ms": 3244
+    },
+    {
+      "font": 2,
+      "shift": 3,
+      "mode": "swapped",
+      "cornerMode": "automatic",
+      "status": "retake",
+      "path": null,
+      "reason": "response-geometry",
+      "identity": null,
+      "ms": 3275
+    }
+  ]
+}
