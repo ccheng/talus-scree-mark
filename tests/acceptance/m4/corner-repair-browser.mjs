@@ -54,7 +54,9 @@ try{
  const calls=await page.evaluate(()=>window.cornerTest.calls);
  assert.equal(calls[0].corners,null);assert.equal(calls[1].corners.length,4);
  assert.ok(Math.hypot(calls[1].corners[3].x-oracle.blank.corners[3].x,calls[1].corners[3].y-oracle.blank.corners[3].y)<12);
- await page.locator('#profile-discovery-conflicts').getByText(/Recheck the previously disputed NR region/).waitFor();
+ // With no second-pass NR detections, this recovery row can only be the carried warning.
+ try{await page.locator('#profile-discovery-conflicts').getByText('Numerical-response question needs a grid.',{exact:true}).waitFor({timeout:5000});}catch(e){console.log(JSON.stringify(await page.evaluate(()=>({trace:window.cornerTest,discovery:document.querySelector('#discovery-status')?.textContent,conflicts:document.querySelector('#profile-discovery-conflicts')?.textContent,save:document.querySelector('#template-save-status')?.textContent}))),errors);throw e;}
+ assert.match(await page.locator('#template-save-status').textContent(),/unresolved discovery region/);
  assert.equal(await page.locator('#enroll-profile').isEnabled(),false);
  await reset.click();await page.locator('#replace-blank-corners').click();assert.equal(await apply.isEnabled(),false);
  for(const p of oracle.blank.corners)await tap(p);
