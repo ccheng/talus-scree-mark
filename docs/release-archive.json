@@ -73,7 +73,8 @@
     "research/registration-features": "9e0c9ce2315d5bdbcfaa1dc6c6a12761428ba9ab",
     "research/structure-first-alberta-nr": "cc4307df508aa5221621ac48a1140c7b982732d5",
     "development/cr1-cr2": "441c2b449713c281b16521f1c2e04d99f3279d5c",
-    "research/psa-cr1-corrective": "4ffad33edc9389ecd369db7ddc53c79ed302b8c3"
+    "research/psa-cr1-corrective": "4ffad33edc9389ecd369db7ddc53c79ed302b8c3",
+    "development/cr1-corrective-integration": "245a90be295618004df4fd8913e984eb9f17e319"
   },
   "legacyDeployments": [
     {
