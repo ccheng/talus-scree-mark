@@ -98,7 +98,7 @@ export function evaluateProposal(grid,glyphs){
  const semantic=auditSites(grid,glyphs),geometry=auditGeometry(grid,semantic);
  return {status:semantic.status==='contradictory'?'blocked-symbols':geometry.status==='affine-supported'?'provisional-review':'blocked-geometry',grid,semantic,geometry,automaticAcceptance:false};
 }
-export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWithConsensus,ellipseCandidates,corroborate,corroborateStructure}){
+export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWithConsensus,ellipseCandidates,corroborate,corroborateStructure,anchors}){
  const direct=locateDigits(im,w,h,classify),first=reconstructWithConsensus(direct,w,h);
  let a=evaluateProposal(first,direct),ring=[];
  // Ring path complements, never overrules incompatible/competing or contradictory evidence.
@@ -116,7 +116,8 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
   a={...a,structure,numberSuggestion:suggestHeaderNumber(structure,direct)};
  }
  // Structure-first fallback is review-only. Existing hard semantic results remain untouched.
- a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify});
+ const incomplete=a.status==='provisional-review'&&(!a.structure||a.structure.centers?.length!==40||a.structure.decimals?.length!==2);
+ if(a.status!=='provisional-review'||incomplete)a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete:incomplete});
  return {...a,directCount:direct.length,ringCount:ring.length};
 }
 // R4: explicitly bounded candidate question-number strip; no sequential assumption.

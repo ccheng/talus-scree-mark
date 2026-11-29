@@ -1,6 +1,34 @@
 const name = 'talus-scree-mark-classroom';
 const tables = ['keys', 'scans', 'captures'];
 
+// WebKit can reject Blob/File values at the IndexedDB object-store boundary.
+// Persist the exact PNG bytes instead; callers and existing backups retain the
+// same Blob API. Legacy Blob records and deleted (null) photos remain readable.
+export async function encodeStoredPhoto(record) {
+  if (!(record?.photo instanceof Blob)) return record;
+  const { photo }=record;
+  return {...record,photo:{encoding:'arraybuffer-v1',type:photo.type,bytes:await photo.arrayBuffer()}};
+}
+let binaryPhotos=false;
+const blobWriteFailure=error=>error?.name==='DataCloneError'||/preparing Blob\/File data/i.test(String(error?.message??error));
+// Keep the legacy representation on browsers that can store it; retry only
+// a photo serialization failure (never quota, duplicate ID or version errors).
+async function writePhotoRecords(records,write){
+  if(binaryPhotos)return write(await Promise.all(records.map(encodeStoredPhoto)));
+  try{return await write(records);}
+  catch(error){
+    if(!records.some(r=>r?.photo instanceof Blob)||!blobWriteFailure(error))throw error;
+    binaryPhotos=true;
+    return write(await Promise.all(records.map(encodeStoredPhoto)));
+  }
+}
+export function decodeStoredPhoto(record) {
+  const photo=record?.photo;
+  if(photo?.encoding!=='arraybuffer-v1')return record;
+  if(!(photo.bytes instanceof ArrayBuffer)||typeof photo.type!=='string')throw new Error('Invalid locally stored photograph.');
+  return {...record,photo:new Blob([photo.bytes],{type:photo.type})};
+}
+
 async function transaction(mode, action) {
   const db = await new Promise((resolve, reject) => {
     const request = indexedDB.open(name, 1);
@@ -46,22 +74,23 @@ async function transaction(mode, action) {
   }
 }
 
-export function loadGrading() {
-  return transaction('readonly', ({ keys, scans }, complete) => {
+export async function loadGrading() {
+  const result=await transaction('readonly', ({ keys, scans }, complete) => {
     const keyRequest = keys.getAll();
     const scanRequest = scans.getAll();
     scanRequest.onsuccess = () => complete({ keys: keyRequest.result, scans: scanRequest.result });
   });
+  return {...result,scans:result.scans.map(decodeStoredPhoto)};
 }
 
 export function saveKey(key) {
   return transaction('readwrite', ({ keys }) => keys.add(key));
 }
 
-export function saveScan(scan, { create = false } = {}) {
-  return transaction('readwrite', ({ scans }, complete, abort) => {
+export async function saveScan(scan, { create = false } = {}) {
+  const result=await writePhotoRecords([scan],([encoded])=>transaction('readwrite', ({ scans }, complete, abort) => {
     if (create) {
-      scans.add(scan);
+      scans.add(encoded);
       return;
     }
     const request = scans.get(scan.id);
@@ -70,11 +99,12 @@ export function saveScan(scan, { create = false } = {}) {
         abort(new Error('This result changed in another view. Reopen it before editing.'));
         return;
       }
-      const { previousUpdate, ...record } = scan;
+      const { previousUpdate, ...record } = encoded;
       scans.put(record);
       complete(record);
     };
-  });
+  }));
+  return decodeStoredPhoto(result);
 }
 
 export function deleteScans(ids) {
@@ -83,10 +113,11 @@ export function deleteScans(ids) {
   });
 }
 
-export function restoreGrading(backup) {
+export async function restoreGrading(backup) {
+  // If necessary encode outside the transaction. Restore remains atomic.
   // add() aborts the whole transaction on an existing scan ID. Existing
   // byte-equivalent key records may be shared by older and restored batches.
-  return transaction('readwrite', ({ keys, scans, captures }, _complete, abort) => {
+  return writePhotoRecords(backup.scans,encoded=>transaction('readwrite', ({ keys, scans, captures }, _complete, abort) => {
     for (const key of backup.keys) {
       const request = keys.get(key.id);
       request.onsuccess = () => {
@@ -96,13 +127,13 @@ export function restoreGrading(backup) {
     }
     let index = 0;
     function writeNext() {
-      const scan = backup.scans[index++];
+      const scan = encoded[index++];
       if (!scan) return;
       captures.delete(scan.id);
       scans.add(scan).onsuccess = writeNext;
     }
     writeNext();
-  });
+  }));
 }
 
 export async function loadPendingCaptures(scope) {
@@ -110,19 +141,19 @@ export async function loadPendingCaptures(scope) {
     const request = captures.getAll();
     request.onsuccess = () => complete(request.result.filter((capture) => capture.scope === scope));
   });
-  return Array.isArray(result) ? result : [];
+  return Array.isArray(result) ? result.map(decodeStoredPhoto) : [];
 }
 
-export function savePendingCapture(capture) {
-  return transaction('readwrite', ({ captures }) => captures.add(capture));
+export async function savePendingCapture(capture) {
+  return writePhotoRecords([capture],([encoded])=>transaction('readwrite', ({ captures }) => captures.add(encoded)));
 }
 
 export function deletePendingCapture(id) {
   return transaction('readwrite', ({ captures }) => captures.delete(id));
 }
 
-export function completeCapture(scan, scope) {
-  return transaction('readwrite', ({ scans, captures }, complete, abort) => {
+export async function completeCapture(scan, scope) {
+  const result=await transaction('readwrite', ({ scans, captures }, complete, abort) => {
     const request = captures.get(scan.id);
     request.onsuccess = () => {
       const capture = request.result;
@@ -137,6 +168,7 @@ export function completeCapture(scan, scope) {
       complete(record);
     };
   });
+  return decodeStoredPhoto(result);
 }
 
 // Recovery metadata is scoped to the app path.

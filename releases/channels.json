@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "5c538a0b24d0bc694f056d581843ee3888183360",
-      "release": "04f98953b095676d57ff7eef",
-      "status": "Manual page-corner recovery under NR warnings; 86/86 Node tests, photographic and Chromium corner/key recovery and offline reopen passed; physical iPhone and independent ISTE qualification pending; mock sheets only"
+      "source": "2911fe6a052d3ee8b615168351bc9f65e14591e2",
+      "release": "d1b1b5999ebbadf28cb19eff",
+      "status": "NR-PC and CER classroom regression; 88/88 Node, photographic recovery, Chromium and WebKit 18-question authoring/key/grading and durable photo reopen passed; physical iPhone and independent ISTE pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
