@@ -8,7 +8,7 @@ import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid
 import { cross, project } from './projective.js';
 import {reprojectWarningRegions,reconcileCornerWarnings} from './corner-recheck.js';
 import { inspectBoundedAlberta } from './alberta-nr-detection.js';
-import { fitAlbertaAnchors, validateAlbertaMapping } from './alberta-nr-grid.js';
+import { validateAlbertaMapping } from './alberta-nr-grid.js';
 import { discoverBoxedAlberta } from './layout-discovery.js';
 import { measureNumericalBlankInk } from './marks.js';
 import { pageScale, startPsaDiscovery } from './psa-nr-discovery.js';
@@ -310,7 +310,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       ? `${mcCount(state.blocks)} MC questions mapped. ${value('mc-completeness') === 'partial'
         ? 'Only these questions will be included.' : 'Compare the overlay with the sheet before saving.'}` : '');
     byId('refit-enrollment-nr').hidden=!(state.enrollmentFailed??[]).some(id=>state.blocks.some(b=>b.id===id&&b.kind==='nr'));
-    byId('refit-enrollment-nr').disabled=Boolean(state.discoveryWorker||state.saving||state.cornerEdit);
+    byId('refit-enrollment-nr').disabled=Boolean(state.discoveryWorker||state.saving||state.cornerEdit||state.editing||state.grid||state.endpoints);
     byId('cancel-block-edit').hidden = !(state.recoveringNr || state.grid || state.editing || state.rowTarget || state.endpoints);
   }
 
@@ -400,7 +400,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     ctx.setLineDash([]);
     for (const block of state.blocks) {
       const diagnostic = state.discoveryDiagnostics.find(({ id }) => id === block.id);
-      const color = diagnostic?.psaReview || state.provisionalNr.has(block.id) ? '#a94e17' : '#287651';
+      const color = (state.enrollmentFailed??[]).includes(block.id)?'#b3261e':diagnostic?.psaReview || state.provisionalNr.has(block.id) ? '#a94e17' : '#287651';
       box(block.bounds, color, itemLabel(block));
       for (const item of block.items) {
         if (item.kind === 'mc') {
@@ -835,13 +835,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.psaJob = job;
     state.discoveryWorker = job;
     show();
+    let completed=false;
     try {
       const slots = await job.result;
       if (state !== original || state.psaJob !== job) return;
-      stopDiscovery();
+      stopDiscovery();completed=true;
       if (slots?.semanticBlocked) {
         if(slots.hard){state.semanticLocks=mergeSemanticLock(state.semanticLocks,slots);state.conflictRegions=state.conflictRegions.filter(c=>!intersects(c.bounds,region));}
         else if(!state.conflictRegions.some(c=>intersects(c.bounds,region)))state.conflictRegions.push({bounds:region,requiresResolution:true,recovery:'nr',semanticBlocked:slots,reason:'NR positions do not align reliably. Refit or manually correct this question.'});
+        if(slots.hard&&state.editing)clearBlockEdit();
         lists(); show(slots.hard?'Printed digits need review. Select Review printed digits below.':'Grid alignment is unreliable. Refit the question or use manual placement.');return;
       }
       if (slots?.semantic) showAlberta(slots.slots, region, slots);
@@ -850,7 +852,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       else finishGuidedNrFit(region);
       show();
     } catch (error) {
-      if (state !== original || state.psaJob !== job) return;
+      if (state !== original || (!completed&&state.psaJob !== job)) return;
       stopDiscovery();
       if (anchors) {show('Could not refine the approximate taps. '+error.message+'. The previous mapping was preserved.');return;}
       if (guided) { finishGuidedNrFit(region); return; }
@@ -1127,7 +1129,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     });
     const finishingGuidedNr = classroom && Boolean(state.recoveringNr);
     state.blocks = next;
-    state.enrollmentError='';state.enrollmentFailed=[];
+    state.enrollmentError='';state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>id!==block.id);
     if (kind === 'nr') {
       state.provisionalNr.delete(block.id);
       state.numberingReview.set(block.id,items.map(item=>({id:item.id,reason:'unverified',claims:[]})));
@@ -1845,7 +1847,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     requireIdleRowEdit();
     const block=state.blocks.find(b=>b.kind==='nr'&&(state.enrollmentFailed??[]).includes(b.id));
     if(!block)return;
-    state.editing=block.id;restoreExisting(block);
+    chooseDraft(block);
     byId('profile-block-options').closest('details').open=true;
     const bounds=block.bounds,pad=Math.max(2,bounds.height*.035);
     const region={x:Math.max(0,bounds.x-pad),y:Math.max(0,bounds.y-pad),width:0,height:0};
