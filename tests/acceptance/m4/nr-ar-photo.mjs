@@ -32,7 +32,9 @@ for(const block of components.filter(b=>b.kind==='nr')){
  const direct=locateDigits(pixels,width,height,classify),ring=ringGlyphs(pixels,width,height,classify,ellipseCandidates);
  const geometry=structuralProposal(pixels,width,height,{status:'unresolved'},direct,ring,{auditSites,extractInterior,classify});
  const mapping=resolveSemanticOutput(geometry,region,3);
+ const prodMapping=resolveSemanticOutput(production,region,3);
  const truth=block.items[0].slots;
- const errors=mapping?.slots?.flatMap((s,c)=>s.choices.map(q=>{const p=truth[c].choices.find(p=>p.symbol===q.symbol);return Math.hypot(q.x-p.x,q.y-p.y);}));
- console.log(JSON.stringify({id:block.items[0].id,production:production.status,productionReason:production.reason,structural:geometry.status,direct:direct.length,ring:ring.length,contradictions:geometry.semantic?.contradictions,uncertain:geometry.semantic?.uncertain,mapped:!!mapping?.slots,hard:!!mapping?.hard,maxErrorPt:errors?Math.max(...errors):null,ms:Math.round(performance.now()-t)}));
+ const proposal=mapping?.structuralDraft?.mapping??mapping;
+ const errors=proposal?.slots?.flatMap((s,c)=>s.choices.map(q=>{const p=truth[c].choices.find(p=>p.symbol===q.symbol);return Math.hypot(q.x-p.x,q.y-p.y);}));
+ console.log(JSON.stringify({id:block.items[0].id,production:production.status,productionReason:production.reason,productionDraft:!!prodMapping?.structuralDraft,structural:geometry.status,lockedDraft:!!mapping?.structuralDraft,direct:direct.length,ring:ring.length,contradictions:geometry.semantic?.contradictions,uncertain:geometry.semantic?.uncertain,mapped:!!mapping?.slots,hard:!!mapping?.hard,maxErrorPt:errors?Math.max(...errors):null,ms:Math.round(performance.now()-t)}));
 }
