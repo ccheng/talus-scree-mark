@@ -60,6 +60,7 @@ const staticFiles = [
   ...['raster', 'structure', 'worker', 'worker-client'].map((module) => `src/psa-mc/${module}.js`),
   'src/psa-nr-discovery.js',
   'src/semantic-nr-mapping.js',
+  'src/nr-metrology.js',
   'src/semantic-review.js',
   'src/semantic-page-recovery.js',
   'src/nr-registration-advice.js',
