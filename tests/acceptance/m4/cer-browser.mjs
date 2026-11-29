@@ -131,15 +131,18 @@ try{
  const profile=await page.evaluate(async()=>{const p=await(await import('./src/profile-store.js')).listProfiles({allRevisions:true});return p.find(q=>q.name==='CER verified classroom assessment')});
  assert.equal(profile.components.flatMap(b=>b.items).length,18);
  // Check actual enrolled NR positions against fixture truth, not just overlay count.
+ let errorsGeometry=[];
  for(const b of profile.components.filter(b=>b.kind==='nr'))for(const item of b.items){
   const truth=oracle.components.flatMap(b=>b.items).find(i=>i.id===item.id);
   assert.equal(item.slots.flatMap(s=>s.choices).length,42);
   for(const [c,s] of item.slots.entries())for(const p of s.choices){
    const t=truth.slots[c].choices.find(x=>x.symbol===p.symbol);
-   check(Math.hypot(p.x-t.x,p.y-t.y)<2,'enrolled center '+item.id+' '+p.symbol);
-   check(Math.abs(p.radius-t.radius)<1.6,'enrolled radius '+item.id+' '+p.symbol);
+   const center=Math.hypot(p.x-t.x,p.y-t.y),radius=Math.abs(p.radius-t.radius);
+   if(center>=2||radius>=1.6)errorsGeometry.push({id:item.id,column:c,symbol:p.symbol,p,t,center,radius});
   }
  }
+ console.log('CER geometry',JSON.stringify(errorsGeometry),'worker',JSON.stringify(await page.evaluate(()=>window.cer)));
+ assert.equal(errorsGeometry.length,0,'enrolled geometry outside tolerance');
  console.log('PASS fresh 18-question authoring, real rectangle and four-tap recovery, persistent failed enrollment and successful re-enrollment');
  await page.locator('#classroom-key-photo').setInputFiles(resolve(folder,oracle.key.file));
  await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('suggested answers'),null,{timeout:60000});
