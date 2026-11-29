@@ -537,7 +537,7 @@ function refineCornerPose(gray, profile, pose) {
 // New recovery requires confirmed blank-derived digit evidence, reserved print
 // correspondences and the original complete response-geometry verification.
 function recoverPrintedPose(gray,profile,pose){
- if(!profile.semanticReferences?.length||!pose?.pageToSource||pose.score<.40)return null;
+ if(!profile.semanticReferences?.length||!pose?.pageToSource)return null;
  const fit=fitPrintedPose(gray,profile,pose.pageToSource);if(!fit)return null;
  const corners=pagePoints(profile.page).map(p=>project(fit.matrix,p.x,p.y));
  if(!plausible(corners,gray,pose.mirrored)||corners.some((p,i)=>distance(p,pose.corners[i])>Math.min(gray.width,gray.height)*.024))return null;
@@ -761,7 +761,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   if(!eligible.length&&profile.semanticReferences?.length){
     // Preserve all existing orientation/geometry gates; new paths are attempted only
     // when the established direct candidates did not pass.
-    const recovered=candidates.filter(p=>p.score>=.40).slice(0,3).map(p=>recoverPrintedPose(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
+    const recovered=candidates.slice(0,3).map(p=>recoverPrintedPose(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
     if(recovered.length){path='printed-feature-fit';candidates=recovered;eligible=recovered;}
     else{
       const local=candidates.filter(p=>!p.mirrored&&p.score>=.55).slice(0,2).map(p=>recoverMixedBlocks(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
@@ -868,7 +868,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   if (printedLandmarks.status === 'incompatible') {
     return failure('printed-landmark-conflict', { ...evidence, diagnostics });
   }
-  if(semanticIdentity.status==='incompatible')return failure('printed-symbol-conflict',{...evidence,diagnostics});
+  if(semanticIdentity.status==='incompatible'||semanticIdentity.status==='uncertain')return failure('printed-symbol-conflict',{...evidence,diagnostics});
   return {
     status: 'registered', strategy: registrationStrategy, reasons: [],
     pageToSource: aligned.pageToSource, sourceToPage: aligned.sourceToPage,

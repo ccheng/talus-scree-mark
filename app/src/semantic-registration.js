@@ -60,7 +60,7 @@ export function enrollSemanticReferences(gray,m,components){
   const raw=digitChoices(item).flatMap(({choice,column,symbol})=>{const p=interiorMask(gray,m,choice);return p?[{column,symbol,...p,bits:bits(p.mask)}]:[]});
   const good=raw.filter(q=>{const s=compare(q.mask,raw,q.symbol,q.column,true);return s.labels>=4&&s.same>=.78&&s.same-s.other>=.10;});
   // Pruning must not remove the peer support used to validate a site.
-  let sites=good;for(let k=0;k<3;k++){const next=sites.filter(q=>{const s=compare(q.mask,sites,q.symbol,q.column,true);return s.labels>=4&&s.same>=.78&&s.same-s.other>=.10;});if(next.length===sites.length)break;sites=next;}
+  let sites=good;for(let k=0;k<40;k++){const next=sites.filter(q=>{const s=compare(q.mask,sites,q.symbol,q.column,true);return s.labels>=4&&s.same>=.78&&s.same-s.other>=.10;});if(next.length===sites.length)break;sites=next;}
   if(sufficient(sites))refs.push({blockId:block.id,itemId:item.id,sites:sites.map(({column,symbol,mask})=>({column,symbol,mask}))});
  }
  return refs;
@@ -98,14 +98,21 @@ export function inspectSemanticIdentity(gray,profile,pose){
   const observations=[];
   for(const site of peers){
    const choice=item.slots[site.column].choices.find(c=>c.symbol===site.symbol);
-   const p=interiorMask(gray,m,choice);if(!p)continue;
-   const q=compare(p.mask,peers,site.symbol,site.column,true);
-   // Require agreement with two independent peer exemplars; require the captured
-   // shape to also resemble its exact blank site before positive corroboration.
-   const own=shapeScore(bits(p.mask),site.bits);
-   const state=q.same>=.78&&q.same-q.other>=.09&&own>=.76?'agree':
-     q.other>=.87&&q.other-q.same>=.19&&own<.65?'contradiction':'uncertain';
-   observations.push({column:site.column,symbol:site.symbol,state,alternative:q.alternative,score:state==='contradiction'?q.other:q.same});
+   const base=interiorMask(gray,m,choice);if(!base)continue;
+   // Probe only sub-bubble sampling phases, never change the registered transform.
+   // Use the best expected AND alternative scores across the same phase bank.
+   const variants=[base],delta=choice.radius*.065;
+   for(const dy of [-delta,0,delta])for(const dx of [-delta,0,delta]){
+    if(!dx&&!dy)continue;
+    const p=interiorMask(gray,m,{...choice,x:choice.x+dx,y:choice.y+dy});
+    if(p)variants.push(p);
+   }
+   const scores=variants.map(p=>({...compare(p.mask,peers,site.symbol,site.column,true),own:shapeScore(bits(p.mask),site.bits)}));
+   const same=Math.max(...scores.map(q=>q.same)),own=Math.max(...scores.map(q=>q.own)),other=Math.max(...scores.map(q=>q.other));
+   const alternative=scores.find(q=>q.other===other)?.alternative;
+   const agree=same>=.78&&same-other>=.09&&own>=.76;
+   const contradict=other>=.87&&other-same>=.19&&own<.65;
+   observations.push({column:site.column,symbol:site.symbol,state:agree?'agree':contradict?'contradiction':'uncertain',alternative,score:contradict?other:same});
   }
   const good=observations.filter(o=>o.state==='agree'),bad=observations.filter(o=>o.state==='contradiction');
   const incompatible=bad.length>=2&&new Set(bad.map(o=>o.symbol)).size>=2;

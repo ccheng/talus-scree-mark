@@ -9,7 +9,7 @@ const messages = {
   'multiple-sheets': 'More than one complete sheet fits the selected template. Retake with one sheet in the photo.',
   'ambiguous-orientation': 'More than one page orientation fits. Set scan corners to identify the correct orientation.',
   'batch-not-confirmed': 'Confirm a batch with the selected profile revision.',
-  'printed-symbol-conflict': 'Printed numerical-response digits differ from the selected blank template. Check the selected template or retake the photo.',
+  'printed-symbol-conflict': 'Printed numerical-response digit evidence conflicts with the selected blank template. Check the selected template or retake the photo.',
   'printed-landmark-conflict': 'The answer blocks do not align with the nearby printed layout. Check the selected template or retake the photo.',
   'response-geometry': 'The bubble blocks or rows do not match the selected layout, or part of a block is obscured.',
   'missing-anchor': 'Could not find all four corner markers.',

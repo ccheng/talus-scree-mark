@@ -11,6 +11,7 @@ const windowWidth = 2 * halfWindow + 1;
 const minimumSeparation = 11;
 const maximumDistance = 70;
 const maxPerBlock = 6;
+const maxMixedPerBlock = 10;
 const maxSites = 96;
 const margin = halfWindow / scale;
 
@@ -115,7 +116,7 @@ export function enrollPrintedLandmarks(gray, matrix, page, components) {
     const cx = x / scale, cy = y / scale;
     if (sites.some((site) => Math.hypot(site.x - cx, site.y - cy) < minimumSeparation)) continue;
     const nearby = components.filter(({ bounds }) => distanceToBlock(cx, cy, bounds) <= maximumDistance);
-    if (nearby.every(({ id }) => (coverage.get(id) ?? 0) >= maxPerBlock)) continue;
+    if (nearby.every(({ id }) => (coverage.get(id) ?? 0) >= (components.some(b=>b.kind==='nr')?maxMixedPerBlock:maxPerBlock))) continue;
     const patch = patchAt(values, width, x, y);
     if (!patch) continue;
     sites.push({ x: cx, y: cy, patch });

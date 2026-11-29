@@ -5,11 +5,12 @@ export function makeFixture(font,{mode='clean',scale=3,shift=0,local=0,landmarks
  const put=(x,y,v)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<width&&y<height)values[y*width+x]=Math.min(values[y*width+x],v)};
  const components=Array.from({length:2},(_,k)=>{const bounds={x:40+k*145,y:70,width:72,height:180},slots=Array.from({length:4},(_,c)=>{const choices=[];for(let d=0;d<10;d++)choices.push({x:50+k*145+c*17,y:90+d*17,radius:5.4,symbol:String(d)});if(c===1||c===2)choices.unshift({x:50+k*145+c*17,y:76,radius:4,symbol:'.'});return {id:'NR'+(k+1)+'.'+(c+1),choices}});return {id:'block'+k,kind:'nr',bounds,items:[{id:'NR'+(k+1),kind:'nr',bounds,slots}]};});
  // Outer non-response features: varied line junctions and asymmetric short bars.
- const points=[[22,37],[117,38],[170,45],[274,53],[21,126],[124,134],[168,143],[280,157],[21,272],[126,286],[170,298],[279,302],[28,357],[120,366],[171,361],[268,358]];
+ const points=[[23,33],[108,33],[180,31],[276,39],[22,68],[125,64],[170,65],[278,81],[20,112],[126,121],[169,143],[278,146],[22,204],[128,212],[171,202],[279,218],[23,266],[123,268],[172,272],[277,280]];
  if(landmarks)for(const [i,[px,py]] of points.entries()){
-  const k=px<150?0:1,delta=shift+local*(k===0?1:-1),dx=(px+delta)*scale,dy=(py+shift*.4)*scale,sgn=i%2?1:-1;
+  const k=px<150?0:1,delta=shift+local*(k===0?1:-1),dx=(px+delta)*scale,dy=(py+shift*.4)*scale,sgn=px<40||px>260?(px<40?-1:1):(i%2?1:-1);
   for(let j=-1;j<=1;j++)for(let a=0;a<23*scale;a++){put(dx+sgn*a,dy+j,32);put(dx+j,dy+a,32);}
   for(let a=1*scale;a<5*scale+(i%4)*scale;a++)for(let j=0;j<2;j++)put(dx+sgn*a,dy+((i%3)+2)*scale+j,36);
+  for(let a=0;a<scale*4;a++)for(let j=0;j<scale;j++)if((i>>((a/scale)|0))&1)put(dx+sgn*(2*scale+a),dy-4*scale+j,36);
  }
  for(const [k,block] of components.entries())for(const [c,slot] of block.items[0].slots.entries())for(const choice of slot.choices){
   const x=(choice.x+shift+local*(k===0?1:-1))*scale,y=(choice.y+shift*.4)*scale,r=choice.radius*scale;
