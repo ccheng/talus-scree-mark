@@ -14,11 +14,12 @@ try{
  // Deterministic worker-boundary fault injection; actual editor and UI.
  await page.addInitScript(({blank,mc})=>{
   const NativeWorker=window.Worker;let passes=0;
-  window.cornerTest={calls:[]};
+  window.cornerTest={calls:[],trace:[]};
   window.Worker=class extends EventTarget{
    constructor(url,opts){super();this.path=String(url);if(!/\/(omr-worker|psa-nr\/worker|psa-mc\/worker|psa-nr\/semantic-worker)\.js$/.test(this.path))return new NativeWorker(url,opts);}
    terminate(){this.closed=true;}
    postMessage(m){
+    window.cornerTest.trace.push([this.path,m.type]);
     let data;
     if(this.path.endsWith('/omr-worker.js')&&m.type==='discover-layout'){
      passes++;window.cornerTest.calls.push({corners:m.corners??null});
@@ -35,10 +36,11 @@ try{
  },{blank:oracle.blank,mc:oracle.components.find(b=>b.kind==='mc')});
  await page.goto(server.origin+projectPath+'?classroom=1');
  await page.locator('#classroom-prepare').click();
+ const chooser=page.waitForEvent('filechooser');
  await page.locator('#setup-profile').click();
- await page.locator('#image-picker').setInputFiles(resolve(folder,oracle.blank.file));
+ await (await chooser).setFiles(resolve(folder,oracle.blank.file));
  const lock=page.locator('#profile-discovery-conflicts').getByText('Printed NR digits require review',{exact:true});
- await lock.waitFor({timeout:60000});
+ try{await lock.waitFor({timeout:15000});}catch(e){console.log(JSON.stringify(await page.evaluate(()=>({trace:window.cornerTest,editor:document.querySelector('#editor-status')?.textContent,discovery:document.querySelector('#discovery-status')?.textContent,conflicts:document.querySelector('#profile-discovery-conflicts')?.textContent,body:document.body.innerText.slice(0,2500)}))),errors);throw e;}
  const reset=page.locator('#reset-blank-corners'),apply=page.locator('#apply-blank-corners'),cancel=page.locator('#cancel-blank-corners');
  const canvas=page.locator('#profile-canvas'),pan=page.locator('#editor-pan');
  await pan.click();assert.equal(await pan.getAttribute('aria-pressed'),'true');
