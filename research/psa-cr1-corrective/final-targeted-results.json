@@ -1,0 +1,678 @@
+{
+  "base": "441c2b449713c281b16521f1c2e04d99f3279d5c",
+  "coord": [
+    {
+      "mode": "clean",
+      "k": 0,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010858502143968255,
+      "cv": 0.011885697267492293,
+      "quadratic": null
+    },
+    {
+      "mode": "clean",
+      "k": 1,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011177692846765156,
+      "cv": 0.012876833543289582,
+      "quadratic": null
+    },
+    {
+      "mode": "clean",
+      "k": 2,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011353141321637526,
+      "cv": 0.012523430103294198,
+      "quadratic": null
+    },
+    {
+      "mode": "clean",
+      "k": 3,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010942435575154173,
+      "cv": 0.011987334276204138,
+      "quadratic": null
+    },
+    {
+      "mode": "clean",
+      "k": 4,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011306516778935424,
+      "cv": 0.012898912076281953,
+      "quadratic": null
+    },
+    {
+      "mode": "missing",
+      "k": 0,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011858116048099228,
+      "cv": 0.014307367105234546,
+      "quadratic": null
+    },
+    {
+      "mode": "missing",
+      "k": 1,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010866365299880413,
+      "cv": 0.013874850509719755,
+      "quadratic": null
+    },
+    {
+      "mode": "missing",
+      "k": 2,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010416258792998205,
+      "cv": 0.01209897908228086,
+      "quadratic": null
+    },
+    {
+      "mode": "missing",
+      "k": 3,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.01019178873067326,
+      "cv": 0.010982772947214994,
+      "quadratic": null
+    },
+    {
+      "mode": "missing",
+      "k": 4,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.012016089332132248,
+      "cv": 0.013692405352240526,
+      "quadratic": null
+    },
+    {
+      "mode": "missing-row",
+      "k": 0,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010947029240370578,
+      "cv": 0.012440650733808642,
+      "quadratic": null
+    },
+    {
+      "mode": "missing-row",
+      "k": 1,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011284967681889066,
+      "cv": 0.012941435594496564,
+      "quadratic": null
+    },
+    {
+      "mode": "missing-row",
+      "k": 2,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011398963793560195,
+      "cv": 0.012310977922205148,
+      "quadratic": null
+    },
+    {
+      "mode": "missing-row",
+      "k": 3,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011093760143235558,
+      "cv": 0.01236245349205027,
+      "quadratic": null
+    },
+    {
+      "mode": "missing-row",
+      "k": 4,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011412657076797433,
+      "cv": 0.012984270893401272,
+      "quadratic": null
+    },
+    {
+      "mode": "uncertain",
+      "k": 0,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010858502143968255,
+      "cv": 0.011885697267492293,
+      "quadratic": null
+    },
+    {
+      "mode": "uncertain",
+      "k": 1,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011177692846765156,
+      "cv": 0.012876833543289582,
+      "quadratic": null
+    },
+    {
+      "mode": "uncertain",
+      "k": 2,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011353141321637526,
+      "cv": 0.012523430103294198,
+      "quadratic": null
+    },
+    {
+      "mode": "uncertain",
+      "k": 3,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.010942435575154173,
+      "cv": 0.011987334276204138,
+      "quadratic": null
+    },
+    {
+      "mode": "uncertain",
+      "k": 4,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.011306516778935424,
+      "cv": 0.012898912076281953,
+      "quadratic": null
+    },
+    {
+      "mode": "swap",
+      "k": 0,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        12,
+        28
+      ],
+      "geometry": "affine-supported",
+      "max": 0.011051614039308476,
+      "cv": 0.012867401518029726,
+      "quadratic": null
+    },
+    {
+      "mode": "swap",
+      "k": 1,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        13,
+        29
+      ],
+      "geometry": "affine-supported",
+      "max": 0.011061263044714076,
+      "cv": 0.013107606546301838,
+      "quadratic": null
+    },
+    {
+      "mode": "swap",
+      "k": 2,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        14,
+        30
+      ],
+      "geometry": "affine-supported",
+      "max": 0.011470215900675911,
+      "cv": 0.014367100621077798,
+      "quadratic": null
+    },
+    {
+      "mode": "swap",
+      "k": 3,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        15,
+        31
+      ],
+      "geometry": "affine-supported",
+      "max": 0.010912949149058927,
+      "cv": 0.012047471683865298,
+      "quadratic": null
+    },
+    {
+      "mode": "swap",
+      "k": 4,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        12,
+        28
+      ],
+      "geometry": "affine-supported",
+      "max": 0.011243743251443259,
+      "cv": 0.012988941144729458,
+      "quadratic": null
+    },
+    {
+      "mode": "one-wrong",
+      "k": 0,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        16
+      ],
+      "geometry": "affine-supported",
+      "max": 0.011124214829181179,
+      "cv": 0.012310547620092328,
+      "quadratic": null
+    },
+    {
+      "mode": "one-wrong",
+      "k": 1,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        17
+      ],
+      "geometry": "affine-supported",
+      "max": 0.011302801575303134,
+      "cv": 0.01287686011283834,
+      "quadratic": null
+    },
+    {
+      "mode": "one-wrong",
+      "k": 2,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        18
+      ],
+      "geometry": "affine-supported",
+      "max": 0.01146488320721972,
+      "cv": 0.012982646575063787,
+      "quadratic": null
+    },
+    {
+      "mode": "one-wrong",
+      "k": 3,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        19
+      ],
+      "geometry": "affine-supported",
+      "max": 0.010867261709800098,
+      "cv": 0.011987469599894874,
+      "quadratic": null
+    },
+    {
+      "mode": "one-wrong",
+      "k": 4,
+      "base": "provisional",
+      "status": "blocked-symbols",
+      "contradictions": [
+        16
+      ],
+      "geometry": "affine-supported",
+      "max": 0.01114895304922084,
+      "cv": 0.012505069413225685,
+      "quadratic": null
+    },
+    {
+      "mode": "nonlinear",
+      "k": 0,
+      "base": "provisional",
+      "status": "blocked-geometry",
+      "contradictions": [],
+      "geometry": "nonlinear-review",
+      "max": 0.15895749626814054,
+      "cv": 0.1899237205357959,
+      "quadratic": 0.021543394428808947
+    },
+    {
+      "mode": "nonlinear",
+      "k": 1,
+      "base": "provisional",
+      "status": "blocked-geometry",
+      "contradictions": [],
+      "geometry": "nonlinear-review",
+      "max": 0.15823029863929788,
+      "cv": 0.1907885374581846,
+      "quadratic": 0.01745316174295149
+    },
+    {
+      "mode": "nonlinear",
+      "k": 2,
+      "base": "provisional",
+      "status": "blocked-geometry",
+      "contradictions": [],
+      "geometry": "nonlinear-review",
+      "max": 0.15509175037211162,
+      "cv": 0.19552392596277937,
+      "quadratic": 0.023993842982014194
+    },
+    {
+      "mode": "nonlinear",
+      "k": 3,
+      "base": "provisional",
+      "status": "blocked-geometry",
+      "contradictions": [],
+      "geometry": "nonlinear-review",
+      "max": 0.159867285727608,
+      "cv": 0.19245673485105727,
+      "quadratic": 0.02283671996709966
+    },
+    {
+      "mode": "nonlinear",
+      "k": 4,
+      "base": "provisional",
+      "status": "blocked-geometry",
+      "contradictions": [],
+      "geometry": "nonlinear-review",
+      "max": 0.1603264517940868,
+      "cv": 0.19108305938141035,
+      "quadratic": 0.021851435860661034
+    },
+    {
+      "mode": "mild-warp",
+      "k": 0,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.048684449459067664,
+      "cv": 0.0699236458077011,
+      "quadratic": 0.017170569188637838
+    },
+    {
+      "mode": "mild-warp",
+      "k": 1,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.04888657702713308,
+      "cv": 0.06973891225198237,
+      "quadratic": 0.01633396873038384
+    },
+    {
+      "mode": "mild-warp",
+      "k": 2,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.04865248254892457,
+      "cv": 0.07060611319367666,
+      "quadratic": 0.017784507109720796
+    },
+    {
+      "mode": "mild-warp",
+      "k": 3,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.04867856561546307,
+      "cv": 0.0697148877096864,
+      "quadratic": 0.01705385167909129
+    },
+    {
+      "mode": "mild-warp",
+      "k": 4,
+      "base": "provisional",
+      "status": "provisional-review",
+      "contradictions": [],
+      "geometry": "affine-supported",
+      "max": 0.048396342770258935,
+      "cv": 0.06951168769284478,
+      "quadratic": 0.01765957216836292
+    }
+  ],
+  "raster": [
+    {
+      "font": 0,
+      "mode": "strong",
+      "direct": {
+        "n": 40,
+        "ok": 28
+      },
+      "ring": {
+        "n": 40,
+        "ok": 40
+      },
+      "baseline": "unresolved",
+      "ringGrid": "provisional",
+      "corrected": "provisional-review",
+      "reason": null,
+      "contradictions": 0
+    },
+    {
+      "font": 0,
+      "mode": "strong-swapped",
+      "direct": {
+        "n": 40,
+        "ok": 28
+      },
+      "ring": {
+        "n": 40,
+        "ok": 40
+      },
+      "baseline": "unresolved",
+      "ringGrid": "provisional",
+      "corrected": "blocked-symbols",
+      "reason": null,
+      "contradictions": 2
+    },
+    {
+      "font": 1,
+      "mode": "strong",
+      "direct": {
+        "n": 40,
+        "ok": 16
+      },
+      "ring": {
+        "n": 40,
+        "ok": 40
+      },
+      "baseline": "unresolved",
+      "ringGrid": "provisional",
+      "corrected": "provisional-review",
+      "reason": null,
+      "contradictions": 0
+    },
+    {
+      "font": 1,
+      "mode": "strong-swapped",
+      "direct": {
+        "n": 40,
+        "ok": 16
+      },
+      "ring": {
+        "n": 40,
+        "ok": 40
+      },
+      "baseline": "unresolved",
+      "ringGrid": "provisional",
+      "corrected": "blocked-symbols",
+      "reason": null,
+      "contradictions": 2
+    },
+    {
+      "font": 2,
+      "mode": "strong",
+      "direct": {
+        "n": 40,
+        "ok": 28
+      },
+      "ring": {
+        "n": 40,
+        "ok": 40
+      },
+      "baseline": "unresolved",
+      "ringGrid": "provisional",
+      "corrected": "provisional-review",
+      "reason": null,
+      "contradictions": 0
+    },
+    {
+      "font": 2,
+      "mode": "strong-swapped",
+      "direct": {
+        "n": 40,
+        "ok": 28
+      },
+      "ring": {
+        "n": 40,
+        "ok": 40
+      },
+      "baseline": "unresolved",
+      "ringGrid": "provisional",
+      "corrected": "blocked-symbols",
+      "reason": null,
+      "contradictions": 2
+    }
+  ],
+  "numbers": [
+    {
+      "name": "7",
+      "status": "suggested",
+      "number": 7,
+      "requiresConfirmation": true,
+      "source": "bounded-printed-number-strip",
+      "observations": [
+        {
+          "x": 15,
+          "y": 20,
+          "digit": 7,
+          "hogMargin": 0.6,
+          "cnn": 7
+        }
+      ]
+    },
+    {
+      "name": "9",
+      "status": "suggested",
+      "number": 9,
+      "requiresConfirmation": true,
+      "source": "bounded-printed-number-strip",
+      "observations": [
+        {
+          "x": 15,
+          "y": 20,
+          "digit": 9,
+          "hogMargin": 0.6,
+          "cnn": 9
+        }
+      ]
+    },
+    {
+      "name": "17",
+      "status": "suggested",
+      "number": 17,
+      "requiresConfirmation": true,
+      "source": "bounded-printed-number-strip",
+      "observations": [
+        {
+          "x": 15,
+          "y": 20,
+          "digit": 1,
+          "hogMargin": 0.6,
+          "cnn": 1
+        },
+        {
+          "x": 25,
+          "y": 20,
+          "digit": 7,
+          "hogMargin": 0.6,
+          "cnn": 7
+        }
+      ]
+    },
+    {
+      "name": "two-groups",
+      "status": "unresolved",
+      "reason": "competing-tokens"
+    },
+    {
+      "name": "uncertain",
+      "status": "unresolved",
+      "reason": "uncertain-number"
+    },
+    {
+      "name": "leading-zero",
+      "status": "unresolved",
+      "reason": "uncertain-number"
+    },
+    {
+      "name": "empty",
+      "status": "unresolved",
+      "reason": "missing-number"
+    }
+  ],
+  "checks": [
+    {
+      "name": "supported mapping reaches mapper",
+      "pass": true
+    },
+    {
+      "name": "contradictory result never reaches mapper",
+      "pass": true
+    },
+    {
+      "name": "geometry review never reaches mapper",
+      "pass": true
+    },
+    {
+      "name": "uncertain evidence never reaches mapper",
+      "pass": true
+    },
+    {
+      "name": "missing audit rejected",
+      "pass": true
+    },
+    {
+      "name": "exactly one mapper call",
+      "pass": true
+    }
+  ],
+  "limits": "Final targeted strong/swapped subset and coordinate cases; earlier revised results cover other conditions, ring metadata adapter fixed here. Authored tests, not independent."
+}

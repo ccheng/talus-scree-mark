@@ -106,7 +106,7 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
  }
  if(first.status==='provisional'&&ring.length){a=evaluateProposal(first,[...direct,...ring]);}
  if(first.status!=='provisional'&&ring.length>=24){
-  const second=reconstructWithConsensus(ring,w,h);
+  const second=reconstructWithConsensus(ring.map(g=>g.slice(0,9)),w,h);
   if(second.status==='provisional')a=evaluateProposal(second,[...direct,...ring]);
  }
  if(a.status==='provisional-review'){
@@ -127,4 +127,11 @@ export function suggestNumber(tokens,{maxDigits=3}={}){
  const run=runs[0],s=run.map(g=>g[4]).join(''),number=Number(s);
  if(s[0]==='0'||number<1||number>999||run.some(g=>g[7]!==g[4]&&g[6]<.40))return {status:'unresolved',reason:'uncertain-number'};
  return {status:'suggested',number,requiresConfirmation:true,source:'bounded-printed-number-strip',observations:run.map(g=>({x:g[0],y:g[1],digit:g[4],hogMargin:g[6],cnn:g[7]}))};
+}
+
+// Explicit admission boundary. Preserve blocked geometry in an unresolved draft.
+export function guardedMapping(result,region,mapSemanticGrid){
+ if(result?.status!=='provisional-review'||result.automaticAcceptance!==false||result.semantic?.status!=='review'||result.semantic.sites?.length!==40||result.semantic.contradictions?.length!==0||result.semantic.uncertain?.length!==0||result.geometry?.status!=='affine-supported'||!result.structure)return null;
+ if(result.semantic.sites.some(s=>!['supported','alternative-supported','missing'].includes(s.state)))return null;
+ return mapSemanticGrid(result.structure,region);
 }

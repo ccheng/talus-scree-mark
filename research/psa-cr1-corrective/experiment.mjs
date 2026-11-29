@@ -22,7 +22,7 @@ export function run({lat,c,ellipseCandidates,corroborateStructure,fonts,bitmap,c
  if(mode!=='no-rings')for(let a=-rad-2;a<=rad+2;a++)for(let b=-rad-2;b<=rad+2;b++)if(Math.abs(Math.hypot(a,b)-rad)<(mode==='thick'?1.6:.9)&&!(mode==='faint'&&Math.sin(Math.atan2(b,a)*4)>.4))put(x+a,y+b,mode==='faint'?180:30);
  draw(x,y,d);
  }
- const direct=lat.locateDigits(im,w,h,classify),g=lat.reconstructWithConsensus(direct,w,h),rings=c.ringGlyphs(im,w,h,classify,ellipseCandidates),rg=lat.reconstructWithConsensus(rings,w,h),a=c.discoverCorrective(im,w,h,classify,{...lat,ellipseCandidates,corroborateStructure});
+ const direct=lat.locateDigits(im,w,h,classify),g=lat.reconstructWithConsensus(direct,w,h),rings=c.ringGlyphs(im,w,h,classify,ellipseCandidates),rg=lat.reconstructWithConsensus(rings.map(q=>q.slice(0,9)),w,h),a=c.discoverCorrective(im,w,h,classify,{...lat,ellipseCandidates,corroborateStructure});
  function correct(z){let n=0,ok=0;for(const q of z){const col=Math.round((q[0]-ox)/dx),r=Math.round((q[1]-oy)/dy);if(col<0||col>3||r<0||r>9||Math.hypot(q[0]-ox-col*dx,q[1]-oy-r*dy)>4)continue;n++;ok+=q[4]===(mode==='strong-swapped'&&col===1?(r===3?7:r===7?3:r):r)}return {n,ok}}
  raster.push({font,mode,direct:correct(direct),ring:correct(rings),baseline:g.status,ringGrid:rg.status,corrected:a.status,reason:a.reason??null,contradictions:a.semantic?.contradictions?.length??null});
  }
