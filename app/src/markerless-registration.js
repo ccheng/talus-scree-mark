@@ -449,7 +449,7 @@ function spacingConflicts(groups, centers) {
   return differences.filter((difference) => difference >= .48).length >= 2 || differences.some((difference) => difference >= .80);
 }
 
-function blockGeometry(gray, profile, block, transform) {
+function blockGeometry(gray, profile, block, transform, detailed=false) {
   const choices = block.items.flatMap(choicesFor);
   const support = new Map(choices.map((choice) => [choice, outlineSupport(gray, transform, choice)]));
   const supported = supportCount(choices, support);
@@ -488,6 +488,7 @@ function blockGeometry(gray, profile, block, transform) {
   return {
     id: block.id, checked: choices.length, supported, missingRows, missingSlots, missingColumns, extraRows: excess,
     spacingMismatch, relocatedChoices, verified: basic && !spacingMismatch && !relocatedChoices,
+    ...(detailed?{inFrame:containsBlock(gray,block,transform),sites:block.items.flatMap(item=>(item.kind==='mc'?[{choices:item.choices}]:item.slots).flatMap((slot,column)=>slot.choices.map(choice=>{const center=centers.get(choice);return {item:item.id,column:column+1,symbol:choice.symbol,x:choice.x,y:choice.y,radius:choice.radius,sectors:support.get(choice),requiredSectors:8,displacement:center?distance(choice,center):null,weak:support.get(choice)<8};})))}:{}),
   };
 }
 
@@ -499,11 +500,11 @@ function containsBlock(gray, { bounds }, transform) {
   });
 }
 
-function inspectPose(gray, profile, pageToSource, mirrored, corners, refined) {
+function inspectPose(gray, profile, pageToSource, mirrored, corners, refined, detailed=false) {
   const sourceToPage = pageToSource && invertProjective(pageToSource);
   if (!sourceToPage) return null;
   const matrices = profile.components.map((block) => refined?.find(({ id }) => id === block.id)?.matrix ?? pageToSource);
-  const blocks = profile.components.map((block, index) => blockGeometry(gray, profile, block, matrices[index]));
+  const blocks = profile.components.map((block, index) => blockGeometry(gray, profile, block, matrices[index],detailed));
   const total = (key) => blocks.reduce((sum, block) => sum + block[key], 0);
   const checked = total('checked');
   const supported = total('supported');
@@ -517,7 +518,7 @@ function inspectPose(gray, profile, pageToSource, mirrored, corners, refined) {
 
 // Enrollment uses its exact confirmed pose, not a new orientation inference.
 export function inspectEnrollmentGeometry(gray,profile,matrix,corners){
- return inspectPose(gray,profile,matrix,false,corners)?.geometry??{verified:false,blocks:[]};
+ return inspectPose(gray,profile,matrix,false,corners,undefined,true)?.geometry??{verified:false,blocks:[]};
 }
 function refineCornerPose(gray, profile, pose) {
   if (!pose.inFrame) return null;

@@ -97,3 +97,42 @@ export function refineReviewSlots(image,matrix,slots,bounds){
  const all=slots.flatMap(s=>s.choices),fitted=refineRingSet(sample,all,bounds,c=>c.observed===false||c.provenance==='inferred');let i=0;
  return slots.map(s=>({...s,choices:s.choices.map(()=>fitted[i++])}));
 }
+
+// Repair only sites implicated by blank-sheet validation. Keep symbol/slot
+// identity fixed and require independently measured outer-ring evidence.
+export function refineFailedNr(image,matrix,block,diagnostic){
+ if(block.kind!=='nr'||!diagnostic?.sites?.length||diagnostic.extraRows||diagnostic.inFrame===false)return block;
+ const gray=toGrayImage(image),sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
+ let changed=false;
+ const items=block.items.map(item=>{
+  const all=item.slots.flatMap(s=>s.choices),proposals=[...all];
+  for(const [column,slot] of item.slots.entries()){
+   const evidence=diagnostic.sites.filter(s=>s.item===item.id&&s.column===column+1);
+   const stable=slot.choices.filter(c=>/^[0-9]$/.test(c.symbol)&&evidence.some(s=>s.symbol===c.symbol&&!s.weak));
+   const slopes=[];
+   for(const a of stable)for(const b of stable)if(Number(b.symbol)-Number(a.symbol)>=2){const d=Number(b.symbol)-Number(a.symbol);slopes.push({x:(b.x-a.x)/d,y:(b.y-a.y)/d});}
+   const dx=median(slopes.map(s=>s.x)),dy=median(slopes.map(s=>s.y)),ox=median(stable.map(c=>c.x-Number(c.symbol)*dx)),oy=median(stable.map(c=>c.y-Number(c.symbol)*dy));
+   for(const choice of slot.choices){
+    const site=evidence.find(s=>s.symbol===choice.symbol);
+    if(!site||(!site.weak&&!diagnostic.spacingMismatch))continue;
+    const i=all.indexOf(choice),ordinary=/^[1-9]$/.test(choice.symbol);
+    const radii=stable.filter(c=>/^[1-9]$/.test(c.symbol)).map(c=>c.radius);
+    const typical=ordinary&&radii.length>=4?median(radii):choice.radius;
+    const seeds=[{...choice,radius:typical}];
+    if(ordinary&&stable.length>=5&&Number.isFinite(ox+oy+dx+dy)){
+      const x=ox+Number(choice.symbol)*dx,y=oy+Number(choice.symbol)*dy;
+      if(Math.hypot(x-choice.x,y-choice.y)<=.42*Math.hypot(dx,dy))seeds.unshift({...choice,x,y,radius:typical});
+    }
+    for(const seed of seeds){
+     const near=proposals.map((c,j)=>j===i?seed:c);
+     const fit=refinePrintedRing(sample,seed,near,item.bounds,{strict:true,minRadius:.72*typical,maxRadius:1.30*typical});
+     if(fit&&!proposals.some((c,j)=>j!==i&&overlap(c,fit))){
+      proposals[i]=fit;changed=changed||fit.x!==choice.x||fit.y!==choice.y||fit.radius!==choice.radius;break;
+     }
+    }
+   }
+  }
+  let i=0;return {...item,slots:item.slots.map(s=>({...s,choices:s.choices.map(()=>proposals[i++])}))};
+ });
+ return changed?{...block,items}:block;
+}
