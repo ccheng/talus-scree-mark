@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "34621452d3233fc96bacb99aad251c742dcc1cad",
-      "release": "8d3513eaf9e7c3579ca5ce78",
-      "status": "AKR-R1–R5 registration reliability; 85/85 Node tests, 12/12 photographic configurations, Chromium key recovery and offline reopen passed; physical iPhone and independent ISTE qualification pending; mock sheets only"
+      "source": "5c538a0b24d0bc694f056d581843ee3888183360",
+      "release": "04f98953b095676d57ff7eef",
+      "status": "Manual page-corner recovery under NR warnings; 86/86 Node tests, photographic and Chromium corner/key recovery and offline reopen passed; physical iPhone and independent ISTE qualification pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",

@@ -6,6 +6,7 @@ import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './
 import {refineEnrollment} from './nr-metrology.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
 import { cross, project } from './projective.js';
+import {reprojectWarningRegions,reconcileCornerWarnings} from './corner-recheck.js';
 import { inspectBoundedAlberta } from './alberta-nr-detection.js';
 import { fitAlbertaAnchors, validateAlbertaMapping } from './alberta-nr-grid.js';
 import { discoverBoxedAlberta } from './layout-discovery.js';
@@ -205,6 +206,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (state.saving) return 'Saving the template…';
     if (state.discoveryWorker) return 'Wait for discovery to finish.';
     if (!state.matrix) return 'Confirm the page corners before saving.';
+    if (state.cornerRecheckPending) return 'Run structured discovery again after changing the page corners before saving.';
     const semanticBlocker=semanticSaveBlocker(state.semanticLocks,state.blocks); if(semanticBlocker)return semanticBlocker;
     if (state.discoveryStale) return 'Exclusions or scope changed. Find blocks again, or clear replaceable proposals and finish manually.';
     const conflicts = duplicateDetails(state.blocks);
@@ -330,8 +332,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function show(message) {
     const placingCorners = Boolean(state.cornerEdit);
     byId('cancel-blank-corners').hidden = !placingCorners;
+    byId('replace-blank-corners').hidden = !placingCorners;
+    byId('blank-corner-target').hidden = !placingCorners || state.corners.length !== 4;
     byId('profile-orientation').disabled = placingCorners || Boolean(state.pagePsaJob);
-    byId('reset-blank-corners').disabled = state.saving || Boolean(state.discoveryWorker);
+    byId('reset-blank-corners').disabled = state.saving || Boolean(state.discoveryWorker) || placingCorners;
     byId('review-discovery').hidden = placingCorners || state.discoveryStale || discoveryStatus.dataset.status !== 'review' ||
       !state.discoveryIssues.length || state.discoveryIssues.includes('frame-aspect');
     renderSaveStatus();
@@ -340,7 +344,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('block-kind').disabled = Boolean(state.rowTarget);
     byId('discover-psa-page').hidden = !state.matrix || placingCorners || finding;
     byId('cancel-psa-page').hidden = !state.pagePsaJob;
-    blocksList.inert = Boolean(state.pagePsaJob);
+    blocksList.inert = placingCorners || Boolean(state.pagePsaJob);
     byId('profile-mc-review').hidden = !state.scope;
     byId('mc-fit-controls').hidden = !state.scope && !state.rowTarget && value('block-kind') !== 'mc';
     byId('fit-mc-grid').hidden = Boolean(state.rowTarget);
@@ -464,19 +468,24 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
 
   function beginCornerEdit() {
-    if(state.semanticLocks?.some(l=>!l.reviewed))throw new Error('Resolve printed-digit warnings before changing page corners.');
-    if (!state.cornerEdit) state.cornerEdit = { corners: state.corners, matrix: state.matrix };
+    if (state.cornerEdit) return;
+    state.cornerEdit = { corners: structuredClone(state.corners), matrix: state.matrix, pan:state.pan, zoom:state.zoom };
+    state.pan=false;
+    byId('editor-pan').setAttribute('aria-pressed','false');
+    byId('blank-corner-target-select').value='';
     state.matrix = null;
     state.drag = null;
     state.cornerDrag = -1;
-    state.corners = proposePageCorners(state.image) ?? insetCorners(state.image);
+    state.corners = (state.corners.length===4?state.corners:proposePageCorners(state.image)??insetCorners(state.image)).map(p=>({x:Math.max(0,Math.min(state.image.width-1,p.x)),y:Math.max(0,Math.min(state.image.height-1,p.y))}));
     sourceOnCanvas(background, state.image);
-    show('Drag the numbered handles, then use these corners or cancel.');
+    show('Drag a numbered handle, or select a corner and tap its correct position. Use Place all four corners to start over.');
+    canvas.scrollIntoView({block:'nearest'});
   }
 
   function cancelCornerEdit() {
     if (!state.cornerEdit) return;
-    const { corners, matrix } = state.cornerEdit;
+    const { corners, matrix, pan, zoom } = state.cornerEdit;
+    state.pan=pan;state.zoom=zoom;byId('editor-pan').setAttribute('aria-pressed',String(pan));
     state.cornerEdit = null;
     state.corners = corners;
     state.matrix = matrix;
@@ -495,9 +504,24 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const matrix = pageTransform(page(), state.corners);
     if (!matrix) return say('The corners do not form a usable page. Place them again.');
     if (state.cornerEdit) {
-      state.cornerEdit = null;
-      delete canvas.dataset.pose;
-      delete discoveryStatus.dataset.pose;
+      const previous=state.cornerEdit;
+      if(previous.matrix&&previous.corners.length===4&&state.corners.every((p,i)=>p.x===previous.corners[i].x&&p.y===previous.corners[i].y))return cancelCornerEdit();
+      if((state.kept.size||state.exclusions.length||state.grid||state.mappingBlock||state.renumberBlock)&&!confirm('Changing the page alignment requires finding the responses again. Current draft block edits and exclusions will be cleared. Saved assessments are not changed. Continue?'))return;
+      const oldRegions=[...(state.cornerRecheckRegions??[]),...state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted),...state.conflictRegions.filter(c=>c.poseRecheck)];
+      state.cornerRecheckRegions=reprojectWarningRegions(oldRegions,previous.matrix??state.semanticLockPose?.pose,matrix,page());
+      state.cornerRecheckPending=true;
+      state.cornerEdit=null;
+      state.blocks=[];state.kept.clear();state.drafts.clear();state.provisionalNr.clear();state.numberingReview.clear();
+      state.exclusions=[];state.exclusionEdit=undefined;state.semanticLocks=[];state.semanticLockPose=undefined;
+      state.conflictRegions=[];state.discoveryIssues=[];state.discoveryDiagnostics=[];state.structuredDiagnostics=undefined;
+      state.cpasProposals=undefined;state.cpasConfirmed=new Set();boxList.replaceChildren();boxStatus.textContent='';
+      state.discoveryStale=false;clearBlockEdit();closeMapping();recheckCoverage();
+      state.matrix=matrix;
+      delete canvas.dataset.pose;delete discoveryStatus.dataset.pose;
+      rectifiedOnCanvas(background,state.image,matrix,page());
+      lists();show('Corners corrected. Finding responses again on the new alignment.');
+      findLayout(true,true);
+      return;
     }
     state.matrix = matrix;
     const remaining = state.discoveryIssues.filter((issue) => !['page-corners', 'frame-aspect'].includes(issue));
@@ -512,7 +536,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function findLayout(useExistingCorners = false, usePsa = false) {
     if (state.discoveryWorker || state.cornerEdit) return;
-    if(state.semanticLocks.some(l=>!l.reviewed&&!l.omitted))return say('Resolve the printed-digit warnings before rediscovering the page.');
+    if(state.cornerRecheckPending){useExistingCorners=true;usePsa=true;}
+    if(!state.cornerRecheckPending&&state.semanticLocks.some(l=>!l.reviewed&&!l.omitted))return say('Resolve the printed-digit warnings before rediscovering the page.');
     if (state.grid || state.editing || state.rowTarget || state.mappingBlock || state.renumberBlock || state.exclusionEdit !== undefined) {
       return say('Finish the current edit before finding more blocks.');
     }
@@ -534,7 +559,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state !== original || state.discoveryWorker !== job || layoutSettled) return;
       layoutSettled = true;
       worker.terminate();
-      let psaSummary = '';
+      let psaSummary = '', structuredFinished = false;
       if (usePsa && result?.status !== 'needs-corners' && result?.pagePose !== 'uncertain' && result?.corners?.length === 4) {
         const frame = page();
         const pose = result.poseDiagnostics?.transform ?? pageTransform(frame, result.corners);
@@ -565,6 +590,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
                 decimals: decimals?.map(([x, y]) => ({ x: x / pageScale, y: y / pageScale })),
               })),
             };
+            structuredFinished=true;
             const { added, reviewCount, mcAdded, mcRefined } = result.psa;
             psaSummary = ` PSA Structured added ${mcAdded} MC rows, corroborated ${mcRefined}, and proposed ${added} NR grids${reviewCount ? ` (${reviewCount} to review)` : ''}.${result.psa.semanticAdded ? ` Recovered ${result.psa.semanticAdded} NR grids from printed digits.` : ''}`;
           } catch {
@@ -631,8 +657,16 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         })),
       ];
       state.discoveryIssues = kept.length && result.issues.length === 1 && result.issues[0] === 'no-grid' ? [] : result.issues;
-      state.conflictRegions = [...state.conflictRegions.filter(region => region.requiresResolution &&
+      const carried=state.conflictRegions.filter(c=>c.poseRecheck&&c.requiresResolution);
+      state.conflictRegions = [...state.conflictRegions.filter(region => !region.poseRecheck&&region.requiresResolution &&
         kept.some(block => intersects(block.bounds, region.bounds))), ...(result.conflictRegions ?? []).filter(c=>!c.semanticBlocked?.hard)];
+      if(structuredFinished&&(state.cornerRecheckPending||carried.length)){
+        const regions=[...(state.cornerRecheckRegions??[]),...carried];
+        const checked=reconcileCornerWarnings(regions,state.semanticLocks,state.conflictRegions,state.blocks);
+        state.conflictRegions=checked.conflicts;
+        for(const id of checked.review)state.provisionalNr.add(id);
+        state.cornerRecheckRegions=[];state.cornerRecheckPending=false;
+      }else state.conflictRegions.push(...carried);
       if (state.discoveryIssues.length) recheckCoverage();
       discoveryStatus.dataset.pose = result.pagePose ?? 'page-boundary';
       canvas.dataset.pose = discoveryStatus.dataset.pose;
@@ -1555,6 +1589,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function handle(id, action) {
     byId(id).addEventListener('click', () => {
       if (!state) return;
+      if(state.cornerEdit&&!['cancel-blank-corners','apply-blank-corners','replace-blank-corners','editor-zoom-in','editor-zoom-out','editor-pan','cancel-profile-editor'].includes(id))return say('Finish or cancel page-corner placement first.');
       if ((state.psaJob || state.pagePsaJob) && !['cancel-psa-page', 'cancel-nr-discovery', 'cancel-profile-editor', 'editor-zoom-in', 'editor-zoom-out', 'editor-pan'].includes(id)) {
         return say('Wait for the PSA search or cancel it to continue editing.');
       }
@@ -1576,6 +1611,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     say(state.pan ? 'Drag to pan the preview.' : 'Tap corners or drag a region on the sheet.');
   });
   handle('reset-blank-corners', beginCornerEdit);
+  handle('replace-blank-corners',()=>{state.corners=[];state.drag=null;state.cornerDrag=-1;state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');byId('blank-corner-target-select').value='';show('Tap 1 of 4: top-left paper corner, then top-right, bottom-right, bottom-left.');});
+  byId('blank-corner-target-select').onchange=()=>{if(!state?.cornerEdit)return;state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');show('Tap the selected paper corner, or drag a numbered handle.');};
   handle('cancel-blank-corners', cancelCornerEdit);
   handle('apply-blank-corners', confirmCorners);
   handle('discover-layout', () => findLayout(state.corners.length === 4));
@@ -1646,7 +1683,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.endpoints = null;
     state.discoveryIssues = [];
     state.conflictRegions = state.conflictRegions.filter(region => region.requiresResolution &&
-      state.blocks.some(block => intersects(block.bounds, region.bounds)));
+      (region.poseRecheck||state.blocks.some(block => intersects(block.bounds, region.bounds))));
     state.structuredDiagnostics = undefined;
     state.discoveryDiagnostics = state.discoveryDiagnostics.filter(({ id }) => state.kept.has(id));
     closeMapping();
@@ -1845,7 +1882,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   byId('profile-orientation').addEventListener('change', (event) => {
     if (!state) return;
-    if(state.semanticLocks.some(l=>!l.reviewed)){event.target.value=state.orientation;return say('Resolve printed-digit warnings before changing page orientation.');}
+    if(state.cornerRecheckPending||state.conflictRegions.some(c=>c.poseRecheck&&c.requiresResolution)||state.semanticLocks.some(l=>!l.reviewed)){event.target.value=state.orientation;return say('Finish the pending printed-region review before changing page orientation.');}
     if (state.exclusions.length || state.kept.size) {
       event.target.value = state.orientation;
       return say('Remove existing exclusions and release kept blocks before changing orientation.');
@@ -1871,7 +1908,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const start = pointAt(event);
     state.drag = { start, current: start, pointerId: event.pointerId };
     if (!state.matrix) {
-      state.cornerDrag = nearestCorner(canvas, state.image, state.corners, start);
+      const selected=state.cornerEdit&&byId('blank-corner-target-select').value;
+      state.cornerDrag = typeof selected==='string'&&selected!==''&&state.corners.length===4?Number(selected):nearestCorner(canvas, state.image, state.corners, start);
       state.drag.originalCorner = state.corners[state.cornerDrag];
     }
     canvas.setPointerCapture(event.pointerId);
@@ -1892,7 +1930,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state.cornerDrag >= 0) state.corners[state.cornerDrag] = end;
       else if (state.corners.length < 4) state.corners.push(end);
       state.cornerDrag = -1;
-      show(state.corners.length < 4 ? `${state.corners.length} of 4 corners marked.` : 'Check corner order, then use these corners.');
+      byId('blank-corner-target-select').value='';
+      show(state.corners.length < 4 ? `Tap ${state.corners.length+1} of 4: ${cornerLabels[state.corners.length]} paper corner.` : 'Check corner order, then use these corners.');
       return;
     }
     if (state.endpoints?.semanticDecimals) {
