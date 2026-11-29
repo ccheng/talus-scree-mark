@@ -1,4 +1,6 @@
-import {createClassifier,discoverSemantic} from './semantic-lattice.js';
+import {createClassifier,locateDigits,reconstructWithConsensus,corroborate} from './semantic-lattice.js';
+import {ellipseCandidates} from './pixels.js';
+import {discoverCorrective} from './semantic-corrective.js';
 import {corroborateStructure} from './semantic-structure.js';
 import {hog324} from './hog.js';
 import {infer} from '../cpas-recognition/digit-cnn.js';
@@ -15,6 +17,6 @@ function floats(bytes){const v=new DataView(bytes),out=Float32Array.from({length
 let classify;
 self.onmessage=async({data:m})=>{const id=m?.id;try{
  if(m.type==='init'){classify=null;const [b,metaBytes,c]=await Promise.all(Object.keys(hashes).map(asset));const meta=JSON.parse(new TextDecoder().decode(metaBytes));if(meta.dimension!==324||meta.labels?.length!==540||meta.labels.some(x=>!/^[0-9A-E]$/.test(x)))throw Error('Invalid labels');classify=createClassifier({hog324,infer,bank:floats(b),weights:floats(c),labels:meta.labels});self.postMessage({id,type:'ready'});}
- else if(m.type==='discover'){if(!classify||!(m.pixels instanceof ArrayBuffer))throw Error('Digit worker unavailable');const raster=new Uint8Array(m.pixels);self.postMessage({id,type:'result',result:corroborateStructure(raster,m.width,m.height,discoverSemantic(raster,m.width,m.height,classify))});}
+ else if(m.type==='discover'){if(!classify||!(m.pixels instanceof ArrayBuffer))throw Error('Digit worker unavailable');const raster=new Uint8Array(m.pixels);self.postMessage({id,type:'result',result:discoverCorrective(raster,m.width,m.height,classify,{locateDigits,reconstructWithConsensus,ellipseCandidates,corroborate,corroborateStructure})});}
  else throw Error('Unknown request');
 }catch(error){self.postMessage({id,type:'error',message:String(error.message??error)});}};

@@ -4,6 +4,7 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds) {
     [item.id, ...(item.slots ?? []).map(slot => slot.id)]))]);
   const byBlock = new Map();
   const counts = new Map();
+  const nrSuggestions = new Map(diagnostics.filter(e=>Number.isSafeInteger(e.numberSuggestion)&&e.numberSuggestion>0).map(e=>[e.id,e.numberSuggestion]));
   for (const evidence of diagnostics) {
     const { id, row, decision, number } = evidence;
     if (decision !== 'confirmed' || !Number.isSafeInteger(number) || number < 1) continue;
@@ -14,7 +15,7 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds) {
   }
   const requests = components.flatMap(block => block.items.map(item => ({
     block: block.id, item: item.id, kind: item.kind,
-    claims: item.kind === 'mc' ? [...(byBlock.get(block.id)?.get(item.id) ?? [])] : [],
+    claims: item.kind === 'mc' ? [...(byBlock.get(block.id)?.get(item.id) ?? [])] : nrSuggestions.has(block.id)&&block.items.length===1 ? ['NR'+nrSuggestions.get(block.id)] : [],
   })));
   for (const { claims } of requests) {
     for (const id of claims) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -24,7 +25,7 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds) {
   const result = new Map();
   for (const { block, item, kind, claims } of requests) {
     let id = claims.length === 1 && counts.get(claims[0]) === 1 && !held.has(claims[0]) ? claims[0] : null;
-    let reason;
+    let reason=kind==='nr'?(id?'unverified':claims.length?'conflict':'unverified'):undefined;
     if (!id) {
       if (kind === 'mc') reason = claims.length ? 'conflict' : 'unverified';
       do {
