@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "recorded": "2026-11-28",
+  "baselinePublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+  "canonical": {
+    "develop": {
+      "initialSource": "6b8fa2fb2aca343c3d79dae5881a847dbb487b05",
+      "release": "6f6b88c26d87b7d45fbf36cd",
+      "path": "/dev/?classroom=1",
+      "status": "development; independent verification pending"
+    },
+    "beta": {
+      "initialSource": "896cabc04ecb2a468a0a76d0b69a117afc73d855",
+      "release": "17240ea326d6d2fe470c5270",
+      "path": "/beta/",
+      "status": "stable baseline; no newer verified beta candidate"
+    },
+    "main": {
+      "initialSource": "896cabc04ecb2a468a0a76d0b69a117afc73d855",
+      "release": "17240ea326d6d2fe470c5270",
+      "path": "/",
+      "status": "accepted production baseline"
+    }
+  },
+  "historicalBranches": {
+    "development/authoring-corrections": "a4f562cb41f5e0ebc262063417f11585e24b2f10",
+    "development/classroom-recovery": "a5ff1545ff9b0328c7059d03333b3c11a4335bb6",
+    "development/classroom-workflow": "ac774e9b236f8ea3280f1ac5a1044d69671e408d",
+    "development/cpas-mark-hwr": "be2c1ae806751cdd931c21ec2e57dbdeb5721013",
+    "development/high-resolution-import": "f18d387d81d8dcbfdd13f096a2d315065d4862a4",
+    "development/mixed-alberta-nr": "6e15274b6a600147af60b0d8164d36cc468665f4",
+    "development/psa-completed-registration": "7c9251baa815a3d2927c9778b8cf5721d4f80562",
+    "development/psa-localized-registration": "79ef8419eb1ad2046e076141cb98e7d7df6e6e6a",
+    "development/psa-nr-footprints": "425cdafaf106433081f3e2121caeeb4f5af7bae2",
+    "development/psa-nr-integration": "02020639fac5a4c1eef1293a016dd412c4aa9aa7",
+    "development/psa-registration-r4-r7": "c338ac514a7eb4f7ad2d50e80b6bb48f3e2ea882",
+    "development/psa-registration-r8-r12": "7844108d4423eff51d763291387baf4a5ceca744",
+    "development/psa-structured": "bff80bb50eef1ff86a45852d8c9ec902f3864e9b",
+    "development/psa-whole-page": "e0d6d00e9cf4b4739ff97b868c14394b939c4899",
+    "development/rec-r8-r16": "e8c5b67e71bcfa1b77dc76e973c9be13cec130a4",
+    "development/recognition-convergence": "19f39f7d8739659303e033ebd51ce7a6b7eb2b77",
+    "development/semantic-nr-recovery": "6b8fa2fb2aca343c3d79dae5881a847dbb487b05",
+    "gh-pages": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+    "main": "896cabc04ecb2a468a0a76d0b69a117afc73d855",
+    "milestone-0/foundation": "6af94f1e09c14ae092edf08944f270710d643706",
+    "milestone-1/offline-capture": "574612fbf90e8a5fbb0eceffc72c57741d6d476b",
+    "milestone-1/specification": "6cae9a6452f23710fc9d58782cdb8cddbd9b8f83",
+    "milestone-2/reference-omr": "a86500861d9be28a6852011ace3f1a68f3b1f7f2",
+    "milestone-2/specification": "995a4cae040f42fb71494e7e5b38045e7a06f102",
+    "milestone-3/reusable-profiles": "edceea260c84bb927dcdc05814c8ee0d8a25a223",
+    "milestone-3/specification": "b4217a00a3a37427119b3f5733b081ffc09e27ed",
+    "milestone-4/grading": "ffde465d78096b14d86c95e69dd12c6e253c36c0",
+    "research/alberta-nr-authoring": "c66b29a3de0f7ba1613eb0e6e65d45f5e46d7fd2",
+    "research/alberta-nr-outline-recovery": "5a4c5147cf10924e21851ad78849d18f422e0c5c",
+    "research/cpas-mark-hwr-handoff": "70bcf73039054643419996a0d87e0cb6d0eb9647",
+    "research/nr-classroom-followup": "d4d6e6a8606c0ec0bf9c4a281f8a8e52ae262f5c",
+    "research/printed-registration-landmarks": "bfcf2cd79a254703b733f4fdabd4b6c7f798f2b3",
+    "research/psa-authoring-audit": "e14d36532aba296956b95e6d07407703d1149041",
+    "research/psa-completed-registration": "5110905f01d63e39646cd014bf22312f410b8002",
+    "research/psa-localized-registration": "854ad35c95f12604db2361c3529c9473fa5b9bca",
+    "research/psa-mc-structured-inference": "4d7c41d794a9236e59c67250d073e8d73a189550",
+    "research/psa-nr-semantic": "89af73902c4f3c4d85ae4bcd47938d603fad4b9d",
+    "research/psa-nr-structured-inference": "83a0e5645233fbb57ba28568f58c28f4562f6593",
+    "research/psa-rec-convergence": "6c2fba7cddf58841dddb1f645413827f0c4b1d9e",
+    "research/psa-rec-r8-r9": "cf124623014c59e048836714426585f72e23f5bd",
+    "research/psa-rec-r10": "b83afe821dd4abbca82f0bc5bc573b204eeddf53",
+    "research/psa-rec-r11-r16": "bb54daccd0f90e454d0dac59afeb5d36075c8ecd",
+    "research/psa-rec-stacking": "9ca141ee4a3a4a4ddb862249308a3f239bd55ae9",
+    "research/psa-registration-r4-r7": "7cbbe41f33f661980c6719e4ee599bcb8d259544",
+    "research/psa-registration-r8-r12": "220e05e3d341e12dc3f1074d4a64b30715491aa7",
+    "research/psa-registration-r13-r17": "71e3c665e6428fab620545ce20f6c265662cfcb8",
+    "research/psa-ux-r1-r6": "9cd82158a71902068beadc5314b847205ad2d5fe",
+    "research/registration-features": "9e0c9ce2315d5bdbcfaa1dc6c6a12761428ba9ab",
+    "research/structure-first-alberta-nr": "cc4307df508aa5221621ac48a1140c7b982732d5"
+  },
+  "legacyDeployments": [
+    {
+      "path": "/cpas-preview/",
+      "release": "1971aa200623281b190b4c42",
+      "role": "legacy CPAS / classroom",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/semantic-nr-preview/",
+      "release": "6f6b88c26d87b7d45fbf36cd",
+      "role": "legacy semantic NR",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/app/",
+      "release": "eda8c3a2f9c800b471b13acb",
+      "role": "legacy development",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/baseline-99e32750/app/",
+      "release": "99e32750c03b93b6c4a5e028",
+      "role": "legacy comparison",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/classroom/app/",
+      "release": "fc07ccae54ea5a85fde1c2ba",
+      "role": "legacy persistence",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/mixed/app/",
+      "release": "f0ecaee1737929c4275ec27e",
+      "role": "legacy mixed",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/psa-nr/",
+      "release": "47cd5f2f8503992c0372dd78",
+      "role": "legacy bounded NR",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    },
+    {
+      "path": "/development/psa-page/",
+      "release": "a6336153135e073e78b4607e",
+      "role": "legacy whole-page",
+      "publishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
+      "status": "frozen; retained for local data recovery and historical reproducibility"
+    }
+  ]
+}
