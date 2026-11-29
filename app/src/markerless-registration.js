@@ -745,7 +745,8 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   if(!eligible.length&&profile.semanticReferences?.length){
     // Preserve all existing orientation/geometry gates; new paths are attempted only
     // when the established direct candidates did not pass.
-    const recovered=candidates.slice(0,3).map(p=>recoverPrintedPose(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
+    // A failed outline score cannot rank print-feature hypotheses reliably. Examine the bounded set of page orientations.
+    const recovered=candidates.map(p=>recoverPrintedPose(gray,profile,p)).filter(Boolean).sort((a,b)=>b.score-a.score);
     const conflict=recovered.find(p=>!p.mirrored&&['uncertain','incompatible'].includes(p.semanticIdentity.status));
     if(conflict)return failure('printed-symbol-conflict',{geometry:conflict.geometry,canSetCorners:true,diagnostics:{
       ...stages(conflict.corners,'printed-feature-fit','review','unchecked','verified',conflict.geometry,{virtual:conflict.virtual,printedFit:conflict.semanticFit}),
