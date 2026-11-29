@@ -15,19 +15,25 @@ export function auditSites(grid,glyphs){
   if(j>=0)groups[j].push({g,d});
  }
  const sites=groups.map((a,i)=>{
-  const expected=Math.floor(i/4),conflicts=a.filter(({g})=>g[4]!==expected&&g[5]<2.2&&((g[6]>=.09&&g[7]===g[4]&&g[8]>0)||g[6]>=.40));
-  const matches=a.filter(({g})=>support(g,expected)||alt(g,expected)).sort((a,b)=>a.d-b.d);
+  const expected=Math.floor(i/4);
+  // Only demote an outline-sized component if a separately verified ring
+  // and stable interior crop establish that this component includes the rim.
+  const ring=a.filter(({g})=>g[9]==='ring-interior');
+  const contaminated=({g})=>g[9]!=='ring-interior'&&ring.some(({g:q})=>dist(q,g)<.12*p&&g[2]>=1.65*q[10]&&g[3]>=1.65*q[11]&&g[2]<=2.45*q[10]&&g[3]<=2.45*q[11]);
+  const active=a.filter(q=>!contaminated(q));
+  const conflicts=active.filter(({g})=>g[4]!==expected&&g[5]<2.2&&((g[6]>=.09&&g[7]===g[4]&&g[8]>0)||g[6]>=.40));
+  const matches=active.filter(({g})=>support(g,expected)||alt(g,expected)).sort((a,b)=>a.d-b.d);
   const state=conflicts.length?'contradictory':matches.length?(matches[0].g[4]===expected?'supported':'alternative-supported'):a.length?'uncertain':'missing';
   return {index:i,row:expected,column:i%4,expected,center:grid.centers[i],state,
-   observations:a.map(({g,d})=>({x:g[0],y:g[1],hog:g[4],distance:g[5],hogMargin:g[6],cnn:g[7],cnnMargin:g[8],residual:d})),
+   observations:a.map(({g,d})=>({x:g[0],y:g[1],hog:g[4],distance:g[5],hogMargin:g[6],cnn:g[7],cnnMargin:g[8],residual:d,source:g[9]??'component',ringContamination:contaminated({g})})),
    witness:matches.length&&state!=='contradictory'?matches[0].g.slice(0,2):null};
  });
- return {status:sites.some(s=>s.state==='contradictory')?'contradictory':'review',sites,contradictions:sites.filter(s=>s.state==='contradictory').map(s=>s.index)};
+ return {status:sites.some(s=>s.state==='contradictory')?'contradictory':'review',sites,uncertain:sites.filter(s=>s.state==='uncertain').map(s=>s.index),contradictions:sites.filter(s=>s.state==='contradictory').map(s=>s.index)};
 }
 // Independent row/column group validation, not point-wise training residual alone.
 function solve(A,b){const n=b.length,m=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let k=i;for(let j=i+1;j<n;j++)if(Math.abs(m[j][i])>Math.abs(m[k][i]))k=j;[m[i],m[k]]=[m[k],m[i]];if(Math.abs(m[i][i])<1e-9)return null;const d=m[i][i];for(let j=i;j<=n;j++)m[i][j]/=d;for(let k=0;k<n;k++)if(k!==i){const d=m[k][i];for(let j=i;j<=n;j++)m[k][j]-=d*m[i][j]}}return m.map(r=>r[n])}
-const basis=(i,kind)=>{const x=(i%4-1.5)/1.5,y=(Math.floor(i/4)-4.5)/4.5;return kind==='quadratic'?[1,x,y,x*x,x*y,y*y]:[1,x,y]};
-function fit(sites,kind){const n=kind==='quadratic'?6:3,A=Array.from({length:n},()=>Array(n).fill(0)),bx=Array(n).fill(0),by=Array(n).fill(0);for(const s of sites){const v=basis(s.index,kind);for(let j=0;j<n;j++){bx[j]+=v[j]*s.witness[0];by[j]+=v[j]*s.witness[1];for(let k=0;k<n;k++)A[j][k]+=v[j]*v[k]}}const x=solve(A,bx),y=solve(A,by);return x&&y?{x,y}:null}
+const basis=(i,kind)=>{const x=(i%4-1.5)/1.5,y=(Math.floor(i/4)-4.5)/4.5;return kind==='quadratic'?[1,x,y,x*x,x*y,y*y,x*y*y]:[1,x,y]};
+function fit(sites,kind){const n=kind==='quadratic'?7:3,A=Array.from({length:n},()=>Array(n).fill(0)),bx=Array(n).fill(0),by=Array(n).fill(0);for(const s of sites){const v=basis(s.index,kind);for(let j=0;j<n;j++){bx[j]+=v[j]*s.witness[0];by[j]+=v[j]*s.witness[1];for(let k=0;k<n;k++)A[j][k]+=v[j]*v[k]}}const x=solve(A,bx),y=solve(A,by);return x&&y?{x,y}:null}
 function predict(m,i,kind){const v=basis(i,kind);return [v.reduce((s,x,j)=>s+x*m.x[j],0),v.reduce((s,x,j)=>s+x*m.y[j],0)]}
 export function auditGeometry(grid,audit){
  const p=pitch(grid),sites=audit.sites.filter(s=>s.witness);
@@ -80,7 +86,7 @@ export function ringGlyphs(im,w,h,classify,ellipseCandidates){
  for(const e of rings){
   const [x,y,rx,ry]=e;
   if(Math.min(rx,ry)<h*.018||Math.max(rx,ry)>h*.065||Math.min(rx,ry)/Math.max(rx,ry)<.7||ringEvidence(im,w,h,e)<.72)continue;
-  const v=extractInterior(im,w,h,e,classify);if(v)out.push(v.glyph);
+  const v=extractInterior(im,w,h,e,classify);if(v)out.push([...v.glyph,'ring-interior',rx,ry]);
  }
  return out;
 }

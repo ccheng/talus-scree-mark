@@ -2,7 +2,7 @@
 export function run({lat,c,ellipseCandidates,corroborateStructure,fonts,bitmap,classify}){
  const coord=[],raster=[],numbers=[];
  const base=(mode,k)=>Array.from({length:40},(_,i)=>{
- const r=Math.floor(i/4),col=i%4;if(mode==='missing'&&(i+k)%4===0||mode==='missing-row'&&r===5)return null;
+ const r=Math.floor(i/4),col=i%4;if(mode==='missing'&&((i*13+k*7)%41)<10||mode==='missing-row'&&r===5)return null;
  const swap=mode==='swap'&&col===k%4&&(r===3||r===7),one=mode==='one-wrong'&&col===k%4&&r===4,uncertain=mode==='uncertain'&&r===0&&col<3;
  const d=swap?(r===3?7:3):one?8:uncertain?8:r,cnn=uncertain?r:d,margin=uncertain?.10:.65;
  const warp=mode==='nonlinear'?7*Math.sin(r*Math.PI/9)*(col/3):mode==='mild-warp'?2*Math.sin(r*Math.PI/9):0;
