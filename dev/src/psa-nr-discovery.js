@@ -3,7 +3,7 @@ import { orderBlocks } from './layout-discovery.js';
 import { intersects } from './profile-authoring.js';
 import { grayAt, toGrayImage } from './omr-image.js';
 import { project } from './projective.js';
-import { mapSemanticGrid } from './semantic-nr-mapping.js';
+import { resolveSemanticOutput } from './semantic-review.js';
 import { NRWorker } from './psa-nr/worker-client.js';
 
 const regionScale = 3;
@@ -184,7 +184,7 @@ export function startPsaDiscovery(image,matrix,region,page){
    const {pixels,width,height}=rectifiedRegion(image,matrix,region,regionScale);
    const output=await current.discover(pixels.buffer,width,height);
    if(cancelled)throw Error('Worker cancelled');
-   const mapped=mapSemanticGrid(output,region,regionScale);
+   const mapped=resolveSemanticOutput(output,region,regionScale);
    if(mapped)return mapped;
   }catch(error){if(cancelled)throw error;}finally{current.close();}
   if(cancelled)throw Error('Worker cancelled');

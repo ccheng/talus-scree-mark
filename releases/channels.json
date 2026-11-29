@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "441c2b449713c281b16521f1c2e04d99f3279d5c",
-      "release": "5f9a026b7cd5ca4b3a480aa1",
-      "status": "CR1 automatic semantic recovery and CNN fallback; CR2 diagnostic NR alignment; independent and physical-device qualification pending"
+      "source": "245a90be295618004df4fd8913e984eb9f17e319",
+      "release": "d68b48f6328956c54dece2f7",
+      "status": "CR1-R6–R9 corrective semantic discovery and numbering; independent and physical-device qualification pending"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",

@@ -2,7 +2,7 @@
 import {intersects,validBounds,createMarkerlessProfile} from './profile-authoring.js';
 import {orderBlocks} from './layout-discovery.js';
 import {rectifiedRegion} from './psa-nr-discovery.js';
-import {mapSemanticGrid} from './semantic-nr-mapping.js';
+import {resolveSemanticOutput,semanticConflict} from './semantic-review.js';
 import {NRWorker} from './psa-nr/worker-client.js';
 
 const scale=3;
@@ -33,7 +33,9 @@ function coversCandidate(b,c){
 // Missing/unverified structures retain a review region and an ephemeral local overlay.
 export function applySemanticRecovery(result,index,mapping,region,page,exclusions){
  const candidate=result.conflictRegions?.[index];
- if(!candidate||candidate.recovery!=='nr'||!candidate.requiresResolution||candidate.unlocalized||!mapping?.semantic)return result;
+ if(!candidate||candidate.recovery!=='nr'||!candidate.requiresResolution||candidate.unlocalized)return result;
+ if(mapping?.semanticBlocked){const conflicts=[...result.conflictRegions];conflicts[index]={...candidate,...semanticConflict(mapping,candidate.bounds)};return {...result,conflictRegions:conflicts,status:'review',psa:{...result.psa,semanticBlocked:(result.psa?.semanticBlocked??0)+1}};}
+ if(!mapping?.semantic)return result;
  const choices=mapping.slots?.flatMap(s=>s.choices)??[];
  if(choices.length!==42||choices.some(c=>![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0||c.observed!==false))return result;
  const bounds=choiceBounds(choices);
@@ -55,10 +57,10 @@ export function applySemanticRecovery(result,index,mapping,region,page,exclusion
  const issues=new Set(result.issues);issues.delete('no-grid');issues.add('psa-provisional-grids');
  if(!conflicts.some(c=>c.requiresResolution))issues.delete('psa-conflicting-grids');
  return {...result,components,issues:[...issues],status:'review',conflictRegions:conflicts,
-  diagnostics:[...result.diagnostics,{id,bounds,kind:'nr',mappingReview:true,psaReview:true,provisionalNr:true,semanticRecovery:true,headerVerified:true,matchedDigits:mapping.matched,primaryMatched:mapping.primaryMatched??mapping.matched,cnnAssisted:mapping.consensus===true}],
+  diagnostics:[...result.diagnostics,{id,bounds,kind:'nr',mappingReview:true,psaReview:true,provisionalNr:true,semanticRecovery:true,headerVerified:true,matchedDigits:mapping.matched,primaryMatched:mapping.primaryMatched??mapping.matched,cnnAssisted:mapping.consensus===true,numberSuggestion:mapping.numberSuggestion??null}],
   psa:{...result.psa,added:(result.psa?.added??0)+1,reviewCount:(result.psa?.reviewCount??0)+1,conflicts:conflicts.length,semanticAdded:(result.psa?.semanticAdded??0)+1}};
 }
-export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[]){
+export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[],{onBlocked=()=>{},onProgress=()=>{}}={}){
  let worker=null,canceled=false;
  const terminate=()=>{canceled=true;worker?.close();};
  const result=(async()=>{
@@ -73,13 +75,15 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
     const obstacles=[...exclusions,...next.components.map(b=>b.bounds),...next.conflictRegions.filter(c=>c!==candidate&&c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)];
     const region=semanticRecoveryRegion(candidate.bounds,page,obstacles);if(!region)continue;
     attempted++;
+    onProgress({attempted,total:Math.min(candidates.length,maximumRecoveryRegions)});
     try{
      if(!worker){worker=new NRWorker({semantic:true});await worker.init();}
      if(canceled)throw Error('Search canceled');
      const {pixels,width,height}=rectifiedRegion(image,matrix,region,scale);
      const grid=await worker.discover(pixels.buffer,width,height,{timeout:12000});
      if(canceled)throw Error('Search canceled');
-     const mapping=mapSemanticGrid(grid,region,scale);
+     const mapping=resolveSemanticOutput(grid,region,scale);
+     if(mapping?.hard)onBlocked(mapping);
      const prior=next;next=applySemanticRecovery(next,index,mapping,region,page,exclusions);
      if(next===prior)failed++;
     }catch(error){
@@ -87,7 +91,7 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
      failed++;worker?.close();worker=null;
     }
    }
-   return {...next,psa:{...next.psa,semanticAttempted:attempted,semanticFailed:failed,semanticRemaining:next.conflictRegions.filter(c=>c.recovery==='nr'&&!c.semanticRecovery).length}};
+   return {...next,psa:{...next.psa,semanticAttempted:attempted,semanticFailed:failed,semanticRemaining:next.conflictRegions.filter(c=>c.recovery==='nr'&&!c.semanticRecovery&&!c.semanticBlocked).length}};
   }finally{worker?.close();}
  })();
  return {result,terminate};

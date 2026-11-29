@@ -1,7 +1,7 @@
 // Bounded raster positions converted to page points exactly once. Glyphs are not observed rings.
 import {validateAlbertaMapping} from './alberta-nr-grid.js';
 export function mapSemanticGrid(grid,region,scale=3){
- if(grid?.status!=='provisional'||grid.automaticAcceptance!==false||grid.centers?.length!==40||grid.matched<24||grid.rows<8||grid.columns!==4||!Number.isFinite(grid.radius)||grid.radius<=0||!Array.isArray(grid.decimalEvidence)||grid.decimalEvidence.length!==4)return null;
+ if(grid?.status!=='provisional'||grid.automaticAcceptance!==false||grid.centers?.length!==40||!Number.isInteger(grid.matched)||grid.matched<24||!Number.isInteger(grid.rows)||grid.rows<8||grid.columns!==4||!Number.isFinite(grid.radius)||grid.radius<=0||!Array.isArray(grid.decimalEvidence)||grid.decimalEvidence.length!==4)return null;
  const d=grid.decimalEvidence;
  if(d[0]||d[3]||(d[1]&&d[2]&&!grid.decimalSupported))return null;
  if(!grid.headerVerified&&!(grid.decimalSupported&&d[1]&&d[2]))return null;
