@@ -24,7 +24,7 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds) {
   const next = { mc: 1, nr: 1 };
   const result = new Map();
   for (const { block, item, kind, claims } of requests) {
-    let id = claims.length === 1 && counts.get(claims[0]) === 1 && !held.has(claims[0]) ? claims[0] : null;
+    let id = claims.length === 1 && counts.get(claims[0]) === 1 && !held.has(claims[0]) && (kind!=='nr'||[1,2,3,4].every(i=>!held.has(claims[0]+'.'+i))) ? claims[0] : null;
     let reason=kind==='nr'?(id?'unverified':claims.length?'conflict':'unverified'):undefined;
     if (!id) {
       if (kind === 'mc') reason = claims.length ? 'conflict' : 'unverified';

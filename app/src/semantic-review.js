@@ -8,14 +8,17 @@ export function resolveSemanticOutput(output,region,scale=3){
  if(mapped)return {...mapped,numberSuggestion:output.numberSuggestion?.status==='suggested'?output.numberSuggestion.number:null};
  if(!['blocked-symbols','blocked-uncertain','blocked-geometry'].includes(output?.status))return null;
  const sites=(output.semantic?.sites??[]).filter(s=>['contradictory','uncertain'].includes(s.state)).map(s=>({index:s.index,row:s.row,column:s.column,expected:s.expected,state:s.state,x:region.x+s.center[0]/scale,y:region.y+s.center[1]/scale,observations:s.observations.map(o=>({hog:o.hog,cnn:o.cnn,hogMargin:o.hogMargin,ringContamination:o.ringContamination}))}));
- return {semanticBlocked:true,hard:output.status==='blocked-symbols'||output.status==='blocked-uncertain',reason:output.status,sites,region:{...region},geometry:output.geometry?.status??null};
+ const centers=output.grid?.centers;
+ const finite=Array.isArray(centers)&&centers.length===40&&centers.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite));
+ let bounds={...region};if(finite){const p=Math.min(...output.grid.pitch)/scale,xx=centers.map(q=>region.x+q[0]/scale),yy=centers.map(q=>region.y+q[1]/scale);const x=Math.max(region.x,Math.min(...xx)-p*.5),y=Math.max(region.y,Math.min(...yy)-p*1.5),right=Math.min(region.x+region.width,Math.max(...xx)+p*.5),bottom=Math.min(region.y+region.height,Math.max(...yy)+p*.5);if(validBounds({x,y,width:right-x,height:bottom-y}))bounds={x,y,width:right-x,height:bottom-y};}
+ return {semanticBlocked:true,hard:output.status==='blocked-symbols'||output.status==='blocked-uncertain',reason:output.status,sites,region:bounds,geometry:output.geometry?.status??null};
 }
 export function semanticConflict(blocked,bounds=blocked.region){
  return {bounds:{...bounds},requiresResolution:true,recovery:'nr',semanticBlocked:blocked,reason:blocked.hard?'Printed NR digits disagree or are uncertain. Review the indicated digits before confirming this region.':'The NR grid does not align reliably. Refit the printed positions.'};
 }
 const contains=(outer,inner)=>validBounds(outer)&&validBounds(inner)&&outer.x<=inner.x&&outer.y<=inner.y&&outer.x+outer.width>=inner.x+inner.width&&outer.y+outer.height>=inner.y+inner.height;
 export function mergeSemanticLock(locks,blocked){
- if(!blocked?.hard||!validBounds(blocked.region))return locks;
+ if(!blocked?.hard||!validBounds(blocked.region)||!Array.isArray(blocked.sites)||!blocked.sites.length)return locks;
  // Retain every new contradiction. Repeated identical sites are deduplicated only
  // when the new observation corresponds to the same physical location and label.
  const existing=locks.find(l=>contains(l.bounds,blocked.region)&&blocked.sites.every(s=>l.semanticBlocked.sites.some(t=>t.expected===s.expected&&Math.hypot(t.x-s.x,t.y-s.y)<1)));

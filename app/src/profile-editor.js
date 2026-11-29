@@ -500,12 +500,13 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function findLayout(useExistingCorners = false, usePsa = false) {
     if (state.discoveryWorker || state.cornerEdit) return;
+    if(state.semanticLocks.some(l=>!l.reviewed&&!l.omitted))return say('Resolve the printed-digit warnings before rediscovering the page.');
     if (state.grid || state.editing || state.rowTarget || state.mappingBlock || state.renumberBlock || state.exclusionEdit !== undefined) {
       return say('Finish the current edit before finding more blocks.');
     }
     const kept = state.blocks.filter(({ id }) => state.kept.has(id));
     const replaceable = state.blocks.filter(({ id }) => !state.kept.has(id));
-    const exclusions = [...state.exclusions, ...kept.map(({ bounds }) => bounds)];
+    const exclusions = [...state.exclusions, ...kept.map(({ bounds }) => bounds),...state.semanticLocks.filter(l=>l.omitted).map(l=>l.bounds)];
     const original = state;
     const jobId = ++nextJob;
     const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
@@ -535,7 +536,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             if (!state.scope && result.conflictRegions.some(c => c.recovery === 'nr')) {
               discoveryMessage('processing', 'Recovering numerical-response grids from printed digits…');
               psaSearch = startSemanticPageRecovery(state.image, pose, frame, result, exclusions, {
-                onBlocked: blocked => {if(state===original&&state.discoveryWorker===job)state.semanticLocks=mergeSemanticLock(state.semanticLocks,blocked);},
+                onBlocked: blocked => {if(state===original&&state.discoveryWorker===job){state.semanticLocks=mergeSemanticLock(state.semanticLocks,blocked);state.semanticLockPose={pose,corners:result.corners};}},
                 onProgress: ({attempted,total})=>discoveryMessage('processing', `Recovering NR question ${attempted} of ${total}…`),
               });
               result = await psaSearch.result;
@@ -1394,12 +1395,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const conflictsList = byId('profile-discovery-conflicts');
     conflictsList.replaceChildren();
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
-      const inspect=()=>{requireIdleRowEdit();setRegion(lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the highlighted printed digit positions, then enter the digits actually printed.');};
+      const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the highlighted printed digit positions, then enter the digits actually printed.');};
       listEntry(conflictsList,'Printed NR digits require review', [['Show conflicting digits',inspect],['Review printed digits',()=>{
         inspect(); const answers=[];for(const site of lock.semanticBlocked.sites){const answer=prompt(`Read the printed digit in column ${site.column+1}, digit row ${site.row+1} (row 1 is the top digit row). Enter the actual printed digit, or cancel.`);if(answer===null)return;answers.push(answer);}
         const reviewed=verifyPrintedSites(lock,answers);if(!reviewed)return say('The printed symbols do not match the standard NR order. This layout cannot be mapped automatically. Omit it only if it is not part of this assessment.');
-        state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);lists();show('Printed digits explicitly checked. Refit the question and review its mapping.');
-      }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);lists();show('Unsupported question explicitly omitted.');}]]);
+        state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Printed digits explicitly checked. Refit the question and review its mapping.');
+      }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
     }
     state.conflictRegions.forEach((candidate, index) => {
       const { bounds, reason, requiresResolution, recovery } = candidate;
@@ -1574,8 +1575,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   handle('cancel-psa-page', () => {
     const { progress, message } = state.pagePsaJob;
     stopDiscovery();
-    discoveryMessage(progress, message);
-    show('PSA page search canceled. The current mapping is unchanged.');
+    if(state.semanticLockPose&&!state.matrix){state.corners=state.semanticLockPose.corners;state.matrix=state.semanticLockPose.pose;rectifiedOnCanvas(background,state.image,state.matrix,page());}
+    lists();discoveryMessage(progress, message);
+    show('PSA page search canceled. Existing mappings and printed-digit warnings were preserved.');
   });
   handle('add-exclusion', () => {
     if (state.discoveryWorker || state.grid || state.editing || state.rowTarget) throw new Error('Finish the current block edit first.');
@@ -1816,6 +1818,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   byId('profile-orientation').addEventListener('change', (event) => {
     if (!state) return;
+    if(state.semanticLocks.some(l=>!l.reviewed)){event.target.value=state.orientation;return say('Resolve printed-digit warnings before changing page orientation.');}
     if (state.exclusions.length || state.kept.size) {
       event.target.value = state.orientation;
       return say('Remove existing exclusions and release kept blocks before changing orientation.');
