@@ -841,7 +841,13 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state !== original || state.psaJob !== job) return;
       stopDiscovery();completed=true;
       if (slots?.semanticBlocked) {
-        if(slots.hard){state.semanticLocks=mergeSemanticLock(state.semanticLocks,slots);state.conflictRegions=state.conflictRegions.filter(c=>!intersects(c.bounds,region));}
+        if(slots.hard){
+          const editing=state.editing;
+          const previous=state.semanticLocks;
+          const merged=mergeSemanticLock(previous,slots);
+          state.semanticLocks=merged.map(l=>editing&&!previous.includes(l)?{...l,refitBlockId:editing}:l);
+          state.conflictRegions=state.conflictRegions.filter(c=>!intersects(c.bounds,region));
+        }
         else if(!state.conflictRegions.some(c=>intersects(c.bounds,region)))state.conflictRegions.push({bounds:region,requiresResolution:true,recovery:'nr',semanticBlocked:slots,reason:'NR positions do not align reliably. Refit or manually correct this question.'});
         if(slots.hard&&state.editing)clearBlockEdit();
         lists(); show(slots.hard?'Printed digits need review. Select Review printed digits below.':'Grid alignment is unreliable. Refit the question or use manual placement.');return;
@@ -1455,8 +1461,20 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         inspect(); const answers=[];for(const site of lock.semanticBlocked.sites){const answer=prompt(`Read the printed digit in column ${site.column+1}, digit row ${site.row+1} (row 1 is the top digit row). Enter the actual printed digit, or cancel.`);if(answer===null)return;answers.push(answer);}
         const reviewed=verifyPrintedSites(lock,answers);if(!reviewed)return say('The printed symbols do not match the standard NR order. This layout cannot be mapped automatically. Omit it only if it is not part of this assessment.');
         state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));
-        const retained=verifiedStructuralRecovery(reviewed,state.semanticLocks,[...state.blocks.map(b=>b.bounds),...state.exclusions,...state.conflictRegions.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)],page());
-        if(retained)state.conflictRegions.push(retained);
+        // A failed-enrollment refit must retain the original block until the
+        // replacement is explicitly confirmed. That one bound is not an obstacle
+        // to its own replacement; every other block/exclusion/lock still is.
+        const replacing=state.blocks.find(b=>b.id===reviewed.refitBlockId&&b.kind==='nr'&&intersects(b.bounds,reviewed.bounds));
+        const retained=verifiedStructuralRecovery(reviewed,state.semanticLocks,[...state.blocks.filter(b=>b!==replacing).map(b=>b.bounds),...state.exclusions,...state.conflictRegions.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)],page());
+        if(retained&&replacing){
+          chooseDraft(replacing);
+          if(state.editing===replacing.id){
+            const {mapping,region}=retained.semanticRecovery;
+            showAlberta(mapping.slots,region,mapping);
+            lists();show('Printed digits checked. Review the recovered replacement grid and confirm the question.');
+            return;
+          }
+        }else if(retained)state.conflictRegions.push(retained);
         lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits explicitly checked. Refit the question and review its mapping.');
       }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
     }
@@ -1598,7 +1616,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId(id).addEventListener('click', () => {
       if (!state) return;
       if(state.cornerEdit&&!['cancel-blank-corners','apply-blank-corners','replace-blank-corners','editor-zoom-in','editor-zoom-out','editor-pan','cancel-profile-editor'].includes(id))return say('Finish or cancel page-corner placement first.');
-      if ((state.psaJob || state.pagePsaJob) && !['cancel-psa-page', 'cancel-nr-discovery', 'cancel-profile-editor', 'editor-zoom-in', 'editor-zoom-out', 'editor-pan'].includes(id)) {
+      if ((state.psaJob || state.pagePsaJob) && !['cancel-psa-page', 'cancel-nr-discovery', 'cancel-block-edit', 'cancel-profile-editor', 'editor-zoom-in', 'editor-zoom-out', 'editor-pan'].includes(id)) {
         return say('Wait for the PSA search or cancel it to continue editing.');
       }
       try { action(); }

@@ -23,10 +23,10 @@ try{
  const bad=initial.find(b=>b.id==='numeric-4');bad.bounds.x+=7;
  for(const item of bad.items){item.bounds.x+=7;for(const slot of item.slots)for(const c of slot.choices){c.x+=7;c.provenance='inferred';}}
  await page.addInitScript(({initial,blank})=>{
-  const Native=window.Worker;window.cer={requests:[],reads:0,discovery:0};
+  const Native=window.Worker;window.cer={requests:[],results:[],reads:0,discovery:0};
   window.Worker=class extends EventTarget{
    constructor(url,opts){super();this.path=String(url);this.native=new Native(url,opts);this.native.addEventListener('message',e=>this.deliver(e.data));this.native.addEventListener('error',e=>{this.dispatchEvent(new Event('error'));this.onerror?.(e);});}
-   deliver(data){if(this.closed)return;const e=new MessageEvent('message',{data});this.dispatchEvent(e);this.onmessage?.(e);}
+   deliver(data){if(this.closed)return;if(this.path.endsWith('/psa-nr/semantic-worker.js')&&data.type==='result')window.cer.results.push({status:data.result?.status,draft:!!data.result?.structuralDraft,geometry:data.result?.geometry?.status});const e=new MessageEvent('message',{data});this.dispatchEvent(e);this.onmessage?.(e);}
    terminate(){this.closed=true;this.native.terminate();}
    postMessage(m,...args){
     const path=this.path;
@@ -54,7 +54,7 @@ try{
  const confirmNumbers=async()=>{const buttons=page.locator('#profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});while(await buttons.count())await buttons.first().click();};
  await page.locator('#profile-name').fill('CER fresh classroom assessment');
  await page.locator('#mc-expected-count').fill('14');
- await page.locator('#review-discovery').click().catch(()=>{});
+ if(await page.locator('#review-discovery').isVisible())await page.locator('#review-discovery').click();
  await confirmNumbers();
  // Correct NR3 was allocated by printed suggestion; NR4's initial mapping is deliberately shifted.
  const details=page.locator('#profile-block-options').locator('..');
@@ -73,11 +73,11 @@ try{
    await locks.first().click();
    const retained=page.getByRole('button',{name:'Review recovered NR grid',exact:true});
    if(await retained.count())await retained.first().click();
-   else throw Error('Real semantic review did not retain a recoverable grid');
+   else if(!(await page.locator('#accept-nr-fit').isVisible())&&!(await page.locator('#nr-fit-status').textContent()).includes('42'))throw Error('Real semantic review did not retain a recoverable grid: '+JSON.stringify(await page.evaluate(()=>window.cer)));
   }
   const accept=page.locator('#accept-nr-fit'),confirm=page.locator('#confirm-block');
   if(await accept.isVisible())await accept.click();
-  if(await confirm.isVisible()&&await confirm.isEnabled()&&!(await page.locator('#block-confirm-status').textContent()).includes('Block confirmed'))await confirm.click();
+  if(await confirm.isVisible()&&await confirm.isEnabled()&&(await page.locator('#cell-selector option').count())>0)await confirm.click();
   await confirmNumbers();
  };
  await page.locator('#block-kind').selectOption('nr');
