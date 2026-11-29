@@ -321,7 +321,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('layout-identity-summary').textContent=identity.map((c,i)=>(i===0?'MC: ':'NR: ')+c.mapped+' mapped'+(coverageText(c)?' — '+coverageText(c):'')).join('. ');
     const pending=[...state.numberingReview.values()].flat();
     const confirmable=[...state.numberingReview.values()].filter(p=>!p.some(q=>q.reason==='conflict')).flat();
-    byId('review-all-numbers').hidden=!confirmable.length;
+    byId('review-all-numbers').hidden=confirmable.length<2;
     byId('review-all-numbers').disabled=Boolean(state.discoveryWorker||state.cornerEdit||state.grid||state.editing);
     byId('review-all-numbers').textContent='Verify '+confirmable.length+' proposed question number'+(confirmable.length===1?'':'s');
     byId('acknowledge-custom-numbering').hidden=!identityExceptions().length||state.identityAcknowledged===identitySignature();
@@ -442,10 +442,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       box(block.bounds, color, itemLabel(block));
       for (const item of block.items) {
         if (item.kind === 'mc') {
-          for (const choice of item.choices) dot(choice, choice.radius + .75, placementColors[choice.provenance] ?? placementColors.observed, `${item.id} ${choice.symbol}`);
+          for (const choice of item.choices) dot(choice, choice.radius + .75, placementColors[choice.provenance] ?? placementColors.observed, classroom?undefined:`${item.id} ${choice.symbol}`);
         } else {
           for (const [slot, entry] of item.slots.entries()) {
-            for (const choice of entry.choices) dot(choice, choice.radius + .75, placementColors[choice.provenance] ?? placementColors.observed, `${slot + 1}:${choice.symbol}`);
+            for (const choice of entry.choices) dot(choice, choice.radius + .75, placementColors[choice.provenance] ?? placementColors.observed, classroom?undefined:`${slot + 1}:${choice.symbol}`);
           }
         }
       }
@@ -1545,10 +1545,25 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const conflictsList = byId('profile-discovery-conflicts');
     conflictsList.replaceChildren();
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
+      let reviewPanel;
       const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the highlighted printed digit positions, then enter the digits actually printed.');};
       listEntry(conflictsList,'Printed NR digits require review', [['Show conflicting digits',inspect],['Review printed digits',()=>{
-        inspect(); const answers=[];for(const site of lock.semanticBlocked.sites){const answer=prompt(`Read the printed digit in column ${site.column+1}, digit row ${site.row+1} (row 1 is the top digit row). Enter the actual printed digit, or cancel.`);if(answer===null)return;answers.push(answer);}
-        const reviewed=verifyPrintedSites(lock,answers);if(!reviewed)return say('The printed symbols do not match the standard NR order. This layout cannot be mapped automatically. Omit it only if it is not part of this assessment.');
+        inspect();
+        if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'nearest'});}
+      }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
+      reviewPanel=document.createElement('section');reviewPanel.hidden=true;reviewPanel.className='printed-nr-review';
+      const region=lock.semanticBlocked.structuralDraft?.region??lock.bounds;
+      const crop=document.createElement('canvas'),sx=background.width/page().width,sy=background.height/page().height;
+      crop.width=Math.max(1,Math.round(region.width*sx));crop.height=Math.max(1,Math.round(region.height*sy));
+      crop.style.width='100%';crop.style.maxWidth='380px';crop.style.height='auto';
+      crop.getContext('2d').drawImage(background,region.x*sx,region.y*sy,region.width*sx,region.height*sy,0,0,crop.width,crop.height);
+      const caption=document.createElement('p');caption.textContent='Inspect this unmarked crop. Check the printed question number, four columns in 0–9 order and two middle decimal bubbles. Uncertain positions: '+lock.semanticBlocked.sites.map(s=>'column '+(s.column+1)+', expected '+s.expected).join('; ')+'.';
+      const accept=document.createElement('button');accept.type='button';accept.textContent='Printed grid matches 0–9';
+      const reject=document.createElement('button');reject.type='button';reject.textContent='Does not match / cancel';reject.onclick=()=>{reviewPanel.hidden=true;show('Printed grid not verified. The warning remains.');};
+      accept.onclick=()=>{try{
+        requireIdleRowEdit();
+        if(!state.semanticLocks.includes(lock)||lock.reviewed||lock.omitted)return;
+        const reviewed=verifyPrintedSites(lock,lock.semanticBlocked.sites.map(s=>String(s.expected)));if(!reviewed)return say('The printed symbols do not match the standard NR order. This layout cannot be mapped automatically. Omit it only if it is not part of this assessment.');
         state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));
         // A failed-enrollment refit must retain the original block until the
         // replacement is explicitly confirmed. That one bound is not an obstacle
@@ -1565,7 +1580,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           }
         }else if(retained)state.conflictRegions.push(retained);
         lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits explicitly checked. Refit the question and review its mapping.');
-      }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
+      }catch(error){say(error.message);}};
+      reviewPanel.append(caption,crop,accept,reject);conflictsList.lastElementChild.append(reviewPanel);
     }
     state.conflictRegions.forEach((candidate, index) => {
       const { bounds, reason, requiresResolution, recovery } = candidate;
@@ -1756,6 +1772,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     issues: state.discoveryIssues, conflictRegions: state.conflictRegions,
     blockDiagnostics: state.discoveryDiagnostics, discovery: state.structuredDiagnostics,
     sourceSize:{width:state.image.width,height:state.image.height}, corners:state.corners, matrix:state.matrix,
+    semanticLocks:state.semanticLocks.map(l=>({bounds:l.bounds,reviewed:l.reviewed,omitted:l.omitted,reason:l.semanticBlocked?.reason,sites:l.semanticBlocked?.sites})),
+    coverage:identityCoverage(),
     enrollment:state.enrollmentCheck, draftValidation:state.draftValidation,
     draft: state.grid && { region: state.region, cells: state.grid.cells },
   }));

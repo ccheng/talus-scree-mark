@@ -101,6 +101,7 @@
         <button id="cpas-download" type="button" hidden>Download CPAS diagnostics</button>
       </section>
       <p id="recognition-status" class="capture-status" role="status" data-status="idle"></p>
+      <button type="button" id="download-scan-registration" hidden>Download scan registration diagnostics (no photo)</button>
       <ol id="scan-diagnostics" aria-label="Scan checks" hidden>
         <li data-stage="page-pose"></li>
         <li data-stage="orientation"></li>
@@ -358,6 +359,7 @@
           <label>Import answers from JSON <input id="classroom-key-file" type="file" accept=".json,application/json"></label>
           <label>Read a photographed answer key <input id="classroom-key-photo" type="file" accept="image/jpeg,image/png"></label>
           <p class="hint">Use question IDs and answers, such as {"MC1":"A","NR1":"1.25"}. Check the answers before confirming.</p>
+          <button type="button" id="download-key-registration" hidden>Download key registration diagnostics (no photo)</button>
           <section id="classroom-key-recovery" hidden aria-label="Photographed key alignment">
             <h4>Check photographed key alignment</h4>
             <div id="classroom-key-details" role="status"></div>

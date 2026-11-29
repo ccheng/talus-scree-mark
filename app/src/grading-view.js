@@ -1,3 +1,4 @@
+import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import {compareQuestionIds} from './discovery-numbering.js';
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
 import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan } from './grading-store.js';
@@ -53,7 +54,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   let keyTemplate;
   let selectedProfile;
   let keyRead;
-  let keyCapture, keyCorners = [], keyFailure, keyManual = false;
+  let keyCapture, keyCorners = [], keyFailure, keyManual = false, keyDiagnostic;
+  const keyDownload=byId('download-key-registration');
+  keyDownload.onclick=()=>{if(keyDiagnostic)downloadRegistrationDiagnostics(keyDiagnostic);};
   const reviewCards = byId('classroom-review');
 
   const keyOf = (id) => stored.keys.find((key) => key.id === id);
@@ -474,7 +477,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   const keyRetry=byId('classroom-key-retry'),keyPlace=byId('classroom-key-place');
   const keyHint=byId('classroom-key-recovery-hint'),keyDetails=byId('classroom-key-details');
   function clearKeyCapture(){
-    keyCapture=undefined;keyCorners=[];keyFailure=undefined;keyManual=false;
+    keyCapture=undefined;keyCorners=[];keyFailure=undefined;keyManual=false;keyDiagnostic=undefined;keyDownload.hidden=true;
     keyRecovery.hidden=true;keyCanvas.width=1;keyCanvas.height=1;keyDetails.replaceChildren();
   }
   function paintKeyCapture(){
@@ -540,6 +543,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       });
       if (!current()) return;
       if(observation.captureId!==image.id)throw Error('The key read returned a stale photograph. No answers were imported.');
+      keyDiagnostic=registrationDiagnostic(observation.registration,profile,image,'key');keyDownload.hidden=false;
       if(observation.status!=='read'){
         keyFailure=describeKeyRegistration(observation,profile);
         keyManual=false;keyCorners=[];keyRecovery.hidden=false;keyPlace.hidden=!keyFailure.canSetCorners;
@@ -555,7 +559,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
             normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') answers[item.id] = item.rawText.trimEnd();
       }
       const count = Object.keys(answers).length;
-      clearKeyCapture();
+      const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;
       if (!count) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
       for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name))input.value=answers[input.name];

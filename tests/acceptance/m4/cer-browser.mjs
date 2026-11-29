@@ -78,7 +78,7 @@ try{
   await waitFit();
   const locks=page.getByRole('button',{name:'Review printed digits',exact:true});
   if(await locks.count()){
-   await locks.first().click();
+   await locks.first().click();await page.getByRole('button',{name:'Printed grid matches 0–9',exact:true}).click();
    const retained=page.getByRole('button',{name:'Review recovered NR grid',exact:true});
    if(await retained.count())await retained.first().click();
    else if(!(await page.locator('#accept-nr-fit').isVisible())&&!(await page.locator('#nr-fit-status').textContent()).includes('42'))throw Error('Real semantic review did not retain a recoverable grid: '+JSON.stringify(await page.evaluate(()=>window.cer)));

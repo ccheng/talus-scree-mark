@@ -1,3 +1,4 @@
+import {compareQuestionIds} from './discovery-numbering.js';
 // Key import uses the same fail-closed reader as completed sheets.
 const reasonText={
  'invalid-profile':'The saved assessment template is invalid. Reopen its setup.',
@@ -14,7 +15,7 @@ const reasonText={
 export function describeKeyRegistration(observation,profile){
  const r=observation?.registration??{},d=r.diagnostics??{};
  const labels=id=>profile.components.find(b=>b.id===id)?.items.map(i=>i.id).join(', ')??id;
- const failures=(r.geometry?.blocks??d.responseGeometry?.blocks??[]).filter(b=>!b.verified);
+ const failures=(r.geometry?.blocks??d.responseGeometry?.blocks??[]).filter(b=>!b.verified).sort((a,b)=>compareQuestionIds(labels(a.id),labels(b.id)));
  const details=failures.map(b=>{
   const issues=[b.missingRows&&b.missingRows+' missing row(s)',b.missingSlots&&b.missingSlots+' missing NR column(s)',b.missingColumns&&b.missingColumns+' missing MC choice column(s)',b.extraRows&&b.extraRows+' unexpected row(s)',b.spacingMismatch&&'spacing mismatch',b.relocatedChoices&&b.relocatedChoices+' displaced bubble(s)'].filter(Boolean);
   return labels(b.id)+': '+b.supported+'/'+b.checked+' outlines supported'+(issues.length?' — '+issues.join(', '):'')+'.';
