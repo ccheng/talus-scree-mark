@@ -1,0 +1,41 @@
+{
+  "base": "441c2b449713c281b16521f1c2e04d99f3279d5c",
+  "checks": [
+    {
+      "name": "actual mapper returns 42 provisional inferred positions",
+      "pass": true
+    },
+    {
+      "name": "one positive contradiction blocks actual mapper",
+      "pass": true
+    },
+    {
+      "name": "uncertainty blocks actual mapper",
+      "pass": true
+    },
+    {
+      "name": "geometry review blocks actual mapper",
+      "pass": true
+    },
+    {
+      "name": "missing audit blocks actual mapper",
+      "pass": true
+    },
+    {
+      "name": "duplicate site index blocks actual mapper",
+      "pass": true
+    },
+    {
+      "name": "stale center correspondence blocks actual mapper",
+      "pass": true
+    },
+    {
+      "name": "mapper geometry validation still enforced",
+      "pass": true
+    },
+    {
+      "name": "missing decimal preserves existing targeted repair contract",
+      "pass": true
+    }
+  ]
+}

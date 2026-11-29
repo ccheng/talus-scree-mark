@@ -132,6 +132,6 @@ export function suggestNumber(tokens,{maxDigits=3}={}){
 // Explicit admission boundary. Preserve blocked geometry in an unresolved draft.
 export function guardedMapping(result,region,mapSemanticGrid){
  if(result?.status!=='provisional-review'||result.automaticAcceptance!==false||result.semantic?.status!=='review'||result.semantic.sites?.length!==40||result.semantic.contradictions?.length!==0||result.semantic.uncertain?.length!==0||result.geometry?.status!=='affine-supported'||!result.structure)return null;
- if(result.semantic.sites.some(s=>!['supported','alternative-supported','missing'].includes(s.state)))return null;
+ if(result.structure.centers?.length!==40||result.semantic.sites.some((s,i)=>s.index!==i||s.row!==Math.floor(i/4)||s.column!==i%4||s.expected!==Math.floor(i/4)||!['supported','alternative-supported','missing'].includes(s.state)||!Array.isArray(s.center)||!Array.isArray(result.structure.centers[i])||dist(s.center,result.structure.centers[i])>1e-8))return null;
  return mapSemanticGrid(result.structure,region);
 }
