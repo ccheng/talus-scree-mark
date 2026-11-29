@@ -165,7 +165,19 @@ try{
  const score=await page.locator('#grading-score').textContent();
  console.log('CER key suggestions',suggestions,'score',score);
  assert.match(score,/^18\/18 .*0 pending/);
+ // The journal must be committed before recognition and the final source
+ // photograph must survive the real IndexedDB transaction/reopen.
+ await page.waitForFunction(()=>document.querySelector('#grading-label').textContent.includes('Saved locally'),null,{timeout:30000});
+ const stored=await page.evaluate(async()=>{
+   const store=await import('./src/grading-store.js'),{scans}=await store.loadGrading();
+   const scan=scans[0],bytes=scan?.photo?new Uint8Array(await scan.photo.arrayBuffer()):null;
+   return {count:scans.length,grade:scan?.grade,photoType:scan?.photo?.type,photoSize:scan?.photo?.size,signature:bytes?[...bytes.slice(0,8)]:null};
+ });
+ assert.equal(stored.count,1);assert.equal(stored.grade.score,18);assert.equal(stored.photoType,'image/png');assert.ok(stored.photoSize>10000);assert.deepEqual(stored.signature,[137,80,78,71,13,10,26,10]);
+ await page.reload();
+ const reopened=await page.evaluate(async()=>{const {scans}=await(await import('./src/grading-store.js')).loadGrading();return {score:scans[0]?.grade.score,size:scans[0]?.photo?.size};});
+ assert.equal(reopened.score,18);assert.equal(reopened.size,stored.photoSize);
  assert.deepEqual(errors,[]);
- console.log('PASS photographed key, saved key and completed-sheet grading');
+ console.log('PASS photographed key, saved key, completed-sheet grading and durable PNG journal across reopen');
  await context.close();
 }finally{await browser.close();await server.close();}
