@@ -5,7 +5,8 @@ import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPe
 import { importWorkingImage } from './image.js';
 import {describeKeyRegistration,validKeyCorners} from './key-registration.js';
 import { nearestCorner, paintCornerMarkers, insetCorners, sourceOnCanvas } from './profile-editor.js';
-import { proposePageCorners } from './markerless-registration.js';
+import { documentSourceEvidence } from './document-ocr.js';
+import { pageTransform, proposePageCorners } from './markerless-registration.js';
 import { project } from './projective.js';
 import { createBackup, exportCsv, parseBackupFile } from './grading-export.js';
 
@@ -551,6 +552,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       signal.throwIfAborted();if(!image||!current())return;
       keyCapture={image,template};
       if(file){keyAutoCorners=proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
+      const textSeed=keyAutoCorners??corners;
+      const documentEvidence=profile.documentReferences?.length>=6&&textSeed?.length===4?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
+      signal.throwIfAborted();if(!current())return;
       const observation = await new Promise((resolve, reject) => {
         signal.throwIfAborted();
         const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
@@ -566,7 +570,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
           // Retain only a local in-memory working copy for same-photo retry.
           const pixels=image.pixels.data.slice();
           worker.postMessage({ type: 'read-profile', jobId: 1, profile,
-            options: { batch: { profileId: profile.id, revision: profile.revision },allowPartialKey:true,...(corners?{corners}:{}) },
+            options: { batch: { profileId: profile.id, revision: profile.revision },allowPartialKey:true,documentEvidence,...(corners?{corners}:{}) },
             image: { id: image.id, width: image.width, height: image.height, pixels },
           }, [pixels.buffer]);
         } catch (error) { finish(error); }

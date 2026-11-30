@@ -1,5 +1,6 @@
 import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits,deformableMcFits,regionalNrFits} from './completed-structure.js';
 import {proposeContentPoses} from './content-registration.js';
+import {fitDocumentTextPose} from './document-semantics.js';
 import { checkPrintedLandmarks,fitPrintedPose,inspectDocumentIdentity } from './printed-landmarks.js';
 import {inspectSemanticIdentity} from './semantic-registration.js';
 import { cross, fitProjective, fitProjectiveSamples, invertProjective, project } from './projective.js';
@@ -735,7 +736,7 @@ export function resilientContentSeed(seed){
 export function compatibleCornerHypotheses(manual,automatic,width,height){
  return manual?.length===4&&automatic?.length===4&&manual.every((p,i)=>distance(p,automatic[i])<=.12*Math.hypot(width,height));
 }
-function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartialKey=false, orientationPrior } = {}) {
+function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartialKey=false, documentEvidence, orientationPrior } = {}) {
   if (batch?.profileId !== profile.id || batch?.revision !== profile.revision) {
     return failure('batch-not-confirmed', { diagnostics: stages(null, null, 'unchecked', 'unchecked', 'unchecked') });
   }
@@ -752,6 +753,14 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
   let candidates = measured ? measureHypotheses(gray, profile, measured, Boolean(corners), edgePose) : [];
   if(orientationPrior)candidates=candidates.filter(p=>!p.mirrored&&compatibleCornerHypotheses(orientationPrior,p.corners,gray.width,gray.height));
   let eligible = candidates.filter(({ geometry }) => geometry.verified);
+  let documentFit;
+  if(!eligible.length&&measured&&documentEvidence?.length){
+    documentFit=fitDocumentTextPose(profile,documentEvidence,pageTransform(profile.page,measured));
+    if(documentFit){
+      const candidate=inspectPose(gray,profile,documentFit.matrix,false,measured);
+      if(candidate?.inFrame){candidates=[...candidates,candidate].sort((a,b)=>b.score-a.score);if(candidate.geometry.verified){const identity=inspectSemanticIdentity(gray,profile,candidate);if(!['uncertain','incompatible'].includes(identity.status)){eligible=[{...candidate,semanticIdentity:identity}];path='document-text-fit';}}}
+    }
+  }
   if (!eligible.length && profile.components.every(({ kind }) => kind === 'mc')) {
     const refined = candidates.map((pose) => refineCornerPose(gray, profile, pose))
       .filter((pose) => pose?.geometry.verified).sort((a, b) => b.score - a.score);
@@ -983,6 +992,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
       canSetCorners: true, diagnostics: stages(measured, path, 'failed', 'unchecked', 'unchecked', undefined, outlineFailure),
     });
     const diagnostics = stages(measured, path, first.score >= .55 ? 'verified' : 'review', 'unchecked', 'failed', first.geometry, outlineFailure);
+    if(documentFit)diagnostics.documentTextFit={fit:documentFit.fit,heldOut:documentFit.heldOut,meanBefore:documentFit.meanBefore,meanAfter:documentFit.meanAfter};
     if(discardedPrinted)diagnostics.printedRecovery=discardedPrinted;
     if(contentRecovery)diagnostics.contentRecovery=contentRecovery;
     if(guidedRecovery.length)diagnostics.guidedRecovery=guidedRecovery;
@@ -990,7 +1000,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     // Partial key suggestions are opt-in and never enter the student read
     // authorization path. A geometric score alone cannot authorize a region.
     if(allowPartialKey&&first.inFrame&&!first.mirrored&&first.geometry.blocks.some(b=>b.verified)&&
-      first.geometry.blocks.every(b=>!b.extraRows&&!b.relocatedChoices)){
+      first.geometry.blocks.every(b=>!b.extraRows&&!b.relocatedChoices&&!b.missingRows&&!b.missingSlots&&!b.missingColumns&&!b.spacingMismatch)){
       const identity=inspectDocumentIdentity(gray,profile,first),semantic=inspectSemanticIdentity(gray,profile,first);
       diagnostics.documentIdentity=identity;diagnostics.semanticIdentity=semantic;
       const rival=contentSeeds.some(q=>q!==first&&q.score>=first.score-.05&&profile.components.some(b=>b.items.flatMap(choicesFor).some(c=>{
@@ -1014,7 +1024,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
   const competitor = eligible[1];
   const tied = competitor && best.score - competitor.score < .075;
   const evidence = { geometry: best.geometry, canSetCorners: true, orientationMargin: competitor ? best.score - competitor.score : null };
-  const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || path === 'content-fit' || path === 'guided-content-fit' || best.refined ? 'recovered' : 'verified';
+  const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || path === 'content-fit' || path === 'guided-content-fit' || path==='document-text-fit' || best.refined ? 'recovered' : 'verified';
   const fitDetail = best.fit ? { ...best.fit, discarded: discardedOutline } : best.semanticFit?{virtual:best.virtual,printedFit:best.semanticFit}:undefined;
   if (additionalSheet(gray, profile, best, eligible)) return failure('multiple-sheets', {
     geometry: best.geometry, canSetCorners: false, diagnostics: stages(null, path, 'review', 'unchecked', 'verified', best.geometry),
@@ -1032,7 +1042,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
   const semanticIdentity=aligned.semanticIdentity??inspectSemanticIdentity(gray,profile,aligned);
   const diagnostics = {
     ...stages(aligned.corners, path, poseStatus, 'verified', 'verified', aligned.geometry, fitDetail),
-    printedLandmarks,semanticIdentity,...(aligned.semanticFit?{semanticFit:aligned.semanticFit}:{}),...(contentRecovery?{contentRecovery}:{}),...(aligned.contentFit?{contentFit:aligned.contentFit}:{}),...(guidedRecovery.length?{guidedRecovery}:{}),
+    printedLandmarks,semanticIdentity,...(documentFit?{documentTextFit:{fit:documentFit.fit,heldOut:documentFit.heldOut,meanBefore:documentFit.meanBefore,meanAfter:documentFit.meanAfter}}:{}),...(aligned.semanticFit?{semanticFit:aligned.semanticFit}:{}),...(contentRecovery?{contentRecovery}:{}),...(aligned.contentFit?{contentFit:aligned.contentFit}:{}),...(guidedRecovery.length?{guidedRecovery}:{}),
   };
   if (printedLandmarks.status === 'incompatible') {
     return failure('printed-landmark-conflict', { ...evidence, diagnostics });

@@ -41,6 +41,16 @@ const staticFiles = [
   'src/bubble-registration.js',
   'src/content-registration.js',
   'src/completed-structure.js',
+  'src/document-semantics.js',
+  'src/document-ocr.js',
+  'assets/document-ocr/tesseract.min.js',
+  'assets/document-ocr/worker.min.js',
+  'assets/document-ocr/LICENSE-tesseract-js.md',
+  'assets/document-ocr/tesseract-core-lstm.wasm.js',
+  'assets/document-ocr/LICENSE-tesseract-core',
+  'assets/document-ocr/eng.traineddata.gz',
+  'assets/document-ocr/MODEL-NOTICE.txt',
+  'assets/document-ocr/provenance.json',
   'src/completed-handwriting.js',
   'src/block-refinement.js',
   'src/printed-landmarks.js',
@@ -93,7 +103,7 @@ const assets = new Map(await Promise.all(staticFiles.map(async (file) => [
 ])));
 // Every relative JavaScript import in the shipped shell must also be cached.
 for (const [file, bytes] of assets) {
-  if (!file.endsWith('.js')) continue;
+  if (!file.endsWith('.js')||file.startsWith('assets/document-ocr/')) continue;
   const source = String(bytes);
   const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+\.js)['"]/g;
   for (const [, dependency] of source.matchAll(pattern)) {

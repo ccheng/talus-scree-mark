@@ -1,3 +1,5 @@
+import {documentSourceEvidence} from './document-ocr.js';
+import {pageTransform,proposePageCorners} from './markerless-registration.js';
 import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import { isCompactReference } from './cpas-recognition/compact-reference.js';
 import { blankReference, referenceKey } from './cpas-recognition/reference-store.js';
@@ -340,7 +342,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
   scanDownload.onclick=()=>{if(scanDiagnostic)downloadRegistrationDiagnostics(scanDiagnostic);};
   function reset() {
     scanDiagnostic=undefined;scanDownload.hidden=true;
-    active?.worker.terminate();
+    active?.controller?.abort();active?.worker.terminate();
     active = undefined;
     setStatus('idle');
     cancelComparison();
@@ -433,7 +435,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     diagnostics.hidden = false;
   }
 
-  function read(image, request) {
+  async function read(image, request) {
     if (!available || active || !image) return;
     reset();
     let worker;
@@ -443,7 +445,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
       setStatus('error', 'Recognition could not start. Reopen the app or reconnect to restore its offline files.');
       return;
     }
-    const job = { id: ++jobId, worker };
+    const job = { id: ++jobId, worker,controller:new AbortController() };
     active = job;
     setStatus('processing', 'Reading bubbles…');
 
@@ -492,9 +494,14 @@ export function createRecognitionView({ button, status, results, table, overlay,
     worker.addEventListener('error', () => complete());
     worker.addEventListener('messageerror', () => complete());
     try {
+      let evidence=[];if(request?.profile?.documentReferences?.length>=6){
+        const corners=request.options?.corners??proposePageCorners(image);
+        if(corners?.length===4)evidence=await documentSourceEvidence(image,pageTransform(request.profile.page,corners),request.profile,job.controller.signal);
+      }
+      if(active!==job)return;
       worker.postMessage({
         type: request ? 'read-profile' : 'read-reference', jobId: job.id,
-        ...request,
+        ...request,...(request?{options:{...request.options,documentEvidence:evidence}}:{}),
         image: serialize(image),
       });
     } catch {

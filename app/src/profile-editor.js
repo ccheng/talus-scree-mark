@@ -3,6 +3,8 @@ import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignatu
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
+import {startDocumentOcr} from './document-ocr.js';
+import {reconcileDocumentSemantics,enrollDocumentReferences} from './document-semantics.js';
 import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './markerless-registration.js';
 import {refineEnrollment,refineReviewSlots,refineFailedNr,preferNrRepair} from './nr-metrology.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
@@ -623,6 +625,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             const proposals = await psaSearch.result;
             if (state !== original || state.discoveryWorker !== job) return;
             result = reconcileStructured(result, proposals, exclusions, frame);
+            discoveryMessage('processing','Checking printed headings and question labels locally…');
+            psaSearch=startDocumentOcr(state.image,pose,frame);const tokens=await psaSearch.result;
+            if(state!==original||state.discoveryWorker!==job)return;
+            state.documentMap={matrix:[...pose],tokens};
+            if(tokens.length)result=reconcileDocumentSemantics({...result,page:frame},tokens);
             if (!state.scope) {
               discoveryMessage('processing', 'Recovering numerical-response grids from printed digits…');
               psaSearch = startSemanticPageRecovery(state.image, pose, frame, result, exclusions, {
@@ -633,7 +640,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
               if (state !== original || state.discoveryWorker !== job) return;
             }
             state.structuredDiagnostics = {
-              summary: result.psa,
+              summary: result.psa,documentSemantics:result.documentSummary,
               mc: proposals.mc.rows.map(({ points, observed, number, decision, review_reasons, arbitration }) =>
                 ({ points: points.map(([x, y]) => ({ x: x / pageScale, y: y / pageScale })), observed, number, decision, review_reasons, arbitration })),
               nr: proposals.nr.proposals.map(({ path, decision, completeOutlines, evidence, centers, decimals }) => ({
@@ -2095,8 +2102,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
       const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
       const writingBoxes=proposedWritingBoxes(blankGray,{page:page(),components},{status:'registered',pageToSource:state.matrix});
+      const documentReferences=state.documentMap?.matrix.every((v,i)=>Math.abs(v-state.matrix[i])<1e-8)?enrollDocumentReferences(state.documentMap.tokens,page(),components):[];
       const profile = createMarkerlessProfile({
-        printedLandmarks, semanticReferences, writingBoxes, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
+        printedLandmarks, semanticReferences, writingBoxes, documentReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
         name: value('profile-name'), page: page(), components, scope: state.scope, exclusions: state.exclusions,
         mcCompleteness: state.scope ? value('mc-completeness') || undefined : undefined,
         mcExpectedCount: mcCoverage().expected ?? undefined,
