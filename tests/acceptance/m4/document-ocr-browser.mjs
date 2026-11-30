@@ -10,7 +10,7 @@ const server=await openServer(resolve('app')),browser=await PW[engine].launch({h
 try{
  const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  const external=[];await context.route('**/*',r=>{if(r.request().url().startsWith(server.origin+'/'))return r.continue();external.push(r.request().url());return r.abort();});
- const page=await context.newPage();page.on('console',m=>console.log('browser',m.type(),m.text().slice(0,300)));page.on('pageerror',e=>console.log('pageerror',e.message));
+ const page=await context.newPage();page.on('console',m=>console.log('browser',m.type(),m.text().slice(0,300)));page.on('pageerror',e=>console.log('pageerror',e.message));page.on('requestfailed',r=>console.log('requestfailed',r.url(),r.failure()));
  await page.goto(server.origin+projectPath+'?classroom=1');
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
  const bytes=Array.from(await readFile(resolve(folder,oracle.blank.file)));
@@ -24,7 +24,7 @@ try{
   const {reconcileDocumentSemantics}=await import('./src/document-semantics.js');
   const image=window.ocrFixture;delete window.ocrFixture;
   const frame={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
-  const tokens=await startDocumentOcr(image,pageTransform(frame,oracle.blank.corners),frame,{timeout:45000}).result;
+  const tokens=await startDocumentOcr(image,pageTransform(frame,oracle.blank.corners),frame,{timeout:45000,onDiagnostic:d=>console.log('OCR stage',JSON.stringify(d))}).result;
   const h=tokens.find(t=>t.key==='heading-mc');if(!h)return {tokens};
   const b=h.bounds, row={id:'false-heading',kind:'mc',bounds:b,choices:Array.from({length:4},(_,i)=>({x:b.x+(i+.5)*b.width/4,y:b.y+b.height/2,radius:2,symbol:'ABCD'[i]}))};
   const data=reconcileDocumentSemantics({page:frame,components:[...oracle.components,{id:'false-heading',kind:'mc',bounds:b,items:[row]}],diagnostics:[],conflictRegions:[],status:'proposed'},tokens);

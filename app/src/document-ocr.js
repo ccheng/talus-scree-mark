@@ -4,8 +4,8 @@ import {semanticTokens} from './document-semantics.js';
 import {project} from './projective.js';
 let library;
 const asset=name=>new URL('../assets/document-ocr/'+name,import.meta.url).href;
-export function startDocumentOcr(image,matrix,page,{timeout=15000}={}){
- let worker,canceled=false,timer,finish;
+export function startDocumentOcr(image,matrix,page,{timeout=15000,onDiagnostic=()=>{}}={}){
+ let worker,canceled=false,timer,finish,stage='library';
  const terminate=()=>{canceled=true;clearTimeout(timer);worker?.terminate().catch(()=>{});finish?.([]);};
  const result=new Promise(resolve=>{
   finish=resolve;timer=setTimeout(terminate,timeout);
@@ -19,20 +19,23 @@ export function startDocumentOcr(image,matrix,page,{timeout=15000}={}){
     const scale=Math.min(2.7,2200/Math.max(page.width,page.height),Math.sqrt(3_000_000/(page.width*page.height)));
     const region={x:0,y:0,width:page.width,height:page.height};
     const {pixels,width,height}=rectifiedRegion(image,matrix,region,scale);
+    stage='worker-initialization';
     worker=await api.createWorker('eng',1,{workerPath:asset('worker.min.js'),corePath:asset('tesseract-core-lstm.wasm.js'),langPath:asset(''),workerBlobURL:false,gzip:true,cacheMethod:'none'});
     if(canceled){await worker.terminate();return [];}
+    stage='parameters';
     await worker.setParameters({tessedit_pageseg_mode:'11',user_defined_dpi:String(Math.round(72*scale)),preserve_interword_spaces:'1'});
-    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-    const ctx=canvas.getContext('2d'),rgba=ctx.createImageData(width,height);
-    for(let i=0;i<pixels.length;i++){const k=i*4;rgba.data[k]=rgba.data[k+1]=rgba.data[k+2]=pixels[i];rgba.data[k+3]=255;}
-    ctx.putImageData(rgba,0,0);
-    try{
-     const {data}=await worker.recognize(canvas,{}, {blocks:true,text:false});
+    // Send lossless grayscale PGM bytes directly. Avoid the browser-specific
+    // canvas-to-Blob decode/encode path (especially offline WebKit).
+    stage='recognition';
+    const header=new TextEncoder().encode('P5\n'+width+' '+height+'\n255\n');
+    const raster=new Uint8Array(header.length+pixels.length);raster.set(header);raster.set(pixels,header.length);
+    {
+     const {data}=await worker.recognize(raster,{}, {blocks:true,text:false});
      if(canceled)return [];
      const lines=(data.blocks??[]).flatMap(b=>b.paragraphs??[]).flatMap(p=>p.lines??[]).map(l=>({words:(l.words??[]).map(w=>({text:w.text,confidence:w.confidence,bounds:{x:w.bbox.x0/scale,y:w.bbox.y0/scale,width:(w.bbox.x1-w.bbox.x0)/scale,height:(w.bbox.y1-w.bbox.y0)/scale}}))}));
      return semanticTokens(lines);
-    }finally{canvas.width=canvas.height=1;}
-   }catch{return [];}finally{clearTimeout(timer);if(worker&&!canceled)await worker.terminate().catch(()=>{});}
+    }
+   }catch(error){onDiagnostic({stage,status:'unavailable',name:error?.name??'Error'});return [];}finally{clearTimeout(timer);if(worker&&!canceled)await worker.terminate().catch(()=>{});}
   })().then(tokens=>resolve(tokens??[]),()=>resolve([]));
  });
  return {result,terminate};

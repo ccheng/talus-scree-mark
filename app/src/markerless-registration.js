@@ -736,6 +736,16 @@ export function resilientContentSeed(seed){
 export function compatibleCornerHypotheses(manual,automatic,width,height){
  return manual?.length===4&&automatic?.length===4&&manual.every((p,i)=>distance(p,automatic[i])<=.12*Math.hypot(width,height));
 }
+// Missing geometry may be recoverable for review only if independently
+// enrolled digit identities corroborate the affected NR block. Structural
+// contradictions still forbid any partial authorization.
+export function partialGeometryCompatible(blocks,semantic){
+ return blocks.some(b=>b.verified)&&blocks.some(b=>!b.verified)&&blocks.every(b=>{
+  if(b.extraRows||b.relocatedChoices||b.spacingMismatch)return false;
+  if(!b.missingRows&&!b.missingSlots&&!b.missingColumns)return true;
+  return !b.verified&&semantic.blocks.some(s=>s.id===b.id&&s.status==='corroborated');
+ });
+}
 function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartialKey=false, allowPartialStudent=false, documentEvidence, orientationPrior } = {}) {
   if (batch?.profileId !== profile.id || batch?.revision !== profile.revision) {
     return failure('batch-not-confirmed', { diagnostics: stages(null, null, 'unchecked', 'unchecked', 'unchecked') });
@@ -999,15 +1009,14 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     if(attempted){diagnostics.bestAttempt={path:'content-fit',transform:first.pageToSource,geometry:first.geometry,refinedBlocks:first.refined?.map(({id,matrix})=>({id,matrix}))};diagnostics.initialGeometry=original?.geometry;}
     // Partial key suggestions are opt-in and never enter the student read
     // authorization path. A geometric score alone cannot authorize a region.
-    if((allowPartialKey||allowPartialStudent)&&first.inFrame&&!first.mirrored&&first.geometry.blocks.some(b=>b.verified)&&
-      first.geometry.blocks.every(b=>!b.extraRows&&!b.relocatedChoices&&!b.missingRows&&!b.missingSlots&&!b.missingColumns&&!b.spacingMismatch)){
+    if((allowPartialKey||allowPartialStudent)&&first.inFrame&&!first.mirrored&&first.geometry.blocks.some(b=>b.verified)){
       const identity=inspectDocumentIdentity(gray,profile,first),semantic=inspectSemanticIdentity(gray,profile,first);
       diagnostics.documentIdentity=identity;diagnostics.semanticIdentity=semantic;
       const rival=contentSeeds.some(q=>q!==first&&q.score>=first.score-.05&&profile.components.some(b=>b.items.flatMap(choicesFor).some(c=>{
         const a=project(first.refined?.find(f=>f.id===b.id)?.matrix??first.pageToSource,c.x,c.y),z=project(q.pageToSource,c.x,c.y);
         return a&&z&&distance(a,z)>4;
       })));
-      if(identity.status==='corroborated'&&!['uncertain','incompatible'].includes(semantic.status)&&!rival&&
+      if(identity.status==='corroborated'&&!['uncertain','incompatible'].includes(semantic.status)&&partialGeometryCompatible(first.geometry.blocks,semantic)&&!rival&&
         !additionalSheet(gray,profile,first,candidates.filter(q=>q.geometry.verified))){
         const regionIds=first.geometry.blocks.filter(b=>b.verified&&
           (identity.regions.some(r=>r.ids.includes(b.id)&&r.agreement>=1&&!r.conflicts)||

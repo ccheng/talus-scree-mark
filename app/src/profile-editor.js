@@ -1938,7 +1938,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     });
   }
   handle('anchor-nr-grid', () => {
-    inputRegion();
+    const region=inputRegion();
+    if(semanticLockAt(state.semanticLocks,region))throw Error('Review the printed digits for this region first. Select Review printed digits below, then place the grid.');
     const missingDecimals = state.grid?.semantic ? state.grid.cells.filter(cell => cell.needsDecimal) : [];
     if (missingDecimals.length) {
       state.endpoints = [];

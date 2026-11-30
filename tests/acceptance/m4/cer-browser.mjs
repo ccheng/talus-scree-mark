@@ -103,6 +103,16 @@ try{
   assert.equal(await accept.isVisible(),false);assert.equal(await confirm.isVisible(),false);
   await confirmNumbers();
  };
+ // OCR may find missing labels and surface genuine hard printed-digit locks
+ // earlier than the baseline. Resolve them explicitly before the manual
+ // rectangle and four-tap fallback exercises. No lock is bypassed.
+ for(let k=0;k<4;k++){
+   const locks=page.getByRole('button',{name:'Review printed digits',exact:true});
+   if(!await locks.count())break;
+   await locks.first().click();
+   const panel=page.locator('.printed-nr-review:visible');assert.equal(await panel.count(),1);
+   await panel.getByRole('button',{name:'Printed grid matches 0–9',exact:true}).click();
+ }
  await page.locator('#block-kind').selectOption('nr');
  // Bounded recovery from a teacher-supplied rectangle.
  const nr1=oracle.components.find(b=>b.id==='numeric-1');
