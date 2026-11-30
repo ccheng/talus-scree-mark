@@ -131,7 +131,7 @@ try{
   await tap(anchors[i]);
   if(i<3)await page.waitForFunction(n=>document.querySelector('#nr-tap-prompt').textContent.includes('Tap '+n+' of 4'),i+2);
  }
- await page.waitForFunction(()=>window.cer.requests.some(r=>r.anchors?.length===4),null,{timeout:30000});
+ try{await page.waitForFunction(()=>window.cer.requests.some(r=>r.anchors?.length===4),null,{timeout:30000});}catch(error){console.log('Four-tap regression diagnostics',await page.locator('#nr-fit-status').textContent(),await page.locator('#nr-tap-prompt').textContent(),await page.locator('#template-save-status').textContent(),JSON.stringify(await page.evaluate(()=>window.cer)));throw error;}
  await confirmGrid();
  check((await rows.allTextContents()).some(s=>s.includes('NR2 · Numerical response')),'NR2 must be authored after four taps');
  await page.locator('#editor-zoom-out').click();
