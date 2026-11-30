@@ -1,7 +1,9 @@
 // Writing boxes provide independent evidence, not grading authority.
 import {proposeHandwritingBoxes} from './cpas-recognition/handwriting-boxes.js';
 import {observeHandwriting,handwritingAssets} from './cpas-recognition/handwriting.js';
-import {toGrayImage} from './omr-image.js';
+import {toGrayImage,grayAt} from './omr-image.js';
+import {project} from './projective.js';
+import {classifyIsolatedDigit,isolatedDigitBank} from './psa-mc/raster.js';
 const numeric=/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/;
 const overlap=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
 export function validatedWritingBoxes(raw,page,components){
@@ -41,17 +43,31 @@ export function writingText(observations){
  const raw=symbols.join('');
  return numeric.test(raw)?raw.trimEnd():null;
 }
-export function applyWritingConsensus(item,observations){
+export function applyWritingConsensus(item,observations,{enrolled=true}={}){
  const text=writingText(observations);
  if(text===null)return item;
  const agrees=item.status==='single'&&!item.review&&item.rawText?.trimEnd()===text;
- const evidence={status:agrees?'agreement':'review',text,confidence:observations.map(o=>o.confidence)};
- if(agrees)return {...item,writingEvidence:evidence};
+ const evidence={status:agrees?'agreement':enrolled?'review':'advisory',text,confidence:observations.map(o=>o.confidence??null),source:enrolled?'blank-enrolled':'photo-proposed'};
+ if(agrees||!enrolled)return {...item,writingEvidence:evidence};
  // Never replace a marked answer, rescue a blank, or adjudicate multiple marks
  // using handwriting alone. The teacher can choose whether to use the suggestion.
  return {...item,review:true,writingEvidence:evidence,reasons:[...new Set([...(item.reasons??[]),'Writing boxes suggest '+text+'; verify against the marked bubbles'])]};
 }
-export async function corroborateWriting(image,profile,read,{writingModel,observe=observeHandwriting}={}){
+export function observePrintedWriting(gray,matrix,box,bank){
+ if(!bank)return null;
+ const side=48,im=new Uint8Array(side*side);
+ for(let i=0;i<im.length;i++){
+  const p=project(matrix,box.x+box.width*(.12+.76*(i%side+.5)/side),box.y+box.height*(.12+.76*(Math.floor(i/side)+.5)/side));
+  const v=p?grayAt(gray,p.x,p.y):NaN;if(!Number.isFinite(v))return null;im[i]=Math.round(v);
+ }
+ return classifyIsolatedDigit(im,side,side,bank);
+}
+export function combineWritingObservations(hwr,printed){
+ if(printed&&hwr?.confident&&hwr.symbol!==printed.symbol)return {...hwr,confident:false,conflictingModels:true};
+ if(printed&&(!hwr?.confident||hwr.symbol===printed.symbol))return {symbol:printed.symbol,confident:true,confidence:hwr?.symbol===printed.symbol?hwr.confidence:null,printed,gate:hwr?.gate};
+ return hwr;
+}
+export async function corroborateWriting(image,profile,read,{writingModel,printedBank,observe=observeHandwriting}={}){
  if(read.status!=='read'||read.registration?.status!=='registered'||!profile.components.some(b=>b.kind==='nr'))return read;
  const gray=toGrayImage(image);
  let enrolled;
@@ -62,13 +78,19 @@ export async function corroborateWriting(image,profile,read,{writingModel,observ
  const boxes={...legacy,...enrolled};
  const groups=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items.filter(i=>i.slots.every(s=>boxes[s.id])).map(i=>({b,i})));
  if(!groups.length)return read;
- const model=writingModel??await handwritingAssets();if(!model)return read;
+ const model=writingModel??await handwritingAssets();
+ const bank=printedBank??(typeof self!=='undefined'?await isolatedDigitBank():null);
+ if(!model&&!bank)return read;
  const byId=new Map();
  for(const {b,i} of groups){
   const m=read.registration.refinedBlocks?.find(r=>r.id===b.id)?.matrix??read.registration.pageToSource;
   const current=read.items.find(q=>q.id===i.id);
   if(!current)continue;
-  try{const observations=i.slots.map(s=>observe(gray,m,boxes[s.id],model.gate,model.weights));byId.set(i.id,applyWritingConsensus(current,observations));}catch{/* HWR failure cannot discard successful OMR. */}
+  try{
+    const observations=i.slots.map(s=>combineWritingObservations(model?observe(gray,m,boxes[s.id],model.gate,model.weights):null,observePrintedWriting(gray,m,boxes[s.id],bank)));
+    const confirmed=i.slots.every(s=>enrolled?.[s.id]);
+    byId.set(i.id,applyWritingConsensus(current,observations,{enrolled:confirmed}));
+  }catch{/* HWR failure cannot discard successful OMR. */}
  }
  return {...read,items:read.items.map(i=>byId.get(i.id)??i)};
 }

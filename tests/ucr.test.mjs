@@ -44,6 +44,7 @@ test('UCR: OCR is corroboration, never a silent override of OMR',()=>{
  assert.equal(writingText(reading('0123')),null);
  const same=applyWritingConsensus(item,reading('1.25'));assert.equal(same.writingEvidence.status,'agreement');assert.equal(same.review,false);
  const conflict=applyWritingConsensus(item,reading('1.28'));assert.equal(conflict.rawText,'1.25');assert.equal(conflict.review,true);
+ const legacy=applyWritingConsensus(item,reading('1.28'),{enrolled:false});assert.equal(legacy.review,false);assert.equal(legacy.writingEvidence.status,'advisory');
  const unreadable=applyWritingConsensus({...item,status:'multiple',rawText:null,review:true},reading('1.25'));assert.equal(unreadable.rawText,null);assert.equal(unreadable.review,true);
  assert.equal(applyWritingConsensus(item,[...reading('1.2'),{symbol:'5',confidence:.3}]),item);
 });

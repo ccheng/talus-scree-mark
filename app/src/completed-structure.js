@@ -81,7 +81,12 @@ export function guidedBlockFits(profile,observed,failedIds){
   const p=split(group,observed,map,tol);
   if(p.training.length<Math.max(2,Math.ceil(training.length*.66))||p.held.length<Math.max(1,Math.ceil(held.length*.66)))continue;
   const both=[...p.training,...p.held];
-  if(b.kind==='nr'&&b.items.some(i=>i.slots.some((slot,c)=>both.filter(q=>q.s.item===i.id&&q.s.c===c).length<Math.ceil(slot.choices.length*.65))))continue;
+  if(b.kind==='nr'&&b.items.some(i=>{
+    const found=both.filter(q=>q.s.item===i.id),expected=i.slots.flatMap(s=>s.choices);
+    if(i.slots.some((slot,c)=>found.filter(q=>q.s.c===c).length<Math.ceil(slot.choices.length*.65)))return true;
+    // Require boundary and decimal witnesses to rule out a whole-row alias.
+    return [...new Set(expected.map(q=>q.symbol))].some(symbol=>found.filter(q=>q.s.q.symbol===symbol).length<Math.ceil(expected.filter(q=>q.symbol===symbol).length*.5));
+  }))continue;
   if(b.kind==='mc'&&b.items.some(i=>both.filter(q=>q.s.item===i.id).length<Math.ceil(i.choices.length*.75)))continue;
   const before=median(p.held.map(q=>dist(q.s.q,q.o))),after=median(p.held.map(q=>q.error));
   if(!(before-after>=.16))continue;

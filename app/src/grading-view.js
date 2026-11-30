@@ -566,7 +566,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         if (item.status === 'single' && !item.review && items.has(item.id) &&
             normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') answers[item.id] = item.rawText.trimEnd();
       }
-      const writingReview=observation.items.filter(i=>i.writingEvidence?.status==='review').map(i=>i.id+' writing boxes suggest '+i.writingEvidence.text);
+      const writingReview=observation.items.filter(i=>i.writingEvidence?.status==='review'||i.writingEvidence?.status==='advisory'&&(i.review||i.status!=='single')).map(i=>i.id+' writing boxes suggest '+i.writingEvidence.text);
       const count = Object.keys(answers).length;
       const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;
       if (!count&&!writingReview.length) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');

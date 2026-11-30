@@ -9,7 +9,9 @@ import {measureNumericalBlankInk} from '../../../app/src/marks.js';
 import {enrollPrintedLandmarks} from '../../../app/src/printed-landmarks.js';
 import {enrollSemanticReferences} from '../../../app/src/semantic-registration.js';
 import {readProfileSheet} from '../../../app/src/profile-omr.js';
-import {corroborateWriting,proposedWritingBoxes} from '../../../app/src/completed-handwriting.js';
+import {corroborateWriting,proposedWritingBoxes,observePrintedWriting,combineWritingObservations} from '../../../app/src/completed-handwriting.js';
+import {loadBank} from '../../../app/src/psa-mc/raster.js';
+import {observeHandwriting} from '../../../app/src/cpas-recognition/handwriting.js';
 import {guidedObservations,guidedBlockFits} from '../../../app/src/completed-structure.js';
 const folder=resolve('tests/acceptance/m4/fixtures'),oracle=JSON.parse(readFileSync(resolve(folder,'cer-oracle.json')));
 const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
@@ -27,13 +29,22 @@ for(const name of ['localKey','solidKey','localWrong','writingKey']){
  if(name==='localWrong'){assert.equal(result.status,'retake');assert.equal(result.items.length,0);continue;}
  assert.equal(result.status,'read',name);assert.equal(wrong.length,0,name);assert.ok(exact>=14,name);
  if(name==='localKey'){
+   assert.equal(result.registration.cornerPath,'guided-content-fit');assert.equal(result.registration.geometry.supported,224);assert.equal(exact,18);
    const obs=guidedObservations(toGrayImage(im),profile,result.registration.pageToSource);
    assert.ok(obs.length>=120,'actual PSA and marked-ring observations');console.log('UCR observed rings',obs.length);
  }
  if(name==='writingKey'){
    const gate=JSON.parse(readFileSync('app/assets/cpas/handwriting-gate.json')),buf=readFileSync('app/assets/cpas/adapted.f32'),dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
    const weights=Float32Array.from({length:buf.byteLength/4},(_,i)=>dv.getFloat32(i*4,true));
-   const withWriting=await corroborateWriting(im,profile,result,{writingModel:{gate,weights}});
+   const meta=JSON.parse(readFileSync('app/assets/psa-mc/glyph-bank.json')),bank=loadBank(meta,new Uint8Array(readFileSync('app/assets/psa-mc/glyph-bank.f32')));
+   const gray=toGrayImage(im),matrix=result.registration.pageToSource;
+   const perSlot=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items.flatMap(i=>i.slots.map(s=>{
+     const box=writingBoxes?.[s.id];if(!box)return {id:s.id,missing:true};
+     const h=observeHandwriting(gray,matrix,box,gate,weights),p=observePrintedWriting(gray,matrix,box,bank),joint=combineWritingObservations(h,p);
+     return {id:s.id,hwr:h&&{symbol:h.symbol,confidence:h.confidence,gate:h.gate},printed:p,joint:joint&&{symbol:joint.symbol,confident:joint.confident}};
+   })));
+   console.log('UCR actual symbol evidence',JSON.stringify(perSlot));
+   const withWriting=await corroborateWriting(im,profile,result,{writingModel:{gate,weights},printedBank:bank});
    console.log('UCR actual CPAS writing evidence',JSON.stringify(withWriting.items.filter(i=>i.kind==='nr').map(i=>({id:i.id,evidence:i.writingEvidence??null,review:i.review}))));
    assert.deepEqual(withWriting.items.map(i=>i.rawText),result.items.map(i=>i.rawText));
    assert.ok(withWriting.items.every(i=>!i.writingEvidence||i.writingEvidence.status==='agreement'||i.review));
