@@ -1,4 +1,4 @@
-import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform} from './completed-structure.js';
+import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits} from './completed-structure.js';
 import {proposeContentPoses} from './content-registration.js';
 import { checkPrintedLandmarks,fitPrintedPose } from './printed-landmarks.js';
 import {inspectSemanticIdentity} from './semantic-registration.js';
@@ -799,6 +799,13 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
       try{
         let p=seed;
         const observed=guidedObservations(gray,profile,seed.pageToSource);
+        // Compare the coherent affine field with the established UCR fit.
+        const affine=deformableAffineFit(profile,observed);
+        if(affine){
+          const matrix=applyGuidedTransform(seed.pageToSource,affine),candidate=inspectPose(gray,profile,matrix,false,seed.corners);
+          guidedRecovery.push({stage:'dtr-affine',seedSupport:seed.geometry.supported,witnesses:affine.witnesses,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
+          if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
+        }
         const global=guidedGlobalFit(profile,observed);
         if(global){
           const matrix=applyGuidedTransform(seed.pageToSource,global),candidate=inspectPose(gray,profile,matrix,false,seed.corners);
@@ -809,9 +816,19 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
           const rings=p.pageToSource===seed.pageToSource?observed:guidedObservations(gray,profile,p.pageToSource);
           const failed=p.geometry.blocks.filter(b=>!b.verified);
           if(!failed.some(b=>b.extraRows||b.relocatedChoices)){
-            const fits=guidedBlockFits(profile,rings,failed.map(b=>b.id));
+            const ids=failed.map(b=>b.id);
+            const fits=guidedBlockFits(profile,rings,ids);
+            const affineFits=deformableBlockFits(profile,rings,ids);
+            const combined=[...fits.filter(f=>!affineFits.some(a=>a.id===f.id)),...affineFits];
+            if(affineFits.length){
+              const refined=combined.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
+              const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
+              guidedRecovery.push({stage:'dtr-regional-affine',fits:affineFits,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
+              // Keep this as a separate candidate; do not compose legacy translations twice.
+              if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
+            }
             guidedRecovery.push({stage:'block-proposals',seedSupport:seed.geometry.supported,failed:failed.map(b=>({id:b.id,supported:b.supported,extraRows:b.extraRows,relocatedChoices:b.relocatedChoices})),fits,observations:rings.length});
-            if(fits.length>=2){
+            if(fits.length>=2&&!p.refined){
               const refined=fits.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
               const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
               guidedRecovery.push({stage:'blocks',seedSupport:seed.geometry.supported,fits,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});

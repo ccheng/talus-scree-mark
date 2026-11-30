@@ -30,6 +30,12 @@ try{
  assert.match(await page.locator('#classroom-key-details').textContent(),/missing row/);
  assert.equal(await page.locator('#classroom-key-retry').isVisible(),false);
  await page.locator('#classroom-key-place').click();
+ assert.equal(await page.locator('#classroom-key-retry').isEnabled(),true);
+ await page.locator('#classroom-key-start-over').click();
+ assert.equal(await page.locator('#classroom-key-retry').isEnabled(),false);
+ await page.locator('#classroom-key-reset-auto').click();
+ assert.equal(await page.locator('#classroom-key-retry').isEnabled(),true);
+ await page.locator('#classroom-key-start-over').click();
  const canvas=page.locator('#classroom-key-canvas');
  await canvas.scrollIntoViewIfNeeded();
  const box=await canvas.boundingBox();

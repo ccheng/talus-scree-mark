@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="0a540ec46e9ffbf8efc7145d">
+  <meta name="scree-release" content="75e4f5a8f32de4e390cd2612">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -364,8 +364,16 @@
             <h4>Check photographed key alignment</h4>
             <div id="classroom-key-details" role="status"></div>
             <p id="classroom-key-recovery-hint"></p>
-            <canvas id="classroom-key-canvas" width="1" height="1" style="display:block;width:100%;height:auto;max-width:540px;touch-action:manipulation" aria-label="Key photo with numbered paper corners"></canvas>
-            <button id="classroom-key-place" type="button">Set four paper corners / start over</button>
+            <canvas id="classroom-key-canvas" width="1" height="1" style="display:block;width:100%;height:auto;max-width:540px;touch-action:none" aria-label="Key photo with numbered paper corners"></canvas>
+            <button id="classroom-key-place" type="button">Adjust paper corners</button>
+            <div id="classroom-key-corner-tools" hidden>
+              <label>Move one corner <select id="classroom-key-corner-target"><option value="">Drag a handle</option><option value="0">1 Top left</option><option value="1">2 Top right</option><option value="2">3 Bottom right</option><option value="3">4 Bottom left</option></select></label>
+              <button id="classroom-key-reset-auto" type="button">Restore automatic corners</button>
+              <button id="classroom-key-undo" type="button">Undo</button>
+              <button id="classroom-key-start-over" type="button">Place all four corners</button>
+              <button id="classroom-key-retry-auto" type="button">Retry automatic alignment</button>
+              <button id="classroom-key-cancel" type="button">Cancel corner edit</button>
+            </div>
             <button id="classroom-key-retry" type="button" hidden>Retry with these corners</button>
           </section>
         </div>

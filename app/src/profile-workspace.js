@@ -318,7 +318,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     showManual();
   });
   manualCanvas.addEventListener('pointercancel', () => { dragCorner = -1; showManual(); });
-  byId('reset-scan-corners').addEventListener('click', () => { seedCorners(); showManual(); });
+  byId('reset-scan-corners').addEventListener('click', () => { const points=estimatedCorners??proposePageCorners(image())??insetCorners(image());userCorners.splice(0,userCorners.length,...structuredClone(points));showManual(); });
   byId('cancel-scan-corners').addEventListener('click', closeManual);
   byId('apply-scan-corners').addEventListener('click', () => {
     if (userCorners.length !== 4 || !activeBatch) return;
@@ -341,7 +341,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     get selectedProfile() { return selected(); },
     observeRegistration(registration) {
       const points = registration?.diagnostics?.pagePose?.corners;
-      if (points?.length === 4) estimatedCorners = points;
+      if (points?.length === 4 && !activeCorners) estimatedCorners = points;
     },
     cancelBlank() { pendingBlank = false; },
     get editing() { return editor.active; },
