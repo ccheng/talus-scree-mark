@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {inferV2,evaluate} from './engine.mjs';
+import {inferV2,inferV3,inferV4,evaluate} from './engine.mjs';
 const folder=resolve(process.argv[2]),m=JSON.parse(readFileSync(resolve(folder,'manifest.json')));
 function img(name){return {width:m.width,height:m.height,pixels:Float32Array.from(readFileSync(resolve(folder,name)),p=>p/255)}}
 const ref=img(m.reference);
@@ -15,6 +15,7 @@ for(const test of m.cases){
   const raw=evaluate(inferV2(ref,photo,m.groups,{mode:'raw2',oracle:zero}),m.truth);
   const signed=evaluate(inferV2(ref,photo,m.groups,{mode:'signed',oracle:zero}),m.truth);
   const refined=evaluate(inferV2(ref,photo,m.groups,{mode:'signed'}),m.truth);
-  console.log(JSON.stringify({case:test.name,wrongLayout:test.wrongLayout,method:c.name,correspondence:c.correspondence,raw,signed,refined,ms:Math.round(performance.now()-start),identity:'not-qualified'}));
+  const probabilistic=inferV3(ref,photo,m.groups,{oracle:zero}),outer=inferV4(ref,photo,m.groups,{globalAligned:true});
+  console.log(JSON.stringify({case:test.name,wrongLayout:test.wrongLayout,method:c.name,correspondence:c.correspondence,raw,signed,refined,probabilistic:evaluate(probabilistic,m.truth),outer:evaluate(outer,m.truth),identityAlternatives:outer.identity,ms:Math.round(performance.now()-start),identity:'not-qualified'}));
  }
 }
