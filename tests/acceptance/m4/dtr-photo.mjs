@@ -22,7 +22,7 @@ function run(e,f,manual){
  const result=e.read(image(f),e.profile,{batch:{profileId:'dtr',revision:1},...(manual?{corners:f.corners}:{})});
  const exact=result.items.filter(i=>i.rawText===oracle.answers[i.id]&&!i.review).length;
  const wrong=result.items.filter(i=>!i.review&&i.status==='single'&&i.rawText!==oracle.answers[i.id]).map(i=>i.id);
- return {status:result.status,geometry:result.registration.geometry?.supported??0,exact,wrong,path:result.registration.cornerPath,stages:result.registration.diagnostics?.guidedRecovery?.filter(r=>r.stage.startsWith('dtr')).map(r=>({stage:r.stage,supported:r.supported,verified:r.verified}))??[]};
+ return {status:result.status,geometry:result.registration.geometry?.supported??0,exact,wrong,path:result.registration.cornerPath,reasons:result.registration.reasons,identity:result.registration.diagnostics?.guidedRecovery?.filter(r=>r.stage==='identity'),semantic:result.registration.diagnostics?.semanticIdentity?.status,landmarks:result.registration.diagnostics?.printedLandmarks?.status,stages:result.registration.diagnostics?.guidedRecovery?.filter(r=>r.stage.startsWith('dtr')).map(r=>({stage:r.stage,supported:r.supported,verified:r.verified}))??[]};
 }
 let totals={candidateRegistered:0,baselineRegistered:0,candidateExact:0,baselineExact:0};
 for(const name of ['dtrKey075','dtrStudent075','dtrWrong075','dtrKey10','dtrStudent10','dtrWrong10']){
