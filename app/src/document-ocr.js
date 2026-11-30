@@ -2,7 +2,9 @@
 import {rectifiedRegion} from './psa-nr-discovery.js';
 import {semanticTokens} from './document-semantics.js';
 import {project} from './projective.js';
-import {releaseId,shellAssets} from '../precache.generated.js';
+// Pinned executable/model digests from the vendored provenance manifest.
+const ocrDigests=Object.freeze({"worker.min.js":"38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842","tesseract-core-lstm.wasm.js":"775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687","eng.traineddata.gz":"45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91"});
+
 // Load with the ordinary app module graph, including on offline reopen.
 import '../assets/document-ocr/tesseract.min.js';
 const asset=name=>new URL('../assets/document-ocr/'+name,import.meta.url).href;
@@ -11,12 +13,14 @@ const asset=name=>new URL('../assets/document-ocr/'+name,import.meta.url).href;
 // release-verified cached assets instead. No fetched text is ever executed.
 async function cachedAsset(name){
  const scope=new URL('../',import.meta.url).href;
+ const releaseId=document.querySelector('meta[name="scree-release"]')?.content;
+ if(!/^[a-f0-9]{24}$/.test(releaseId??''))throw Error('OCR release unavailable');
  const cache=await caches.open('scree-mark-shell:'+scope+':'+releaseId);
  const response=await cache.match(asset(name));
  if(!response?.ok)throw Error('OCR asset not cached');
  const bytes=await response.arrayBuffer();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
- if(digest!==shellAssets['assets/document-ocr/'+name])throw Error('OCR asset integrity failed');
+ if(digest!==ocrDigests[name])throw Error('OCR asset integrity failed');
  return bytes;
 }
 async function localWorkerUrl(){
