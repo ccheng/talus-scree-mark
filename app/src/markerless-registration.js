@@ -1,6 +1,6 @@
 import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits,deformableMcFits,regionalNrFits} from './completed-structure.js';
 import {proposeContentPoses} from './content-registration.js';
-import {fitDocumentTextPose} from './document-semantics.js';
+import {fitDocumentTextPose,corroborateDocumentPose} from './document-semantics.js';
 import { checkPrintedLandmarks,fitPrintedPose,inspectDocumentIdentity } from './printed-landmarks.js';
 import {inspectSemanticIdentity} from './semantic-registration.js';
 import { cross, fitProjective, fitProjectiveSamples, invertProjective, project } from './projective.js';
@@ -764,11 +764,12 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
   if(orientationPrior)candidates=candidates.filter(p=>!p.mirrored&&compatibleCornerHypotheses(orientationPrior,p.corners,gray.width,gray.height));
   let eligible = candidates.filter(({ geometry }) => geometry.verified);
   let documentFit;
+  let textSeed;
   if(!eligible.length&&measured&&documentEvidence?.length){
     documentFit=fitDocumentTextPose(profile,documentEvidence,pageTransform(profile.page,measured));
     if(documentFit){
       const candidate=inspectPose(gray,profile,documentFit.matrix,false,measured);
-      if(candidate?.inFrame){candidates=[...candidates,candidate].sort((a,b)=>b.score-a.score);if(candidate.geometry.verified){const identity=inspectSemanticIdentity(gray,profile,candidate);if(!['uncertain','incompatible'].includes(identity.status)){eligible=[{...candidate,semanticIdentity:identity}];path='document-text-fit';}}}
+      if(candidate?.inFrame){textSeed=candidate;candidates=[...candidates,candidate].sort((a,b)=>b.score-a.score);if(candidate.geometry.verified){const identity=inspectSemanticIdentity(gray,profile,candidate);if(!['uncertain','incompatible'].includes(identity.status)){eligible=[{...candidate,semanticIdentity:identity}];path='document-text-fit';}}}
     }
   }
   if (!eligible.length && profile.components.every(({ kind }) => kind === 'mc')) {
@@ -800,7 +801,10 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     // Examine plausible near-upright candidates; don't extrapolate a new paper
     // boundary from a compact top-loaded response field.
     const recovered=[];contentRecovery=[];
-    for(const seed of candidates.filter(p=>!p.mirrored).slice(0,2)){
+    // The text pose itself can seed the deformable stage when independently
+    // witnessed bubble correspondences corroborate it; do not fabricate fit counts.
+    const upright=candidates.filter(p=>!p.mirrored&&p!==textSeed).slice(0,2);
+    for(const seed of [...(textSeed?[textSeed]:[]),...upright]){
       const proposals=proposeContentPoses(gray,profile,seed.pageToSource);
       for(const fit of proposals){
         const pose=inspectPose(gray,profile,fit.matrix,false,seed.corners);
@@ -1024,6 +1028,29 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
         if(regionIds.length)return {...failure('response-geometry',{canSetCorners:true,geometry:first.geometry,diagnostics}),status:'partial',authorization:allowPartialKey?'key-review-only':'student-review-only',verifiedRegionIds:regionIds,pageToSource:first.pageToSource,refinedBlocks:first.refined??[]};
       }
     }
+    if(allowPartialKey&&first.inFrame&&!first.mirrored){
+      const identity=diagnostics.documentIdentity??inspectDocumentIdentity(gray,profile,first);
+      const semantic=diagnostics.semanticIdentity??inspectSemanticIdentity(gray,profile,first);
+      const text=corroborateDocumentPose(profile,documentEvidence,first);
+      const admission=provisionalKeyRegions(profile,first.geometry,identity,semantic,text,Boolean(documentFit));
+      // Rival poses are compared at the proposed verified regions, not at the
+      // unresolved grid. Any close rival changing question identity vetoes it.
+      const rivals=contentSeeds.filter(q=>q!==first&&q.score>=first.score-.05&&admission.ids.some(id=>{
+        const b=profile.components.find(b=>b.id===id);
+        return b.items.flatMap(choicesFor).some(c=>{
+          const a=project(first.refined?.find(f=>f.id===id)?.matrix??first.pageToSource,c.x,c.y),z=project(q.refined?.find(f=>f.id===id)?.matrix??q.pageToSource,c.x,c.y),edge=project(first.refined?.find(f=>f.id===id)?.matrix??first.pageToSource,c.x+c.radius,c.y);
+          return !a||!z||!edge||distance(a,z)>.65*distance(a,edge);
+        });
+      }));
+      // A global text fit is only supporting evidence. No partial suggestion
+      // may be exposed when a close rival has independently matching labels.
+      const conflictingRival=rivals.some(q=>corroborateDocumentPose(profile,documentEvidence,q).status!=='incompatible');
+      const multi=additionalSheet(gray,profile,first,candidates.filter(q=>q.geometry.verified));
+      diagnostics.progressiveKey={...admission,text,rivals:rivals.length,conflictingRival,multipleSheets:multi};
+      if(admission.ids.length&&!conflictingRival&&!multi){
+        return {...failure('response-geometry',{canSetCorners:true,geometry:first.geometry,diagnostics}),status:'partial',authorization:'key-provisional-review',verifiedRegionIds:admission.ids,pageToSource:first.pageToSource,refinedBlocks:first.refined??[]};
+      }
+    }
     if (first.inFrame && !first.mirrored && first.score >= .45) {
       const local = diagnoseNrOffsets(gray,profile,first);
       if (local?.attempted) diagnostics.localNrRecovery = local;
@@ -1120,3 +1147,46 @@ export function responseLatticeDistance(profile,a,b){
  return worst;
 }
 export function sameResponseLattice(profile,a,b){return responseLatticeDistance(profile,a,b)<=.65;}
+
+// R5 only: teacher-reviewed key proposals. Never weaken the student gate.
+// Unassigned patch offsets are not proof of a different template, but
+// independently located printed labels and local patch agreement are required.
+export function provisionalKeyRegions(profile,geometry,identity,semantic,text,hasTextFit){
+ const reject=reason=>({ids:[],reason});
+ const blocks=geometry.blocks??[],verified=blocks.filter(b=>b.verified);
+ if(!hasTextFit||text.status!=='corroborated')return reject('printed text has not corroborated the selected pose');
+ if(['incompatible','uncertain'].includes(semantic.status))return reject('printed digit identity conflict');
+ if(verified.length<Math.ceil(blocks.length*.75)||geometry.supported<.80*geometry.checked)return reject('insufficient verified geometry');
+ if(blocks.some(b=>b.extraRows||b.relocatedChoices||b.spacingMismatch))return reject('structural conflict');
+ if(identity.agreed<12||identity.regions.some(r=>r.conflicts>0)||identity.conflicts!==identity.unassignedConflicts?.length)return reject('response-region landmark conflict or insufficient independent evidence');
+ if(identity.conflicts>Math.floor(identity.agreed/4))return reject('excessive document landmark disagreement');
+ const patch=id=>identity.regions.find(r=>r.ids.includes(id)),label=id=>text.regions.find(r=>r.id===id);
+ if(blocks.filter(b=>!b.verified).some(b=>profile.components.find(c=>c.id===b.id)?.kind!=='nr'||!(patch(b.id)?.agreement>=2||label(b.id)?.agreement>=1)))return reject('unresolved region lacks identity evidence');
+ const ids=verified.filter(b=>(patch(b.id)?.agreement>=1||label(b.id)?.agreement>=1)&&!label(b.id)?.conflicts).map(b=>b.id);
+ return {ids,reason:ids.length?'teacher must verify assessment and every suggested answer':'no independently corroborated region'};
+}
+
+// Explicit four labelled bubble centers refine one NR region only. This
+// result is a key suggestion, never a student registration authorization.
+export function retryKeyNrRegion(image,profile,{registration,blockId,anchors}={}){
+ const block=profile.components.find(b=>b.id===blockId&&b.kind==='nr'&&b.items.length===1);
+ const prior=registration?.diagnostics?.bestAttempt;
+ if(!block||!prior?.transform||registration?.reasons?.some(r=>r!=='response-geometry')||!Array.isArray(anchors)||anchors.length!==4)return null;
+ const original=prior.refinedBlocks?.find(b=>b.id===blockId)?.matrix??prior.transform;
+ const slots=block.items[0].slots,choice=(i,s)=>slots[i]?.choices.find(c=>c.symbol===s);
+ const source=[choice(0,'0'),choice(3,'0'),choice(3,'9'),choice(0,'9')];
+ if(source.some(c=>!c)||anchors.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.x>=image.width||p.y<0||p.y>=image.height))return null;
+ if(anchors.some((p,i)=>cross(p,anchors[(i+1)%4],anchors[(i+2)%4])<=0))return null;
+ const matrix=fitProjective(source,anchors),inverse=invertProjective(original);
+ if(!matrix||!inverse)return null;
+ const choices=block.items.flatMap(choicesFor);
+ const pitch=Math.min(...choices.flatMap((c,i)=>choices.slice(i+1).map(q=>distance(c,q))));
+ if(!Number.isFinite(pitch)||choices.some(c=>{const p=project(matrix,c.x,c.y),q=p&&project(inverse,p.x,p.y);return !q||distance(q,c)>pitch*.48;}))return null;
+ const gray=toGrayImage(image),geometry=blockGeometry(gray,profile,block,matrix);
+ if(!containsBlock(gray,block,matrix)||!geometry.verified)return {status:'unresolved',geometry};
+ const refined=[...(prior.refinedBlocks??[]).filter(b=>b.id!==blockId),{id:blockId,matrix}];
+ const pose=inspectPose(gray,profile,prior.transform,false,registration.diagnostics.pagePose?.corners,refined);
+ const identity=inspectSemanticIdentity(gray,profile,pose);
+ if(['uncertain','incompatible'].includes(identity.status))return {status:'unresolved',geometry};
+ return {status:'review',geometry,matrix};
+}

@@ -1,5 +1,5 @@
 import { readBubbleRegions, thresholdVersion } from './marks.js';
-import { registerMarkerless, markerlessThresholdVersion } from './markerless-registration.js';
+import { registerMarkerless, markerlessThresholdVersion, retryKeyNrRegion } from './markerless-registration.js';
 import { toGrayImage } from './omr-image.js';
 import { createMarkerlessProfile } from './profile-authoring.js';
 
@@ -16,7 +16,7 @@ export function readProfileSheet(image, profile, options = {}) {
     return { ...header, status: 'retake', registration: { status: 'retake', reasons: ['invalid-profile'] }, items: [] };
   }
   const registration = registerMarkerless(image, validated, options);
-  const partial=registration.status==='partial'&&((options.allowPartialKey===true&&registration.authorization==='key-review-only')||(options.allowPartialStudent===true&&registration.authorization==='student-review-only'));
+  const partial=registration.status==='partial'&&((options.allowPartialKey===true&&['key-review-only','key-provisional-review'].includes(registration.authorization))||(options.allowPartialStudent===true&&registration.authorization==='student-review-only'));
   if (registration.status !== 'registered'&&!partial) return { ...header, status: 'retake', registration, items: [] };
   const gray = toGrayImage(image);
   const items = validated.components.filter(b=>!partial||registration.verifiedRegionIds.includes(b.id)).flatMap(({ id, items }) => {
@@ -48,4 +48,11 @@ export function consensusResponse(primary,alternatives){
  const signature=i=>JSON.stringify([i?.status,i?.rawText,i?.symbol,i?.review,i?.slots?.map(s=>[s.status,s.symbol,s.review])]);
  if(alternatives.every(i=>signature(i)===signature(primary)))return primary;
  return {...primary,status:'ambiguous',rawText:null,symbol:null,review:true,reasons:[...new Set([...(primary.reasons??[]),'registration-consensus'])]};
+}
+
+export function readRetriedKeyNr(image,profile,options){
+ const result=retryKeyNrRegion(image,profile,options);
+ if(result?.status!=='review')return {status:'unresolved',geometry:result?.geometry};
+ const block=profile.components.find(b=>b.id===options.blockId);
+ return {status:'review',geometry:result.geometry,items:readBubbleRegions(toGrayImage(image),result.matrix,block.items)};
 }
