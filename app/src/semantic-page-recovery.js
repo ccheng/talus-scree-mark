@@ -1,7 +1,9 @@
 // CR1: bounded recovery of already localized NR conflicts. No unconstrained page search.
 import {intersects,validBounds,createMarkerlessProfile} from './profile-authoring.js';
 import {orderBlocks} from './layout-discovery.js';
-import {rectifiedRegion,peerNrRasters} from './psa-nr-discovery.js';
+import {rectifiedRegion,peerNrRasters,mapPsaGrid} from './psa-nr-discovery.js';
+import {inspectEnrollmentGeometry} from './markerless-registration.js';
+import {toGrayImage} from './omr-image.js';
 import {resolveSemanticOutput,semanticConflict} from './semantic-review.js';
 import {NRWorker} from './psa-nr/worker-client.js';
 
@@ -116,7 +118,7 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
    // An entirely missed neighbor cannot enter the original conflict-only loop.
    // Search its predicted window with the real pixel worker; require guarded
    // semantic digit evidence before even creating a teacher-review proposal.
-   let neighborAttempted=0,neighborRecovered=0;
+   let neighborAttempted=0,neighborRecovered=0;const neighborEvidence=[];
    for(const bounds of neighboringNrSearchRegions(next,page,exclusions)){
     if(canceled)throw Error('Search canceled');
     const region=semanticRecoveryRegion(bounds,page,[...exclusions,...next.components.map(b=>b.bounds),...next.conflictRegions.filter(c=>!c.unlocalized).map(c=>c.bounds)]);
@@ -128,15 +130,52 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
      const {pixels,width,height}=rectifiedRegion(image,matrix,region,scale);
      const output=await worker.discover(pixels.buffer,width,height,{timeout:12000,peers:peerNrRasters(image,matrix,region,next.components)});
      if(canceled)throw Error('Search canceled');
-     const mapping=resolveSemanticOutput(output,region,scale);
-     if(!mapping?.semantic||mapping.structural||mapping.matched<24||mapping.missingDecimals||mapping.semanticBlocked)continue;
+     let mapping=resolveSemanticOutput(output,region,scale);
+     const entry={status:output.status,geometry:output.geometry?.status,matched:mapping?.matched??null,
+       structural:Boolean(mapping?.structural||mapping?.structuralDraft),hard:Boolean(mapping?.hard),
+       direct:output.directCount??null,ring:output.ringCount??null,uncertain:output.semantic?.uncertain?.length??null,
+       contradictions:output.semantic?.contradictions?.length??null,admitted:false};
+     neighborEvidence.push(entry);
+     // The established structure-first path has its own 30-ring, row/column,
+     // decimal-pair and competing-lattice guards. Its output remains review-only.
+     // Never drop a hard printed-digit lock merely because the lattice is good.
+     if(mapping?.hard&&!mapping.structuralDraft)continue;
+     if(!mapping?.hard&&(!mapping?.semantic||!mapping.structural&&!(mapping.matched>=24&&!mapping.missingDecimals))){
+       if(output.status==='blocked-symbols'||output.status==='blocked-uncertain')continue;
+       // Same independently guarded legacy bounded engine used by manual NR
+       // recovery. It requires complete outlines and SVM digit-order evidence.
+       const legacy=new NRWorker();
+       try{
+         await legacy.init();if(canceled)throw Error('Search canceled');
+         const r=rectifiedRegion(image,matrix,region,scale);
+         const legacyOutput=await legacy.discover(r.pixels.buffer,r.width,r.height,{timeout:12000,referenceWidth:Math.min(page.width,page.height)*scale});
+         if(canceled)throw Error('Search canceled');
+         const slots=mapPsaGrid(legacyOutput,region);
+         entry.legacy=Boolean(slots);
+         if(!slots)continue;
+         mapping={semantic:true,structural:true,headerVerified:false,missingDecimals:0,numberSuggestion:null,slots:slots.map(s=>({...s,choices:s.choices.map(c=>({...c,observed:false,provenance:'inferred'}))}))};
+       }finally{legacy.close();}
+     }
+     const draft=mapping.hard?mapping.structuralDraft?.mapping:mapping;
+     const choices=draft?.slots?.flatMap(s=>s.choices)??[];
+     if(choices.length!==42||choices.some(c=>![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0||c.observed!==false))continue;
+     const measured=choiceBounds(choices);
+     const obstacles=[...exclusions,...next.components.map(b=>b.bounds),...next.conflictRegions.filter(c=>!c.unlocalized).map(c=>c.bounds)];
+     if(!frameContains(measured,page)||!coversCandidate(measured,bounds)||obstacles.some(b=>intersects(b,measured)))continue;
+     const id='neighbor-raster-witness',item={id,kind:'nr',bounds:measured,slots:draft.slots};
+     const block={id,kind:'nr',bounds:measured,items:[item]};
+     // A search prior is never evidence. Inspect the actual source raster
+     // independently before even exposing this review-only proposal.
+     const geometry=inspectEnrollmentGeometry(toGrayImage(image),{page,components:[...next.components,block]},matrix).blocks.find(b=>b.id===id);
+     entry.outlines=geometry?.supported??0;entry.extraRows=geometry?.extraRows??null;
+     if(!geometry||geometry.inFrame===false||geometry.supported<30||geometry.extraRows||geometry.relocatedChoices||geometry.missingSlots)continue;
      const proposal={bounds,requiresResolution:true,recovery:'nr',reason:'Additional NR question found by bounded neighbor search; review the printed identity.'};
      const temporary={...next,conflictRegions:[...next.conflictRegions,proposal]};
      const recovered=applySemanticRecovery(temporary,temporary.conflictRegions.length-1,mapping,region,page,exclusions);
-     if(recovered!==temporary){next=recovered;neighborRecovered++;}
+     if(recovered!==temporary){next=recovered;neighborRecovered++;entry.admitted=true;if(mapping.hard)onBlocked(mapping);}
     }catch(error){if(canceled)throw error;worker?.close();worker=null;}
    }
-   return {...next,psa:{...next.psa,semanticAttempted:attempted,semanticFailed:failed,neighborAttempted,neighborRecovered,semanticRemaining:next.conflictRegions.filter(c=>c.recovery==='nr'&&!c.semanticRecovery&&!c.semanticBlocked).length}};
+   return {...next,psa:{...next.psa,semanticAttempted:attempted,semanticFailed:failed,neighborAttempted,neighborRecovered,neighborEvidence,semanticRemaining:next.conflictRegions.filter(c=>c.recovery==='nr'&&!c.semanticRecovery&&!c.semanticBlocked).length}};
   }finally{worker?.close();}
  })();
  return {result,terminate};

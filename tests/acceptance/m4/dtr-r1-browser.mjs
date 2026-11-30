@@ -21,8 +21,8 @@ async function exercise(root,name){
    const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();
    const im={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height)};
    const frame={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
-   const result=await startSemanticPageRecovery(im,pageTransform(frame,f.corners),frame,initial).result;
-   return {psa:result.psa,added:result.components.filter(b=>!initial.components.some(i=>i.id===b.id)).map(b=>({kind:b.kind,bounds:b.bounds,review:result.diagnostics.find(d=>d.id===b.id)?.provisionalNr})),conflicts:result.conflictRegions.map(c=>({bounds:c.bounds,review:c.requiresResolution,semantic:!!c.semanticRecovery}))};
+   const locks=[];const result=await startSemanticPageRecovery(im,pageTransform(frame,f.corners),frame,initial,[],{onBlocked:b=>locks.push(b)}).result;
+   return {psa:result.psa,added:result.components.filter(b=>!initial.components.some(i=>i.id===b.id)).map(b=>({kind:b.kind,bounds:b.bounds,review:result.diagnostics.find(d=>d.id===b.id)?.provisionalNr})),conflicts:result.conflictRegions.map(c=>({bounds:c.bounds,review:c.requiresResolution,semantic:!!c.semanticRecovery,locked:!!c.semanticBlocked?.hard,sites:c.semanticRecovery?.mapping?.slots?.flatMap(s=>s.choices).length??c.semanticBlocked?.structuralDraft?.mapping?.slots?.flatMap(s=>s.choices).length??0})),locks:locks.length};
   },{bytes,f,initial});
   console.log('R1 blank recovery',JSON.stringify({root,name,result}));return result;
  }finally{await context.close();await server.close();}
@@ -34,9 +34,11 @@ try{
  assert.equal(found.psa.neighborAttempted,1);
  assert.equal(found.psa.neighborRecovered,1,'A real fourth grid must be recovered from raster evidence');
  assert.equal(found.added.length+found.conflicts.length,1);
- assert.ok(found.added.every(b=>b.kind==='nr'&&b.review)&&found.conflicts.every(b=>b.review&&b.semantic));
+ assert.ok(found.added.every(b=>b.kind==='nr'&&b.review)&&found.conflicts.every(b=>b.review&&(b.semantic||b.locked)&&b.sites===42));
  const fourth=oracle.components.at(-1).bounds,hit=found.added[0]?.bounds??found.conflicts[0]?.bounds;
  assert.ok(Math.abs(hit.x-fourth.x)<10&&Math.abs(hit.y-fourth.y)<14);
+ assert.ok(found.psa.neighborEvidence.some(e=>e.admitted&&e.outlines>=30));
+ assert.equal(found.locks,found.conflicts.filter(c=>c.locked).length);
  assert.equal(absent.psa.neighborAttempted,1);
  assert.equal(absent.added.length+absent.conflicts.length,0,'No imaginary fourth question on actual three-grid sheet');
  console.log('PASS UCR missing-neighbor comparison with real semantic worker; absent-grid control rejected');
