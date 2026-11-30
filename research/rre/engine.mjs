@@ -116,4 +116,46 @@ function visualWords(im){const {width:w,height:h}=im,k=w/1224,mask=binaryOtsu(im
 function visualWordMatches(ref,photo){const a=visualWords(ref),b=visualWords(photo);if(a.length<2||b.length<2)return [];const distance=(p,q)=>{let d=0;for(let i=0;i<p.descriptor.length;i++){const x=p.descriptor[i]-q.descriptor[i];d+=x*x}return Math.sqrt(d)};const best=(p,others)=>{let first={index:-1,d:Infinity},second=Infinity;for(let i=0;i<others.length;i++){const d=distance(p,others[i]);if(d<first.d){second=first.d;first={index:i,d}}else second=Math.min(second,d)}return first.d<.87*second?{...first,margin:1-first.d/second}:null};const reverse=b.map(p=>best(p,a));return a.flatMap((p,i)=>{const m=best(p,b);if(!m||reverse[m.index]?.index!==i)return [];const q=b[m.index];return [{x:p.x,y:p.y,u:q.x,v:q.y,w:clamp(m.margin*4,.1,1)}]})}
 
 function nativeWordAlign(ref,photo){const matches=visualWordMatches(ref,photo),factor=Math.max(2,Math.round(Math.max(ref.width,ref.height)/360)),scaled=matches.map(q=>({...q,x:q.x/factor,y:q.y/factor,u:q.u/factor,v:q.v/factor})),fit=robustAffine(scaled,ref.width/factor,ref.height/factor);if(!fit)return {status:'unavailable',matches:matches.length,factor};const m=fit.m.map((v,i)=>i===2||i===5?v*factor:v),pixels=new Float32Array(ref.width*ref.height);for(let y=0;y<ref.height;y++)for(let x=0;x<ref.width;x++){const p=applyAffine(m,x,y);pixels[y*ref.width+x]=sample(photo,p.x,p.y)}return {status:'candidate',matches:matches.length,factor,m,metrics:fit,image:{width:ref.width,height:ref.height,pixels}}}
-export {infer,fixture,evaluate,sample,matchFeatures,localField,inferV2,exactOracle,inferV3,stressFixture,evaluateStress,posteriorGroup,inferV4,nativeAlign,nativeWordAlign};
+
+
+function marginalMarks(scores,model,{single=.985,blank=.90,multiple=.95}={}){
+ const n=scores.length,sigma=model.sigma,h=[{state:'blank',indices:[],prior:Math.log(.18)}];
+ for(let i=0;i<n;i++){h.push({state:'single',indices:[i],prior:Math.log(.76/n)});for(let j=i+1;j<n;j++)h.push({state:'multiple',indices:[i,j],prior:Math.log(.06/(n*(n-1)/2))})}
+ // A shared group residual offset is a latent nuisance variable. Integrate
+ // over it rather than treating every bubble's blank calibration independently.
+ const offsets=[-.052,-.026,0,.026,.052],offsetLog=offsets.map(x=>-.5*(x/.035)**2),offsetNorm=logSumExp(offsetLog),logN=(x,mu,s)=>-.5*((x-mu)/s)**2-Math.log(s);
+ const likelihoods=offsets.map((offset,k)=>{
+  const z=scores.map(v=>v-model.center-offset),blankTerms=z.map(x=>logN(x,0,sigma));
+  const ratios=z.map((x,i)=>logSumExp([.075,.12,.19,.28,.40,.56].map(mu=>logN(x,mu,Math.hypot(sigma,.042))))-Math.log(6)-blankTerms[i]);
+  return {base:blankTerms.reduce((s,v)=>s+v,0)+offsetLog[k]-offsetNorm,ratios};
+ });
+ for(const q of h)q.log=q.prior+logSumExp(likelihoods.map(l=>l.base+q.indices.reduce((s,i)=>s+l.ratios[i],0)));
+ const norm=logSumExp(h.map(q=>q.log)),marginals=Array(n).fill(0);for(const q of h){q.p=Math.exp(q.log-norm);for(const i of q.indices)marginals[i]+=q.p}
+ h.sort((a,b)=>b.p-a.p);const best=h[0],pMultiple=h.filter(q=>q.state==='multiple').reduce((s,q)=>s+q.p,0);
+ const state=best.state==='single'&&best.p>=single?'single':best.state==='blank'&&best.p>=blank?'blank':best.state==='multiple'&&pMultiple>=multiple&&best.p>=.85?'multiple':'review';
+ return {state,index:state==='single'?best.indices[0]:null,indices:state==='multiple'?best.indices:[],modelProbability:best.p,marginals,logEvidence:norm,alternatives:h.slice(0,3)};
+}
+
+function robustPatchLoss(ref,photo,b,t,markProbability){
+ const whiteRef=[],whitePhoto=[],pts=[];const rad=Math.ceil(b.r*1.65);
+ for(let j=-rad;j<=rad;j+=2)for(let i=-rad;i<=rad;i+=2){const r=Math.hypot(i,j)/b.r;if(r>1.65)continue;const a=sample(ref,b.x+i,b.y+j),p=sample(photo,b.x+i+t.dx,b.y+j+t.dy);if(r>1.25&&a>.78){whiteRef.push(a);whitePhoto.push(p)}if(r<1.15)pts.push([a,p,r])}
+ const a0=Math.max(.5,quantile(whiteRef,.8)),p0=Math.max(.4,quantile(whitePhoto,.8));let sum=0,w=0;
+ for(const [a,p,r] of pts){const residual=clamp(1-p/p0)-clamp(1-a/a0),weight=residual>0&&r<.95?1-.90*markProbability:1;const z=Math.abs(residual);sum+=weight*(z<.12?z*z/.24:z-.06);w+=weight}
+ return sum/Math.max(1,w)
+}
+
+function inferAlternating(ref,photo,groups,initial,{cycles=2,decisions}={}){
+ const rows=initial.results.map(r=>({...r,transforms:r.transforms.map(t=>({...t}))})),byId=new Map(rows.map(r=>[r.id,r])),signatures=new Map(groups.map(g=>[g.id,g.choices.map(b=>exteriorSignature(ref,b))])),history=[];
+ let model=nullModel(rows);for(const r of rows)Object.assign(r,marginalMarks(r.scores,model,decisions));
+ for(let cycle=0;cycle<cycles;cycle++){let changes=0;
+  for(const [id,block] of layoutBlocks(groups)){
+   const evaluate=(dx,dy)=>{let score=0,count=0;for(const g of block){const r=byId.get(g.id);for(const [i,b] of g.choices.entries()){const t={dx:r.transforms[i].dx+dx,dy:r.transforms[i].dy+dy};const edge=contourScore(photo,signatures.get(g.id)[i],t.dx,t.dy),loss=robustPatchLoss(ref,photo,b,t,r.marginals[i]);score+=edge-.9*loss;count++}}return score/count-.025*(dx*dx+dy*dy)};
+   let best={dx:0,dy:0,score:evaluate(0,0)};
+   for(const dy of [-1,-.5,0,.5,1])for(const dx of [-1,-.5,0,.5,1]){if(!dx&&!dy)continue;const score=evaluate(dx,dy);if(score>best.score+.002)best={dx,dy,score}}
+   if(best.dx||best.dy){changes++;for(const g of block){const r=byId.get(g.id);r.transforms=r.transforms.map(t=>({dx:t.dx+best.dx,dy:t.dy+best.dy}));r.features=g.choices.map((b,i)=>addedInk(ref,photo,b,r.transforms[i]));r.scores=r.features.map(f=>f.delta)}}
+  }
+  model=nullModel(rows);for(const r of rows)Object.assign(r,marginalMarks(r.scores,model,decisions));history.push({cycle:cycle+1,changedBlocks:changes,model});if(!changes)break
+ }
+ return {model,history,results:rows,identity:initial.identity,identityNote:'identity evidence from initial geometry; recomputation required before product use'}
+}
+export {infer,fixture,evaluate,sample,matchFeatures,localField,inferV2,exactOracle,inferV3,stressFixture,evaluateStress,posteriorGroup,inferV4,nativeAlign,nativeWordAlign,marginalMarks,inferAlternating};
