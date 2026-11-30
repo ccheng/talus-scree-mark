@@ -425,8 +425,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     }
     function dot(point, radius, color, name) {
       ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.save();
+      if(classroom){ctx.lineWidth=.85;if(color===placementColors.inferred)ctx.setLineDash([2,2]);}
       ctx.beginPath(); ctx.arc(point.x, point.y, radius, 0, 2 * Math.PI); ctx.stroke();
       if (name) ctx.fillText(name, point.x + radius + 1, point.y - radius);
+      ctx.restore();
     }
     if (!state.matrix) {
       canvas.dataset.draggingRegion = 'false';
@@ -439,9 +442,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     for (const block of state.blocks) {
       const diagnostic = state.discoveryDiagnostics.find(({ id }) => id === block.id);
       const color = (state.enrollmentFailed??[]).includes(block.id)?'#b3261e':diagnostic?.psaReview || state.provisionalNr.has(block.id) || state.numberingReview.has(block.id) ? '#a94e17' : '#287651';
-      box(block.bounds, color, itemLabel(block));
+      box(block.bounds, color, classroom&&block.kind==='mc'?undefined:itemLabel(block));
       for (const item of block.items) {
         if (item.kind === 'mc') {
+          if(classroom){ctx.fillStyle=color;ctx.fillText(item.id,item.bounds.x-18,item.bounds.y+item.bounds.height/2);}
           for (const choice of item.choices) dot(choice, choice.radius + .75, placementColors[choice.provenance] ?? placementColors.observed, classroom?undefined:`${item.id} ${choice.symbol}`);
         } else {
           for (const [slot, entry] of item.slots.entries()) {
@@ -476,11 +480,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if(state.matrix)for(const lock of state.semanticLocks??[])if(!lock.reviewed&&!lock.omitted){
       const draft=lock.semanticBlocked.structuralDraft;
       if(draft)for(const choice of draft.mapping.slots.flatMap(s=>s.choices))dot(choice,choice.radius,placementColors.inferred);
-      for(const site of lock.semanticBlocked.sites)dot(site,5,'#a33415','?');
+      for(const site of lock.semanticBlocked.sites){ctx.save();ctx.lineWidth=2.5;ctx.strokeStyle='#b3261e';ctx.strokeRect(site.x-6,site.y-6,12,12);ctx.restore();}
     }
     for (const cell of (state.grid?.cells ?? [])) {
       if (!cell.omit) dot(cell, cell.radius + 1, cell.missing ? placementColors.inferred :
-        placementColors[cell.provenance] ?? placementColors.manual, cell.symbol || '?');
+        placementColors[cell.provenance] ?? placementColors.manual, classroom?undefined:cell.symbol || '?');
     }
     for(const b of (state.draftValidation??state.enrollmentCheck)?.blocks??[])if(!b.verified||b.inFrame===false)for(const s of b.sites??[])if(s.weak||s.spacingSuspect)dot(s,s.radius+1.7,'#b3261e',s.item+' '+s.column+':'+s.symbol);
     state.endpoints?.forEach((point, index) => dot(point, 4, '#a33415', String(index + 1)));
@@ -875,7 +879,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   async function fitPsaAlberta(region, guided = false, anchors = undefined) {
     const original = state;
     state.draftValidation=undefined;state.draftComponents=undefined;byId('block-confirm-status').textContent='';
-    const job = startPsaDiscovery(state.image, state.matrix, region, page(), {anchors});
+    const job = startPsaDiscovery(state.image, state.matrix, region, page(), {anchors,referenceBlocks:state.blocks});
     state.psaJob = job;
     state.discoveryWorker = job;
     show();
@@ -1547,7 +1551,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
       let reviewPanel;
       const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the enlarged crop and verify the printed grid. No individual digit entry is needed.');};
-      listEntry(conflictsList,'Printed NR digits require review', [['Show conflicting digits',inspect],['Review printed digits',()=>{
+      listEntry(conflictsList,'Printed NR digits require review', [['Review printed digits',()=>{
         inspect();
         if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'nearest'});}
       }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
@@ -1557,7 +1561,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       crop.width=Math.max(1,Math.round(region.width*sx));crop.height=Math.max(1,Math.round(region.height*sy));
       crop.style.width='100%';crop.style.maxWidth='380px';crop.style.height='auto';
       crop.getContext('2d').drawImage(background,region.x*sx,region.y*sy,region.width*sx,region.height*sy,0,0,crop.width,crop.height);
-      const caption=document.createElement('p');caption.textContent='Inspect this unmarked crop. Check the printed question number, four columns in 0–9 order and two middle decimal bubbles. Uncertain positions: '+lock.semanticBlocked.sites.map(s=>'column '+(s.column+1)+', expected '+s.expected).join('; ')+'.';
+      const cropContext=crop.getContext('2d');cropContext.strokeStyle='#b3261e';cropContext.lineWidth=Math.max(2,sx*1.5);for(const site of lock.semanticBlocked.sites){const x=(site.x-region.x)*sx,y=(site.y-region.y)*sy;cropContext.strokeRect(x-7*sx,y-7*sy,14*sx,14*sy);}
+      const caption=document.createElement('p');caption.textContent='Inspect the red boxes in this enlarged crop. Check the printed question number, four columns in 0–9 order and two middle decimal bubbles. Uncertain positions: '+lock.semanticBlocked.sites.map(s=>'column '+(s.column+1)+', expected '+s.expected).join('; ')+'.';
       const accept=document.createElement('button');accept.type='button';accept.textContent='Printed grid matches 0–9';
       const reject=document.createElement('button');reject.type='button';reject.textContent='Does not match / cancel';reject.onclick=()=>{reviewPanel.hidden=true;show('Printed grid not verified. The warning remains.');};
       accept.onclick=()=>{try{

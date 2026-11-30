@@ -1,7 +1,7 @@
 // CR1: bounded recovery of already localized NR conflicts. No unconstrained page search.
 import {intersects,validBounds,createMarkerlessProfile} from './profile-authoring.js';
 import {orderBlocks} from './layout-discovery.js';
-import {rectifiedRegion} from './psa-nr-discovery.js';
+import {rectifiedRegion,peerNrRasters} from './psa-nr-discovery.js';
 import {resolveSemanticOutput,semanticConflict} from './semantic-review.js';
 import {NRWorker} from './psa-nr/worker-client.js';
 
@@ -80,7 +80,7 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
      if(!worker){worker=new NRWorker({semantic:true});await worker.init();}
      if(canceled)throw Error('Search canceled');
      const {pixels,width,height}=rectifiedRegion(image,matrix,region,scale);
-     const grid=await worker.discover(pixels.buffer,width,height,{timeout:12000});
+     const grid=await worker.discover(pixels.buffer,width,height,{timeout:12000,peers:peerNrRasters(image,matrix,region,next.components)});
      if(canceled)throw Error('Search canceled');
      const mapping=resolveSemanticOutput(grid,region,scale);
      if(mapping?.hard)onBlocked(mapping);

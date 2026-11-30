@@ -3,7 +3,7 @@ import {refineRingSet} from '../nr-metrology.js';
 
 // Bound computation independently of the semantic raster resolution. Coordinates
 // returned to the semantic audit and mapping are always in original raster units.
-export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete=false}){
+export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete=false,resolveCollective=a=>a}){
  if(prior?.status==='provisional-review'&&!allowIncomplete&&!anchors)return prior;
  const hard=['blocked-symbols','blocked-uncertain'].includes(prior?.status);
  const oldWarnings=prior?.semantic?.sites?.filter(s=>['contradictory','uncertain'].includes(s.state))??[];
@@ -39,8 +39,9 @@ export function structuralProposal(im,w,h,prior,direct,ring,{auditSites,extractI
   const contradictions=sites.filter(s=>s.state==='contradictory').map(s=>s.index),uncertain=sites.filter(s=>s.state==='uncertain').map(s=>s.index);
   semantic={status:contradictions.length?'contradictory':'review',sites,contradictions,uncertain};
  }
+ semantic=resolveCollective(grid,semantic);
  const draft={status:'structural-draft',automaticAcceptance:false,centers,decimals,score:proposal.score};
- if(hard||semantic.status==='contradictory'||semantic.contradictions?.length)return {...prior,status:prior.status==='blocked-symbols'||semantic.contradictions?.length?'blocked-symbols':'blocked-uncertain',grid,semantic,structuralDraft:draft,automaticAcceptance:false};
+ if((hard&&semantic.uncertain?.length)||semantic.status==='contradictory'||semantic.contradictions?.length)return {...prior,status:prior.status==='blocked-symbols'||semantic.contradictions?.length?'blocked-symbols':'blocked-uncertain',grid,semantic,structuralDraft:draft,automaticAcceptance:false};
  return {...draft,status:'structural-review',semantic,geometry:{status:'structural-review'}};
 }
 
