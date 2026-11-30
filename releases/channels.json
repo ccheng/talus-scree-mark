@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "b7249082803e998b630bf893363b59d0e82ec617",
-      "release": "ca53072fc03f884424904b62",
-      "status": "Cumulative DTR and DTR-R1; 119 Node tests and all four CI jobs passed; missing NR grid recovered for teacher review with 42/42 outlines and three printed digit conflicts; absent-grid control passed; DTR benchmark 89/90 exact answers, zero confidently wrong; physical and independent verification pending; mock sheets only"
+      "source": "dcfab2f1bc2a1a8f3aa65a99d5fcf5163c5b7492",
+      "release": "a4a848e924576979a19d4233",
+      "status": "Cumulative DTR-R2–R4; 131 Node tests and four CI jobs passed; offline OCR Chromium/WebKit, resilient registration, progressive review, 89/90 DTR benchmark, 18/18 final classroom grading; physical and independent qualification pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
