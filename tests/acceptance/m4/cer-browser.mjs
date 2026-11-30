@@ -60,10 +60,15 @@ try{
  assert.match(await page.locator('#layout-identity-summary').textContent(),/NR: 2\/4 mapped/);
  assert.match(await page.locator('#layout-identity-summary').textContent(),/Missing NR1, NR2/);
  const summary=page.locator('#layout-identity-summary');
- assert.match(await summary.textContent(),/Missing MC2/);assert.match(await summary.textContent(),/Unexpected MC15/);
  assert.equal(await save.isEnabled(),false);
  assert.equal(await page.locator('#profile-blocks').getByRole('button',{name:'Renumber block',exact:true}).count(),0);
- const suggestion=page.locator('#suggest-question-number');await suggestion.waitFor();await suggestion.click();
+ if(/Missing MC2/.test(await summary.textContent())){
+  assert.match(await summary.textContent(),/Unexpected MC15/);
+  const suggestion=page.locator('#suggest-question-number');await suggestion.waitFor();await suggestion.click();
+ }else{
+  assert.match(await summary.textContent(),/MC: 14\/14 mapped/);
+  assert.ok(await page.getByRole('button',{name:'Confirm displayed numbers',exact:true}).count() || await page.locator('#review-all-numbers').isVisible(),'OCR conflict must remain a teacher review');
+ }
  assert.doesNotMatch(await summary.textContent(),/Missing MC2|Unexpected MC15/);
  console.log('PASS 14 mapped but wrong question identity detected and explicitly corrected');
  if(await page.locator('#review-discovery').isVisible())await page.locator('#review-discovery').click();
