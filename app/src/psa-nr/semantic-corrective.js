@@ -1,5 +1,6 @@
 // CR1-R6–R8: corrective blank-template evidence. Never authorizes grading.
 import {structuralProposal} from './structural-recovery.js';
+import {normalizeGlyph} from './semantic-lattice.js';
 const median=a=>{const z=[...a].sort((a,b)=>a-b);return z.length?(z[(z.length-1)>>1]+z[z.length>>1])/2:NaN};
 const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
 const pitch=g=>Math.min(...g.pitch);
@@ -75,12 +76,12 @@ export function extractInterior(im,w,h,e,classify){
   if(dark.filter(([i,j])=>(i/rx)**2+(j/ry)**2>.73**2).length/dark.length>.16)continue;
   const m=new Uint8Array(ww*hh);for(const [i,j] of dark)m[(j-y0)*ww+i-x0]=1;
   const c=classify(m,ww,hh,ww/hh);
-  observations.push({c,ww,hh});
+  observations.push({c,ww,hh,descriptor:Array.from(normalizeGlyph(m,ww,hh,ww/hh,24))});
  }
  if(observations.length!==2||observations[0].c.digit!==observations[1].c.digit)return null;
- const {c,ww,hh}=observations.sort((a,b)=>a.c.distance-b.c.distance)[0];
+ const {c,ww,hh,descriptor}=observations.sort((a,b)=>a.c.distance-b.c.distance)[0];
  if(c.distance>=2.2||c.margin<=.025)return null;
- return {glyph:[x,y,ww,hh,c.digit,c.distance,c.margin,c.cnn,c.cnnMargin],variants:observations.map(o=>o.c),source:'ring-interior'};
+ return {glyph:[x,y,ww,hh,c.digit,c.distance,c.margin,c.cnn,c.cnnMargin],variants:observations.map(o=>o.c),descriptor,source:'ring-interior'};
 }
 export function ringGlyphs(im,w,h,classify,ellipseCandidates){
  const rings=ellipseCandidates(im,w,h,true),out=[];
@@ -98,7 +99,7 @@ export function evaluateProposal(grid,glyphs){
  const semantic=auditSites(grid,glyphs),geometry=auditGeometry(grid,semantic);
  return {status:semantic.status==='contradictory'?'blocked-symbols':geometry.status==='affine-supported'?'provisional-review':'blocked-geometry',grid,semantic,geometry,automaticAcceptance:false};
 }
-export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWithConsensus,ellipseCandidates,corroborate,corroborateStructure,anchors}){
+export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWithConsensus,ellipseCandidates,corroborate,corroborateStructure,anchors,peers=[]}){
  const direct=locateDigits(im,w,h,classify),first=reconstructWithConsensus(direct,w,h);
  let a=evaluateProposal(first,direct),ring=[];
  // Ring path complements, never overrules incompatible/competing or contradictory evidence.
@@ -110,7 +111,10 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
   const second=reconstructWithConsensus(ring.map(g=>g.slice(0,9)),w,h);
   if(second.status==='provisional')a=evaluateProposal(second,[...direct,...ring]);
  }
- if(a.status==='provisional-review')a={...a,semantic:collectiveDigitReview(a.semantic)};
+ if(a.status==='provisional-review'){
+   const peerEvidence=peerGlyphEvidence(im,w,h,a.grid,a.semantic,classify,peers);
+   a={...a,semantic:collectiveDigitReview(a.semantic,peerEvidence)};
+ }
  if(a.status==='provisional-review'&&a.semantic.uncertain.length){a={...a,status:'blocked-uncertain'};}
  if(a.status==='provisional-review'){
   const structure=corroborateStructure(im,w,h,corroborate(im,w,h,a.grid));
@@ -118,7 +122,7 @@ export function discoverCorrective(im,w,h,classify,{locateDigits,reconstructWith
  }
  // Structure-first fallback is review-only. Existing hard semantic results remain untouched.
  const incomplete=a.status==='provisional-review'&&(!a.structure||a.structure.centers?.length!==40||a.structure.decimals?.length!==2);
- if(a.status!=='provisional-review'||incomplete)a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete:incomplete});
+ if(a.status!=='provisional-review'||incomplete)a=structuralProposal(im,w,h,a,direct,ring,{auditSites,extractInterior,classify,anchors,allowIncomplete:incomplete,resolveCollective:(grid,audit)=>collectiveDigitReview(audit,peerGlyphEvidence(im,w,h,grid,audit,classify,peers))});
  return {...a,directCount:direct.length,ringCount:ring.length};
 }
 // R4: explicitly bounded candidate question-number strip; no sequential assumption.
@@ -151,12 +155,48 @@ export function suggestHeaderNumber(grid,glyphs){
  const s=suggestNumber(tokens);return s.status==='suggested'?s:null;
 }
 
-export function collectiveDigitReview(audit){
+export function collectiveDigitReview(audit,peerEvidence={}){
  if(audit?.sites?.length!==40||audit.contradictions?.length||audit.status!=='review')return audit;
  const supported=s=>['supported','alternative-supported'].includes(s.state);
  const rows=Array.from({length:10},(_,r)=>audit.sites.filter(s=>s.row===r&&supported(s)).length);
  const columns=Array.from({length:4},(_,c)=>audit.sites.filter(s=>s.column===c&&supported(s)).length);
  if(rows.some(n=>n<2)||columns.some(n=>n<6))return audit;
- const sites=audit.sites.map(s=>s.state==='uncertain'&&rows[s.row]>=3?{...s,state:'missing',collectiveEvidence:'three matching peers in row; position inferred, not OCR verified'}:s);
+ const sites=audit.sites.map(s=>{
+  if(s.state!=='uncertain')return s;
+  const column=audit.sites.filter(t=>t.column===s.column&&t!==s&&supported(t));
+  const unique=new Set(column.map(t=>t.expected)).size===9&&column.every(t=>t.expected!==s.expected);
+  const peer=peerEvidence[s.index];
+  const reason=rows[s.row]===3?'row-consensus':unique&&rows[s.row]>=2?'column-completion':peer?.matched&&rows[s.row]>=2&&column.length>=7?'cross-grid-glyph':null;
+  return reason?{...s,state:'missing',collectiveEvidence:reason, ...(peer?.matched?{peerEvidence:peer}:{}),identityInferred:true}:s;
+ });
  return {...audit,sites,uncertain:sites.filter(s=>s.state==='uncertain').map(s=>s.index),collective:{rows,columns}};
+}
+
+// Same-sheet font corroboration: reference labels are admitted only from
+// independent double-model interior observations, not the saved slot labels.
+export function peerGlyphEvidence(im,w,h,grid,audit,classify,peers){
+ if(!peers?.length||!audit?.uncertain?.length||audit.contradictions?.length||!grid?.pitch)return {};
+ const bank=Array.from({length:10},()=>[]);
+ for(const peer of peers.slice(0,2)){
+  if(!Number.isInteger(peer.width)||!Number.isInteger(peer.height)||peer.width*peer.height>700000||peer.cells?.length!==40||peer.pixels?.length!==peer.width*peer.height)continue;
+  const observed=[];
+  for(const c of peer.cells){
+   const g=extractInterior(peer.pixels,peer.width,peer.height,[c.x,c.y,c.radius,c.radius],classify);
+   if(g&&g.variants.every(v=>v.digit===c.digit&&v.cnn===c.digit&&v.margin>=.09&&v.cnnMargin>0))observed.push({digit:c.digit,descriptor:g.descriptor});
+  }
+  if(observed.length<28||new Set(observed.map(g=>g.digit)).size!==10)continue;
+  for(const g of observed)bank[g.digit].push(g.descriptor);
+ }
+ if(bank.some(a=>a.length<2))return {};
+ const result={};
+ const distance=(a,b)=>Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0)/a.length);
+ for(const index of audit.uncertain){
+  const s=audit.sites[index],r=Math.min(...grid.pitch)*.32;
+  const g=extractInterior(im,w,h,[...s.center,r,r],classify);
+  if(!g)continue;
+  const scores=bank.map(a=>a.map(b=>distance(g.descriptor,b)).sort((x,y)=>x-y).slice(0,2).reduce((x,y)=>x+y,0)/2);
+  const expected=scores[s.expected],rival=Math.min(...scores.filter((_,i)=>i!==s.expected));
+  if(expected<=.19&&rival-expected>=.065)result[index]={matched:true,expectedDistance:expected,rivalDistance:rival,referenceCount:bank[s.expected].length};
+ }
+ return result;
 }

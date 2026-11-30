@@ -14,7 +14,8 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  // Teacher verification of known synthetic printed symbols, not automatic acceptance.
- page.on('dialog',async d=>{if(d.type()==='prompt'){const row=/digit row (\d+)/.exec(d.message());if(!row)throw Error('Unexpected prompt '+d.message());await d.accept(String(Number(row[1])-1));}else await d.accept();});
+ let digitPrompts=0,visualReviews=0;
+ page.on('dialog',async d=>{if(d.type()==='prompt'){digitPrompts++;await d.dismiss();}else await d.accept();});
  // Fault injection only at initial WHOLE-PAGE discovery. No saved profile is seeded.
  // The actual local semantic worker, image metrology, enrollment, key reader and
  // completed-sheet reader are not replaced. This deterministically exercises
@@ -38,7 +39,7 @@ try{
     }
     if(/\/psa-(mc|nr)\/worker\.js$/.test(path)&&m.type==='init'){setTimeout(()=>this.deliver({id:m.id,type:'ready'}),0);return;}
     if(/\/psa-(mc|nr)\/worker\.js$/.test(path)&&m.type==='discover'&&m.width>1000){setTimeout(()=>this.deliver({id:m.id,type:'result',result:{status:'ok',proposals:[],rows:[],observations:[],outlines:[]}}),0);return;}
-    if(path.endsWith('/psa-nr/semantic-worker.js')&&m.type==='discover')window.cer.requests.push({anchors:m.anchors??null,width:m.width,height:m.height});
+    if(path.endsWith('/psa-nr/semantic-worker.js')&&m.type==='discover')window.cer.requests.push({anchors:m.anchors??null,width:m.width,height:m.height,peerCount:m.peers?.length??0});
     if(path.endsWith('/omr-worker.js')&&m.type==='read-profile')window.cer.reads++;
     return this.native.postMessage(m,...args);
    }
@@ -78,6 +79,7 @@ try{
   await waitFit();
   const locks=page.getByRole('button',{name:'Review printed digits',exact:true});
   if(await locks.count()){
+   visualReviews++;assert.equal(await page.getByRole('button',{name:'Show conflicting digits',exact:true}).count(),0);
    await locks.first().click();
    const panel=page.locator('.printed-nr-review:visible');assert.equal(await panel.count(),1);assert.ok(await panel.locator('canvas').isVisible());
    await panel.getByRole('button',{name:'Does not match / cancel'}).click();assert.ok(await locks.first().isVisible());
@@ -192,9 +194,13 @@ try{
    return {count:scans.length,grade:scan?.grade,photoType:scan?.photo?.type,photoSize:scan?.photo?.size,signature:bytes?[...bytes.slice(0,8)]:null};
  });
  assert.equal(stored.count,1);assert.equal(stored.grade.score,18);assert.equal(stored.photoType,'image/png');assert.ok(stored.photoSize>10000);assert.deepEqual(stored.signature,[137,80,78,71,13,10,26,10]);
+ const peerRequests=await page.evaluate(()=>window.cer.requests.filter(r=>r.peerCount>0).length);
+ assert.ok(peerRequests>=1,'actual worker receives same-sheet reference crops');
+ console.log('SGI teacher interventions',JSON.stringify({digitPrompts,visualReviews,peerRequests}));
  await page.reload();
  const reopened=await page.evaluate(async()=>{const {scans}=await(await import('./src/grading-store.js')).loadGrading();return {score:scans[0]?.grade.score,size:scans[0]?.photo?.size};});
  assert.equal(reopened.score,18);assert.equal(reopened.size,stored.photoSize);
+ assert.equal(digitPrompts,0,'no digit-by-digit modal prompts');assert.ok(visualReviews<=3,'at most one visual review per recovered grid');
  assert.deepEqual(errors,[]);
  console.log('PASS photographed key, saved key, completed-sheet grading and durable PNG journal across reopen');
  await context.close();
