@@ -60,3 +60,12 @@ jobs:
       - run: "$RUNNER_TEMP/rre-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
       - run: node research/rre/build-replay.mjs "$RUNNER_TEMP/rre-private-replay.html"
       - run: TALUS_TEST_PLAYWRIGHT_PATH="$RUNNER_TEMP/rre-browser/node_modules/playwright/index.mjs" node research/rre/test-replay.mjs "$RUNNER_TEMP/rre-private-replay.html" ${{ matrix.browser }}
+  batches-a-c-reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/rre/verify-batches-a-c.mjs
