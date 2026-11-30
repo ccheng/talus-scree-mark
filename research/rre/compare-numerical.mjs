@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {inferV4,nativeAlign,nativeWordAlign,evaluateStress} from './engine.mjs';
+import {inferV4,nativeAlign,nativeWordAlign,evaluateStress,adaptiveResponse} from './engine.mjs';
 const folder=resolve(process.argv[2]),m=JSON.parse(readFileSync(resolve(folder,'manifest.json')));
 const image=file=>({width:m.width,height:m.height,pixels:Float32Array.from(readFileSync(resolve(folder,file)),p=>p/255)});
 const ref=image(m.reference);
@@ -16,6 +16,6 @@ for(const test of m.cases){
  for(const c of candidates){
   if(!c.image){console.log(JSON.stringify({numerical:test.name,method:c.name,unavailable:true,matches:c.matches??c.correspondence?.matches}));continue}
   const r=inferV4(ref,c.image,m.groups,{globalAligned:true});
-  console.log(JSON.stringify({numerical:test.name,method:c.name,wrongLayout:test.wrongLayout,identity:identity(r),metrics:test.truth?evaluateStress(r,test.truth):null,correspondence:c.correspondence??c.metrics}));
+  console.log(JSON.stringify({numerical:test.name,method:c.name,wrongLayout:test.wrongLayout,identity:identity(r),metrics:test.truth?evaluateStress(r,test.truth):null,adaptive:test.truth?Object.fromEntries([.026,.018].flatMap(sigmaFloor=>[.90,.95].map(blank=>{const q=adaptiveResponse(r,{sigmaFloor,blank});return ['s'+sigmaFloor+'b'+blank,{metrics:evaluateStress(q,test.truth),weights:q.weights}]}))):null,correspondence:c.correspondence??c.metrics}));
  }
 }
