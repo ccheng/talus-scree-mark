@@ -48,8 +48,13 @@ try{
  const box=await canvas.boundingBox();
  for(const p of bad.corners)await canvas.tap({position:{x:Math.max(1,Math.min(box.width-1,p.x/bad.width*box.width)),y:Math.max(1,Math.min(box.height-1,p.y/bad.height*box.height))}});
  assert.equal(await page.locator('#classroom-key-retry').isEnabled(),true);
+ const submitted=JSON.parse(await canvas.getAttribute('data-corners'));
  await page.locator('#classroom-key-retry').click();
  try{await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('Key not registered'),null,{timeout:60000});}catch(error){console.log('R4 wrong-layout retry',await page.locator('#grading-status').textContent(),await page.locator('#classroom-key-details').textContent());throw error;}
+ assert.deepEqual(JSON.parse(await canvas.getAttribute('data-corners')),submitted,'manual corners must remain visible after retry');
+ await page.locator('#classroom-key-place').click();
+ assert.deepEqual(JSON.parse(await canvas.getAttribute('data-corners')),submitted,'manual corners must survive reopening editor');
+ await page.locator('#classroom-key-cancel').click();
  for(const input of await page.locator('#grading-key-inputs input,#grading-key-inputs select').all())if(await input.getAttribute('name')!=='MC1')assert.equal(await input.inputValue(),'','wrong-layout must not import partial answers');
  assert.equal(await page.locator('#grading-key-inputs [name=MC1]').inputValue(),'B');
  console.log('PASS wrong-layout diagnostics, retained photo, four-corner retry, rejection and draft preservation');

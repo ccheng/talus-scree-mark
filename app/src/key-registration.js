@@ -22,6 +22,8 @@ export function describeKeyRegistration(observation,profile){
  });
  for(const b of d.semanticIdentity?.blocks??[])if(['incompatible','uncertain'].includes(b.status))details.push(labels(b.id)+': '+b.status+' printed digit evidence.');
  for(const b of d.localNrRecovery?.proposals??[])details.push(labels(b.id)+': a local offset was found but is not authorized for grading.');
+ if(d.progressiveKey&&!d.progressiveKey.ids?.length)details.push('Other responses withheld: '+d.progressiveKey.reason+'.');
+ if(d.progressiveKey?.conflictingRival)details.push('Other responses withheld: competing content alignment remains unresolved.');
  if(d.cornerHypotheses)details.unshift('Corner hypotheses: manual '+d.cornerHypotheses.manual.supported+' outlines, automatic '+d.cornerHypotheses.automatic.supported+'; using '+d.cornerHypotheses.selected+'.');
  if(d.bestAttempt)details.unshift('Best content alignment: '+d.bestAttempt.geometry.supported+'/'+d.bestAttempt.geometry.checked+' supported outlines. The highlighted positions are a proposal, not accepted answers.');
  return {bestAttempt:d.bestAttempt,message:(r.reasons??[]).map(x=>reasonText[x]??'Registration failed ('+x+').').join(' ')||'The image could not be registered.',details,canSetCorners:r.canSetCorners===true,corners:d.pagePose?.corners??r.corners??[]};

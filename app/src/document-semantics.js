@@ -122,3 +122,27 @@ export function nrDocumentLabel(tokens,region){
  const ids=[...new Set(plausible.map(t=>Number(t.key.slice(3))))];
  return ids.length===1?ids[0]:null;
 }
+
+// R5: test independent recognized text against the selected content pose,
+// not only the OCR fit that generated a hypothesis. Use unique labels,
+// exclude duplicated numbers, and report region-local contradictions.
+export function corroborateDocumentPose(profile,observed,pose){
+ const refs=profile.documentReferences??[],tokens=Array.isArray(observed)?observed:[];
+ if(tokens.length>240||!pose?.pageToSource)return {status:'unavailable',matches:0,regions:[]};
+ const regions=profile.components.map(b=>({id:b.id,agreement:0,conflicts:0}));
+ const matches=[],conflicts=[];
+ for(const r of refs){
+  const hits=tokens.filter(t=>t?.key===r.key&&[t.x,t.y].every(Number.isFinite));if(hits.length!==1)continue;
+  const block=profile.components.find(b=>b.items.some(i=>r.key==='number:'+i.id.replace(/^MC/,'')&&i.kind==='mc'||r.key==='nr:'+i.id.replace(/^NR/,'')&&i.kind==='nr'));
+  const matrix=block?pose.refined?.find(f=>f.id===block.id)?.matrix??pose.pageToSource:pose.pageToSource;
+  const inv=invertProjective(matrix),q=inv&&project(inv,hits[0].x,hits[0].y),c=center(r.bounds);
+  if(!q)continue;
+  const error=Math.hypot(q.x-c.x,q.y-c.y),region=regions.find(b=>b.id===block?.id);
+  if(error<=3.5){matches.push({key:r.key,x:c.x,y:c.y,error});if(region)region.agreement++;}
+  else if(error>7){conflicts.push({key:r.key,error,region:block?.id??null});if(region)region.conflicts++;}
+ }
+ const width=profile.page.width,height=profile.page.height,span=k=>matches.length?Math.max(...matches.map(p=>p[k]))-Math.min(...matches.map(p=>p[k])):0;
+ const localMatches=regions.filter(r=>r.agreement>0).length;
+ const status=conflicts.some(c=>c.region)?'incompatible':matches.length>=6&&localMatches>=4&&span('x')>=width*.25&&span('y')>=height*.07&&matches.length>=3*(conflicts.length||1)?'corroborated':'insufficient';
+ return {status,matches:matches.length,localMatches,regions,conflicts,coverage:{width:span('x')/width,height:span('y')/height}};
+}
