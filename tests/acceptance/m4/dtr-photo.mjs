@@ -95,3 +95,26 @@ const shifted=sites.map(c=>project(trueMatrix,c.x,c.y+11.4));
 assert.equal(retryKeyNrRegion(keyImage,candidate.profile,{...options,anchors:shifted}),null,'one-row alias must not be accepted');
 assert.equal(retryKeyNrRegion(keyImage,candidate.profile,{...options,anchors:[anchors[1],anchors[0],anchors[3],anchors[2]]}),null,'mirrored tap sequence rejected');
 console.log('PASS R5 local NR retry, one-row alias and mirrored anchor controls');
+
+// R5 P7-like mixed key: real raster, no specialist digit enrollment,
+// synthetic oracle text-center observations (the separate browser test
+// exercises actual OCR). This isolates the registration/admission logic.
+const refs=candidate.profile.components.flatMap(b=>b.items.map(i=>{
+ const q=i.kind==='mc'?{x:i.choices[0].x-21,y:i.choices[0].y}:{x:i.slots[0].choices[0].x+21.15,y:111};
+ return {key:i.kind==='mc'?'number:'+i.id.slice(2):'nr:'+i.id.slice(2),bounds:{x:q.x-4,y:q.y-4,width:8,height:8}};
+}));
+const r5Profile={...candidate.profile,semanticReferences:[],documentReferences:refs};
+function r5Options(f){
+ const pose=pageTransform(page,f.corners);
+ return {batch:opt.batch,corners:f.corners,allowPartialKey:true,documentEvidence:refs.map(r=>({key:r.key,...project(pose,(r.bounds.x+4)*.98+7,(r.bounds.y+4)*1.06-37)}))};
+}
+const r5=candidate.read(image(oracle.r5PartialKey),r5Profile,r5Options(oracle.r5PartialKey));
+console.log('R5 progressive key real raster',JSON.stringify({status:r5.status,authorization:r5.registration.authorization,geometry:r5.registration.geometry?.supported,progressive:r5.registration.diagnostics?.progressiveKey,identity:r5.registration.diagnostics?.documentIdentity,items:r5.items.map(i=>({id:i.id,raw:i.rawText,review:i.review}))}));
+assert.equal(r5.status,'partial','R5 valid incomplete key should offer partial suggestions');
+assert.ok(r5.items.length>=14,'most independently witnessed questions should be available');
+assert.ok(r5.items.every(i=>i.id!=='NR3'&&(i.review||i.status!=='single'||i.rawText===oracle.answers[i.id])),'no wrong automatic key suggestions');
+const r5Wrong=candidate.read(image(oracle.dtrWrong075),r5Profile,r5Options(oracle.dtrWrong075));
+console.log('R5 wrong layout with matching labels',JSON.stringify({status:r5Wrong.status,reasons:r5Wrong.registration.reasons,progressive:r5Wrong.registration.diagnostics?.progressiveKey}));
+assert.equal(r5Wrong.status,'retake','wrong layout must not be accepted even when printed labels match');
+assert.equal(r5Wrong.items.length,0);
+console.log('PASS R5 progressive key on actual synthetic photographic raster and matching-text wrong layout');

@@ -114,5 +114,15 @@ for q in blocks[0]['items'][4]['choices'][2:]:
     x,y,r=q['x'],q['y'],q['radius']+1.5
     draw.rectangle(P.scaled((x-r,y-r,x+r,y+r)),fill=(250,249,247))
 data['r4Partial']=photo('r4-partial',partial,0)
+# R5 key with two damaged NR3 rows, unchanged identities and all other
+# genuine responses. Independent photo and print deformation.
+partial_key=key.copy()
+draw=ImageDraw.Draw(partial_key)
+for slot in blocks[4]['items'][0]['slots']:
+    for q in slot['choices']:
+        if q['symbol'] not in ['5','6']: continue
+        x,y,r=q['x'],q['y'],q['radius']+1
+        draw.rectangle(P.scaled((x-r,y-r,x+r,y+r)),fill=(250,249,247))
+data['r5PartialKey']=photo('r5-partial-key',print_shift(partial_key),1)
 (P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
 print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')
