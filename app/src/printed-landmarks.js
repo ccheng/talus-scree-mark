@@ -10,6 +10,9 @@ const halfWindow = patchRadius + searchRadius;
 const windowWidth = 2 * halfWindow + 1;
 const minimumSeparation = 11;
 const maximumDistance = 70;
+// Local affine extrapolation is only warranted within one landmark spacing
+// plus the half-width of a reference patch beyond the observed region.
+const localWitnessMargin = minimumSeparation + patchRadius / scale;
 const maxPerBlock = 6;
 const maxMixedPerBlock = 10;
 const maxSites = 96;
@@ -100,26 +103,31 @@ export function enrollPrintedLandmarks(gray, matrix, page, components) {
   const rules = longRules(values, width, height);
   const candidates = [];
   const edge = halfWindow;
+  const writable=(x,y)=>components.some(b=>b.kind==='nr'&&b.items.some(i=>x>=i.bounds.x-7&&x<=i.bounds.x+i.bounds.width+7&&y>=i.bounds.y-58&&y<i.bounds.y));
   for (let y = edge; y < height - edge; y++) {
     for (let x = edge; x < width - edge; x++) {
       const index = y * width + x;
-      if (!rules[index] || !outsideAnswerInk(x / scale, y / scale, components)) continue;
+      const structural=Boolean(rules[index]);
+      if(!structural&&(x%3||y%3||Math.abs(values[index+1]-values[index-1])+Math.abs(values[index+width]-values[index-width])<35||writable(x/scale,y/scale)))continue;
+      if (!outsideAnswerInk(x / scale, y / scale, components)) continue;
       if (!components.some(({ bounds }) => distanceToBlock(x / scale, y / scale, bounds) <= maximumDistance)) continue;
       const score = cornerScore(values, width, index);
-      if (score > 45000) candidates.push({ x, y, score });
+      if (score > (structural?45000:90000)) candidates.push({ x, y, score, structural });
     }
   }
-  candidates.sort((a, b) => b.score - a.score);
+  candidates.sort((a, b) => Number(b.structural)-Number(a.structural)||b.score - a.score);
   const sites = [];
   const coverage = new Map();
-  for (const { x, y } of candidates) {
+  let supplementary=0;
+  for (const { x, y, structural } of candidates) {
+    if(!structural&&supplementary>=24)break;
     const cx = x / scale, cy = y / scale;
     if (sites.some((site) => Math.hypot(site.x - cx, site.y - cy) < minimumSeparation)) continue;
     const nearby = components.filter(({ bounds }) => distanceToBlock(cx, cy, bounds) <= maximumDistance);
     if (nearby.every(({ id }) => (coverage.get(id) ?? 0) >= (components.some(b=>b.kind==='nr')?maxMixedPerBlock:maxPerBlock))) continue;
     const patch = patchAt(values, width, x, y);
     if (!patch) continue;
-    sites.push({ x: cx, y: cy, patch });
+    sites.push({ x: cx, y: cy, patch });if(!structural)supplementary++;
     for (const { id } of nearby) coverage.set(id, (coverage.get(id) ?? 0) + 1);
     if (sites.length >= maxSites) break;
   }
@@ -198,12 +206,58 @@ function contradicts({ x, y, scores, best }, dx, dy) {
   return best - aligned > .16;
 }
 
+// A printed feature belongs to a spatial region, not every nearby response
+// block. Group jointly fitted MC rows by their shared transform. A distant
+// feature must never be used to extrapolate a regional affine model.
+export function landmarkRegions(profile,pose){
+ const groups=new Map();
+ for(const b of profile.components){
+  const f=pose.refined?.find(r=>r.id===b.id);
+  const key=f?JSON.stringify(f.matrix):'global:'+b.id;
+  const g=groups.get(key)??{ids:[],matrix:f?.matrix??pose.pageToSource,local:Boolean(f),bounds:[]};
+  g.ids.push(b.id);g.bounds.push(b.bounds);groups.set(key,g);
+ }
+ return [...groups.values()].map(g=>{
+  const x=Math.min(...g.bounds.map(b=>b.x)),y=Math.min(...g.bounds.map(b=>b.y));
+  return {...g,bounds:{x,y,width:Math.max(...g.bounds.map(b=>b.x+b.width))-x,height:Math.max(...g.bounds.map(b=>b.y+b.height))-y}};
+ });
+}
+export function landmarkOwner(regions,site){
+ const ranked=regions.map(r=>({r,d:distanceToBlock(site.x,site.y,r.bounds)})).sort((a,b)=>a.d-b.d);
+ const a=ranked[0],b=ranked[1];
+ // An ambiguous boundary patch is not evidence against either local model.
+ // Its 12pt support window may straddle two deformation regions.
+ if(!a||a.d>localWitnessMargin||b&&b.d-a.d<patchRadius/scale)return null;
+ return a.r;
+}
+function checkDeformedLandmarks(gray,profile,pose,sites){
+ const regions=landmarkRegions(profile,pose),rows=new Map(regions.map(r=>[r,{id:r.ids[0],itemBlocks:r.ids,matched:0,agreement:0,disagreement:0,unobserved:0,conflicts:[]}]));
+ let unassigned=0;
+ for(const site of sites){
+  const owner=landmarkOwner(regions,site);
+  if(!owner){unassigned++;continue;}
+  const row=rows.get(owner);
+  // Match in the actual regional frame so the patch itself is unwarped,
+  // rather than translating an observation measured in the global frame.
+  const result=match(gray,owner.matrix,site);
+  if(!result){row.unobserved++;continue;}
+  row.matched++;
+  if(contradicts(result,0,0)){row.disagreement++;row.conflicts.push({x:site.x,y:site.y,dx:result.x,dy:result.y,score:result.best});}
+  if(Math.hypot(result.x,result.y)<=3)row.agreement++;
+ }
+ const blocks=[...rows.values()];
+ const status=blocks.some(r=>r.disagreement>=2)?'incompatible':
+  blocks.filter(r=>r.matched>0).length>0&&blocks.every(r=>r.disagreement===0)&&blocks.reduce((n,r)=>n+r.agreement,0)>=2?'corroborated':'insufficient';
+ return {status,enrolled:sites.length,method:'regional-patch-ownership',unassigned,blocks};
+}
 export function checkPrintedLandmarks(gray, profile, pose) {
   const sites = profile.printedLandmarks ?? [];
   if (!sites.length) return { status: 'unavailable' };
   if (!pose.refined?.length) return { status: 'not-needed' };
+  if(pose.refined.some(r=>r.transform))return checkDeformedLandmarks(gray,profile,pose,sites);
   const matched = new Map();
-  const blocks = pose.refined.map(({ id, dx, dy }) => {
+  const inverse=invertProjective(pose.pageToSource);
+  const blocks = pose.refined.map(({ id, dx, dy, matrix, transform }) => {
     const { bounds } = profile.components.find((block) => block.id === id);
     let matchedCount = 0, disagreement = 0, agreement = 0;
     for (const site of sites) {
@@ -212,8 +266,13 @@ export function checkPrintedLandmarks(gray, profile, pose) {
       const result = matched.get(site);
       if (!result) continue;
       matchedCount++;
-      if (contradicts(result, dx, dy)) disagreement++;
-      if (Math.hypot(result.x - dx, result.y - dy) <= 3) agreement++;
+      // Compare the actual affine offset at each printed feature, not a
+      // constant offset estimated at the center of its associated region.
+      const source=transform&&matrix&&inverse?project(matrix,site.x,site.y):null;
+      const expected=source?project(inverse,source.x,source.y):null;
+      const ex=expected?expected.x-site.x:dx,ey=expected?expected.y-site.y:dy;
+      if (contradicts(result, ex, ey)) disagreement++;
+      if (Math.hypot(result.x - ex, result.y - ey) <= 3) agreement++;
     }
     return { id, matched: matchedCount, disagreement, agreement };
   });
@@ -224,7 +283,7 @@ export function checkPrintedLandmarks(gray, profile, pose) {
 
 // Use non-response print as a separate geometric witness. Select spatially
 // distributed landmarks before matching; split fitting and holdout before looking.
-export function fitPrintedPose(gray,profile,seed){
+export function fitPrintedPose(gray,profile,seed,{responseField=false}={}){
  const sites=profile.printedLandmarks??[];
  if(sites.length<10||!seed)return null;
  const ordered=[...sites].sort((a,b)=>a.y-b.y||a.x-b.x);
@@ -236,7 +295,10 @@ export function fitPrintedPose(gray,profile,seed){
   if(!actual)continue;
   (i%3===0?held:fit).push({site,actual});
  }
- const coverage=group=>({width:(Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x)))/profile.page.width,height:(Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y)))/profile.page.height});
+ const bounds=profile.components.map(b=>b.bounds);
+ const fieldWidth=responseField?Math.max(...bounds.map(b=>b.x+b.width))-Math.min(...bounds.map(b=>b.x)):profile.page.width;
+ const fieldHeight=responseField?Math.max(...bounds.map(b=>b.y+b.height))-Math.min(...bounds.map(b=>b.y)):profile.page.height;
+ const coverage=group=>({width:(Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x)))/fieldWidth,height:(Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y)))/fieldHeight});
  if(fit.length<6||held.length<4)return null;
  const fitCoverage=coverage(fit),heldOutCoverage=coverage(held);
  if([fitCoverage,heldOutCoverage].some(c=>c.width<.27||c.height<.27))return null;

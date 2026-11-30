@@ -44,6 +44,11 @@ jobs:
       - run: python -B tests/acceptance/m4/cer-fixtures.py
       - run: node tests/acceptance/m4/sc-cr-photo.mjs
       - run: node tests/acceptance/m4/ucr-photo.mjs
+      - name: Compare DTR and exact UCR baseline on affine photographic fixtures
+        run: |
+          git fetch --depth=1 origin 7ce35c1014fe41d99551ce742480e2b2a54ff88e
+          git worktree add --detach "$RUNNER_TEMP/tsm-ucr" FETCH_HEAD
+          DTR_BASELINE_ROOT="$RUNNER_TEMP/tsm-ucr" node tests/acceptance/m4/dtr-photo.mjs
       - name: Prepare desktop Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2

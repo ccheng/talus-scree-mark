@@ -22,6 +22,11 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   const scanNext = byId('scan-next');
   const endBatch = byId('end-batch');
   const userCorners = [];
+  const scanTarget=byId('scan-corner-target');
+  const cornerUndo=[];
+  let dragOriginal;
+  const rememberScan=()=>{cornerUndo.push(structuredClone(userCorners));if(cornerUndo.length>20)cornerUndo.shift();};
+  const restoreScan=points=>userCorners.splice(0,userCorners.length,...structuredClone(points));
   let selectedKey = referenceKey;
   let profiles = [];
   let latest = new Map();
@@ -279,12 +284,14 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     paintCornerMarkers(context, current, userCorners, manualCanvas.getBoundingClientRect().width, dragCorner);
     manualCanvas.dataset.corners = JSON.stringify(userCorners);
     byId('apply-scan-corners').disabled = userCorners.length !== 4;
+    scanTarget.disabled=userCorners.length!==4;byId('undo-scan-corners').disabled=!cornerUndo.length;
+    byId('scan-corner-instruction').textContent=userCorners.length===4?'Drag a numbered handle, or select one corner and tap its correct position.':'Tap '+['top left','top right','bottom right','bottom left'][userCorners.length]+' ('+(userCorners.length+1)+'/4).';
   }
 
   manual.addEventListener('click', () => {
     if (!image() || !activeBatch) return;
     onChanged();
-    seedCorners();
+    seedCorners();cornerUndo.length=0;scanTarget.value='';
     sourceOnCanvas(manualBackground, image());
     manualPanel.hidden = false;
     showManual();
@@ -303,8 +310,10 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   }
   manualCanvas.addEventListener('pointerdown', (event) => {
     if (manualPanel.hidden || !image() || event.button !== 0) return;
-    dragCorner = nearestCorner(manualCanvas, image(), userCorners, cornerPoint(event));
-    if (dragCorner >= 0) manualCanvas.setPointerCapture(event.pointerId);
+    const point=cornerPoint(event);
+    if(userCorners.length<4){rememberScan();userCorners.push(point);showManual();return;}
+    dragCorner=scanTarget.value!==''?Number(scanTarget.value):nearestCorner(manualCanvas,image(),userCorners,point);
+    if(dragCorner>=0){dragOriginal=structuredClone(userCorners);manualCanvas.setPointerCapture(event.pointerId);userCorners[dragCorner]=point;showManual();}
   });
   manualCanvas.addEventListener('pointermove', (event) => {
     if (dragCorner < 0 || !image()) return;
@@ -314,11 +323,14 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   manualCanvas.addEventListener('pointerup', (event) => {
     if (dragCorner < 0 || !image()) return;
     userCorners[dragCorner] = cornerPoint(event);
-    dragCorner = -1;
+    cornerUndo.push(dragOriginal);dragCorner=-1;scanTarget.value='';
     showManual();
   });
-  manualCanvas.addEventListener('pointercancel', () => { dragCorner = -1; showManual(); });
-  byId('reset-scan-corners').addEventListener('click', () => { seedCorners(); showManual(); });
+  manualCanvas.addEventListener('pointercancel', () => {if(dragCorner>=0)restoreScan(dragOriginal);dragCorner=-1;showManual();});
+  byId('reset-scan-corners').addEventListener('click',()=>{rememberScan();restoreScan(estimatedCorners??proposePageCorners(image())??insetCorners(image()));scanTarget.value='';showManual();});
+  byId('undo-scan-corners').addEventListener('click',()=>{if(cornerUndo.length)restoreScan(cornerUndo.pop());scanTarget.value='';showManual();});
+  byId('replace-scan-corners').addEventListener('click',()=>{rememberScan();userCorners.length=0;scanTarget.value='';showManual();});
+  byId('retry-auto-scan-corners').addEventListener('click',()=>{activeCorners=undefined;closeManual();read();});
   byId('cancel-scan-corners').addEventListener('click', closeManual);
   byId('apply-scan-corners').addEventListener('click', () => {
     if (userCorners.length !== 4 || !activeBatch) return;
@@ -341,7 +353,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     get selectedProfile() { return selected(); },
     observeRegistration(registration) {
       const points = registration?.diagnostics?.pagePose?.corners;
-      if (points?.length === 4) estimatedCorners = points;
+      if (points?.length === 4 && !activeCorners) estimatedCorners = points;
     },
     cancelBlank() { pendingBlank = false; },
     get editing() { return editor.active; },

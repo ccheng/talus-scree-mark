@@ -76,5 +76,33 @@ for block in blocks:
         y=box['y']+box['height']/2
         P.text(draw,x,y,symbol,13,False,'mm')
 data['writingKey']=photo('writing-key',written_key,1)
+
+# DTR: genuine pixel-level local affine warps of independently photographed
+# marked pages, not just synthetic coordinate correspondences. The transform
+# applies to both printed digits and marks. Distorted blocks have distinct
+# shear/scale and gradual MC drift, and retain their true question identities.
+def warp_region(image, box, sx, sy, shx, shy, dx, dy):
+    rect=P.scaled(box)
+    patch=image.crop(rect)
+    w,h=patch.size
+    determinant=sx*sy-shx*shy
+    a,b,c,d=sy/determinant,-shx/determinant,-shy/determinant,sx/determinant
+    cx,cy=w/2,h/2
+    tx=cx-a*(cx+dx*P.SCALE)-b*(cy+dy*P.SCALE)
+    ty=cy-c*(cx+dx*P.SCALE)-d*(cy+dy*P.SCALE)
+    patch=patch.transform(patch.size,Image.Transform.AFFINE,(a,b,tx,c,d,ty),Image.Resampling.BICUBIC,fillcolor=(250,249,247))
+    image.paste(patch,rect[:2])
+def deform(image, strength):
+    output=image.copy()
+    warp_region(output,(42,69,149,297),1,1-.018*strength,-.013*strength,.002*strength,.4,-1.2*strength)
+    warp_region(output,(448,109,516,288),1+.017*strength,1-.024*strength,.020*strength,0,-.5,.4)
+    warp_region(output,(516,109,584,288),1-.018*strength,1+.026*strength,-.020*strength,.010*strength,.7,-.5)
+    return output
+for strength in [.75,1.0]:
+    label=str(strength).replace('.','')
+    data['dtrKey'+label]=photo('dtr-key-'+label,print_shift(deform(key,strength)),1)
+    data['dtrStudent'+label]=photo('dtr-student-'+label,print_shift(deform(student,strength)),3)
+    data['dtrWrong'+label]=photo('dtr-wrong-'+label,print_shift(deform(wrong_key,strength)),1)
+
 (P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
 print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')
