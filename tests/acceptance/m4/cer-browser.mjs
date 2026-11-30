@@ -56,6 +56,9 @@ try{
  const confirmNumbers=async()=>{const batch=page.locator('#review-all-numbers');if(await batch.isVisible())await batch.click();const buttons=page.locator('#profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});while(await buttons.count())await buttons.first().click();};
  await page.locator('#profile-name').fill('CER fresh classroom assessment');
  await page.locator('#mc-expected-count').fill('14');
+ await page.locator('#nr-expected-count').fill('4');
+ assert.match(await page.locator('#layout-identity-summary').textContent(),/NR: 2\/4 mapped/);
+ assert.match(await page.locator('#layout-identity-summary').textContent(),/Missing NR1, NR2/);
  const summary=page.locator('#layout-identity-summary');
  assert.match(await summary.textContent(),/Missing MC2/);assert.match(await summary.textContent(),/Unexpected MC15/);
  assert.equal(await save.isEnabled(),false);

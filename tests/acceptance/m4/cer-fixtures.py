@@ -104,5 +104,6 @@ for strength in [.75,1.0]:
     data['dtrStudent'+label]=photo('dtr-student-'+label,print_shift(deform(student,strength)),3)
     data['dtrWrong'+label]=photo('dtr-wrong-'+label,print_shift(deform(wrong_key,strength)),1)
 
+data['r1ThreeBlank']=photo('r1-three-blank',P.render(blocks[:-1],written,'Classroom CER'),0)
 (P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
 print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')

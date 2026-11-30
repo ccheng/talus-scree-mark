@@ -4,7 +4,7 @@ import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
 import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './markerless-registration.js';
-import {refineEnrollment,refineReviewSlots,refineFailedNr} from './nr-metrology.js';
+import {refineEnrollment,refineReviewSlots,refineFailedNr,preferNrRepair} from './nr-metrology.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
 import { cross, project } from './projective.js';
 import {reprojectWarningRegions,reconcileCornerWarnings} from './corner-recheck.js';
@@ -203,7 +203,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     return {...coverage,invalid,mismatch:!invalid&&expected!==null&&(coverage.missing.length>0||coverage.unexpected.length>0||coverage.duplicates.length>0)};
   }
   function identityCoverage(){
-    const mc=mcCoverage(),nr=questionCoverage(state.blocks.flatMap(b=>b.items),'nr');
+    const mc=mcCoverage(),field=byId('nr-expected-count'),expected=state.scope||!field.value||!field.validity.valid?null:field.valueAsNumber,nr=questionCoverage(state.blocks.flatMap(b=>b.items),'nr',expected);
+    nr.invalid=!state.scope&&!field.validity.valid;
     return [mc,nr];
   }
   function coverageText(c){
@@ -235,6 +236,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const coverage=mcCoverage();
     if(coverage.invalid)return 'Enter a whole expected question count from 1 to 1536.';
     if(coverage.expected!==null&&(coverage.unexpected.length||coverage.duplicates.length||coverage.missing.length&&!(state.scope&&value('mc-completeness')==='partial')))return 'Question identity mismatch: '+coverageText(coverage)+'. Correct the question identifiers.';
+    const nr=identityCoverage()[1];
+    if(nr.invalid)return 'Enter a whole expected NR question count from 0 to 1536.';
+    if(nr.expected!==null&&(nr.missing.length||nr.unexpected.length||nr.duplicates.length))return 'NR coverage mismatch: '+coverageText(nr)+'. Complete the intended mapping or correct the expected count.';
     if(identityExceptions().length&&state.identityAcknowledged!==identitySignature())return 'Review numbering gaps or nonstandard identifiers before saving.';
     if (state.blocks.some(block => state.numberingReview.has(block.id))) {
       return 'Check the printed question numbers and resolve any conflicts before saving.';
@@ -319,7 +323,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       ? `${coverage.mapped} MC questions mapped.`
       : `${coverage.mapped} of ${coverage.expected} expected MC questions mapped.`;
     const identity=identityCoverage();
-    byId('layout-identity-summary').textContent=identity.map((c,i)=>(i===0?'MC: ':'NR: ')+c.mapped+' mapped'+(coverageText(c)?' — '+coverageText(c):'')).join('. ');
+    const unresolvedNr=state.conflictRegions.filter(c=>c.recovery==='nr'&&c.requiresResolution).length;
+    byId('nr-expected-count').disabled=Boolean(state.scope);
+    byId('layout-identity-summary').textContent=identity.map((c,i)=>(i===0?'MC: ':'NR: ')+c.mapped+(c.expected===null?'':'/'+c.expected)+' mapped'+(coverageText(c)?' — '+coverageText(c):'')+(i===1&&!state.scope?(unresolvedNr?' — '+unresolvedNr+' unresolved NR region(s)':'')+(c.expected===null?' — completeness not established':''):'')).join('. ');
     const pending=[...state.numberingReview.values()].flat();
     const confirmable=[...state.numberingReview.values()].filter(p=>!p.some(q=>q.reason==='conflict')).flat();
     byId('review-all-numbers').hidden=confirmable.length<2;
@@ -331,7 +337,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     correction.hidden=!suggestion;
     correction.disabled=Boolean(state.discoveryWorker||state.cornerEdit||state.grid||state.editing);
     if(suggestion)correction.textContent='Check '+suggestion.from+' → '+suggestion.to;
-    byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):'No outstanding numbering checks.';
+    byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):unresolvedNr?'NR regions still require review; numbering completeness is not established.':'No outstanding checks among mapped question numbers.';
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
     byId('template-save-status').textContent = blocked || state.enrollmentError || (state.scope
@@ -617,7 +623,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             const proposals = await psaSearch.result;
             if (state !== original || state.discoveryWorker !== job) return;
             result = reconcileStructured(result, proposals, exclusions, frame);
-            if (!state.scope && result.conflictRegions.some(c => c.recovery === 'nr')) {
+            if (!state.scope) {
               discoveryMessage('processing', 'Recovering numerical-response grids from printed digits…');
               psaSearch = startSemanticPageRecovery(state.image, pose, frame, result, exclusions, {
                 onBlocked: blocked => {if(state===original&&state.discoveryWorker===job){state.semanticLocks=mergeSemanticLock(state.semanticLocks,blocked);state.semanticLockPose={pose,corners:result.corners};}},
@@ -1195,10 +1201,26 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const fixed=refineFailedNr(state.image,state.matrix,candidate,failure);
         if(fixed!==candidate){
           const recheck=checkCandidate(fixed),result=recheck.blocks.find(b=>b.id===block.id);
-          if(result?.verified&&result.inFrame!==false){candidate=fixed;check=recheck;failure=result;}
+          if(preferNrRepair(failure,result)){candidate=fixed;check=recheck;failure=result;}
+        }
+      }
+      if(failure&&!failure.verified&&!failure.extraRows&&failure.inFrame!==false){
+        const fixed=refineFailedNr(state.image,state.matrix,candidate,failure,{validationAligned:true});
+        if(fixed!==candidate){
+          const recheck=checkCandidate(fixed),result=recheck.blocks.find(b=>b.id===block.id);
+          if(preferNrRepair(failure,result)){candidate=fixed;check=recheck;failure=result;}
         }
       }
       if(!failure?.verified||failure.inFrame===false){
+        // Show exactly the candidate that was measured, including safe partial
+        // repairs. The teacher can correct remaining sites, without starting over.
+        if(state.grid.alberta){
+          for(const cell of state.grid.cells){
+            const choice=candidate.items[0].slots[cell.column]?.choices.find(c=>c.symbol===cell.symbol);
+            if(choice)Object.assign(cell,choice);
+          }
+          updateCellSelector();
+        }
         state.draftComponents=[candidate];state.draftValidation={...check,blocks:check.blocks.filter(b=>b.id===block.id)};
         byId('block-confirm-status').textContent='NR grid not confirmed. '+enrollmentDetails(state.draftValidation,[candidate]).map(d=>d.summary).join(' ')+' Adjust the highlighted bubbles or refit this question.';
         paint();
@@ -1985,6 +2007,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.identityAcknowledged=undefined;
     renderSaveStatus();
   };
+  byId('nr-expected-count').oninput=()=>{state.identityAcknowledged=undefined;renderSaveStatus();};
   byId('mc-completeness').onchange = () => {
     const { expected, invalid, mismatch } = mcCoverage();
     if (value('mc-completeness') === 'complete' && expected !== null && !invalid && !mismatch &&
@@ -2217,6 +2240,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     clearMcFit();
     byId('nr-discovery-engine').value = classroom?'psa':'established';
     byId('mc-expected-count').value = prior?.mcExpectedCount ?? '';
+    byId('nr-expected-count').value='';
     byId('profile-name').value = prior?.name ?? '';
     byId('mc-completeness').value = prior?.mcCompleteness ?? '';
     byId('block-confirm-status').textContent = '';
