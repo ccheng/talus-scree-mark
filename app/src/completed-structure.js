@@ -70,7 +70,8 @@ export function guidedBlockFits(profile,observed,failedIds){
   if(!failed.has(b.id))continue;
   const group=sites.filter(s=>s.block===b.id),radius=median(group.map(s=>s.q.radius));
   const pitch=Math.min(...group.map(s=>Math.min(...sites.filter(t=>t!==s).map(t=>dist(t.q,s.q)))));
-  const limit=Math.min(3.0,radius*.68,pitch*.20);if(!(limit>=.5))continue;
+  // The confirmed lattice establishes correspondence. Allow for accumulated enrollment and print drift, but stay well inside half the minimum site pitch.
+  const limit=Math.min(3.8,radius*.95,pitch*.30);if(!(limit>=.5))continue;
   const training=group.filter(s=>!s.hold),held=group.filter(s=>s.hold);
   if(training.length<2||held.length<1)continue;
   const seed=associate(training,observed,q=>q,()=>limit+1);

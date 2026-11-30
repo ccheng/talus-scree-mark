@@ -789,6 +789,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   // Strong content correspondence deserves a second structured pass before
   // rejection. Keep the confirmed identity and complete raster/semantic gates.
   const distinctRival=bestContent&&contentRecovery?.find(q=>q!==bestContent.contentFit&&Math.hypot(q.transform[2]-bestContent.pageToSource[2],q.transform[5]-bestContent.pageToSource[5])>12&&q.supported>=bestContent.geometry.supported-bestContent.geometry.checked*.075);
+  if(!eligible.length&&bestContent&&distinctRival)guidedRecovery.push({stage:'prior',status:'ambiguous-content',rivalSupport:distinctRival.supported});
   if(!eligible.length&&bestContent?.inFrame&&!distinctRival&&bestContent.score>=.60&&bestContent.contentFit.witnesses.heldOut>=24){
     const seed=bestContent;
     try{
@@ -807,6 +808,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
         // rows) are never repairable by independent block shifts.
         if(!failed.some(b=>b.extraRows||b.relocatedChoices)){
           const fits=guidedBlockFits(profile,rings,failed.map(b=>b.id));
+          guidedRecovery.push({stage:'block-proposals',failed:failed.map(b=>({id:b.id,supported:b.supported,extraRows:b.extraRows,relocatedChoices:b.relocatedChoices})),fits,observations:rings.length});
           if(fits.length>=2){
             const refined=fits.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
             const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);

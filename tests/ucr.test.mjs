@@ -25,6 +25,8 @@ test('UCR: multiple small block refinements preserve identity and held-out evide
  const fits=guidedBlockFits(profile,a,['bNR1','bNR2']);
  assert.equal(fits.length,2);assert.deepEqual(fits.map(f=>f.itemIds),[['NR1'],['NR2']]);
  assert.ok(fits.every(f=>f.heldOut>=9&&f.after<.01));
+ const accumulated=profile.components.flatMap(b=>choices(b).map(q=>({...q,x:q.x+(b.id==='bNR1'?2.8:b.id==='bNR2'?-2.8:0),y:q.y+.4})));
+ assert.equal(guidedBlockFits(profile,accumulated,['bNR1','bNR2']).length,2);
  const wrong=a.map(q=>({...q,y:q.y+11}));
  assert.equal(guidedBlockFits(profile,wrong,['bNR1','bNR2']).length,0);
 });
