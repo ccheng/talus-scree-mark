@@ -4,7 +4,7 @@ import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot
 import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan } from './grading-store.js';
 import { importWorkingImage } from './image.js';
 import {describeKeyRegistration,validKeyCorners} from './key-registration.js';
-import { nearestCorner, paintCornerMarkers, insetCorners } from './profile-editor.js';
+import { nearestCorner, paintCornerMarkers, insetCorners, sourceOnCanvas } from './profile-editor.js';
 import { proposePageCorners } from './markerless-registration.js';
 import { project } from './projective.js';
 import { createBackup, exportCsv, parseBackupFile } from './grading-export.js';
@@ -477,6 +477,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   }
 
   const keyRecovery=byId('classroom-key-recovery'),keyCanvas=byId('classroom-key-canvas');
+  const keyBackground=document.createElement('canvas');
   const keyRetry=byId('classroom-key-retry'),keyPlace=byId('classroom-key-place');
   const keyHint=byId('classroom-key-recovery-hint'),keyDetails=byId('classroom-key-details');
   const keyTools=byId('classroom-key-corner-tools'),keyTarget=byId('classroom-key-corner-target');
@@ -485,17 +486,18 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   const bounded=points=>points.map(p=>({x:Math.max(0,Math.min(keyCapture.image.width-1,p.x)),y:Math.max(0,Math.min(keyCapture.image.height-1,p.y))}));
   function clearKeyCapture(){
     keyCapture=undefined;keyAutoCorners=undefined;keyUndo=[];keyDrag=-1;keyCorners=[];keyFailure=undefined;keyManual=false;keyDiagnostic=undefined;keyDownload.hidden=true;
-    keyRecovery.hidden=true;keyCanvas.width=1;keyCanvas.height=1;keyDetails.replaceChildren();
+    keyRecovery.hidden=true;keyCanvas.width=1;keyCanvas.height=1;keyBackground.width=1;keyBackground.height=1;keyDetails.replaceChildren();
   }
   function paintKeyCapture(){
     if(!keyCapture)return;
-    const image=keyCapture.image,scale=Math.min(1,1000/Math.max(image.width,image.height));
-    const canvas=keyCanvas;canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
-    const scratch=document.createElement('canvas');scratch.width=image.width;scratch.height=image.height;
-    scratch.getContext('2d').putImageData(image.pixels,0,0);
-    const ctx=canvas.getContext('2d');ctx.drawImage(scratch,0,0,canvas.width,canvas.height);scratch.width=1;scratch.height=1;
+    const image=keyCapture.image;
+    if(keyBackground.width===1)sourceOnCanvas(keyBackground,image);
+    const canvas=keyCanvas;canvas.width=keyBackground.width;canvas.height=keyBackground.height;
+    const scale=canvas.width/image.width;
+    const ctx=canvas.getContext('2d');ctx.drawImage(keyBackground,0,0);
     ctx.strokeStyle='#d45d22';ctx.fillStyle='#d45d22';ctx.lineWidth=Math.max(2,canvas.width/180);ctx.font=Math.max(16,canvas.width/22)+'px system-ui';
     const points=keyManual?keyCorners:keyFailure?.corners??[];
+    canvas.dataset.corners=JSON.stringify(points);
     if(points.length===4){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*scale,p.y*scale):ctx.moveTo(p.x*scale,p.y*scale));ctx.closePath();ctx.stroke();}
     ctx.save();ctx.scale(canvas.width/image.width,canvas.height/image.height);paintCornerMarkers(ctx,image,points,canvas.getBoundingClientRect().width,keyDrag);ctx.restore();
     if(!keyManual&&keyFailure?.bestAttempt){
@@ -508,11 +510,11 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     }
     if(keyManual)keyHint.textContent=keyCorners.length===4?'Drag a numbered corner, or select one and tap its correct position. Then retry.':'Tap '+['top-left','top-right','bottom-right','bottom-left'][keyCorners.length]+' paper corner ('+(keyCorners.length+1)+'/4).';
     else keyHint.textContent=keyFailure?.bestAttempt?'Best content alignment (green supported blocks; red unresolved blocks). Set paper corners only if the paper outline is wrong.':'Inspect the detected page outline. Set the four paper corners if the outline is incorrect.';
-    keyTools.hidden=!keyManual;keyTarget.disabled=keyCorners.length!==4||Boolean(keyRead);byId('classroom-key-undo').disabled=!keyUndo.length||Boolean(keyRead);keyPlace.hidden=keyManual||!keyFailure?.canSetCorners;
+    keyTools.hidden=!keyManual;byId('classroom-key-reset-auto').disabled=keyAutoCorners?.length!==4||Boolean(keyRead);keyTarget.disabled=keyCorners.length!==4||Boolean(keyRead);byId('classroom-key-undo').disabled=!keyUndo.length||Boolean(keyRead);keyPlace.hidden=keyManual||!keyFailure?.canSetCorners;
     keyRetry.hidden=!keyManual;keyRetry.disabled=!validKeyCorners(keyCorners,image.width,image.height)||Boolean(keyRead);
   }
   keyPlace.onclick=()=>{if(!keyCapture||keyRead)return;keyManual=true;keyUndo=[];keyCorners=bounded(keyCorners.length===4?keyCorners:keyAutoCorners??keyFailure?.corners??insetCorners(keyCapture.image));if(keyCorners.length!==4)keyCorners=bounded(insetCorners(keyCapture.image));keyTarget.value='';paintKeyCapture();};
-  byId('classroom-key-reset-auto').onclick=()=>{if(!keyCapture||keyRead)return;remember();keyCorners=bounded(keyAutoCorners??insetCorners(keyCapture.image));keyTarget.value='';paintKeyCapture();};
+  byId('classroom-key-reset-auto').onclick=()=>{if(!keyCapture||keyRead||keyAutoCorners?.length!==4)return;remember();keyCorners=bounded(keyAutoCorners);keyTarget.value='';paintKeyCapture();};
   byId('classroom-key-start-over').onclick=()=>{if(keyRead)return;remember();keyCorners=[];keyTarget.value='';paintKeyCapture();};
   byId('classroom-key-undo').onclick=()=>{if(keyRead||!keyUndo.length)return;keyCorners=keyUndo.pop();keyTarget.value='';paintKeyCapture();};
   byId('classroom-key-cancel').onclick=()=>{if(keyRead)return;keyManual=false;keyCorners=copyCorners(keyFailure?.corners??[]);keyTarget.value='';paintKeyCapture();};
@@ -548,7 +550,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const image = file ? await importWorkingImage(file, signal) : keyCapture?.image;
       signal.throwIfAborted();if(!image||!current())return;
       keyCapture={image,template};
-      if(file)keyAutoCorners=proposePageCorners(image)??undefined;
+      if(file){keyAutoCorners=proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
       const observation = await new Promise((resolve, reject) => {
         signal.throwIfAborted();
         const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });

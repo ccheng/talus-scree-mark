@@ -13,3 +13,6 @@ Existing normalized cross-correlation patch descriptors now enroll supplemental 
 
 ## Comparative photographic qualification
 The public synthetic CER sheet is locally warped at the pixel level (coherent MC drift and separate NR shears/scales), then independently photographed through the existing camera simulator. The CI harness compares the exact UCR source commit with DTR on identical fixtures, tests automatic and manual paths, prohibits confidently wrong suggestions, and requires rejection of the altered digit-row layout. The benchmark is not evidence of real iPhone accuracy. It reports actual registrations and exact answers; no improvement is assumed in advance.
+
+## Corner UX refinement
+The key editor now caches its downsampled canvas through the existing blank-editor image helper instead of allocating the full-resolution raster during each drag. The student editor gains the same individual-corner select, undo, start over and automatic retry operations. The key browser test explicitly verifies that only one selected corner changes and undo restores the exact original coordinates.

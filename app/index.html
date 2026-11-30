@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="f85a929b82a3dc647fba4cb7">
+  <meta name="scree-release" content="bc967b3148a4e3d77f1bc34c">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -72,10 +72,14 @@
       </div>
       <section id="scan-corner-panel" class="profile-card" aria-labelledby="scan-corner-heading" hidden>
         <h3 id="scan-corner-heading">Set scan corners</h3>
-        <p>Check that the photo is upright and unmirrored. Drag the four numbered markers onto the corresponding page corners.</p>
+        <p id="scan-corner-instruction">Check that the photo is upright and unmirrored.</p>
         <div class="profile-viewport"><canvas id="scan-corner-canvas" width="1" height="1" aria-label="Mark scan corners"></canvas></div>
         <div class="controls">
-          <button id="reset-scan-corners" type="button">Reset corner markers</button>
+          <label>Move one corner <select id="scan-corner-target"><option value="">Drag a handle</option><option value="0">1 Top left</option><option value="1">2 Top right</option><option value="2">3 Bottom right</option><option value="3">4 Bottom left</option></select></label>
+          <button id="reset-scan-corners" type="button">Restore automatic corners</button>
+          <button id="undo-scan-corners" type="button">Undo</button>
+          <button id="replace-scan-corners" type="button">Place all four corners</button>
+          <button id="retry-auto-scan-corners" type="button">Retry automatic alignment</button>
           <button id="apply-scan-corners" type="button" disabled>Use these corners</button>
           <button id="cancel-scan-corners" type="button">Cancel</button>
         </div>

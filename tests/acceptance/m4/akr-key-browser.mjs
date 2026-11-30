@@ -31,6 +31,13 @@ try{
  assert.equal(await page.locator('#classroom-key-retry').isVisible(),false);
  await page.locator('#classroom-key-place').click();
  assert.equal(await page.locator('#classroom-key-retry').isEnabled(),true);
+ const originalCorners=JSON.parse(await page.locator('#classroom-key-canvas').getAttribute('data-corners'));
+ await page.locator('#classroom-key-corner-target').selectOption('0');
+ await page.locator('#classroom-key-canvas').tap({position:{x:30,y:30}});
+ const moved=JSON.parse(await page.locator('#classroom-key-canvas').getAttribute('data-corners'));
+ assert.notDeepEqual(moved[0],originalCorners[0]);assert.deepEqual(moved.slice(1),originalCorners.slice(1));
+ await page.locator('#classroom-key-undo').click();
+ assert.deepEqual(JSON.parse(await page.locator('#classroom-key-canvas').getAttribute('data-corners')),originalCorners);
  await page.locator('#classroom-key-start-over').click();
  assert.equal(await page.locator('#classroom-key-retry').isEnabled(),false);
  await page.locator('#classroom-key-reset-auto').click();
