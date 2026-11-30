@@ -6,7 +6,7 @@ import { evaluateCompletion } from './completion.js';
 import { readProfileSheet } from '../profile-omr.js';
 import { registerMarkerless } from '../markerless-registration.js';
 import { createMarkerlessProfile } from '../profile-authoring.js';
-import { observeHandwriting } from './handwriting.js';
+import { observeHandwriting, handwritingAssets } from './handwriting.js';
 import { toGrayImage } from '../omr-image.js';
 
 async function asset(file, type) {
@@ -33,20 +33,6 @@ function predictor() {
       throw error;
     });
   return model;
-}
-
-let handwritingModel;
-function handwritingAssets() {
-  handwritingModel ??= Promise.all([asset('handwriting-gate.json', 'json'), asset('adapted.f32', 'arrayBuffer')])
-    .then(([gate, buffer]) => {
-      const bytes = new DataView(buffer);
-      const weights = Float32Array.from({ length: buffer.byteLength / 4 }, (_, i) => bytes.getFloat32(i * 4, true));
-      return { gate, weights };
-    }).catch(() => {
-      handwritingModel = undefined;
-      return null;
-    });
-  return handwritingModel;
 }
 
 function slotCenter(slots, id) {

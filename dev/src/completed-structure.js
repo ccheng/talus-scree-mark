@@ -1,0 +1,105 @@
+// Template-guided completed-sheet discovery. A mark never changes the
+// enrolled identity or creates a new answer. Observations propose geometry only.
+import {outlines as psaOutlines} from './psa-mc/raster.js';
+import {refinePartialRow} from './psa-mc/structure.js';
+import {pageRingCandidates} from './profile-authoring.js';
+import {grayAt} from './omr-image.js';
+import {project,fitProjectiveSamples} from './projective.js';
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?(s[(s.length-1)>>1]+s[s.length>>1])/2:NaN};
+const choices=b=>b.items.flatMap(i=>i.kind==='mc'?i.choices:i.slots.flatMap(s=>s.choices));
+const allSites=p=>p.components.flatMap(b=>b.items.flatMap(i=>(i.kind==='mc'?[{choices:i.choices}]:i.slots).flatMap((slot,c)=>slot.choices.map((q,r)=>({q,block:b.id,item:i.id,c,r,hold:(r+c)%3===0})))));
+function multiply(a,b){return Array.from({length:9},(_,i)=>{const r=Math.floor(i/3)*3,c=i%3;return a[r]*b[c]+a[r+1]*b[c+3]+a[r+2]*b[c+6]})}
+function associate(sites,observed,map,tolerance,excluded=new Set()){
+ const pairs=[];
+ for(const s of sites){const p=map(s.q);if(!p)continue;for(const o of observed){
+  if(excluded.has(o)||o.radius<s.q.radius*.58||o.radius>s.q.radius*1.65)continue;
+  const error=dist(p,o);if(error<=tolerance(s))pairs.push({s,o,error});
+ }}
+ pairs.sort((a,b)=>a.error-b.error);
+ const usedSites=new Set(),usedRings=new Set(excluded);
+ return pairs.filter(({s,o})=>{if(usedSites.has(s)||usedRings.has(o))return false;usedSites.add(s);usedRings.add(o);return true;});
+}
+function split(sites,observed,map,tolerance){
+ const training=associate(sites.filter(s=>!s.hold),observed,map,tolerance);
+ const held=associate(sites.filter(s=>s.hold),observed,map,tolerance,new Set(training.map(p=>p.o)));
+ return {training,held};
+}
+function spatialSpan(sites,k){return Math.max(...sites.map(s=>s.q[k]))-Math.min(...sites.map(s=>s.q[k]));}
+function evidence(p){return {fit:p.training.length,heldOut:p.held.length,maxHeldOutErrorPt:Math.max(0,...p.held.map(m=>m.error)),medianHeldOutErrorPt:median(p.held.map(m=>m.error))};}
+export function guidedObservations(gray,profile,matrix){
+ const sites=profile.components.flatMap(choices);
+ if(sites.length<12)return [];
+ const x=Math.max(0,Math.min(...sites.map(p=>p.x-p.radius))-12),y=Math.max(0,Math.min(...sites.map(p=>p.y-p.radius))-12);
+ const right=Math.min(profile.page.width,Math.max(...sites.map(p=>p.x+p.radius))+12),bottom=Math.min(profile.page.height,Math.max(...sites.map(p=>p.y+p.radius))+12);
+ const region={x,y,width:right-x,height:bottom-y};
+ const scale=Math.min(2.7,2100/Math.max(region.width,region.height),Math.sqrt(3000000/(region.width*region.height)));
+ const width=Math.ceil(region.width*scale),height=Math.ceil(region.height*scale);
+ if(Math.min(width,height)<32)return [];
+ const pixels=new Uint8Array(width*height);
+ for(let j=0;j<height;j++)for(let i=0;i<width;i++){const p=project(matrix,x+i/scale,y+j/scale),v=p?grayAt(gray,p.x,p.y):NaN;pixels[j*width+i]=Number.isFinite(v)?Math.round(v):255;}
+ const radii=sites.map(s=>s.radius);
+ const native=psaOutlines(pixels,width,height,{marked:true,minRadius:Math.max(1.5,Math.min(...radii)*.58*scale),maxRadius:Math.max(...radii)*1.65*scale});
+ const observed=pageRingCandidates(gray,matrix,profile.page,{region,minRadius:Math.max(1.5,Math.min(...radii)*.58),maxRadius:Math.max(...radii)*1.65,printedCenters:true,markedCenters:true,fineOutlines:true,limit:480});
+ // Prefer the full perimeter measurement over smaller glyph fragments.
+ for(const [u,v,r] of native){const p={x:x+u/scale,y:y+v/scale,radius:r/scale};const k=observed.findIndex(o=>dist(o,p)<1.25);if(k<0)observed.push(p);else if(p.radius>observed[k].radius)observed[k]=p;}
+ return observed.length<650?observed:[];
+}
+export function guidedGlobalFit(profile,observed){
+ const sites=allSites(profile);if(sites.length<30||observed.length<30)return null;
+ const tol=s=>Math.min(3.6,Math.max(1.8,s.q.radius*.85));
+ const initial=split(sites,observed,q=>q,tol),train=initial.training;
+ if(train.length<24||initial.held.length<12)return null;
+ const m=fitProjectiveSamples(train.map(p=>p.s.q),train.map(p=>p.o));if(!m)return null;
+ const map=q=>project(m,q.x,q.y);
+ // This is a fine correction to a strong global content candidate, not a
+ // search over unrelated page layouts or an unconstrained block warp.
+ if(sites.some(s=>!map(s.q)||dist(s.q,map(s.q))>Math.min(3.8,s.q.radius*1.2)))return null;
+ const fitted=split(sites,observed,map,tol);
+ const groups=a=>new Set(a.map(p=>p.s.block)).size;
+ if(fitted.training.length<train.length-2||fitted.held.length<initial.held.length-2||groups(fitted.training)<4||groups(fitted.held)<4)return null;
+ for(const a of [fitted.training,fitted.held])for(const k of ['x','y'])if(spatialSpan(a.map(p=>p.s),k)<.68*spatialSpan(sites,k))return null;
+ const before=median(initial.held.map(p=>p.error)),after=median(fitted.held.map(p=>p.error));
+ if(!(after+.12<before))return null;
+ return {transform:m,witnesses:{...evidence(fitted),before,after}};
+}
+export function guidedBlockFits(profile,observed,failedIds){
+ const sites=allSites(profile),failed=new Set(failedIds);
+ const proposals=[];
+ for(const b of profile.components){
+  if(!failed.has(b.id))continue;
+  const group=sites.filter(s=>s.block===b.id),radius=median(group.map(s=>s.q.radius));
+  const pitch=Math.min(...group.map(s=>Math.min(...sites.filter(t=>t!==s).map(t=>dist(t.q,s.q)))));
+  // The confirmed lattice establishes correspondence. Allow for accumulated enrollment and print drift, but stay well inside half the minimum site pitch.
+  const limit=Math.min(3.8,radius*.95,pitch*.30);if(!(limit>=.5))continue;
+  const training=group.filter(s=>!s.hold),held=group.filter(s=>s.hold);
+  if(training.length<2||held.length<1)continue;
+  const seed=associate(training,observed,q=>q,()=>limit+1);
+  if(seed.length<Math.max(2,Math.ceil(training.length*.66)))continue;
+  const dx=median(seed.map(p=>p.o.x-p.s.q.x)),dy=median(seed.map(p=>p.o.y-p.s.q.y));
+  if(Math.hypot(dx,dy)>limit||Math.hypot(dx,dy)<.18)continue;
+  const map=q=>({x:q.x+dx,y:q.y+dy}),tol=s=>Math.max(.8,Math.min(1.6,s.q.radius*.42));
+  const p=split(group,observed,map,tol);
+  if(p.training.length<Math.max(2,Math.ceil(training.length*.66))||p.held.length<Math.max(1,Math.ceil(held.length*.66)))continue;
+  const both=[...p.training,...p.held];
+  if(b.kind==='nr'&&b.items.some(i=>{
+    const found=both.filter(q=>q.s.item===i.id),expected=i.slots.flatMap(s=>s.choices);
+    if(i.slots.some((slot,c)=>found.filter(q=>q.s.c===c).length<Math.ceil(slot.choices.length*.65)))return true;
+    // Require boundary and decimal witnesses to rule out a whole-row alias.
+    return [...new Set(expected.map(q=>q.symbol))].some(symbol=>found.filter(q=>q.s.q.symbol===symbol).length<Math.ceil(expected.filter(q=>q.symbol===symbol).length*.5));
+  }))continue;
+  if(b.kind==='mc'&&b.items.some(i=>both.filter(q=>q.s.item===i.id).length<Math.ceil(i.choices.length*.75)))continue;
+  const before=median(p.held.map(q=>dist(q.s.q,q.o))),after=median(p.held.map(q=>q.error));
+  if(!(before-after>=.16))continue;
+  // SGI row completion is diagnostic only. No inferred site is a witness.
+  const rows=b.kind==='mc'?b.items.map(i=>{
+   const matches=i.choices.map(q=>both.find(a=>a.s.q===q)),row={points:i.choices.map((q,j)=>matches[j]?[matches[j].o.x,matches[j].o.y]:[q.x+dx,q.y+dy]),observed:matches.map(Boolean),decision:'review'};
+   return refinePartialRow(row,observed.map(o=>[o.x,o.y,o.radius])).structuredRecovery??null;
+  }):[];
+  proposals.push({id:b.id,dx,dy,itemIds:b.items.map(i=>i.id),...evidence(p),before,after,rows,observations:both.map(q=>q.o)});
+ }
+ // Never let two blocks claim the same image observation.
+ const counts=new Map();for(const p of proposals)for(const o of p.observations)counts.set(o,(counts.get(o)??0)+1);
+ return proposals.filter(p=>p.observations.every(o=>counts.get(o)===1)).map(({observations,...p})=>p);
+}
+export function applyGuidedTransform(matrix,fit){return multiply(matrix,fit.transform??[1,0,fit.dx,0,1,fit.dy,0,0,1]);}

@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "8b5bd4ed60b82340c4bb7e745aebf55f3ae27e7f",
-      "release": "886f2150ff1428f4d4f96344",
-      "status": "SGI structured global inference and exception review; 104/104 Node, photographic characterization, Chromium and WebKit end-to-end passed; independent ISTE and physical iPhone pending; mock sheets only"
+      "source": "7ce35c1014fe41d99551ce742480e2b2a54ff88e",
+      "release": "0a540ec46e9ffbf8efc7145d",
+      "status": "UCR1–UCR6 template-guided completed-sheet recognition; 109/109 Node reported, final photographic characterization and Chromium/WebKit classroom qualification passed; independent ISTE and physical iPhone pending; mock sheets only; three NR key responses required teacher review in harder simulation"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
