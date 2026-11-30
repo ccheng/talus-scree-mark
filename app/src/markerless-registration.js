@@ -1030,7 +1030,16 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     }
     return failure(first?.inFrame ? 'response-geometry' : 'clipped-content', {canSetCorners:true,geometry:first?.geometry,diagnostics});
   }
-  const competitor = eligible[1];
+  // Multiple fits for the same physical response locations are not separate
+  // orientations. Compare actual projected symbols, not just paper corners.
+  // Require agreement within a small fraction of each bubble radius; a row,
+  // column or mirrored rival remains a genuine competitor.
+  const equivalent=q=>q.mirrored===best.mirrored&&profile.components.every(b=>b.items.flatMap(choicesFor).every(c=>{
+    const a=best.refined?.find(f=>f.id===b.id)?.matrix??best.pageToSource,z=q.refined?.find(f=>f.id===b.id)?.matrix??q.pageToSource;
+    const p=project(a,c.x,c.y),r=project(z,c.x,c.y),edge=project(a,c.x+c.radius,c.y);
+    return p&&r&&edge&&distance(p,r)<=Math.max(1.5,distance(p,edge)*.25);
+  }));
+  const competitor = eligible.slice(1).find(q=>!equivalent(q));
   const tied = competitor && best.score - competitor.score < .075;
   const evidence = { geometry: best.geometry, canSetCorners: true, orientationMargin: competitor ? best.score - competitor.score : null };
   const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || path === 'content-fit' || path === 'guided-content-fit' || path==='document-text-fit' || best.refined ? 'recovered' : 'verified';
