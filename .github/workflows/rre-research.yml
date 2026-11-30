@@ -30,6 +30,7 @@ jobs:
       - run: python -B tests/acceptance/m4/numerical-photos.py
       - run: python research/rre/prepare-correspondence.py "$RUNNER_TEMP/rre-numerical" --numerical
       - run: node research/rre/compare-numerical.mjs "$RUNNER_TEMP/rre-numerical" | tee "$RUNNER_TEMP/rre-numerical.jsonl"
+      - run: node research/rre/build-replay.mjs "$RUNNER_TEMP/rre-private-replay.html"
       - uses: actions/upload-artifact@v4
         with:
           name: rre-synthetic-metrics
@@ -37,3 +38,4 @@ jobs:
             ${{ runner.temp }}/rre-report.jsonl
             ${{ runner.temp }}/rre-cpas.jsonl
             ${{ runner.temp }}/rre-numerical.jsonl
+            ${{ runner.temp }}/rre-private-replay.html
