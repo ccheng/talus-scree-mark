@@ -1,0 +1,2 @@
+import {inferV2,inferV3,stressFixture,evaluateStress} from './engine.mjs';
+for(const [seed,level] of [[1111,.5],[2222,1],[3333,1.5],[4444,2]]){const f=stressFixture(seed,level),p=inferV3(f.reference,f.photo,f.groups),q=inferV2(f.reference,f.photo,f.groups);console.log(JSON.stringify({seed,level,signed:evaluateStress(q,f.truth),bayes:evaluateStress(p,f.truth),oracle:evaluateStress(inferV3(f.reference,f.photo,f.groups,{oracle:f.oracle}),f.truth),nullFit:p.model}));}
