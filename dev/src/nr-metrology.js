@@ -3,7 +3,7 @@ import {grayAt,toGrayImage} from './omr-image.js';
 import {project} from './projective.js';
 const dirs=Array.from({length:24},(_,i)=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)]);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function refinePrintedRing(sample,choice,neighbors,bounds,{strict=false,minRadius=0,maxRadius=Infinity}={}){
+export function refinePrintedRing(sample,choice,neighbors,bounds,{strict=false,minRadius=0,maxRadius=Infinity,validationAligned=false}={}){
  const {x,y,radius:r}=choice;
  const pitch=Math.min(...neighbors.filter(q=>q!==choice).map(q=>Math.hypot(q.x-x,q.y-y)));
  if(!Number.isFinite(pitch)||r<=0)return strict?null:choice;
@@ -22,7 +22,15 @@ export function refinePrintedRing(sample,choice,neighbors,bounds,{strict=false,m
    if(innerContrast>=14)inside++;
    sum+=clamp(contrast,0,120)*.72+clamp(innerContrast,0,120)*.28;
   }
-  return {x:X,y:Y,radius:R,hit,inside,score:sum/24*(hit/24)**1.2};
+  let sectors=0;
+  if(validationAligned)for(const [u,v] of dirs.filter((_,i)=>i%2===0)){
+   const at=t=>sample(X+u*R*t,Y+v*R*t);
+   if(at(1.55)-Math.min(at(.88),at(1.02),at(1.16))>=26)sectors++;
+  }
+  const ringScore=sum/24*(hit/24)**1.2;
+  // A repair must have actual outer-ring evidence, not merely dark glyph ink.
+  if(validationAligned&&(hit<15||inside<8||ringScore<20))return null;
+  return {x:X,y:Y,radius:R,hit,inside,ringScore,sectors,score:validationAligned?sectors*100+ringScore:ringScore};
  }
  let best=null;
  const consider=(X,Y,R)=>{const v=evaluate(X,Y,R);if(v&&(!best||v.score>best.score))best=v;};
@@ -102,7 +110,7 @@ export function refineReviewSlots(image,matrix,slots,bounds){
 
 // Repair only sites implicated by blank-sheet validation. Keep symbol/slot
 // identity fixed and require independently measured outer-ring evidence.
-export function refineFailedNr(image,matrix,block,diagnostic){
+export function refineFailedNr(image,matrix,block,diagnostic,{validationAligned=false}={}){
  if(block.kind!=='nr'||!diagnostic?.sites?.length||diagnostic.extraRows||diagnostic.inFrame===false)return block;
  const gray=toGrayImage(image),sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
  let changed=false;
@@ -116,7 +124,7 @@ export function refineFailedNr(image,matrix,block,diagnostic){
    const dx=median(slopes.map(s=>s.x)),dy=median(slopes.map(s=>s.y)),ox=median(stable.map(c=>c.x-Number(c.symbol)*dx)),oy=median(stable.map(c=>c.y-Number(c.symbol)*dy));
    for(const choice of slot.choices){
     const site=evidence.find(s=>s.symbol===choice.symbol);
-    if(!site||(!site.weak&&!site.spacingSuspect))continue;
+    if(!site||(!site.weak&&!site.spacingSuspect)||validationAligned&&choice.provenance==='manual')continue;
     const i=all.indexOf(choice),ordinary=/^[1-9]$/.test(choice.symbol);
     const radii=stable.filter(c=>/^[1-9]$/.test(c.symbol)).map(c=>c.radius);
     const typical=ordinary&&radii.length>=4?median(radii):choice.radius;
@@ -127,7 +135,7 @@ export function refineFailedNr(image,matrix,block,diagnostic){
     }
     for(const seed of seeds){
      const near=proposals.map((c,j)=>j===i?seed:c);
-     const fit=refinePrintedRing(sample,seed,near,item.bounds,{strict:true,minRadius:.72*typical,maxRadius:1.30*typical});
+     const fit=refinePrintedRing(sample,seed,near,item.bounds,{strict:true,minRadius:(validationAligned&&ordinary ? .82 : .72)*typical,maxRadius:(validationAligned&&ordinary?1.18:1.30)*typical,validationAligned});
      if(fit&&!proposals.some((c,j)=>j!==i&&overlap(c,fit))){
       proposals[i]=fit;changed=changed||fit.x!==choice.x||fit.y!==choice.y||fit.radius!==choice.radius;break;
      }
@@ -137,4 +145,17 @@ export function refineFailedNr(image,matrix,block,diagnostic){
   let i=0;return {...item,slots:item.slots.map(s=>({...s,choices:s.choices.map(()=>proposals[i++])}))};
  });
  return changed?{...block,items}:block;
+}
+
+// Partial improvements are usable for further teacher editing, never for
+// enrollment authorization. Do not trade away an already supported site.
+export function preferNrRepair(before,after){
+ if(!before||!after||after.inFrame===false||after.checked!==before.checked)return false;
+ if(after.verified)return true;
+ for(const k of ['missingRows','missingSlots','missingColumns','extraRows','relocatedChoices'])if((after[k]??0)>(before[k]??0))return false;
+ if(after.spacingMismatch&&!before.spacingMismatch)return false;
+ const key=s=>s.item+'/'+s.column+'/'+s.symbol;
+ const supported=new Set((before.sites??[]).filter(s=>!s.weak).map(key));
+ if((after.sites??[]).some(s=>s.weak&&supported.has(key(s))))return false;
+ return after.supported>before.supported||after.missingRows<before.missingRows||after.missingSlots<before.missingSlots;
 }

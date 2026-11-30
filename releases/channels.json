@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "ea67b0ada4c49a2d913f1de62f58f4bc3c1f0de7",
-      "release": "794f3aa4175eb7a6d044390b",
-      "status": "DTR1–DTR6 deformable template registration; 116/116 Node tests, all four CI jobs passed; controlled photographic benchmark 5/5 valid paths registered, 89/90 exact answers, zero confidently wrong, 3/3 incorrect layouts rejected; independent ISTE and physical iPhone pending; mock sheets only"
+      "source": "b7249082803e998b630bf893363b59d0e82ec617",
+      "release": "ca53072fc03f884424904b62",
+      "status": "Cumulative DTR and DTR-R1; 119 Node tests and all four CI jobs passed; missing NR grid recovered for teacher review with 42/42 outlines and three printed digit conflicts; absent-grid control passed; DTR benchmark 89/90 exact answers, zero confidently wrong; physical and independent verification pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
