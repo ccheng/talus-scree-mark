@@ -42,4 +42,19 @@ const source={width,height,pixels},photo={width,height,pixels:new Float32Array(w
 return {reference,photo,groups,truth,oracle:(x,y)=>({dx:dx(x,y),dy:dy(x,y)})}}
 
 function evaluate(result,truth){const m={total:0,correct:0,wrong:0,review:0,blank:0};for(const r of result.results){m.total++;if(r.state==='review'||r.state==='multiple'){m.review++;continue}if(r.state==='blank')m.blank++;if(r.index===truth[r.id])m.correct++;else m.wrong++}return m}
-export {infer,fixture,evaluate,sample,matchFeatures,localField};
+
+
+function quantile(a,q){if(!a.length)return 1;return [...a].sort((a,b)=>a-b)[Math.floor((a.length-1)*q)]}
+
+function solve3(a,b){const m=a.map((r,i)=>[...r,b[i]]);for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(m[j][i])>Math.abs(m[p][i]))p=j;[m[i],m[p]]=[m[p],m[i]];if(Math.abs(m[i][i])<1e-9)return null;const d=m[i][i];for(let j=i;j<4;j++)m[i][j]/=d;for(let k=0;k<3;k++)if(k!==i){const d=m[k][i];for(let j=i;j<4;j++)m[k][j]-=d*m[i][j]}}return m.map(r=>r[3])}
+
+function affineField(matches,x,y){if(matches.length<4)return localField(matches,x,y);const p=localField(matches,x,y);const near=matches.map(m=>({...m,d:Math.hypot(m.x-x,m.y-y)})).sort((a,b)=>a.d-b.d).slice(0,30);const a=Array.from({length:3},()=>[0,0,0]),bx=[0,0,0],by=[0,0,0];for(const m of near){const u=[1,(m.x-x)/75,(m.y-y)/75],w=m.w*Math.exp(-m.d*m.d/11250)/(1+(Math.hypot(m.dx-p.dx,m.dy-p.dy)/3)**2);for(let i=0;i<3;i++){bx[i]+=w*u[i]*m.dx;by[i]+=w*u[i]*m.dy;for(let j=0;j<3;j++)a[i][j]+=w*u[i]*u[j]}}a[1][1]+=.6;a[2][2]+=.6;const dx=solve3(a,bx),dy=solve3(a,by);return dx&&dy?{dx:dx[0],dy:dy[0],weight:p.weight}:p}
+
+function addedInk(ref,photo,b,t){const rw=[],pw=[],sites=[];const lim=Math.ceil(b.r*1.8);for(let j=-lim;j<=lim;j++)for(let i=-lim;i<=lim;i++){const r=Math.hypot(i,j)/b.r;if(r>1.8)continue;const a=sample(ref,b.x+i,b.y+j),p=sample(photo,b.x+i+t.dx,b.y+j+t.dy);if(r>1.25&&a>.78){rw.push(a);pw.push(p)}if(r<1.14)sites.push({a,p,r})}const whiteRef=Math.max(.5,quantile(rw,.8)),whitePhoto=Math.max(.4,quantile(pw,.8));let added=0,raw=0,weight=0,inside=0,base=0;for(const {a,p,r} of sites){const w=r<.8?1:.75;const blank=clamp(1-a/whiteRef),obs=clamp(1-p/whitePhoto);added+=w*(obs-blank);raw+=w*obs;base+=w*blank;weight+=w;if(r<.7)inside+=Math.max(0,obs-blank)}return {delta:added/weight,raw:raw/weight,base:base/weight,inside:inside/weight}}
+
+function coherentOffsets(ref,photo,g,priors){let best={dx:0,dy:0,score:-Infinity};for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const e=g.choices.map((b,k)=>outerCost(ref,photo,b,priors[k].dx+i,priors[k].dy+j));const score=median(e)+.2*e.reduce((s,v)=>s+v,0)/e.length-.022*(i*i+j*j);if(score>best.score)best={dx:i,dy:j,score}}return best}
+
+function inferV2(ref,photo,groups,{mode='signed',oracle}={}){const matches=oracle?[]:matchFeatures(ref,photo,groups,'hybrid');const results=[];for(const g of groups){const priors=g.choices.map(b=>oracle?oracle(b.x,b.y):affineField(matches,b.x,b.y));const t=oracle?{dx:0,dy:0}:coherentOffsets(ref,photo,g,priors);const features=g.choices.map((b,k)=>addedInk(ref,photo,b,{dx:priors[k].dx+t.dx,dy:priors[k].dy+t.dy}));const scores=features.map(f=>mode==='raw2'?f.raw:mode==='mix2'?.8*f.delta+.2*(f.raw-median(features.map(q=>q.raw))):f.delta);const ranked=scores.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v),top=ranked[0],runner=ranked[1],gap=top.v-runner.v,baseline=median(scores),excess=top.v-baseline;let state='review',index=null;const floor=mode==='raw2'?.30:.075;if(top.v<floor&&excess<.08)state='blank';else if(top.v>=floor&&gap>=.055&&excess>=.07){state='single';index=top.i}else if(runner.v>=floor&&runner.v-baseline>=.075&&gap<.055)state='multiple';results.push({id:g.id,state,index,margin:gap,scores,features,transform:t})}return {matches:matches.length,results}}
+
+function exactOracle(f){return (x,y)=>{let d=f.oracle(x,y);for(let i=0;i<8;i++)d=f.oracle(x+d.dx,y+d.dy);return d}}
+export {infer,fixture,evaluate,sample,matchFeatures,localField,inferV2,exactOracle};
