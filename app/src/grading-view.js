@@ -510,12 +510,13 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
       if(b.kind==='nr'&&localCrop&&observation.registration?.reasons?.every(r=>r==='response-geometry')){
         const retry=node('button','Adjust '+b.items[0].id+' alignment');retry.type='button';const prompt=node('p');
-        retry.onclick=()=>{if(keyRead||keyLocalJob||!keyCapture)return;const {canvas:c,left,top,sx,sy}=localCrop;const taps=[];const labels=['left 0','right 0','right 9','left 9'];retry.disabled=true;prompt.textContent='Tap the center of the '+labels[0]+' bubble in this crop.';
+        retry.onclick=()=>{if(keyRead||keyLocalJob||!keyCapture)return;const {canvas:c,left,top,sx,sy}=localCrop;const taps=[];const labels=['left 0','right 0','right 9','left 9'];retry.disabled=true;c.classList.add('nr-local-tap');prompt.textContent='Tap the center of the '+labels[0]+' bubble in this crop.';
           c.onclick=event=>{if(!keyCapture||keyRead)return;const rect=c.getBoundingClientRect(),x=(left+(event.clientX-rect.left)/rect.width*c.width)/sx,y=(top+(event.clientY-rect.top)/rect.height*c.height)/sy;taps.push({x,y});
             const ctx=c.getContext('2d');ctx.strokeStyle='#d45d22';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x*sx-left,y*sy-top,4,0,Math.PI*2);ctx.stroke();
-            if(taps.length<4){prompt.textContent='Tap the center of the '+labels[taps.length]+' bubble.';return;}c.onclick=null;prompt.textContent='Checking the corrected grid…';
+            if(taps.length<4){prompt.textContent='Tap the center of the '+labels[taps.length]+' bubble.';return;}c.onclick=null;c.classList.remove('nr-local-tap');prompt.textContent='Checking the corrected grid…';
             const image=keyCapture.image,worker=new Worker(new URL('./omr-worker.js',import.meta.url),{type:'module'});keyLocalJob=worker;
-            const finish=()=>{worker.terminate();if(keyLocalJob===worker)keyLocalJob=undefined;retry.disabled=false;};
+            const timer=setTimeout(()=>{finish();prompt.textContent='Local retry timed out. Enter the answer manually or retry.';},20000);
+            const finish=()=>{clearTimeout(timer);worker.terminate();if(keyLocalJob===worker)keyLocalJob=undefined;retry.disabled=false;};
             worker.onerror=()=>{finish();prompt.textContent='Local retry failed; enter the answer manually.';};
             worker.onmessage=({data})=>{finish();if(keyCapture?.image!==image)return;const result=data?.result,item=result?.items?.[0],field=[...byId('grading-key-inputs').querySelectorAll('[name]')].find(i=>i.name===item?.id);
               if(result?.status!=='review'||!field||item.review||item.status!=='single'){prompt.textContent='Grid or marks remain uncertain. Try again or enter the answer manually.';return;}
@@ -648,7 +649,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       if (!count&&!writingReview.length&&!partialKey) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
       const provisional=observation.registration.authorization==='key-provisional-review';
-      const apply=()=>{let filled=0;for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&(!partialKey||!input.value)){input.value=answers[input.name];filled++;}return filled;};
+      const apply=()=>{let filled=0;for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&((!partialKey&&file)||!input.value)){input.value=answers[input.name];filled++;}return filled;};
       if(provisional){
         keyProvisionalPending=true;
         const panel=node('section');panel.className='classroom-review-card';
@@ -692,6 +693,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   byId('grading-key-cancel').onclick = () => { keyRead?.abort(); clearKeyCapture(); keyPanel.hidden = true; };
   keyPanel.onsubmit = (event) => {
     event.preventDefault();
+    if(keyLocalJob){say('Finish the local alignment retry before saving.');return;}
     if(keyProvisionalPending){say('Confirm the photographed assessment before saving the provisional key, or cancel.');return;}
     if (keyRead && !keyRead.signal.aborted) { say('Wait for the photographed key to finish reading.'); return; }
     act(async () => {
