@@ -25,7 +25,10 @@ jobs:
       - run: node research/rre/benchmark-stress.mjs
       - run: python research/rre/prepare-correspondence.py "$RUNNER_TEMP/rre"
       - run: node research/rre/compare-photographic.mjs "$RUNNER_TEMP/rre" | tee "$RUNNER_TEMP/rre-report.jsonl"
+      - run: node research/rre/compare-cpas.mjs "$RUNNER_TEMP/rre" | tee "$RUNNER_TEMP/rre-cpas.jsonl"
       - uses: actions/upload-artifact@v4
         with:
           name: rre-synthetic-metrics
-          path: ${{ runner.temp }}/rre-report.jsonl
+          path: |
+            ${{ runner.temp }}/rre-report.jsonl
+            ${{ runner.temp }}/rre-cpas.jsonl
