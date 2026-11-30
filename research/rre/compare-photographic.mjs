@@ -1,0 +1,20 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {inferV2,evaluate} from './engine.mjs';
+const folder=resolve(process.argv[2]),m=JSON.parse(readFileSync(resolve(folder,'manifest.json')));
+function img(name){return {width:m.width,height:m.height,pixels:Float32Array.from(readFileSync(resolve(folder,name)),p=>p/255)}}
+const ref=img(m.reference);
+for(const test of m.cases){
+ for(const c of test.candidates){
+  if(!c.file){console.log(JSON.stringify({case:test.name,method:c.name,correspondence:c.correspondence,unavailable:true}));continue}
+  const start=performance.now(),photo=img(c.file);
+  // Compare the two scoring families at exactly the same correspondence.
+  // First remove residual local fitting to isolate global alignment quality;
+  // second allow the native research engine to refine locally.
+  const zero=()=>({dx:0,dy:0});
+  const raw=evaluate(inferV2(ref,photo,m.groups,{mode:'raw2',oracle:zero}),m.truth);
+  const signed=evaluate(inferV2(ref,photo,m.groups,{mode:'signed',oracle:zero}),m.truth);
+  const refined=evaluate(inferV2(ref,photo,m.groups,{mode:'signed'}),m.truth);
+  console.log(JSON.stringify({case:test.name,wrongLayout:test.wrongLayout,method:c.name,correspondence:c.correspondence,raw,signed,refined,ms:Math.round(performance.now()-start),identity:'not-qualified'}));
+ }
+}

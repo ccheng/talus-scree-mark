@@ -1,0 +1,29 @@
+name: RRE experimental qualification
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'research/rre/**'
+      - '.github/workflows/rre-research.yml'
+jobs:
+  independent-renderer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0 numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - run: python -B tests/acceptance/m4/cer-fixtures.py
+      - run: node research/rre/benchmark.mjs
+      - run: node research/rre/benchmark-v2.mjs
+      - run: python research/rre/prepare-correspondence.py "$RUNNER_TEMP/rre"
+      - run: node research/rre/compare-photographic.mjs "$RUNNER_TEMP/rre" | tee "$RUNNER_TEMP/rre-report.jsonl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rre-synthetic-metrics
+          path: ${{ runner.temp }}/rre-report.jsonl
