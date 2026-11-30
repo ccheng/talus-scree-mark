@@ -38,14 +38,25 @@ export function proposedWritingBoxes(gray,profile,registration,{allowInk=false}=
 }
 export function writingText(observations){
  if(!Array.isArray(observations)||observations.length!==4)return null;
- const symbols=observations.map(o=>o?.confident&&/^[0-9.]$/.test(o.symbol)?o.symbol:o?.gate?.blank>=.95?' ':null);
+ const symbols=observations.map(o=>o?.confident&&/^[0-9.]$/.test(o.symbol)?o.symbol:o?.gate?.blank>=.95&&!o.conflictingModels?' ':null);
  if(symbols.some(s=>s===null))return null;
  const raw=symbols.join('');
  return numeric.test(raw)?raw.trimEnd():null;
 }
 export function applyWritingConsensus(item,observations,{enrolled=true}={}){
  const text=writingText(observations);
- if(text===null)return item;
+ if(text===null){
+  if(!Array.isArray(observations)||observations.length!==4)return item;
+  const slots=observations.map(o=>o?.confident&&/^[0-9.]$/.test(o.symbol)?o.symbol:o?.gate?.blank>=.95&&!o.conflictingModels?' ':null);
+  const available=slots.filter(s=>s!==null).length;
+  if(!available)return item;
+  const optical=item.status==='single'&&!item.review&&typeof item.rawText==='string'?item.rawText.padEnd(4,' '):null;
+  const matches=optical?slots.filter((s,c)=>s!==null&&s===optical[c]).length:0;
+  if(optical&&matches===available)return {...item,writingEvidence:{status:'partial-agreement',slots,matched:matches,source:enrolled?'blank-enrolled':'photo-proposed'}};
+  // Partial OCR never vetoes a complete optical answer. Keep the separate
+  // evidence available for review without inventing a complete number.
+  return {...item,writingEvidence:{status:'partial-advisory',slots,matched:matches,source:enrolled?'blank-enrolled':'photo-proposed'}};
+ }
  const agrees=item.status==='single'&&!item.review&&item.rawText?.trimEnd()===text;
  const evidence={status:agrees?'agreement':enrolled?'review':'advisory',text,confidence:observations.map(o=>o.confidence??null),source:enrolled?'blank-enrolled':'photo-proposed'};
  if(agrees||!enrolled)return {...item,writingEvidence:evidence};

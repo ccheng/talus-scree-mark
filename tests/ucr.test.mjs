@@ -46,7 +46,9 @@ test('UCR: OCR is corroboration, never a silent override of OMR',()=>{
  const conflict=applyWritingConsensus(item,reading('1.28'));assert.equal(conflict.rawText,'1.25');assert.equal(conflict.review,true);
  const legacy=applyWritingConsensus(item,reading('1.28'),{enrolled:false});assert.equal(legacy.review,false);assert.equal(legacy.writingEvidence.status,'advisory');
  const unreadable=applyWritingConsensus({...item,status:'multiple',rawText:null,review:true},reading('1.25'));assert.equal(unreadable.rawText,null);assert.equal(unreadable.review,true);
- assert.equal(applyWritingConsensus(item,[...reading('1.2'),{symbol:'5',confidence:.3}]),item);
+ const partial=applyWritingConsensus(item,[...reading('1.2'),{symbol:'5',confidence:.3}]);
+ assert.equal(partial.writingEvidence.status,'partial-agreement');assert.equal(partial.writingEvidence.matched,3);assert.equal(partial.review,false);
+ const partialConflict=applyWritingConsensus(item,[...reading('1.8'),{symbol:'5',confidence:.3}]);assert.equal(partialConflict.writingEvidence.status,'partial-advisory');assert.equal(partialConflict.rawText,'1.25');assert.equal(partialConflict.review,false);
 });
 test('UCR: safe writing-box geometry round-trips profile storage and rejects overlap or partial group',async()=>{
  const n=profile.components.find(b=>b.kind==='nr'),item=n.items[0];
