@@ -21,7 +21,9 @@ export function readProfileSheet(image, profile, options = {}) {
   const gray = toGrayImage(image);
   const items = validated.components.filter(b=>!partial||registration.verifiedRegionIds.includes(b.id)).flatMap(({ id, items }) => {
     const refined = registration.refinedBlocks?.find((block) => block.id === id);
-    return readBubbleRegions(gray, refined?.matrix ?? registration.pageToSource, items);
+    const read=readBubbleRegions(gray, refined?.matrix ?? registration.pageToSource, items);
+    const alternatives=(registration.consensusPoses??[]).map(p=>readBubbleRegions(gray,p.refinedBlocks?.find(b=>b.id===id)?.matrix??p.pageToSource,items));
+    return read.map((item,i)=>consensusResponse(item,alternatives.map(a=>a[i])));
   });
   return { ...header, status: partial?'partial':'read', registration, items };
 }
@@ -37,4 +39,13 @@ export function confirmPartialStudentReview(result,profile){
  const items=profile.components.flatMap(b=>b.items.map(i=>verified.has(b.id)?observed.get(i.id):unreadable(i)));
  if(items.length===observed.size)throw Error('Partial review requires unresolved regions.');
  return {...result,registration:{...reg,authorization:'teacher-confirmed-partial-review'},items,partialReview:true};
+}
+
+// Near-coincident but independently verified registration estimates can
+// disagree at a mark boundary. Withhold that response, not the entire sheet.
+export function consensusResponse(primary,alternatives){
+ if(!alternatives.length)return primary;
+ const signature=i=>JSON.stringify([i?.status,i?.rawText,i?.symbol,i?.review,i?.slots?.map(s=>[s.status,s.symbol,s.review])]);
+ if(alternatives.every(i=>signature(i)===signature(primary)))return primary;
+ return {...primary,status:'ambiguous',rawText:null,symbol:null,review:true,reasons:[...new Set([...(primary.reasons??[]),'registration-consensus'])]};
 }

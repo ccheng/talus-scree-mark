@@ -9,7 +9,7 @@ const oracle=JSON.parse(await readFile(resolve(folder,'cer-oracle.json'),'utf8')
 const server=await openServer(resolve('app')),browser=await PW[engine].launch({headless:true});
 try{
  const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
- const external=[];await context.route(url=>url.origin!==server.origin,r=>{external.push(r.request().url());return r.abort();});
+ const external=[];await context.route(url=>['http:','https:'].includes(url.protocol)&&url.origin!==server.origin,r=>{external.push(r.request().url());return r.abort();});
  const page=await context.newPage();page.on('console',m=>console.log('browser',m.type(),m.text().slice(0,300)));page.on('pageerror',e=>console.log('pageerror',e.message));page.on('requestfailed',r=>console.log('requestfailed',r.url(),r.failure()));
  await page.goto(server.origin+projectPath+'?classroom=1');
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
@@ -17,7 +17,13 @@ try{
  // Decode using the real application importer before disabling connectivity.
  // WebKit's offline Blob bitmap decode can fail independently of OCR.
  await page.evaluate(async bytes=>{const {importWorkingImage}=await import('./src/image.js');window.ocrFixture=await importWorkingImage(new File([Uint8Array.from(bytes)],'fixture.jpg',{type:'image/jpeg'}),new AbortController().signal);},bytes);
- await context.setOffline(true);
+ // WebKit's offline emulation rejects local blob: worker URLs too. Shut down
+ // the actual HTTP origin instead, so neither engine can obtain a resource
+ // from the network. Chromium additionally exercises its offline toggle.
+ await server.close();
+ if(engine==='chromium')await context.setOffline(true);
+ let networkFailed=false;try{await page.evaluate(()=>fetch('/not-in-offline-cache',{cache:'no-store'}));}catch{networkFailed=true;}
+ assert.equal(networkFailed,true,'uncached HTTP request must fail');
  const result=await page.evaluate(async({oracle})=>{
   const {startDocumentOcr}=await import('./src/document-ocr.js');
   const {pageTransform}=await import('./src/markerless-registration.js');
@@ -36,4 +42,4 @@ try{
  assert.equal(result.removed,true);assert.equal(result.retained,18);
  assert.deepEqual(external,[],'no non-local runtime resource requests');
  console.log('PASS offline OCR and real-heading reconciliation',engine);
-}finally{await browser.close();await server.close();}
+}finally{await browser.close();await server.close().catch(()=>{});}

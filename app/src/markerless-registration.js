@@ -1039,7 +1039,14 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     const p=project(a,c.x,c.y),r=project(z,c.x,c.y),edge=project(a,c.x+c.radius,c.y);
     return p&&r&&edge&&distance(p,r)<=Math.max(1.5,distance(p,edge)*.25);
   }));
-  const competitor = eligible.slice(1).find(q=>!equivalent(q));
+  // A near-rival may describe the same lattice with a slightly different
+  // center estimate. Preserve it for mark consensus, but never conflate a
+  // displaced row, column, mirror, or different physical sheet.
+  const nearSame=q=>sameResponseLattice(profile,best,q);
+  const nearby=eligible.slice(1).filter(q=>!equivalent(q)&&nearSame(q)&&
+    !['uncertain','incompatible'].includes((q.semanticIdentity??inspectSemanticIdentity(gray,profile,q)).status)&&
+    checkPrintedLandmarks(gray,profile,q).status!=='incompatible');
+  const competitor = eligible.slice(1).find(q=>!equivalent(q)&&!nearby.includes(q));
   const tied = competitor && best.score - competitor.score < .075;
   const evidence = { geometry: best.geometry, canSetCorners: true, orientationMargin: competitor ? best.score - competitor.score : null };
   const poseStatus = path === 'bubble-fit' || path === 'virtual-corners' || path === 'printed-feature-fit' || path === 'content-fit' || path === 'guided-content-fit' || path==='document-text-fit' || best.refined ? 'recovered' : 'verified';
@@ -1048,7 +1055,9 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     geometry: best.geometry, canSetCorners: false, diagnostics: stages(null, path, 'review', 'unchecked', 'verified', best.geometry),
   });
   if ((tied || (path === 'virtual-corners' && !best.fit)) && !corners) return failure('ambiguous-orientation', {
-    ...evidence, diagnostics: stages(best.corners, path, poseStatus, 'ambiguous', 'verified', best.geometry, fitDetail),
+    ...evidence, diagnostics: {...stages(best.corners, path, poseStatus, 'ambiguous', 'verified', best.geometry, fitDetail),
+      competingPoses:eligible.slice(1).map(q=>({sameLattice:nearSame(q),equivalent:equivalent(q),mirrored:q.mirrored,score:q.score,maximumRadiusFraction:responseLatticeDistance(profile,best,q)})),
+      ...(guidedRecovery.length?{guidedRecovery}:{})},
   });
   if (best.mirrored && !(tied && corners && !competitor.mirrored)) return failure('mirrored-registration', {
     ...evidence, diagnostics: stages(best.corners, path, poseStatus, 'mirrored', 'verified', best.geometry, fitDetail),
@@ -1070,6 +1079,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     status: 'registered', strategy: registrationStrategy, reasons: [],
     pageToSource: aligned.pageToSource, sourceToPage: aligned.sourceToPage,
     ...(aligned.refined && { refinedBlocks: aligned.refined }),
+    ...(aligned===best&&nearby.length?{consensusPoses:nearby.slice(0,4).map(q=>({pageToSource:q.pageToSource,refinedBlocks:q.refined??[]}))}:{}),
     authorization: 'teacher-confirmed-batch', orientationMargin: evidence.orientationMargin,
     cornerPath: path, corners: aligned.corners, geometry: aligned.geometry,
     diagnostics,
@@ -1091,3 +1101,22 @@ export function registerMarkerless(image,profile,options={}){
  const provenance={manual:{status:first.status,supported:first.geometry?.supported??0},automatic:{status:other.status,supported:other.geometry?.supported??0},selected:chosen===first?'manual':'automatic'};
  return {...chosen,diagnostics:{...chosen.diagnostics,cornerHypotheses:provenance,manualCorners:options.corners,automaticCorners:auto}};
 }
+
+// Compare same-symbol projected centers in both directions. A competing
+// estimate must remain within the same physical bubble interior everywhere;
+// this bound is well below one row/column pitch.
+export function responseLatticeDistance(profile,a,b){
+ if(!a||!b||a.mirrored!==b.mirrored)return Infinity;
+ let worst=0;
+ for(const block of profile.components){
+  const u=a.refined?.find(f=>f.id===block.id)?.matrix??a.pageToSource,v=b.refined?.find(f=>f.id===block.id)?.matrix??b.pageToSource;
+  for(const c of block.items.flatMap(choicesFor)){
+   const p=project(u,c.x,c.y),q=project(v,c.x,c.y),pe=project(u,c.x+c.radius,c.y),qe=project(v,c.x+c.radius,c.y);
+   if(!p||!q||!pe||!qe)return Infinity;
+   const radius=Math.min(distance(p,pe),distance(q,qe));if(!(radius>0))return Infinity;
+   worst=Math.max(worst,distance(p,q)/radius);
+  }
+ }
+ return worst;
+}
+export function sameResponseLattice(profile,a,b){return responseLatticeDistance(profile,a,b)<=.65;}
