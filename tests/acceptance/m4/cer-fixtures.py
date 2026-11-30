@@ -40,5 +40,41 @@ def print_shift(image):
     return image.transform(image.size,Image.Transform.AFFINE,(1/sx,0,-dx*P.SCALE/sx,0,1/sy,-dy*P.SCALE/sy),Image.Resampling.BICUBIC,fillcolor=(250,249,247))
 wrong_key,_=P.marked(wrong_image,wrong,[],answers,pencil=True)
 data={'shiftedKey':photo('shifted-key',print_shift(key),1),'shiftedStudent':photo('shifted-student',print_shift(student),3),'shiftedWrong':photo('shifted-wrong',print_shift(wrong_key),1),'blank':photo('blank',blank,0),'key':photo('key',key,1),'student':photo('student',student,3),'wrong':photo('wrong',wrong_image,1),'components':blocks,'answers':answers}
+# Small differential printing/camera distortions at separate NR blocks.
+# More challenging than the global-only SC-CR shift, but much less than a
+# full digit pitch. The known row order and answer identity must not move.
+def translate_block(block,dx,dy):
+    for q in [block['bounds'],*block.get('writingBoxes',[])]:
+        q['x']+=dx; q['y']+=dy
+    for item in block['items']:
+        item['bounds']['x']+=dx; item['bounds']['y']+=dy
+        for c in item.get('choices',[]) or [q for s in item['slots'] for q in s['choices']]:
+            c['x']+=dx; c['y']+=dy
+local=deepcopy(blocks)
+translate_block(local[2],1.95,-.65)
+translate_block(local[4],-1.85,.75)
+local_blank=P.render(local,written,'Classroom CER')
+local_key,_=P.marked(local_blank,local,[],answers,pencil=True)
+data['localKey']=photo('local-key',print_shift(local_key),1)
+local_wrong=deepcopy(local)
+for slot in local_wrong[-1]['items'][0]['slots']:
+    next(c for c in slot['choices'] if c['symbol']=='4')['y']+=5.8
+local_wrong_image=P.render(local_wrong,written,'Classroom CER')
+local_wrong_key,_=P.marked(local_wrong_image,local_wrong,[],answers,pencil=True)
+data['localWrong']=photo('local-wrong',print_shift(local_wrong_key),1)
+solid,_=P.marked(blank,blocks,[],answers,pencil=False)
+data['solidKey']=photo('solid-key',print_shift(solid),3)
+# Same four writing boxes, populated independently of optical marks. Render
+# simple handwritten-like pen strokes with distinct widths and slants.
+written_key=key.copy()
+draw=ImageDraw.Draw(written_key)
+for block in blocks:
+    if block['kind']!='nr': continue
+    item=block['items'][0]
+    for box,symbol in zip(block['writingBoxes'],answers[item['id']]):
+        x=box['x']+box['width']/2
+        y=box['y']+box['height']/2
+        P.text(draw,x,y,symbol,13,False,'mm')
+data['writingKey']=photo('writing-key',written_key,1)
 (P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
 print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')

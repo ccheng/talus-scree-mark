@@ -10,7 +10,7 @@ export function validatedWritingBoxes(raw,page,components){
  const known=components.filter(b=>b.kind==='nr').flatMap(b=>b.items);
  const entries=Object.entries(raw),bubbles=components.flatMap(b=>b.items.flatMap(i=>i.choices??i.slots.flatMap(s=>s.choices)));
  if(entries.length>480)throw Error('Too many numerical writing boxes');
- const result={};
+ const result=Object.create(null);
  for(const [id,box] of entries){
   const item=known.find(i=>i.slots.some(s=>s.id===id)),slot=item?.slots.find(s=>s.id===id);
   if(!slot||!box||![box.x,box.y,box.width,box.height].every(Number.isFinite)||box.width<5||box.height<5||box.width>45||box.height>32||
@@ -23,7 +23,7 @@ export function validatedWritingBoxes(raw,page,components){
   result[id]={x:box.x,y:box.y,width:box.width,height:box.height};
  }
  for(const i of known){const n=i.slots.filter(s=>Object.hasOwn(result,s.id)).length;if(n!==0&&n!==4)throw Error('Numerical writing boxes must be a complete group of four');}
- return entries.length?result:undefined;
+ return entries.length?Object.fromEntries(Object.entries(result)):undefined;
 }
 export function proposedWritingBoxes(gray,profile,registration,{allowInk=false}={}){
  const found=proposeHandwritingBoxes(gray,profile,registration,{allowInk});
@@ -58,7 +58,7 @@ export async function corroborateWriting(image,profile,read,{writingModel,observ
  try{enrolled=validatedWritingBoxes(profile.writingBoxes,profile.page,profile.components);}catch{return read;}
  // Legacy profiles have no saved writing-box geometry. A complete, closed
  // frame detected in the registered photograph can offer review-only evidence.
- const legacy=proposedWritingBoxes(gray,profile,read.registration,{allowInk:true});
+ const legacy=profile.components.some(b=>b.kind==='nr'&&b.items.some(i=>!i.slots.every(s=>enrolled?.[s.id])))?proposedWritingBoxes(gray,profile,read.registration,{allowInk:true}):undefined;
  const boxes={...legacy,...enrolled};
  const groups=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items.filter(i=>i.slots.every(s=>boxes[s.id])).map(i=>({b,i})));
  if(!groups.length)return read;

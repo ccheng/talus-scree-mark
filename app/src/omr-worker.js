@@ -15,7 +15,7 @@ self.addEventListener('message', async ({ data }) => {
     }
     const result = data.type === 'discover-layout' ? discoverBlankLayout(image, data.page, data.corners, options) :
       data.type === 'read-reference' ? readReferenceSheet(image) : readProfileSheet(image, profile, options);
-    const completed=data.type==='read-profile'&&result.status==='read'?await corroborateWriting(image,profile,result):result;
+    const completed=data.type==='read-profile'&&result.status==='read'?await corroborateWriting(image,profile,result).catch(()=>result):result;
     self.postMessage({ jobId, result:completed });
   } catch {
     self.postMessage({ jobId, error: true });
