@@ -22,3 +22,5 @@ const script = fileURLToPath(new URL('benchmark-morphology-fusion.mjs', import.m
 verify('RRE-18-20-MORPHOLOGY-FUSION.md', JSON.parse(execFileSync(process.execPath, [script], {encoding:'utf8', maxBuffer: 2**20})));
 verify('RRE-21-22-DOCUMENT-HYPOTHESES.md', experimentC());
 verify('RRE-22B-POSE-RESPONSE.md', poseExperiment());
+const hwr = fileURLToPath(new URL('benchmark-frozen-handwriting.mjs', import.meta.url));
+verify('RRE-19B-FROZEN-HANDWRITING.md', JSON.parse(execFileSync(process.execPath, [hwr], {encoding:'utf8', maxBuffer: 2**20})));
