@@ -114,7 +114,7 @@ assert.equal(r5.status,'partial','R5 valid incomplete key should offer partial s
 assert.ok(r5.items.length>=14,'most independently witnessed questions should be available');
 assert.ok(r5.items.every(i=>i.id!=='NR3'&&(i.review||i.status!=='single'||i.rawText===oracle.answers[i.id])),'no wrong automatic key suggestions');
 const r5Wrong=candidate.read(image(oracle.dtrWrong075),r5Profile,r5Options(oracle.dtrWrong075));
-console.log('R5 wrong layout with matching labels',JSON.stringify({status:r5Wrong.status,reasons:r5Wrong.registration.reasons,progressive:r5Wrong.registration.diagnostics?.progressiveKey}));
+console.log('R5 wrong layout with matching labels',JSON.stringify({status:r5Wrong.status,reasons:r5Wrong.registration.reasons,geometry:r5Wrong.registration.geometry,progressive:r5Wrong.registration.diagnostics?.progressiveKey}));
 assert.equal(r5Wrong.status,'retake','wrong layout must not be accepted even when printed labels match');
 assert.equal(r5Wrong.items.length,0);
 console.log('PASS R5 progressive key on actual synthetic photographic raster and matching-text wrong layout');

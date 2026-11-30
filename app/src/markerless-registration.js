@@ -1033,6 +1033,8 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
       const semantic=diagnostics.semanticIdentity??inspectSemanticIdentity(gray,profile,first);
       const text=corroborateDocumentPose(profile,documentEvidence,first);
       const admission=provisionalKeyRegions(profile,first.geometry,identity,semantic,text,Boolean(documentFit));
+      const displacedRows=admission.ids.length?inspectFailedNrRows(gray,profile,first):[];
+      if(displacedRows.length){admission.ids=[];admission.reason='independently observed displaced NR row conflicts with the enrolled lattice';}
       // Rival poses are compared at the proposed verified regions, not at the
       // unresolved grid. Any close rival changing question identity vetoes it.
       const rivals=contentSeeds.filter(q=>q!==first&&q.score>=first.score-.05&&admission.ids.some(id=>{
@@ -1046,7 +1048,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
       // may be exposed when a close rival has independently matching labels.
       const conflictingRival=rivals.some(q=>corroborateDocumentPose(profile,documentEvidence,q).status!=='incompatible');
       const multi=additionalSheet(gray,profile,first,candidates.filter(q=>q.geometry.verified));
-      diagnostics.progressiveKey={...admission,text,rivals:rivals.length,conflictingRival,multipleSheets:multi};
+      diagnostics.progressiveKey={...admission,text,rivals:rivals.length,conflictingRival,multipleSheets:multi,displacedRows};
       if(admission.ids.length&&!conflictingRival&&!multi){
         return {...failure('response-geometry',{canSetCorners:true,geometry:first.geometry,diagnostics}),status:'partial',authorization:'key-provisional-review',verifiedRegionIds:admission.ids,pageToSource:first.pageToSource,refinedBlocks:first.refined??[]};
       }
@@ -1189,4 +1191,57 @@ export function retryKeyNrRegion(image,profile,{registration,blockId,anchors}={}
  const identity=inspectSemanticIdentity(gray,profile,pose);
  if(['uncertain','incompatible'].includes(identity.status))return {status:'unresolved',geometry};
  return {status:'review',geometry,matrix};
+}
+
+// R5: a missing outline is not equivalent to a displaced printed row.
+// The original extra-row guard omits closely spaced rings and the original
+// relocation check runs only after basic geometry passes. For a failed NR
+// block inspect its own raster for coherent off-lattice ring centers.
+export function displacedNrRows(block,observed,weak,support){
+ const findings=[];
+ for(const item of block.items){
+  if(item.slots.length!==4)continue;
+  const digits=item.slots.map(s=>s.choices.filter(c=>/^[0-9]$/.test(c.symbol)).sort((a,b)=>Number(a.symbol)-Number(b.symbol)));
+  if(digits.some(s=>s.length!==10))continue;
+  const choices=item.slots.flatMap(s=>s.choices);
+  for(let row=0;row<10;row++){
+   const sites=digits.map(s=>s[row]);
+   if(sites.filter(weak).length<2)continue;
+   const offsets=sites.map((c,i)=>{
+    const slot=digits[i],other=slot[row===9?8:row+1],sign=row===9?-1:1;
+    return {x:sign*(other.x-c.x),y:sign*(other.y-c.y)};
+   });
+   // Probe fractions strictly between adjacent rows. A coherent quarter-
+   // to three-quarter-pitch row in >=3 columns is positive contradictory
+   // evidence; erasures cannot create these independently witnessed rings.
+   let best;
+   for(const f of [-.65,-.55,-.45,-.35,.35,.45,.55,.65]){
+    const used=new Set(),hits=[];
+    for(let i=0;i<4;i++){
+     const c=sites[i],v=offsets[i],p={...c,x:c.x+f*v.x,y:c.y+f*v.y};
+     const pitch=Math.hypot(v.x,v.y),tolerance=Math.min(1.8,pitch*.15);
+     const rings=observed.filter(o=>!used.has(o)&&o.radius>=c.radius*.68&&o.radius<=c.radius*1.38&&distance(o,p)<=tolerance&&
+       choices.every(q=>distance(o,q)>=Math.max(2.1,pitch*.24)));
+     rings.sort((a,b)=>distance(a,p)-distance(b,p));
+     const ring=rings.find(o=>support({...c,x:o.x,y:o.y,radius:o.radius})>=8);
+     if(ring){used.add(ring);hits.push({column:i+1,x:ring.x,y:ring.y});}
+    }
+    if(hits.length>=3&&(!best||hits.length>best.hits.length))best={item:item.id,symbol:String(row),pitchFraction:f,hits};
+   }
+   if(best)findings.push(best);
+  }
+ }
+ return findings;
+}
+function inspectFailedNrRows(gray,profile,pose){
+ const findings=[];
+ for(const failed of pose.geometry.blocks.filter(b=>!b.verified)){
+  const block=profile.components.find(b=>b.id===failed.id&&b.kind==='nr');if(!block)continue;
+  const matrix=pose.refined?.find(b=>b.id===block.id)?.matrix??pose.pageToSource;
+  const observed=guidedObservations(gray,profile,matrix,{blockIds:[block.id],padding:4});
+  const support=c=>outlineSupport(gray,matrix,c);
+  const rows=displacedNrRows(block,observed,c=>support(c)<8,support);
+  if(rows.length)findings.push({id:block.id,rows});
+ }
+ return findings;
 }
