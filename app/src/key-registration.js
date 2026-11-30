@@ -22,7 +22,8 @@ export function describeKeyRegistration(observation,profile){
  });
  for(const b of d.semanticIdentity?.blocks??[])if(['incompatible','uncertain'].includes(b.status))details.push(labels(b.id)+': '+b.status+' printed digit evidence.');
  for(const b of d.localNrRecovery?.proposals??[])details.push(labels(b.id)+': a local offset was found but is not authorized for grading.');
- return {message:(r.reasons??[]).map(x=>reasonText[x]??'Registration failed ('+x+').').join(' ')||'The image could not be registered.',details,canSetCorners:r.canSetCorners===true,corners:d.pagePose?.corners??r.corners??[]};
+ if(d.bestAttempt)details.unshift('Best content alignment: '+d.bestAttempt.geometry.supported+'/'+d.bestAttempt.geometry.checked+' supported outlines. The highlighted positions are a proposal, not accepted answers.');
+ return {bestAttempt:d.bestAttempt,message:(r.reasons??[]).map(x=>reasonText[x]??'Registration failed ('+x+').').join(' ')||'The image could not be registered.',details,canSetCorners:r.canSetCorners===true,corners:d.pagePose?.corners??r.corners??[]};
 }
 export function validKeyCorners(points,width,height){
  if(!Array.isArray(points)||points.length!==4||points.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>=width||p.y>=height))return false;
