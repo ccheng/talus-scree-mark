@@ -72,3 +72,26 @@ for(const name of ['dtrWrong075','dtrWrong10']){
  assert.equal(r.status,'retake',name+' cannot authorize partial grading');assert.equal(r.items.length,0);
 }
 console.log('PASS R4 progressive real-raster review and incorrect-layout controls');
+
+// R5 local correction: genuine independent photograph, labelled anchors,
+// previous global pose displaced within the safe sub-pitch search radius.
+const {pageTransform,retryKeyNrRegion}=await import('../../../app/src/markerless-registration.js');
+const {project}=await import('../../../app/src/projective.js');
+const {readRetriedKeyNr}=await import('../../../app/src/profile-omr.js');
+const keyPhoto=oracle.key, keyImage=image(keyPhoto), trueMatrix=pageTransform(page,keyPhoto.corners);
+const b=candidate.profile.components.find(b=>b.items[0].id==='NR3');
+const slots=b.items[0].slots,sites=[[0,'0'],[3,'0'],[3,'9'],[0,'9']].map(([i,s])=>slots[i].choices.find(c=>c.symbol===s));
+const anchors=sites.map(c=>project(trueMatrix,c.x,c.y));
+const wrongMatrix=trueMatrix.map((v,i)=>i%3===2?v+trueMatrix[i-2]*2.2:v);
+const registration={reasons:['response-geometry'],diagnostics:{pagePose:{corners:keyPhoto.corners},bestAttempt:{transform:wrongMatrix,refinedBlocks:[]}}};
+const options={registration,blockId:b.id,anchors};
+const fit=retryKeyNrRegion(keyImage,candidate.profile,options);
+console.log('R5 real raster local NR fit',JSON.stringify({status:fit?.status,geometry:fit?.geometry}));
+assert.equal(fit?.status,'review','correct four labelled centers must verify local NR grid');
+const read=readRetriedKeyNr(keyImage,candidate.profile,options);
+assert.equal(read.items.length,1);assert.equal(read.items[0].id,'NR3');
+assert.ok(read.items[0].review||read.items[0].rawText===oracle.answers.NR3,'never confidently read wrong NR after local alignment');
+const shifted=sites.map(c=>project(trueMatrix,c.x,c.y+11.4));
+assert.equal(retryKeyNrRegion(keyImage,candidate.profile,{...options,anchors:shifted}),null,'one-row alias must not be accepted');
+assert.equal(retryKeyNrRegion(keyImage,candidate.profile,{...options,anchors:[anchors[1],anchors[0],anchors[3],anchors[2]]}),null,'mirrored tap sequence rejected');
+console.log('PASS R5 local NR retry, one-row alias and mirrored anchor controls');
