@@ -327,7 +327,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   }
 
   async function observe(observation, profile, image) {
-    if (!profile || observation.status !== 'read') return;
+    if (!profile || !(observation.status==='read'||(observation.status==='partial'&&observation.partialReview===true&&observation.registration?.authorization==='teacher-confirmed-partial-review'))) return;
     const entry = pending.get(image.id);
     if (!entry || saving.has(image.id) || stored.scans.some((scan) => scan.id === image.id)) return;
     const template = templateSnapshot(profile);

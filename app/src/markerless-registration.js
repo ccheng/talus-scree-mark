@@ -736,7 +736,7 @@ export function resilientContentSeed(seed){
 export function compatibleCornerHypotheses(manual,automatic,width,height){
  return manual?.length===4&&automatic?.length===4&&manual.every((p,i)=>distance(p,automatic[i])<=.12*Math.hypot(width,height));
 }
-function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartialKey=false, documentEvidence, orientationPrior } = {}) {
+function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartialKey=false, allowPartialStudent=false, documentEvidence, orientationPrior } = {}) {
   if (batch?.profileId !== profile.id || batch?.revision !== profile.revision) {
     return failure('batch-not-confirmed', { diagnostics: stages(null, null, 'unchecked', 'unchecked', 'unchecked') });
   }
@@ -999,7 +999,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
     if(attempted){diagnostics.bestAttempt={path:'content-fit',transform:first.pageToSource,geometry:first.geometry,refinedBlocks:first.refined?.map(({id,matrix})=>({id,matrix}))};diagnostics.initialGeometry=original?.geometry;}
     // Partial key suggestions are opt-in and never enter the student read
     // authorization path. A geometric score alone cannot authorize a region.
-    if(allowPartialKey&&first.inFrame&&!first.mirrored&&first.geometry.blocks.some(b=>b.verified)&&
+    if((allowPartialKey||allowPartialStudent)&&first.inFrame&&!first.mirrored&&first.geometry.blocks.some(b=>b.verified)&&
       first.geometry.blocks.every(b=>!b.extraRows&&!b.relocatedChoices&&!b.missingRows&&!b.missingSlots&&!b.missingColumns&&!b.spacingMismatch)){
       const identity=inspectDocumentIdentity(gray,profile,first),semantic=inspectSemanticIdentity(gray,profile,first);
       diagnostics.documentIdentity=identity;diagnostics.semanticIdentity=semantic;
@@ -1012,7 +1012,7 @@ function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartia
         const regionIds=first.geometry.blocks.filter(b=>b.verified&&
           (identity.regions.some(r=>r.ids.includes(b.id)&&r.agreement>=1&&!r.conflicts)||
           semantic.blocks.some(r=>r.id===b.id&&r.status==='corroborated'))).map(b=>b.id);
-        if(regionIds.length)return {...failure('response-geometry',{canSetCorners:true,geometry:first.geometry,diagnostics}),status:'partial',authorization:'key-review-only',verifiedRegionIds:regionIds,pageToSource:first.pageToSource,refinedBlocks:first.refined??[]};
+        if(regionIds.length)return {...failure('response-geometry',{canSetCorners:true,geometry:first.geometry,diagnostics}),status:'partial',authorization:allowPartialKey?'key-review-only':'student-review-only',verifiedRegionIds:regionIds,pageToSource:first.pageToSource,refinedBlocks:first.refined??[]};
       }
     }
     if (first.inFrame && !first.mirrored && first.score >= .45) {

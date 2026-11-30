@@ -34,7 +34,7 @@ function nearNumber(t,item){
 }
 export function reconcileDocumentSemantics(result,tokens){
  const headings=tokens.filter(t=>t.key.startsWith('heading-')||t.key==='choices-header'),numbers=tokens.filter(t=>t.key.startsWith('number:'));
- const removed=[],suggestions=[],components=[];
+ const removed=[],headingConflicts=[],suggestions=[],components=[];
  for(const b of result.components){
   if(b.kind!=='mc'){components.push(b);continue;}
   const items=[];
@@ -45,13 +45,15 @@ export function reconcileDocumentSemantics(result,tokens){
    // OCR can withhold a suspicious proposal for teacher inspection; it
    // cannot silently discard a confirmed numbered response.
    if(heading&&!label.length&&!printed){removed.push({id:b.id,row:item.id,bounds:item.bounds,role:heading.key});continue;}
+   if(heading)headingConflicts.push({id:b.id,row:item.id,bounds:item.bounds,role:heading.key});
    if(label.length===1)suggestions.push({id:b.id,row:item.id,ocrNumberSuggestion:Number(label[0].key.slice(7)),agreement:printed?printed.number===Number(label[0].key.slice(7)):null});
    items.push(item);
   }
   if(items.length)components.push(items.length===b.items.length?b:{...b,items,bounds:union(items.map(i=>i.bounds))});
  }
  const surviving=new Set(components.map(b=>b.id));
- const diagnostics=(result.diagnostics??[]).filter(d=>surviving.has(d.id)&&!removed.some(r=>r.id===d.id&&r.row===d.row));
+ const diagnostics=(result.diagnostics??[]).filter(d=>surviving.has(d.id)&&!removed.some(r=>r.id===d.id&&r.row===d.row)).map(d=>({...d}));
+ for(const h of headingConflicts)for(const d of diagnostics)if(d.id===h.id&&d.row===h.row&&d.decision==='confirmed')d.decision='review';
  for(const s of suggestions){
   diagnostics.push({...s,decision:'review',ocrEvidence:true});
   if(s.agreement===false){
@@ -60,7 +62,7 @@ export function reconcileDocumentSemantics(result,tokens){
   }
  }
  const conflicts=[...(result.conflictRegions??[])];
- for(const r of removed)if(!conflicts.some(c=>overlap(c.bounds,r.bounds)))conflicts.push({bounds:r.bounds,requiresResolution:true,reason:'Printed heading or column labels overlap this proposed MC row. Inspect; omit if this is not a response.',documentHeading:r.role});
+ for(const r of [...removed,...headingConflicts])if(!conflicts.some(c=>overlap(c.bounds,r.bounds)))conflicts.push({bounds:r.bounds,requiresResolution:true,reason:'Printed heading or column labels overlap this proposed MC row. Inspect; omit if this is not a response.',documentHeading:r.role});
  const labels=tokens.filter(t=>/^nr:/.test(t.key));
  // An explicit NR label without a nearby block is a search hint, not a mapping.
  for(const t of labels){
@@ -74,7 +76,7 @@ export function reconcileDocumentSemantics(result,tokens){
   if(!frame||bounds.x<0||bounds.y<0||bounds.x+bounds.width>frame.width||bounds.y+bounds.height>frame.height||[...components,...conflicts].some(b=>overlap(b.bounds,bounds)))continue;
   conflicts.push({bounds,requiresResolution:true,recovery:'nr',reason:'Printed NR label suggests an unmapped response. Search and verify the actual grid.',documentLabel:t.key});
  }
- return {...result,components,diagnostics,conflictRegions:conflicts,status:removed.length?'review':result.status,documentSummary:{headings:headings.length,numberSuggestions:suggestions.length,withheldHeadingRows:removed.length,numberConflicts:suggestions.filter(s=>s.agreement===false).length}};
+ return {...result,components,diagnostics,conflictRegions:conflicts,status:removed.length||headingConflicts.length?'review':result.status,documentSummary:{headings:headings.length,numberSuggestions:suggestions.length,withheldHeadingRows:removed.length,numberConflicts:suggestions.filter(s=>s.agreement===false).length}};
 }
 export function copyDocumentReferences(refs,page){
  if(refs===undefined)return [];
@@ -87,7 +89,7 @@ export function copyDocumentReferences(refs,page){
 }
 export function enrollDocumentReferences(tokens,page,components){
  const eligible=tokens.filter(t=>t.key.startsWith('heading-')||/^nr:|^wr:/.test(t.key)||t.key.startsWith('number:')&&components.some(b=>b.kind==='mc'&&b.items.some(i=>i.id==='MC'+t.key.slice(7)&&nearNumber(t,i))));
- const unique=eligible.filter(t=>tokens.filter(q=>q.key===t.key).length===1).slice(0,120);
+ const unique=eligible.filter(t=>box(t.bounds)&&t.bounds.x>=0&&t.bounds.y>=0&&t.bounds.x+t.bounds.width<=page.width&&t.bounds.y+t.bounds.height<=page.height&&tokens.filter(q=>q.key===t.key).length===1).slice(0,120);
  return copyDocumentReferences(unique,page);
 }
 export function fitDocumentTextPose(profile,observed,seed){

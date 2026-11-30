@@ -16,7 +16,7 @@ export function readProfileSheet(image, profile, options = {}) {
     return { ...header, status: 'retake', registration: { status: 'retake', reasons: ['invalid-profile'] }, items: [] };
   }
   const registration = registerMarkerless(image, validated, options);
-  const partial=options.allowPartialKey===true&&registration.status==='partial'&&registration.authorization==='key-review-only';
+  const partial=registration.status==='partial'&&((options.allowPartialKey===true&&registration.authorization==='key-review-only')||(options.allowPartialStudent===true&&registration.authorization==='student-review-only'));
   if (registration.status !== 'registered'&&!partial) return { ...header, status: 'retake', registration, items: [] };
   const gray = toGrayImage(image);
   const items = validated.components.filter(b=>!partial||registration.verifiedRegionIds.includes(b.id)).flatMap(({ id, items }) => {
@@ -24,4 +24,17 @@ export function readProfileSheet(image, profile, options = {}) {
     return readBubbleRegions(gray, refined?.matrix ?? registration.pageToSource, items);
   });
   return { ...header, status: partial?'partial':'read', registration, items };
+}
+
+// Explicit teacher action converts a partial read into a provisional review record.
+export function confirmPartialStudentReview(result,profile){
+ const reg=result?.registration;
+ if(result?.status!=='partial'||reg?.authorization!=='student-review-only'||result.profile?.id!==profile.id||result.profile?.revision!==profile.revision||!Array.isArray(reg.verifiedRegionIds)||!Array.isArray(result.items))throw Error('Partial scan is not authorized for review.');
+ const verified=new Set(reg.verifiedRegionIds),observed=new Map(result.items.map(i=>[i.id,i]));
+ const allowed=profile.components.filter(b=>verified.has(b.id)).flatMap(b=>b.items.map(i=>i.id));
+ if(!allowed.length||observed.size!==result.items.length||observed.size!==allowed.length||allowed.some(id=>!observed.has(id)))throw Error('Partial observations do not match verified regions.');
+ const unreadable=i=>({id:i.id,kind:i.kind,bounds:i.bounds,status:'unreadable',rawText:null,symbol:null,review:true,reasons:['insufficient-region-evidence'],choices:[],...(i.kind==='nr'?{slots:i.slots.map(s=>({id:s.id,status:'unreadable',symbol:null,review:true,reasons:['insufficient-region-evidence'],choices:[]}))}:{})});
+ const items=profile.components.flatMap(b=>b.items.map(i=>verified.has(b.id)?observed.get(i.id):unreadable(i)));
+ if(items.length===observed.size)throw Error('Partial review requires unresolved regions.');
+ return {...result,registration:{...reg,authorization:'teacher-confirmed-partial-review'},items,partialReview:true};
 }
