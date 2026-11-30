@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "170b805b9d7537fb840ae0d029b3d2122406de69",
-      "release": "89192256f5edec6424834496",
-      "status": "EVR enrollment validation and recovery; 95/95 Node, photographic characterization, Chromium and WebKit end-to-end passed; independent ISTE and physical iPhone pending; mock sheets only"
+      "source": "8b5bd4ed60b82340c4bb7e745aebf55f3ae27e7f",
+      "release": "886f2150ff1428f4d4f96344",
+      "status": "SGI structured global inference and exception review; 104/104 Node, photographic characterization, Chromium and WebKit end-to-end passed; independent ISTE and physical iPhone pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",

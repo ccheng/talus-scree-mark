@@ -176,13 +176,14 @@ function startSearch(image, matrix, region, page, scale, map) {
 }
 
 // Semantic-first bounded recovery; retain the existing PSA and Established fallback.
-export function startPsaDiscovery(image,matrix,region,page,{anchors}={}){
+export function startPsaDiscovery(image,matrix,region,page,{anchors,referenceBlocks=[]}={}){
  let current=new NRWorker({semantic:true}),cancelled=false;
  const result=(async()=>{
   try{
    await current.init();
    const {pixels,width,height}=rectifiedRegion(image,matrix,region,regionScale);
-   const output=await current.discover(pixels.buffer,width,height,{anchors:anchors?.map(p=>[(p.x-region.x)*regionScale,(p.y-region.y)*regionScale])});
+   const peers=peerNrRasters(image,matrix,region,referenceBlocks);
+   const output=await current.discover(pixels.buffer,width,height,{peers,anchors:anchors?.map(p=>[(p.x-region.x)*regionScale,(p.y-region.y)*regionScale])});
    if(cancelled)throw Error('Worker cancelled');
    const mapped=resolveSemanticOutput(output,region,regionScale);
    if(mapped)return mapped;
@@ -202,4 +203,14 @@ export function startPsaPageDiscovery(image, matrix, page) {
     if (result.status !== 'ok') throw new Error('Search limit reached');
     return pagePsaProposals(result, page);
   });
+}
+
+// All pixels stay in the local worker. Never include peer crops in diagnostics.
+export function peerNrRasters(image,matrix,target,blocks){
+ return blocks.filter(b=>b.kind==='nr'&&!intersects(b.bounds,target)&&b.items.length===1).slice(0,2).flatMap(b=>{
+  const cells=b.items[0].slots.flatMap(s=>s.choices).filter(c=>/^[0-9]$/.test(c.symbol));
+  if(cells.length!==40||b.bounds.width>205||b.bounds.height>310)return [];
+  const r=b.bounds,{pixels,width,height}=rectifiedRegion(image,matrix,r,regionScale);
+  return [{pixels,width,height,cells:cells.map(c=>({x:(c.x-r.x)*regionScale,y:(c.y-r.y)*regionScale,radius:c.radius*regionScale,digit:Number(c.symbol)}))}];
+ });
 }
