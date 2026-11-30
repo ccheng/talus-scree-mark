@@ -60,13 +60,35 @@ export function applySemanticRecovery(result,index,mapping,region,page,exclusion
   diagnostics:[...result.diagnostics,{id,bounds,kind:'nr',mappingReview:true,psaReview:true,provisionalNr:true,semanticRecovery:true,headerVerified:true,matchedDigits:mapping.matched,primaryMatched:mapping.primaryMatched??mapping.matched,cnnAssisted:mapping.consensus===true,numberSuggestion:mapping.numberSuggestion??null}],
   psa:{...result.psa,added:(result.psa?.added??0)+1,reviewCount:(result.psa?.reviewCount??0)+1,conflicts:conflicts.length,semanticAdded:(result.psa?.semanticAdded??0)+1}};
 }
+// Predict only search windows, never answer locations or question identities.
+// Three existing similarly sized, regularly spaced regions are required.
+export function neighboringNrSearchRegions(result,page,exclusions=[]){
+ const known=[...result.components.filter(b=>b.kind==='nr').map(b=>b.bounds),...result.conflictRegions.filter(c=>c.recovery==='nr'&&!c.unlocalized).map(c=>c.bounds)];
+ const obstacles=[...exclusions,...result.components.map(b=>b.bounds),...result.conflictRegions.filter(c=>!c.unlocalized).map(c=>c.bounds)];
+ const out=[];
+ const center=b=>({x:b.x+b.width/2,y:b.y+b.height/2});
+ const compatible=(a,b)=>Math.abs(a.width-b.width)<=.2*a.width&&Math.abs(a.height-b.height)<=.15*a.height&&Math.abs(center(a).y-center(b).y)<=.10*a.height;
+ for(const anchor of known){
+  const row=known.filter(b=>compatible(anchor,b)).sort((a,b)=>a.x-b.x);
+  if(row.length<3)continue;
+  for(const direction of [-1,1]){
+   const three=direction===1?row.slice(-3):row.slice(0,3).reverse();
+   const [a,b,c]=three,ab=b.x-a.x,bc=c.x-b.x;
+   if(Math.abs(ab)<1.05*c.width||Math.abs(ab)>2*c.width||Math.abs(ab-bc)>.12*Math.abs(ab))continue;
+   const r={x:c.x+(ab+bc)/2,y:c.y+(c.y-a.y)/2,width:c.width,height:c.height};
+   if(!frameContains(r,page)||obstacles.some(b=>intersects(b,r))||out.some(b=>intersects(b,r)))continue;
+   out.push(r);
+  }
+ }
+ return out.slice(0,2);
+}
 export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[],{onBlocked=()=>{},onProgress=()=>{}}={}){
  let worker=null,canceled=false;
  const terminate=()=>{canceled=true;worker?.close();};
  const result=(async()=>{
   let next=initial,attempted=0,failed=0;
   const candidates=(initial.conflictRegions??[]).filter(c=>c.requiresResolution&&c.recovery==='nr'&&!c.unlocalized&&!c.semanticBlocked?.hard);
-  if(!candidates.length)return initial;
+  if(!candidates.length&&!neighboringNrSearchRegions(initial,page,exclusions).length)return initial;
   try{
    for(const candidate of candidates){
     if(canceled)throw Error('Search canceled');
@@ -91,7 +113,30 @@ export function startSemanticPageRecovery(image,matrix,page,initial,exclusions=[
      failed++;worker?.close();worker=null;
     }
    }
-   return {...next,psa:{...next.psa,semanticAttempted:attempted,semanticFailed:failed,semanticRemaining:next.conflictRegions.filter(c=>c.recovery==='nr'&&!c.semanticRecovery&&!c.semanticBlocked).length}};
+   // An entirely missed neighbor cannot enter the original conflict-only loop.
+   // Search its predicted window with the real pixel worker; require guarded
+   // semantic digit evidence before even creating a teacher-review proposal.
+   let neighborAttempted=0,neighborRecovered=0;
+   for(const bounds of neighboringNrSearchRegions(next,page,exclusions)){
+    if(canceled)throw Error('Search canceled');
+    const region=semanticRecoveryRegion(bounds,page,[...exclusions,...next.components.map(b=>b.bounds),...next.conflictRegions.filter(c=>!c.unlocalized).map(c=>c.bounds)]);
+    if(!region)continue;
+    neighborAttempted++;
+    try{
+     if(!worker){worker=new NRWorker({semantic:true});await worker.init();}
+     if(canceled)throw Error('Search canceled');
+     const {pixels,width,height}=rectifiedRegion(image,matrix,region,scale);
+     const output=await worker.discover(pixels.buffer,width,height,{timeout:12000,peers:peerNrRasters(image,matrix,region,next.components)});
+     if(canceled)throw Error('Search canceled');
+     const mapping=resolveSemanticOutput(output,region,scale);
+     if(!mapping?.semantic||mapping.structural||mapping.matched<24||mapping.missingDecimals||mapping.semanticBlocked)continue;
+     const proposal={bounds,requiresResolution:true,recovery:'nr',reason:'Additional NR question found by bounded neighbor search; review the printed identity.'};
+     const temporary={...next,conflictRegions:[...next.conflictRegions,proposal]};
+     const recovered=applySemanticRecovery(temporary,temporary.conflictRegions.length-1,mapping,region,page,exclusions);
+     if(recovered!==temporary){next=recovered;neighborRecovered++;}
+    }catch(error){if(canceled)throw error;worker?.close();worker=null;}
+   }
+   return {...next,psa:{...next.psa,semanticAttempted:attempted,semanticFailed:failed,neighborAttempted,neighborRecovered,semanticRemaining:next.conflictRegions.filter(c=>c.recovery==='nr'&&!c.semanticRecovery&&!c.semanticBlocked).length}};
   }finally{worker?.close();}
  })();
  return {result,terminate};
