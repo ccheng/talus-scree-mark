@@ -10,6 +10,9 @@ const halfWindow = patchRadius + searchRadius;
 const windowWidth = 2 * halfWindow + 1;
 const minimumSeparation = 11;
 const maximumDistance = 70;
+// Local affine extrapolation is only warranted within one landmark spacing
+// plus the half-width of a reference patch beyond the observed region.
+const localWitnessMargin = minimumSeparation + patchRadius / scale;
 const maxPerBlock = 6;
 const maxMixedPerBlock = 10;
 const maxSites = 96;
@@ -224,11 +227,11 @@ export function landmarkOwner(regions,site){
  const a=ranked[0],b=ranked[1];
  // An ambiguous boundary patch is not evidence against either local model.
  // Its 12pt support window may straddle two deformation regions.
- if(!a||a.d>24||b&&b.d-a.d<6)return null;
+ if(!a||a.d>localWitnessMargin||b&&b.d-a.d<patchRadius/scale)return null;
  return a.r;
 }
 function checkDeformedLandmarks(gray,profile,pose,sites){
- const regions=landmarkRegions(profile,pose),rows=new Map(regions.map(r=>[r,{id:r.ids[0],itemBlocks:r.ids,matched:0,agreement:0,disagreement:0,unobserved:0}]));
+ const regions=landmarkRegions(profile,pose),rows=new Map(regions.map(r=>[r,{id:r.ids[0],itemBlocks:r.ids,matched:0,agreement:0,disagreement:0,unobserved:0,conflicts:[]}]));
  let unassigned=0;
  for(const site of sites){
   const owner=landmarkOwner(regions,site);
@@ -239,7 +242,7 @@ function checkDeformedLandmarks(gray,profile,pose,sites){
   const result=match(gray,owner.matrix,site);
   if(!result){row.unobserved++;continue;}
   row.matched++;
-  if(contradicts(result,0,0))row.disagreement++;
+  if(contradicts(result,0,0)){row.disagreement++;row.conflicts.push({x:site.x,y:site.y,dx:result.x,dy:result.y,score:result.best});}
   if(Math.hypot(result.x,result.y)<=3)row.agreement++;
  }
  const blocks=[...rows.values()];

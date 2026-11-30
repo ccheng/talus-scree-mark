@@ -34,7 +34,7 @@ for(const name of ['dtrKey075','dtrStudent075','dtrWrong075','dtrKey10','dtrStud
   console.log('DTR photo',JSON.stringify({name,manual,candidate:c,baseline:b}));
   if(name.includes('Wrong')){assert.equal(c.status,'retake',name);continue;}
   assert.equal(c.wrong.length,0,name+' confident wrong answers');
-  if(c.status==='read')totals.candidateRegistered++;
+  if(c.status==='read'){totals.candidateRegistered++;assert.ok(c.exact>=14,name+' exact response floor');}
   if(b?.status==='read')totals.baselineRegistered++;
   totals.candidateExact+=c.exact;totals.baselineExact+=b?.exact??0;
  }
