@@ -566,13 +566,14 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         if (item.status === 'single' && !item.review && items.has(item.id) &&
             normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') answers[item.id] = item.rawText.trimEnd();
       }
+      const writingReview=observation.items.filter(i=>i.writingEvidence?.status==='review').map(i=>i.id+' writing boxes suggest '+i.writingEvidence.text);
       const count = Object.keys(answers).length;
       const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;
-      if (!count) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
+      if (!count&&!writingReview.length) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
       for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name))input.value=answers[input.name];
       const missing = template.items.length - count;
-      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.`);
+      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);

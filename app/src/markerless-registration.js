@@ -788,7 +788,8 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   }
   // Strong content correspondence deserves a second structured pass before
   // rejection. Keep the confirmed identity and complete raster/semantic gates.
-  if(!eligible.length&&bestContent?.inFrame&&bestContent.score>=.60&&bestContent.contentFit.witnesses.heldOut>=24){
+  const distinctRival=bestContent&&contentRecovery?.find(q=>q!==bestContent.contentFit&&Math.hypot(q.transform[2]-bestContent.pageToSource[2],q.transform[5]-bestContent.pageToSource[5])>12&&q.supported>=bestContent.geometry.supported-bestContent.geometry.checked*.075);
+  if(!eligible.length&&bestContent?.inFrame&&!distinctRival&&bestContent.score>=.60&&bestContent.contentFit.witnesses.heldOut>=24){
     const seed=bestContent;
     try{
       const observed=guidedObservations(gray,profile,seed.pageToSource);
@@ -796,7 +797,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
       if(global){
         const matrix=applyGuidedTransform(seed.pageToSource,global),p=inspectPose(gray,profile,matrix,false,seed.corners);
         guidedRecovery.push({stage:'global',witnesses:global.witnesses,supported:p?.geometry.supported,verified:p?.geometry.verified});
-        if(p?.inFrame&&p.score>bestContent.score)bestContent={...p,contentFit:seed.contentFit};
+        if(p?.inFrame&&(p.geometry.verified||p.score>bestContent.score))bestContent={...p,contentFit:seed.contentFit};
       }
       let p=bestContent;
       if(!p.geometry.verified){
@@ -810,11 +811,11 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
             const refined=fits.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
             const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
             guidedRecovery.push({stage:'blocks',fits,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
-            if(candidate?.inFrame&&candidate.score>p.score)p={...candidate,contentFit:seed.contentFit};
+            if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
           }
         }
       }
-      if(p.score>bestContent.score)bestContent=p;
+      if(p.geometry.verified||p.score>bestContent.score)bestContent=p;
       if(p.geometry.verified){
         const identity=inspectSemanticIdentity(gray,profile,p),landmarks=checkPrintedLandmarks(gray,profile,p);
         guidedRecovery.push({stage:'identity',semanticStatus:identity.status,landmarkStatus:landmarks.status});

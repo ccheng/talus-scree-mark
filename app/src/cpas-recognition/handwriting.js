@@ -141,3 +141,17 @@ export function observeHandwriting(gray, matrix, box, gate, weights) {
   }
   return classifyHandwriting(paper, gate, weights);
 }
+
+let modelPromise;
+export function handwritingAssets(){
+ modelPromise??=Promise.all(['handwriting-gate.json','adapted.f32'].map(async (file,i)=>{
+  const response=await fetch(new URL('../../assets/cpas/'+file,import.meta.url));
+  if(!response.ok)throw Error('Handwriting model unavailable');
+  return i===0?response.json():response.arrayBuffer();
+ })).then(([gate,buffer])=>{
+  const bytes=new DataView(buffer);
+  if(buffer.byteLength!==9098*4)throw Error('Invalid handwriting weights');
+  return {gate,weights:Float32Array.from({length:9098},(_,i)=>bytes.getFloat32(i*4,true))};
+ }).catch(()=>{modelPromise=undefined;return null;});
+ return modelPromise;
+}

@@ -8,7 +8,7 @@ function peaks(samples){
   const flush=()=>{if(!cluster.length)return;const best=Math.max(...cluster.map(q=>q.score));const ties=cluster.filter(q=>q.score>=best-.015);out.push({at:ties.reduce((n,q)=>n+q.at,0)/ties.length,score:best});cluster=[]};
   for(const q of samples){if(q.score>=.72)cluster.push(q);else flush()}flush();return out;
 }
-export function proposeHandwritingBoxes(gray,profile,registration){
+export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=false}={}){
  if(registration?.status!=='registered')return {status:'unavailable',items:[]};
  const allBubbles=profile.components.flatMap(b=>b.items.flatMap(i=>i.choices??i.slots.flatMap(s=>s.choices)));
  const results=[];
@@ -53,7 +53,7 @@ export function proposeHandwritingBoxes(gray,profile,registration){
     }
     // Closed frames in a teacher-confirmed blank should have mostly clear interiors.
     const inner=[];for(let a=1;a<=5;a++)for(let b=1;b<=5;b++)inner.push(sample(box.x+box.width*a/6,box.y+height*b/6));
-    if(inner.some(v=>!Number.isFinite(v))||inner.filter(v=>v<med(inner)-40).length>3){failed=true;break}
+    if(inner.some(v=>!Number.isFinite(v))||(!allowInk&&inner.filter(v=>v<med(inner)-40).length>3)){failed=true;break}
     boxes.push(box);
    }
    if(failed||boxes.some((b,i)=>i>0&&boxes[i-1].x+boxes[i-1].width>b.x+.6))continue;
