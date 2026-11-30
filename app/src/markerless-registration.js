@@ -1,4 +1,4 @@
-import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits} from './completed-structure.js';
+import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits,deformableMcFits} from './completed-structure.js';
 import {proposeContentPoses} from './content-registration.js';
 import { checkPrintedLandmarks,fitPrintedPose } from './printed-landmarks.js';
 import {inspectSemanticIdentity} from './semantic-registration.js';
@@ -798,6 +798,16 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     for(const seed of seeds.slice(0,4)){
       try{
         let p=seed;
+        // Direct blank-to-photo patch correlation is independent of filled
+        // circle observations. Fit only when reserved patches corroborate.
+        const reference=seed===seeds[0]?fitPrintedPose(gray,profile,seed.pageToSource,{responseField:true}):null;
+        if(reference){
+          const inverse=invertProjective(seed.pageToSource);
+          const bounded=inverse&&profile.components.every(b=>b.items.flatMap(choicesFor).every(c=>{const q=project(reference.matrix,c.x,c.y),r=q&&project(inverse,q.x,q.y);return r&&distance(c,r)<=8;}));
+          const candidate=bounded&&inspectPose(gray,profile,reference.matrix,false,seed.corners);
+          guidedRecovery.push({stage:'dtr-reference-patches',seedSupport:seed.geometry.supported,fit:reference.fit,heldOut:reference.heldOut,meanBefore:reference.meanBefore,meanAfter:reference.meanAfter,supported:candidate?.geometry?.supported,verified:candidate?.geometry?.verified??false});
+          if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
+        }
         const observed=guidedObservations(gray,profile,seed.pageToSource);
         // Compare the coherent affine field with the established UCR fit.
         const affine=deformableAffineFit(profile,observed);
@@ -818,7 +828,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
           if(!failed.some(b=>b.extraRows||b.relocatedChoices)){
             const ids=failed.map(b=>b.id);
             const fits=guidedBlockFits(profile,rings,ids);
-            const affineFits=deformableBlockFits(profile,rings,ids);
+            const affineFits=[...deformableBlockFits(profile,rings,ids),...deformableMcFits(profile,rings,ids)];
             const combined=[...fits.filter(f=>!affineFits.some(a=>a.id===f.id)),...affineFits];
             if(affineFits.length){
               const refined=combined.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));

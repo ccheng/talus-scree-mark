@@ -100,26 +100,31 @@ export function enrollPrintedLandmarks(gray, matrix, page, components) {
   const rules = longRules(values, width, height);
   const candidates = [];
   const edge = halfWindow;
+  const writable=(x,y)=>components.some(b=>b.kind==='nr'&&b.items.some(i=>x>=i.bounds.x-7&&x<=i.bounds.x+i.bounds.width+7&&y>=i.bounds.y-58&&y<i.bounds.y));
   for (let y = edge; y < height - edge; y++) {
     for (let x = edge; x < width - edge; x++) {
       const index = y * width + x;
-      if (!rules[index] || !outsideAnswerInk(x / scale, y / scale, components)) continue;
+      const structural=Boolean(rules[index]);
+      if(!structural&&(x%3||y%3||Math.abs(values[index+1]-values[index-1])+Math.abs(values[index+width]-values[index-width])<35||writable(x/scale,y/scale)))continue;
+      if (!outsideAnswerInk(x / scale, y / scale, components)) continue;
       if (!components.some(({ bounds }) => distanceToBlock(x / scale, y / scale, bounds) <= maximumDistance)) continue;
       const score = cornerScore(values, width, index);
-      if (score > 45000) candidates.push({ x, y, score });
+      if (score > (structural?45000:90000)) candidates.push({ x, y, score, structural });
     }
   }
-  candidates.sort((a, b) => b.score - a.score);
+  candidates.sort((a, b) => Number(b.structural)-Number(a.structural)||b.score - a.score);
   const sites = [];
   const coverage = new Map();
-  for (const { x, y } of candidates) {
+  let supplementary=0;
+  for (const { x, y, structural } of candidates) {
+    if(!structural&&supplementary>=24)break;
     const cx = x / scale, cy = y / scale;
     if (sites.some((site) => Math.hypot(site.x - cx, site.y - cy) < minimumSeparation)) continue;
     const nearby = components.filter(({ bounds }) => distanceToBlock(cx, cy, bounds) <= maximumDistance);
     if (nearby.every(({ id }) => (coverage.get(id) ?? 0) >= (components.some(b=>b.kind==='nr')?maxMixedPerBlock:maxPerBlock))) continue;
     const patch = patchAt(values, width, x, y);
     if (!patch) continue;
-    sites.push({ x: cx, y: cy, patch });
+    sites.push({ x: cx, y: cy, patch });if(!structural)supplementary++;
     for (const { id } of nearby) coverage.set(id, (coverage.get(id) ?? 0) + 1);
     if (sites.length >= maxSites) break;
   }
@@ -203,7 +208,8 @@ export function checkPrintedLandmarks(gray, profile, pose) {
   if (!sites.length) return { status: 'unavailable' };
   if (!pose.refined?.length) return { status: 'not-needed' };
   const matched = new Map();
-  const blocks = pose.refined.map(({ id, dx, dy }) => {
+  const inverse=invertProjective(pose.pageToSource);
+  const blocks = pose.refined.map(({ id, dx, dy, matrix, transform }) => {
     const { bounds } = profile.components.find((block) => block.id === id);
     let matchedCount = 0, disagreement = 0, agreement = 0;
     for (const site of sites) {
@@ -212,8 +218,13 @@ export function checkPrintedLandmarks(gray, profile, pose) {
       const result = matched.get(site);
       if (!result) continue;
       matchedCount++;
-      if (contradicts(result, dx, dy)) disagreement++;
-      if (Math.hypot(result.x - dx, result.y - dy) <= 3) agreement++;
+      // Compare the actual affine offset at each printed feature, not a
+      // constant offset estimated at the center of its associated region.
+      const source=transform&&matrix&&inverse?project(matrix,site.x,site.y):null;
+      const expected=source?project(inverse,source.x,source.y):null;
+      const ex=expected?expected.x-site.x:dx,ey=expected?expected.y-site.y:dy;
+      if (contradicts(result, ex, ey)) disagreement++;
+      if (Math.hypot(result.x - ex, result.y - ey) <= 3) agreement++;
     }
     return { id, matched: matchedCount, disagreement, agreement };
   });
@@ -224,7 +235,7 @@ export function checkPrintedLandmarks(gray, profile, pose) {
 
 // Use non-response print as a separate geometric witness. Select spatially
 // distributed landmarks before matching; split fitting and holdout before looking.
-export function fitPrintedPose(gray,profile,seed){
+export function fitPrintedPose(gray,profile,seed,{responseField=false}={}){
  const sites=profile.printedLandmarks??[];
  if(sites.length<10||!seed)return null;
  const ordered=[...sites].sort((a,b)=>a.y-b.y||a.x-b.x);
@@ -236,7 +247,10 @@ export function fitPrintedPose(gray,profile,seed){
   if(!actual)continue;
   (i%3===0?held:fit).push({site,actual});
  }
- const coverage=group=>({width:(Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x)))/profile.page.width,height:(Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y)))/profile.page.height});
+ const bounds=profile.components.map(b=>b.bounds);
+ const fieldWidth=responseField?Math.max(...bounds.map(b=>b.x+b.width))-Math.min(...bounds.map(b=>b.x)):profile.page.width;
+ const fieldHeight=responseField?Math.max(...bounds.map(b=>b.y+b.height))-Math.min(...bounds.map(b=>b.y)):profile.page.height;
+ const coverage=group=>({width:(Math.max(...group.map(q=>q.site.x))-Math.min(...group.map(q=>q.site.x)))/fieldWidth,height:(Math.max(...group.map(q=>q.site.y))-Math.min(...group.map(q=>q.site.y)))/fieldHeight});
  if(fit.length<6||held.length<4)return null;
  const fitCoverage=coverage(fit),heldOutCoverage=coverage(held);
  if([fitCoverage,heldOutCoverage].some(c=>c.width<.27||c.height<.27))return null;
