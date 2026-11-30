@@ -14,7 +14,8 @@ try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  // Teacher verification of known synthetic printed symbols, not automatic acceptance.
- page.on('dialog',async d=>{if(d.type()==='prompt'){const row=/digit row (\d+)/.exec(d.message());if(!row)throw Error('Unexpected prompt '+d.message());await d.accept(String(Number(row[1])-1));}else await d.accept();});
+ let digitPrompts=0,visualReviews=0;
+ page.on('dialog',async d=>{if(d.type()==='prompt'){digitPrompts++;await d.dismiss();}else await d.accept();});
  // Fault injection only at initial WHOLE-PAGE discovery. No saved profile is seeded.
  // The actual local semantic worker, image metrology, enrollment, key reader and
  // completed-sheet reader are not replaced. This deterministically exercises
@@ -78,6 +79,7 @@ try{
   await waitFit();
   const locks=page.getByRole('button',{name:'Review printed digits',exact:true});
   if(await locks.count()){
+   visualReviews++;assert.equal(await page.getByRole('button',{name:'Show conflicting digits',exact:true}).count(),0);
    await locks.first().click();
    const panel=page.locator('.printed-nr-review:visible');assert.equal(await panel.count(),1);assert.ok(await panel.locator('canvas').isVisible());
    await panel.getByRole('button',{name:'Does not match / cancel'}).click();assert.ok(await locks.first().isVisible());
@@ -195,6 +197,7 @@ try{
  await page.reload();
  const reopened=await page.evaluate(async()=>{const {scans}=await(await import('./src/grading-store.js')).loadGrading();return {score:scans[0]?.grade.score,size:scans[0]?.photo?.size};});
  assert.equal(reopened.score,18);assert.equal(reopened.size,stored.photoSize);
+ assert.equal(digitPrompts,0,'no digit-by-digit modal prompts');assert.ok(visualReviews<=3,'at most one visual review per recovered grid');console.log('SGI teacher interventions',JSON.stringify({digitPrompts,visualReviews}));
  assert.deepEqual(errors,[]);
  console.log('PASS photographed key, saved key, completed-sheet grading and durable PNG journal across reopen');
  await context.close();

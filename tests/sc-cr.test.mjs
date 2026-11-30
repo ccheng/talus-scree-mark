@@ -3,11 +3,12 @@ import {collectiveDigitReview} from '../app/src/psa-nr/semantic-corrective.js';
 import {questionCoverage} from '../app/src/discovery-numbering.js';
 import {registrationDiagnostic} from '../app/src/profile-diagnostics.js';
 import {contentPoseCandidates} from '../app/src/content-registration.js';
-const audit=()=>({status:'review',contradictions:[],uncertain:[17],sites:Array.from({length:40},(_,i)=>({index:i,row:Math.floor(i/4),column:i%4,state:i===17?'uncertain':'supported'}))});
+const audit=()=>({status:'review',contradictions:[],uncertain:[17],sites:Array.from({length:40},(_,i)=>({index:i,row:Math.floor(i/4),expected:Math.floor(i/4),column:i%4,state:i===17?'uncertain':'supported'}))});
 test('collective row evidence remains positional inference, never erases contradictory print',()=>{
  const a=audit(),q=collectiveDigitReview(a);assert.equal(q.sites[17].state,'missing');assert.deepEqual(q.uncertain,[]);assert.equal(a.sites[17].state,'uncertain');
  const bad={...a,contradictions:[17],status:'contradictory'};assert.equal(collectiveDigitReview(bad),bad);
- a.sites[16].state='missing';assert.equal(collectiveDigitReview(a).sites[17].state,'uncertain');
+ a.sites[16].state='missing';assert.equal(collectiveDigitReview(a).sites[17].collectiveEvidence,'column-completion');
+ a.sites[21].state='missing';assert.equal(collectiveDigitReview(a).sites[17].state,'uncertain');
 });
 test('incremental NR coverage recognizes actual gaps without calling higher IDs unexpected',()=>{
  const c=questionCoverage([{id:'NR1',kind:'nr'},{id:'NR3',kind:'nr'}],'nr');assert.deepEqual(c.missing,['NR2']);assert.deepEqual(c.unexpected,[]);
