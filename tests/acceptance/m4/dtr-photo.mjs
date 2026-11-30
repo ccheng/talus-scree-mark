@@ -46,3 +46,29 @@ if(baseline){
  assert.ok(totals.candidateRegistered>=totals.baselineRegistered,'DTR worsened registration on controlled fixture');
  assert.ok(totals.candidateExact>=totals.baselineExact,'DTR worsened exact automatic recognition');
 }
+
+/* R4 opt-in partial review characterization. The exact same raster is used
+ * with and without review authorization. Hard wrong layouts must never yield
+ * any suggested answers, even when review is requested. */
+const {confirmPartialStudentReview}=await import('../../../app/src/profile-omr.js');
+const {gradeScan,templateSnapshot,addDecision}=await import('../../../app/src/grading.js');
+const f=oracle.r4Partial;
+const opt={batch:{profileId:'dtr',revision:1},corners:f.corners};
+const denied=candidate.read(image(f),candidate.profile,opt);
+const partial=candidate.read(image(f),candidate.profile,{...opt,allowPartialStudent:true});
+console.log('R4 damaged-row comparison',JSON.stringify({ordinary:denied.status,review:partial.status,geometry:partial.registration.geometry?.supported,identity:partial.registration.diagnostics?.documentIdentity,semantic:partial.registration.diagnostics?.semanticIdentity?.status,reasons:partial.registration.reasons,verified:partial.registration.verifiedRegionIds,items:partial.items.map(i=>({id:i.id,raw:i.rawText,review:i.review}))}));
+assert.equal(denied.status,'retake');
+assert.equal(partial.status,'partial','valid incomplete sheet must have a usable progressive review pathway');
+assert.equal(partial.registration.authorization,'student-review-only');
+assert.ok(partial.items.length>0);
+assert.ok(partial.items.every(i=>i.id!=='MC5'&&(i.review||i.status!=='single'||i.rawText===oracle.answers[i.id])));
+const review=confirmPartialStudentReview(partial,candidate.profile),template=templateSnapshot(candidate.profile),key={template,answers:oracle.answers};
+let scan={template,observation:review,history:[]};
+assert.equal(gradeScan(scan,key).status,'provisional');assert.ok(gradeScan(scan,key).pending>=1);
+for(const item of gradeScan(scan,key).items.filter(i=>i.pending))scan=addDecision(scan,item.id,'correct',oracle.answers[item.id]);
+assert.equal(gradeScan(scan,key).status,'final');assert.equal(gradeScan(scan,key).score,18);
+for(const name of ['dtrWrong075','dtrWrong10']){
+ const f=oracle[name],r=candidate.read(image(f),candidate.profile,{batch:opt.batch,corners:f.corners,allowPartialStudent:true});
+ assert.equal(r.status,'retake',name+' cannot authorize partial grading');assert.equal(r.items.length,0);
+}
+console.log('PASS R4 progressive real-raster review and incorrect-layout controls');
