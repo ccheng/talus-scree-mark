@@ -40,6 +40,8 @@ for(const name of ['dtrKey075','dtrStudent075','dtrWrong075','dtrKey10','dtrStud
  }
 }
 console.log('DTR comparative totals',JSON.stringify(totals));
+assert.equal(totals.candidateRegistered,5,'All valid deformed photographic paths must register');
+assert.ok(totals.candidateExact>=70,'At least 14/18 exact automatic responses per path on average');
 if(baseline){
  assert.ok(totals.candidateRegistered>=totals.baselineRegistered,'DTR worsened registration on controlled fixture');
  assert.ok(totals.candidateExact>=totals.baselineExact,'DTR worsened exact automatic recognition');

@@ -203,10 +203,55 @@ function contradicts({ x, y, scores, best }, dx, dy) {
   return best - aligned > .16;
 }
 
+// A printed feature belongs to a spatial region, not every nearby response
+// block. Group jointly fitted MC rows by their shared transform. A distant
+// feature must never be used to extrapolate a regional affine model.
+export function landmarkRegions(profile,pose){
+ const groups=new Map();
+ for(const b of profile.components){
+  const f=pose.refined?.find(r=>r.id===b.id);
+  const key=f?JSON.stringify(f.matrix):'global:'+b.id;
+  const g=groups.get(key)??{ids:[],matrix:f?.matrix??pose.pageToSource,local:Boolean(f),bounds:[]};
+  g.ids.push(b.id);g.bounds.push(b.bounds);groups.set(key,g);
+ }
+ return [...groups.values()].map(g=>{
+  const x=Math.min(...g.bounds.map(b=>b.x)),y=Math.min(...g.bounds.map(b=>b.y));
+  return {...g,bounds:{x,y,width:Math.max(...g.bounds.map(b=>b.x+b.width))-x,height:Math.max(...g.bounds.map(b=>b.y+b.height))-y}};
+ });
+}
+export function landmarkOwner(regions,site){
+ const ranked=regions.map(r=>({r,d:distanceToBlock(site.x,site.y,r.bounds)})).sort((a,b)=>a.d-b.d);
+ const a=ranked[0],b=ranked[1];
+ // An ambiguous boundary patch is not evidence against either local model.
+ // Its 12pt support window may straddle two deformation regions.
+ if(!a||a.d>24||b&&b.d-a.d<6)return null;
+ return a.r;
+}
+function checkDeformedLandmarks(gray,profile,pose,sites){
+ const regions=landmarkRegions(profile,pose),rows=new Map(regions.map(r=>[r,{id:r.ids[0],itemBlocks:r.ids,matched:0,agreement:0,disagreement:0,unobserved:0}]));
+ let unassigned=0;
+ for(const site of sites){
+  const owner=landmarkOwner(regions,site);
+  if(!owner){unassigned++;continue;}
+  const row=rows.get(owner);
+  // Match in the actual regional frame so the patch itself is unwarped,
+  // rather than translating an observation measured in the global frame.
+  const result=match(gray,owner.matrix,site);
+  if(!result){row.unobserved++;continue;}
+  row.matched++;
+  if(contradicts(result,0,0))row.disagreement++;
+  if(Math.hypot(result.x,result.y)<=3)row.agreement++;
+ }
+ const blocks=[...rows.values()];
+ const status=blocks.some(r=>r.disagreement>=2)?'incompatible':
+  blocks.filter(r=>r.matched>0).length>0&&blocks.every(r=>r.disagreement===0)&&blocks.reduce((n,r)=>n+r.agreement,0)>=2?'corroborated':'insufficient';
+ return {status,enrolled:sites.length,method:'regional-patch-ownership',unassigned,blocks};
+}
 export function checkPrintedLandmarks(gray, profile, pose) {
   const sites = profile.printedLandmarks ?? [];
   if (!sites.length) return { status: 'unavailable' };
   if (!pose.refined?.length) return { status: 'not-needed' };
+  if(pose.refined.some(r=>r.transform))return checkDeformedLandmarks(gray,profile,pose,sites);
   const matched = new Map();
   const inverse=invertProjective(pose.pageToSource);
   const blocks = pose.refined.map(({ id, dx, dy, matrix, transform }) => {

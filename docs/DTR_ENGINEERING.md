@@ -16,3 +16,6 @@ The public synthetic CER sheet is locally warped at the pixel level (coherent MC
 
 ## Corner UX refinement
 The key editor now caches its downsampled canvas through the existing blank-editor image helper instead of allocating the full-resolution raster during each drag. The student editor gains the same individual-corner select, undo, start over and automatic retry operations. The key browser test explicitly verifies that only one selected corner changes and undo restores the exact original coordinates.
+
+## DTR5 corrective cycle
+Run 49 exposed false landmark conflicts after all five valid paths achieved 224/224 raster support. The old checker associated each printed patch with every refined block within 70pt, incorrectly extrapolating distinct local models across neighboring regions. The correction groups jointly fitted rows, assigns each patch to a unique spatial region before inspecting pixels, and correlates in the actual affine frame; ambiguous boundary and distant patches cannot vote against a local fit. The legacy translation-only path remains unchanged. The rejection diagnostics now distinguish identity failure from verified geometry. The photographic gate requires all five valid paths to register, at least 70 exact responses across them, zero confidently wrong suggestions, and rejection of all wrong-row controls. Qualification pending.

@@ -732,7 +732,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const gray = toGrayImage(image);
   const measured = corners ?? preferredPageCorners(gray);
   let path = corners ? 'manual-corners' : 'page-boundary';
-  let discardedOutline,discardedPrinted,contentRecovery,bestContent,contentSeeds=[],guidedRecovery=[];
+  let discardedOutline,discardedPrinted,contentRecovery,bestContent,contentSeeds=[],guidedRecovery=[],identityRejected;
   if (corners && !plausible(corners, gray)) {
     const mirrored = plausible(corners, gray, true);
     return failure(mirrored ? 'mirrored-registration' : 'page-corners', {
@@ -849,7 +849,10 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
         if(p.score>bestContent.score)bestContent=p;
         if(p.geometry.verified){
           const identity=inspectSemanticIdentity(gray,profile,p),landmarks=checkPrintedLandmarks(gray,profile,p);
-          guidedRecovery.push({stage:'identity',seedSupport:seed.geometry.supported,semanticStatus:identity.status,landmarkStatus:landmarks.status});
+          guidedRecovery.push({stage:'identity',seedSupport:seed.geometry.supported,semanticStatus:identity.status,landmarkStatus:landmarks.status,landmarkEvidence:landmarks});
+          if(['uncertain','incompatible'].includes(identity.status)||landmarks.status==='incompatible'){
+            if(!identityRejected||p.score>identityRejected.pose.score)identityRejected={pose:p,identity,landmarks};
+          }
           if(!['uncertain','incompatible'].includes(identity.status)&&landmarks.status!=='incompatible'){
             // Deduplicate only when all actual response locations agree,
             // including the refined per-block transforms.
@@ -926,6 +929,11 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   }
   const best = eligible[0];
   if (!best) {
+    if(identityRejected){
+      const {pose,identity,landmarks}=identityRejected;
+      const diagnostics={...stages(pose.corners,'guided-content-fit','recovered','unchecked','verified',pose.geometry),semanticIdentity:identity,printedLandmarks:landmarks,guidedRecovery,contentRecovery,bestAttempt:{path:'guided-content-fit',transform:pose.pageToSource,geometry:pose.geometry,refinedBlocks:pose.refined?.map(({id,matrix})=>({id,matrix}))}};
+      return failure(landmarks.status==='incompatible'?'printed-landmark-conflict':'printed-symbol-conflict',{canSetCorners:true,geometry:pose.geometry,diagnostics});
+    }
     const original=candidates[0];
     const first=bestContent&&bestContent.score>(original?.score??0)?bestContent:original;
     const attempted=first===bestContent;
