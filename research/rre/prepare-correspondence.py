@@ -12,7 +12,8 @@ cv.setNumThreads(1)
 cv.setRNGSeed(173)
 SCALE=2
 W,H=612*SCALE,792*SCALE
-oracle=json.loads((FIX/'cer-oracle.json').read_text())
+NUMERICAL='--numerical' in sys.argv
+oracle=json.loads((FIX/('numerical-oracle.json' if NUMERICAL else 'cer-oracle.json')).read_text())
 
 def rectify(record):
     im=cv.imread(str(FIX/record['file']),cv.IMREAD_GRAYSCALE)
@@ -58,13 +59,13 @@ def word_shapes(im):
     # glyphs horizontally, normalize each word-like image, compare visual
     # intensity/gradient signatures. No OCR transcription is required.
     bw=cv.threshold(im,0,255,cv.THRESH_BINARY_INV|cv.THRESH_OTSU)[1]
-    n,_,stats,_=cv.connectedComponentsWithStats(bw,8)
+    n,_,stats,_=cv.connectedComponentsWithStats(bw,connectivity=8)
     clean=np.zeros_like(bw)
     for x,y,w,h,area in stats[1:]:
         if 5<=h<=48 and 2<=w<=45 and 8<=area<=1100:
             clean[y:y+h,x:x+w]|=bw[y:y+h,x:x+w]
     joined=cv.dilate(clean,np.ones((3,9),np.uint8))
-    _,_,stats,_=cv.connectedComponentsWithStats(joined,8)
+    _,_,stats,_=cv.connectedComponentsWithStats(joined,connectivity=8)
     points=[];features=[]
     for x,y,w,h,area in stats[1:]:
         if not(22<=w<=440 and 8<=h<=55 and w/h>=1.2):continue
@@ -123,20 +124,31 @@ def write(im,name):
     path.write_bytes(im.tobytes())
     return path.name
 
-truth={}
-for g in groups:
-    ident=g['id']
-    if '.' in ident:
-        item,col=ident.split('.');s=oracle['answers'][item];idx=int(col)-1;symbol=s[idx] if idx<len(s) else None
-    else:symbol=oracle['answers'][ident]
-    truth[ident]=next((i for i,b in enumerate(g['choices']) if b['symbol']==symbol),None)
+def slot_truth(answers):
+    truth={}
+    for g in groups:
+        ident=g['id']
+        if '.' in ident:
+            item,col=ident.split('.');value=answers.get(item) or '';idx=int(col)-1;symbol=value[idx] if idx<len(value) else None
+        else:symbol=answers.get(ident)
+        truth[ident]=next((i for i,b in enumerate(g['choices']) if b['symbol']==symbol),None)
+    return truth
 
+truth={} if NUMERICAL else slot_truth(oracle['answers'])
 records=[]
-for name in ['key','student','shiftedKey','shiftedStudent','dtrKey075','dtrStudent075','dtrKey10','dtrStudent10','dtrWrong075','dtrWrong10','r5PartialKey']:
-    if name not in oracle:continue
-    im=rectify(oracle[name]);entry={'name':name,'wrongLayout':'Wrong' in name,'candidates':[]}
+cases=[(r['name'],r) for r in oracle['cases']] if NUMERICAL else [(name,oracle[name]) for name in ['key','student','shiftedKey','shiftedStudent','dtrKey075','dtrStudent075','dtrKey10','dtrStudent10','dtrWrong075','dtrWrong10','r5PartialKey'] if name in oracle]
+for name,record in cases:
+    im=rectify(record);entry={'name':name,'wrongLayout':not record.get('valid',True) if NUMERICAL else 'Wrong' in name,'candidates':[]}
+    if NUMERICAL and record.get('valid'):
+        t=slot_truth(record['truth'])
+        entry['truth']={k:{'state':'blank' if v is None else 'single','indices':[] if v is None else [v]} for k,v in t.items()}
+        if name=='unsafe':
+            g=next(g for g in groups if g['id']=='NR3.1')
+            indices=[i for i,c in enumerate(g['choices']) if c['symbol'] in ['4','7']]
+            entry['truth']['NR3.1']={'state':'multiple','indices':sorted(indices)}
+            entry['truth']['NR4.1']={'state':'review','indices':[]}
     entry['candidates'].append({'name':'page-seed','file':write(im,name+'-seed')})
-    for method in ['sift','akaze','orb','word-shape','ocr']:
+    for method in (['sift','word-shape','ocr'] if NUMERICAL else ['sift','akaze','orb','word-shape','ocr']):
         m,metrics=fit(im,method)
         candidate={'name':method,'correspondence':metrics}
         if m is not None:
