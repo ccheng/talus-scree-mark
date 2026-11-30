@@ -1,3 +1,4 @@
+import {proposedWritingBoxes} from './completed-handwriting.js';
 import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
@@ -2070,8 +2071,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       }
       const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
       const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
+      const writingBoxes=proposedWritingBoxes(blankGray,{page:page(),components},{status:'registered',pageToSource:state.matrix});
       const profile = createMarkerlessProfile({
-        printedLandmarks, semanticReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
+        printedLandmarks, semanticReferences, writingBoxes, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
         name: value('profile-name'), page: page(), components, scope: state.scope, exclusions: state.exclusions,
         mcCompleteness: state.scope ? value('mc-completeness') || undefined : undefined,
         mcExpectedCount: mcCoverage().expected ?? undefined,

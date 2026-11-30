@@ -28,7 +28,7 @@ try{
   const Native=window.Worker;window.cer={requests:[],results:[],reads:0,discovery:0};
   window.Worker=class extends EventTarget{
    constructor(url,opts){super();this.path=String(url);this.native=new Native(url,opts);this.native.addEventListener('message',e=>this.deliver(e.data));this.native.addEventListener('error',e=>{this.dispatchEvent(new Event('error'));this.onerror?.(e);});}
-   deliver(data){if(this.closed)return;if(this.path.endsWith('/omr-worker.js')&&data?.result?.registration)window.cer.readResult={status:data.result.status,reasons:data.result.registration.reasons,geometry:data.result.registration.geometry?.blocks?.map(b=>({id:b.id,verified:b.verified,supported:b.supported,checked:b.checked})),items:data.result.items?.map(i=>({id:i.id,status:i.status,rawText:i.rawText,review:i.review}))};if(this.path.endsWith('/psa-nr/semantic-worker.js')&&data.type==='result')window.cer.results.push({status:data.result?.status,draft:!!data.result?.structuralDraft,geometry:data.result?.geometry?.status});const e=new MessageEvent('message',{data});this.dispatchEvent(e);this.onmessage?.(e);}
+   deliver(data){if(this.closed)return;if(this.path.endsWith('/omr-worker.js')&&data?.result?.registration)window.cer.readResult={status:data.result.status,reasons:data.result.registration.reasons,geometry:data.result.registration.geometry?.blocks?.map(b=>({id:b.id,verified:b.verified,supported:b.supported,checked:b.checked})),guided:data.result.registration.diagnostics?.guidedRecovery,content:data.result.registration.diagnostics?.contentRecovery?.map(c=>({supported:c.supported,witnesses:c.witnesses,parameters:c.parameters})),items:data.result.items?.map(i=>({id:i.id,status:i.status,rawText:i.rawText,review:i.review}))};if(this.path.endsWith('/psa-nr/semantic-worker.js')&&data.type==='result')window.cer.results.push({status:data.result?.status,draft:!!data.result?.structuralDraft,geometry:data.result?.geometry?.status});const e=new MessageEvent('message',{data});this.dispatchEvent(e);this.onmessage?.(e);}
    terminate(){this.closed=true;this.native.terminate();}
    postMessage(m,...args){
     const path=this.path;
@@ -162,11 +162,11 @@ try{
  console.log('CER geometry',JSON.stringify(errorsGeometry),'worker',JSON.stringify(await page.evaluate(()=>window.cer)));
  assert.equal(errorsGeometry.length,0,'enrolled geometry outside tolerance');
  console.log('PASS fresh 18-question authoring, real rectangle and four-tap recovery, persistent failed enrollment and successful re-enrollment');
- await page.locator('#classroom-key-photo').setInputFiles(resolve(folder,oracle.shiftedKey.file));
+ await page.locator('#classroom-key-photo').setInputFiles(resolve(folder,oracle.localKey.file));
  try{await page.waitForFunction(()=>/suggested answers|Key not registered|could not be read|timed out|stale photograph|layout registered/.test(document.querySelector('#grading-status').textContent),null,{timeout:50000});}catch(e){console.log('CER key wait diagnostic',await page.locator('#grading-status').textContent(),errors,JSON.stringify(await page.evaluate(()=>window.cer)));throw e;}
  console.log('CER key registration',await page.locator('#grading-status').textContent(),await page.locator('#classroom-key-details').textContent(),JSON.stringify(await page.evaluate(()=>window.cer.readResult)),errors);
  assert.match(await page.locator('#grading-status').textContent(),/suggested answers/);
- const downloading=page.waitForEvent('download');await page.locator('#download-key-registration').click();const report=JSON.parse(await readFile(await (await downloading).path(),'utf8'));assert.equal(report.registration.cornerPath,'content-fit');assert.equal(report.stage,'key');assert.equal(report.registration.status,'registered');assert.ok(!JSON.stringify(report).includes('pixels'));
+ const downloading=page.waitForEvent('download');await page.locator('#download-key-registration').click();const report=JSON.parse(await readFile(await (await downloading).path(),'utf8'));assert.ok(['content-fit','guided-content-fit'].includes(report.registration.cornerPath),report.registration.cornerPath);assert.equal(report.stage,'key');assert.equal(report.registration.status,'registered');assert.ok(!JSON.stringify(report).includes('pixels'));
  let suggestions=0;
  for(const [id,answer] of Object.entries(oracle.answers)){
   const field=page.locator('#grading-key-inputs [name="'+id+'"]'),actual=await field.inputValue();

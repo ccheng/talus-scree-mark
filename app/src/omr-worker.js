@@ -1,3 +1,4 @@
+import {corroborateWriting} from './completed-handwriting.js';
 import { readReferenceSheet } from './omr.js';
 import { readProfileSheet } from './profile-omr.js';
 import { discoverBlankLayout } from './layout-discovery.js';
@@ -14,7 +15,8 @@ self.addEventListener('message', async ({ data }) => {
     }
     const result = data.type === 'discover-layout' ? discoverBlankLayout(image, data.page, data.corners, options) :
       data.type === 'read-reference' ? readReferenceSheet(image) : readProfileSheet(image, profile, options);
-    self.postMessage({ jobId, result });
+    const completed=data.type==='read-profile'&&result.status==='read'?await corroborateWriting(image,profile,result).catch(()=>result):result;
+    self.postMessage({ jobId, result:completed });
   } catch {
     self.postMessage({ jobId, error: true });
   }

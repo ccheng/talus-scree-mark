@@ -40,6 +40,8 @@ const staticFiles = [
   'src/alberta-nr-grid.js',
   'src/bubble-registration.js',
   'src/content-registration.js',
+  'src/completed-structure.js',
+  'src/completed-handwriting.js',
   'src/block-refinement.js',
   'src/printed-landmarks.js',
   'src/semantic-registration.js',

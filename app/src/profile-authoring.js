@@ -1,3 +1,4 @@
+import {validatedWritingBoxes} from './completed-handwriting.js';
 import { copyPrintedLandmarks } from './printed-landmarks.js';
 import {copySemanticReferences} from './semantic-registration.js';
 import { grayAt, quantile, toGrayImage } from './omr-image.js';
@@ -216,7 +217,7 @@ function fail(condition, message) {
 }
 
 export function createMarkerlessProfile({ id, revision, name, page, components, features = [], allowManualIdentity = false,
-  scope, exclusions = [], mcCompleteness, mcExpectedCount, printedLandmarks, semanticReferences }) {
+  scope, exclusions = [], mcCompleteness, mcExpectedCount, printedLandmarks, semanticReferences, writingBoxes }) {
   fail(typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id) && Number.isInteger(revision) && revision > 0,
     'The profile needs a valid ID and revision.');
   fail(typeof name === 'string' && name.trim() && name.trim().length <= 80, 'Enter a name of up to 80 characters.');
@@ -322,11 +323,12 @@ export function createMarkerlessProfile({ id, revision, name, page, components, 
   }
   const landmarks = copyPrintedLandmarks(printedLandmarks, page, verified);
   const semantic = copySemanticReferences(semanticReferences,verified);
+  const written=validatedWritingBoxes(writingBoxes,page,verified);
   return {
     schemaVersion: 1, id, revision, name: name.trim(), strategy: 'markerless', page: {
       width: page.width, height: page.height, units: 'pt', origin: 'top-left', orientation: page.orientation,
     },
-    components: verified, features: sanitized, ...(landmarks.length ? { printedLandmarks: landmarks } : {}), ...(semantic.length?{semanticReferences:semantic}:{}), allowManualIdentity: Boolean(allowManualIdentity),
+    components: verified, features: sanitized, ...(written?{writingBoxes:written}:{}), ...(landmarks.length ? { printedLandmarks: landmarks } : {}), ...(semantic.length?{semanticReferences:semantic}:{}), allowManualIdentity: Boolean(allowManualIdentity),
     ...(scope ? { scope } : {}),
     ...(mcCompleteness ? { mcCompleteness } : {}),
     ...(mcExpectedCount === undefined ? {} : { mcExpectedCount }),

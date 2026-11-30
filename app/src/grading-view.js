@@ -491,8 +491,16 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     const points=keyManual?keyCorners:keyFailure?.corners??[];
     if(points.length===4){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x*scale,p.y*scale):ctx.moveTo(p.x*scale,p.y*scale));ctx.closePath();ctx.stroke();}
     points.forEach((p,i)=>{const x=p.x*scale,y=p.y*scale;ctx.beginPath();ctx.arc(x,y,Math.max(5,canvas.width/100),0,Math.PI*2);ctx.stroke();ctx.fillText(String(i+1),Math.max(3,Math.min(canvas.width-25,x+8)),Math.max(20,Math.min(canvas.height-4,y-8)));});
+    if(!keyManual&&keyFailure?.bestAttempt){
+      const attempt=keyFailure.bestAttempt;ctx.lineWidth=1.3;
+      for(const b of selectedProfile.components){const m=attempt.refinedBlocks?.find(q=>q.id===b.id)?.matrix??attempt.transform,failed=attempt.geometry.blocks.find(q=>q.id===b.id)?.verified===false;ctx.strokeStyle=failed?'#b3261e':'#237651';
+        for(const item of b.items)for(const c of item.choices??item.slots.flatMap(s=>s.choices)){
+          const a=project(m,c.x,c.y),edge=project(m,c.x+c.radius,c.y);if(!a||!edge)continue;ctx.beginPath();ctx.arc(a.x*scale,a.y*scale,Math.hypot(edge.x-a.x,edge.y-a.y)*scale,0,Math.PI*2);ctx.stroke();
+        }
+      }
+    }
     if(keyManual)keyHint.textContent=keyCorners.length===4?'Check the numbered corners, then retry.':'Tap '+['top-left','top-right','bottom-right','bottom-left'][keyCorners.length]+' paper corner ('+(keyCorners.length+1)+'/4).';
-    else keyHint.textContent='Inspect the detected page outline. Set the four paper corners if the outline is incorrect.';
+    else keyHint.textContent=keyFailure?.bestAttempt?'Best content alignment (green supported blocks; red unresolved blocks). Set paper corners only if the paper outline is wrong.':'Inspect the detected page outline. Set the four paper corners if the outline is incorrect.';
     keyRetry.hidden=!keyManual;keyRetry.disabled=!validKeyCorners(keyCorners,image.width,image.height)||Boolean(keyRead);
   }
   keyPlace.onclick=()=>{if(!keyCapture||keyRead)return;keyManual=true;keyCorners=[];paintKeyCapture();};
@@ -558,13 +566,16 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         if (item.status === 'single' && !item.review && items.has(item.id) &&
             normalizeAnswer(items.get(item.id), item.rawText).status === 'valid') answers[item.id] = item.rawText.trimEnd();
       }
+      const writingReview=observation.items.filter(i=>i.writingEvidence?.status==='review'||i.writingEvidence?.status==='advisory'&&(i.review||i.status!=='single')).map(i=>i.id+' writing boxes suggest '+i.writingEvidence.text);
+      const corroborated=observation.items.filter(i=>i.writingEvidence?.status==='agreement').length;
+      const partial=observation.items.filter(i=>i.writingEvidence?.status==='partial-agreement').length;
       const count = Object.keys(answers).length;
       const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;
-      if (!count) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
+      if (!count&&!writingReview.length) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
       for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name))input.value=answers[input.name];
       const missing = template.items.length - count;
-      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.`);
+      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);
