@@ -103,3 +103,94 @@ export function guidedBlockFits(profile,observed,failedIds){
  return proposals.filter(p=>p.observations.every(o=>counts.get(o)===1)).map(({observations,...p})=>p);
 }
 export function applyGuidedTransform(matrix,fit){return multiply(matrix,fit.transform??[1,0,fit.dx,0,1,fit.dy,0,0,1]);}
+
+/* DTR: bounded, robust affine residual model. Fit on training observations
+ * only; score on reserved, one-to-one observations. No inferred site counts
+ * as evidence. All final raster/semantic gates remain in the caller. */
+function affineResidual(pairs){
+ if(pairs.length<6)return null;
+ const cx=pairs.reduce((s,p)=>s+p.s.q.x,0)/pairs.length,cy=pairs.reduce((s,p)=>s+p.s.q.y,0)/pairs.length;
+ const scale=Math.max(1,...pairs.map(p=>Math.hypot(p.s.q.x-cx,p.s.q.y-cy)));
+ const a=Array.from({length:3},()=>[0,0,0,0,0]);
+ for(const {s,o} of pairs){
+  const v=[1,(s.q.x-cx)/scale,(s.q.y-cy)/scale],x=o.x-s.q.x,y=o.y-s.q.y;
+  for(let r=0;r<3;r++){for(let c=0;c<3;c++)a[r][c]+=v[r]*v[c];a[r][3]+=v[r]*x;a[r][4]+=v[r]*y;}
+ }
+ for(let j=0;j<3;j++){
+  let k=j;for(let r=j+1;r<3;r++)if(Math.abs(a[r][j])>Math.abs(a[k][j]))k=r;
+  if(Math.abs(a[k][j])<1e-6)return null;
+  [a[j],a[k]]=[a[k],a[j]];const z=a[j][j];a[j]=a[j].map(v=>v/z);
+  for(let r=0;r<3;r++)if(r!==j){const f=a[r][j];a[r]=a[r].map((v,c)=>v-f*a[j][c]);}
+ }
+ const u=a.map(r=>r[3]),v=a.map(r=>r[4]);
+ const m=[1+u[1]/scale,u[2]/scale,u[0]-(u[1]*cx+u[2]*cy)/scale,v[1]/scale,1+v[2]/scale,v[0]-(v[1]*cx+v[2]*cy)/scale,0,0,1];
+ return m.every(Number.isFinite)?m:null;
+}
+export function deformableAffineFit(profile,observed,{blockId,blockIds}={}){
+ const all=allSites(profile),ids=blockIds??(blockId?[blockId]:null),sites=ids?all.filter(s=>ids.includes(s.block)):all;
+ if(sites.length<(ids?20:30))return null;
+ const pitch=Math.min(...sites.map(s=>Math.min(...all.filter(t=>t!==s).map(t=>dist(t.q,s.q)))));
+ const bound=Math.min(ids?5:7,pitch*.43);
+ if(!(bound>=1))return null;
+ const seed=split(sites,observed,q=>q,()=>bound);
+ if(seed.training.length<Math.max(12,sites.length*.28)||seed.held.length<Math.max(6,sites.length*.12))return null;
+ let m=affineResidual(seed.training);if(!m)return null;
+ let map=q=>project(m,q.x,q.y);
+ const errors=seed.training.map(p=>dist(map(p.s.q),p.o)),cut=Math.max(.65,median(errors)*2.5);
+ const clean=seed.training.filter((_,j)=>errors[j]<=cut);
+ if(clean.length<12)return null;
+ m=affineResidual(clean);if(!m)return null;
+ map=q=>project(m,q.x,q.y);
+ // Bound scale, shear, orientation, and displacements by the enrolled pitch.
+ if(Math.abs(m[0]-1)>.12||Math.abs(m[4]-1)>.12||Math.abs(m[1])>.10||Math.abs(m[3])>.10||m[0]*m[4]-m[1]*m[3]<.75)return null;
+ if(sites.some(s=>!map(s.q)||dist(map(s.q),s.q)>bound))return null;
+ const tol=s=>Math.max(.8,Math.min(1.7,s.q.radius*.48));
+ const after=split(sites,observed,map,tol);
+ // Reserved correspondences must remain the same actual observations.
+ const stable=seed.held.filter(p=>after.held.some(z=>z.s===p.s&&z.o===p.o));
+ if(stable.length<Math.max(6,seed.held.length*.70)||after.training.length<Math.max(12,seed.training.length*.70))return null;
+ const before=median(stable.map(p=>p.error)),residual=median(stable.map(p=>dist(map(p.s.q),p.o)));
+ if(!(before-residual>=.18))return null;
+ for(const k of ['x','y'])if(spatialSpan(stable.map(p=>p.s),k)<.55*spatialSpan(sites,k))return null;
+ const groups=new Set([...after.training,...after.held].map(p=>p.s.block));
+ if(!ids&&groups.size<4)return null;
+ if(blockIds&&groups.size<Math.max(4,Math.ceil(blockIds.length*.70)))return null;
+ if(blockId){
+  const b=profile.components.find(b=>b.id===blockId),matched=[...after.training,...after.held];
+  if(b.kind!=='nr'||b.items.some(i=>{
+   const p=matched.filter(q=>q.s.item===i.id),expected=i.slots.flatMap(s=>s.choices);
+   return i.slots.some((slot,c)=>p.filter(q=>q.s.c===c).length<Math.ceil(slot.choices.length*.60))||
+    [...new Set(expected.map(q=>q.symbol))].some(symbol=>p.filter(q=>q.s.q.symbol===symbol).length<Math.ceil(expected.filter(q=>q.symbol===symbol).length*.50));
+  }))return null;
+ }
+ return {transform:m,witnesses:{...evidence(after),before,after:residual,stable:stable.length},bound};
+}
+export function deformableBlockFits(profile,observed,failedIds){
+ return profile.components.filter(b=>b.kind==='nr'&&failedIds.includes(b.id)).flatMap(b=>{
+  const fit=deformableAffineFit(profile,observed,{blockId:b.id});if(!fit)return [];
+  const x=b.bounds.x+b.bounds.width/2,y=b.bounds.y+b.bounds.height/2,p=project(fit.transform,x,y);
+  return [{id:b.id,itemIds:b.items.map(i=>i.id),dx:p.x-x,dy:p.y-y,...fit}];
+ });
+}
+
+// A column discovered as individual MC rows is one geometric region, not a
+// set of unrelated translation estimates. Cluster only overlapping x ranges
+// of comparable width. Reserved observations span both axes of the region.
+export function deformableMcFits(profile,observed,failedIds){
+ const blocks=profile.components.filter(b=>b.kind==='mc');
+ const groups=[];
+ for(const b of blocks){
+  const x=b.bounds.x+b.bounds.width/2;
+  const group=groups.find(g=>Math.abs(g.x-x)<Math.min(g.width,b.bounds.width)*.23&&Math.abs(g.width-b.bounds.width)<Math.min(g.width,b.bounds.width)*.35);
+  if(group)group.blocks.push(b);else groups.push({x,width:b.bounds.width,blocks:[b]});
+ }
+ return groups.flatMap(g=>{
+  const ids=g.blocks.map(b=>b.id);
+  if(ids.length<5||!ids.some(id=>failedIds.includes(id)))return [];
+  const fit=deformableAffineFit(profile,observed,{blockIds:ids});if(!fit)return [];
+  return g.blocks.map(b=>{
+   const x=b.bounds.x+b.bounds.width/2,y=b.bounds.y+b.bounds.height/2,p=project(fit.transform,x,y);
+   return {id:b.id,itemIds:b.items.map(i=>i.id),dx:p.x-x,dy:p.y-y,...fit};
+  });
+ });
+}

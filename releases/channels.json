@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "7ce35c1014fe41d99551ce742480e2b2a54ff88e",
-      "release": "0a540ec46e9ffbf8efc7145d",
-      "status": "UCR1–UCR6 template-guided completed-sheet recognition; 109/109 Node reported, final photographic characterization and Chromium/WebKit classroom qualification passed; independent ISTE and physical iPhone pending; mock sheets only; three NR key responses required teacher review in harder simulation"
+      "source": "ea67b0ada4c49a2d913f1de62f58f4bc3c1f0de7",
+      "release": "794f3aa4175eb7a6d044390b",
+      "status": "DTR1–DTR6 deformable template registration; 116/116 Node tests, all four CI jobs passed; controlled photographic benchmark 5/5 valid paths registered, 89/90 exact answers, zero confidently wrong, 3/3 incorrect layouts rejected; independent ISTE and physical iPhone pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
