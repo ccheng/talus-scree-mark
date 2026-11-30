@@ -732,7 +732,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   const gray = toGrayImage(image);
   const measured = corners ?? preferredPageCorners(gray);
   let path = corners ? 'manual-corners' : 'page-boundary';
-  let discardedOutline,discardedPrinted,contentRecovery,bestContent,guidedRecovery=[];
+  let discardedOutline,discardedPrinted,contentRecovery,bestContent,contentSeeds=[],guidedRecovery=[];
   if (corners && !plausible(corners, gray)) {
     const mirrored = plausible(corners, gray, true);
     return failure(mirrored ? 'mirrored-registration' : 'page-corners', {
@@ -776,7 +776,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
         const pose=inspectPose(gray,profile,fit.matrix,false,seed.corners);
         const evidence={transform:fit.matrix,parameters:fit.parameters,witnesses:fit.witnesses,verified:pose?.geometry.verified??false,supported:pose?.geometry.supported??0};
         contentRecovery.push(evidence);
-        if(pose?.inFrame&&(!bestContent||pose.score>bestContent.score))bestContent={...pose,contentFit:evidence};
+        if(pose?.inFrame){const proposed={...pose,contentFit:evidence};contentSeeds.push(proposed);if(!bestContent||pose.score>bestContent.score)bestContent=proposed;}
         if(!pose?.geometry.verified)continue;
         const identity=inspectSemanticIdentity(gray,profile,pose);
         evidence.semanticStatus=identity.status;
@@ -788,44 +788,54 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   }
   // Strong content correspondence deserves a second structured pass before
   // rejection. Keep the confirmed identity and complete raster/semantic gates.
-  const distinctRival=bestContent&&contentRecovery?.find(q=>q!==bestContent.contentFit&&Math.hypot(q.transform[2]-bestContent.pageToSource[2],q.transform[5]-bestContent.pageToSource[5])>12&&q.supported>=bestContent.geometry.supported-bestContent.geometry.checked*.075);
-  if(!eligible.length&&bestContent&&distinctRival)guidedRecovery.push({stage:'prior',status:'ambiguous-content',rivalSupport:distinctRival.supported});
-  if(!eligible.length&&bestContent?.inFrame&&!distinctRival&&bestContent.score>=.60&&bestContent.contentFit.witnesses.heldOut>=24){
-    const seed=bestContent;
-    try{
-      const observed=guidedObservations(gray,profile,seed.pageToSource);
-      const global=guidedGlobalFit(profile,observed);
-      if(global){
-        const matrix=applyGuidedTransform(seed.pageToSource,global),p=inspectPose(gray,profile,matrix,false,seed.corners);
-        guidedRecovery.push({stage:'global',witnesses:global.witnesses,supported:p?.geometry.supported,verified:p?.geometry.verified});
-        if(p?.inFrame&&(p.geometry.verified||p.score>bestContent.score))bestContent={...p,contentFit:seed.contentFit};
-      }
-      let p=bestContent;
-      if(!p.geometry.verified){
-        const rings=p.pageToSource===seed.pageToSource?observed:guidedObservations(gray,profile,p.pageToSource);
-        const failed=p.geometry.blocks.filter(b=>!b.verified);
-        // Large structural contradictions (extra rows, clipped or displaced
-        // rows) are never repairable by independent block shifts.
-        if(!failed.some(b=>b.extraRows||b.relocatedChoices)){
-          const fits=guidedBlockFits(profile,rings,failed.map(b=>b.id));
-          guidedRecovery.push({stage:'block-proposals',failed:failed.map(b=>({id:b.id,supported:b.supported,extraRows:b.extraRows,relocatedChoices:b.relocatedChoices})),fits,observations:rings.length});
-          if(fits.length>=2){
-            const refined=fits.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
-            const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
-            guidedRecovery.push({stage:'blocks',fits,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
-            if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
+  if(!eligible.length&&bestContent?.inFrame&&bestContent.score>=.60){
+    // A repetitive grid can produce a credible shifted-column rival. Test
+    // the near rivals too; neither gains authorization unless the complete
+    // geometry and independent identity checks pass. Do not discard the best
+    // hypothesis just because a weaker, unverified hypothesis exists.
+    const seeds=contentSeeds.filter(p=>p.score>=Math.max(.60,bestContent.score-.075)&&p.contentFit.witnesses.heldOut>=24).sort((a,b)=>b.score-a.score);
+    const verified=[];
+    for(const seed of seeds.slice(0,4)){
+      try{
+        let p=seed;
+        const observed=guidedObservations(gray,profile,seed.pageToSource);
+        const global=guidedGlobalFit(profile,observed);
+        if(global){
+          const matrix=applyGuidedTransform(seed.pageToSource,global),candidate=inspectPose(gray,profile,matrix,false,seed.corners);
+          guidedRecovery.push({stage:'global',seedSupport:seed.geometry.supported,witnesses:global.witnesses,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
+          if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
+        }
+        if(!p.geometry.verified){
+          const rings=p.pageToSource===seed.pageToSource?observed:guidedObservations(gray,profile,p.pageToSource);
+          const failed=p.geometry.blocks.filter(b=>!b.verified);
+          if(!failed.some(b=>b.extraRows||b.relocatedChoices)){
+            const fits=guidedBlockFits(profile,rings,failed.map(b=>b.id));
+            guidedRecovery.push({stage:'block-proposals',seedSupport:seed.geometry.supported,failed:failed.map(b=>({id:b.id,supported:b.supported,extraRows:b.extraRows,relocatedChoices:b.relocatedChoices})),fits,observations:rings.length});
+            if(fits.length>=2){
+              const refined=fits.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
+              const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
+              guidedRecovery.push({stage:'blocks',seedSupport:seed.geometry.supported,fits,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
+              if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
+            }
+          }else guidedRecovery.push({stage:'block-proposals',status:'structural-conflict',seedSupport:seed.geometry.supported,failed});
+        }
+        if(p.score>bestContent.score)bestContent=p;
+        if(p.geometry.verified){
+          const identity=inspectSemanticIdentity(gray,profile,p),landmarks=checkPrintedLandmarks(gray,profile,p);
+          guidedRecovery.push({stage:'identity',seedSupport:seed.geometry.supported,semanticStatus:identity.status,landmarkStatus:landmarks.status});
+          if(!['uncertain','incompatible'].includes(identity.status)&&landmarks.status!=='incompatible'){
+            // Deduplicate only when all actual response locations agree,
+            // including the refined per-block transforms.
+            const same=q=>profile.components.every(b=>b.items.flatMap(choicesFor).every(c=>{
+              const a=project(p.refined?.find(f=>f.id===b.id)?.matrix??p.pageToSource,c.x,c.y),z=project(q.refined?.find(f=>f.id===b.id)?.matrix??q.pageToSource,c.x,c.y);
+              return a&&z&&distance(a,z)<1.5;
+            }));
+            if(!verified.some(same))verified.push({...p,semanticIdentity:identity});
           }
         }
-      }
-      if(p.geometry.verified||p.score>bestContent.score)bestContent=p;
-      if(p.geometry.verified){
-        const identity=inspectSemanticIdentity(gray,profile,p),landmarks=checkPrintedLandmarks(gray,profile,p);
-        guidedRecovery.push({stage:'identity',semanticStatus:identity.status,landmarkStatus:landmarks.status});
-        if(!['uncertain','incompatible'].includes(identity.status)&&landmarks.status!=='incompatible'){
-          path='guided-content-fit';candidates=[{...p,semanticIdentity:identity}];eligible=candidates;
-        }
-      }
-    }catch(error){guidedRecovery.push({stage:'guided',status:'unavailable',reason:String(error.message).slice(0,100)});}
+      }catch(error){guidedRecovery.push({stage:'guided',status:'unavailable',reason:String(error.message).slice(0,100)});}
+    }
+    if(verified.length){path='guided-content-fit';candidates=verified.sort((a,b)=>b.score-a.score);eligible=candidates;}
   }
   if (!eligible.length && !corners && measured) {
     // Try a supported global fit even when the alternate paper detector gives
