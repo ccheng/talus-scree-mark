@@ -10,3 +10,6 @@ Outstanding: representative actual-image reproduction, direct reference-patch/SI
 
 ## Second increment
 Existing normalized cross-correlation patch descriptors now enroll supplemental distinctive print corners outside answer ink and numerical writing areas, without a new storage format. Direct patch matching is compared at the leading content pose with held-out patches. MC rows in the same column are fit as a coherent affine region, including predicted positions for unsupported rows; full raster and semantic verification still governs authorization. Landmark verification checks the actual affine displacement at each site. These changes retain legacy profile compatibility; existing profiles do not acquire the supplemental patches unless re-enrolled. 
+
+## Comparative photographic qualification
+The public synthetic CER sheet is locally warped at the pixel level (coherent MC drift and separate NR shears/scales), then independently photographed through the existing camera simulator. The CI harness compares the exact UCR source commit with DTR on identical fixtures, tests automatic and manual paths, prohibits confidently wrong suggestions, and requires rejection of the altered digit-row layout. The benchmark is not evidence of real iPhone accuracy. It reports actual registrations and exact answers; no improvement is assumed in advance.
