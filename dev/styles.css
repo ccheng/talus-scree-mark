@@ -251,3 +251,7 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 #profile-blocks > li > .block-actions:empty { display:none; }
 #layout-identity-summary { font-weight:600; overflow-wrap:anywhere; }
 #layout-number-review { overflow-wrap:anywhere; }
+
+/* R5: enlarge the NR crop sufficiently for four labelled center taps. */
+#classroom-key-region-review .classroom-review-card canvas { width: auto; height: auto; max-height: 24rem; max-width: 100%; }
+#classroom-key-region-review .classroom-review-card canvas.nr-local-tap { height: 24rem; max-height: 65vh; touch-action: manipulation; cursor: crosshair; }

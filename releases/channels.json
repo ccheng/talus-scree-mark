@@ -16,9 +16,9 @@
     "development": {
       "path": "/dev/",
       "entry": "/dev/?classroom=1",
-      "source": "dcfab2f1bc2a1a8f3aa65a99d5fcf5163c5b7492",
-      "release": "a4a848e924576979a19d4233",
-      "status": "Cumulative DTR-R2–R4; 131 Node tests and four CI jobs passed; offline OCR Chromium/WebKit, resilient registration, progressive review, 89/90 DTR benchmark, 18/18 final classroom grading; physical and independent qualification pending; mock sheets only"
+      "source": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+      "release": "a66f97dbcc8a1dcdeb4ddade",
+      "status": "Cumulative DTR-R5; all four CI jobs passed; provisional key review, local NR recovery, manual corner persistence and matching-label wrong-layout rejection qualified on controlled fixtures; physical and independent qualification pending; mock sheets only"
     }
   },
   "legacyPublishingCommit": "ad2429dd612b101d5cfb0eb4b94161fd628761a8",
