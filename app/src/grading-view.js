@@ -566,7 +566,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
           // Retain only a local in-memory working copy for same-photo retry.
           const pixels=image.pixels.data.slice();
           worker.postMessage({ type: 'read-profile', jobId: 1, profile,
-            options: { batch: { profileId: profile.id, revision: profile.revision },...(corners?{corners}:{}) },
+            options: { batch: { profileId: profile.id, revision: profile.revision },allowPartialKey:true,...(corners?{corners}:{}) },
             image: { id: image.id, width: image.width, height: image.height, pixels },
           }, [pixels.buffer]);
         } catch (error) { finish(error); }
@@ -574,7 +574,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       if (!current()) return;
       if(observation.captureId!==image.id)throw Error('The key read returned a stale photograph. No answers were imported.');
       keyDiagnostic=registrationDiagnostic(observation.registration,profile,image,'key');keyDownload.hidden=false;
-      if(observation.status!=='read'){
+      if(observation.status!=='read'&&observation.status!=='partial'){
         keyFailure=describeKeyRegistration(observation,profile);
         if(!corners&&keyFailure.corners.length===4)keyAutoCorners=copyCorners(keyFailure.corners);
         keyManual=false;keyCorners=copyCorners(corners??keyAutoCorners??[]);keyRecovery.hidden=false;keyPlace.hidden=!keyFailure.canSetCorners;
@@ -593,12 +593,14 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const corroborated=observation.items.filter(i=>i.writingEvidence?.status==='agreement').length;
       const partial=observation.items.filter(i=>i.writingEvidence?.status==='partial-agreement').length;
       const count = Object.keys(answers).length;
-      const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;
-      if (!count&&!writingReview.length) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
+      const partialKey=observation.status==='partial';
+      if(!partialKey){const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;}
+      else {keyFailure=describeKeyRegistration(observation,profile);keyManual=false;keyCorners=copyCorners(corners??keyAutoCorners??[]);keyRecovery.hidden=false;keyDetails.replaceChildren(node('p','Partial key: only independently corroborated regions are suggested. Complete unresolved answers before saving.'),...keyFailure.details.map(d=>node('p',d)));paintKeyCapture();}
+      if (!count&&!writingReview.length&&!partialKey) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
-      for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name))input.value=answers[input.name];
+      for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&(!partialKey||!input.value))input.value=answers[input.name];
       const missing = template.items.length - count;
-      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
+      say(`${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);
@@ -635,6 +637,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     act(async () => {
       const answers = Object.fromEntries([...new FormData(keyPanel)].filter(([, value]) => value !== ''));
       if (classroom && !Object.keys(answers).length) throw new Error('Enter at least one answer before confirming the key.');
+      if(classroom&&keyCapture&&keyFailure&&Object.keys(answers).length<keyTemplate.items.length)throw Error('Complete the unresolved key responses before saving, or cancel and enter a new key directly.');
       if (classroom && Object.keys(answers).length < keyTemplate.items.length &&
           !confirm('Some questions have no answer. Leave them unscored?')) return;
       const dimensions = categoryFields();

@@ -1,6 +1,6 @@
-import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits,deformableMcFits} from './completed-structure.js';
+import {guidedObservations,guidedGlobalFit,guidedBlockFits,applyGuidedTransform,deformableAffineFit,deformableBlockFits,deformableMcFits,regionalNrFits} from './completed-structure.js';
 import {proposeContentPoses} from './content-registration.js';
-import { checkPrintedLandmarks,fitPrintedPose } from './printed-landmarks.js';
+import { checkPrintedLandmarks,fitPrintedPose,inspectDocumentIdentity } from './printed-landmarks.js';
 import {inspectSemanticIdentity} from './semantic-registration.js';
 import { cross, fitProjective, fitProjectiveSamples, invertProjective, project } from './projective.js';
 import { grayAt, quantile, toGrayImage } from './omr-image.js';
@@ -725,7 +725,17 @@ function stages(corners, path, pose, orientation, responseGeometry, geometry, fi
   };
 }
 
-export function registerMarkerless(image, profile, { corners, batch } = {}) {
+// Recovery is justified by independent distributed correspondences, not by
+// a whole-sheet raster support percentage. It does not grant authorization.
+export function resilientContentSeed(seed){
+ const w=seed?.contentFit?.witnesses;
+ return Boolean(seed?.inFrame&&w&&w.fit>=24&&w.heldOut>=24&&
+  [w.fitCoverage,w.heldOutCoverage].every(c=>c&&c.width>=.75&&c.height>=.65)&&w.maxHeldOutErrorPt<=1.8);
+}
+export function compatibleCornerHypotheses(manual,automatic,width,height){
+ return manual?.length===4&&automatic?.length===4&&manual.every((p,i)=>distance(p,automatic[i])<=.12*Math.hypot(width,height));
+}
+function registerMarkerlessAttempt(image, profile, { corners, batch, allowPartialKey=false, orientationPrior } = {}) {
   if (batch?.profileId !== profile.id || batch?.revision !== profile.revision) {
     return failure('batch-not-confirmed', { diagnostics: stages(null, null, 'unchecked', 'unchecked', 'unchecked') });
   }
@@ -740,6 +750,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     });
   }
   let candidates = measured ? measureHypotheses(gray, profile, measured, Boolean(corners), edgePose) : [];
+  if(orientationPrior)candidates=candidates.filter(p=>!p.mirrored&&compatibleCornerHypotheses(orientationPrior,p.corners,gray.width,gray.height));
   let eligible = candidates.filter(({ geometry }) => geometry.verified);
   if (!eligible.length && profile.components.every(({ kind }) => kind === 'mc')) {
     const refined = candidates.map((pose) => refineCornerPose(gray, profile, pose))
@@ -788,12 +799,12 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
   }
   // Strong content correspondence deserves a second structured pass before
   // rejection. Keep the confirmed identity and complete raster/semantic gates.
-  if(!eligible.length&&bestContent?.inFrame&&bestContent.score>=.60){
+  if(!eligible.length&&contentSeeds.some(resilientContentSeed)){
     // A repetitive grid can produce a credible shifted-column rival. Test
     // the near rivals too; neither gains authorization unless the complete
     // geometry and independent identity checks pass. Do not discard the best
     // hypothesis just because a weaker, unverified hypothesis exists.
-    const seeds=contentSeeds.filter(p=>p.score>=Math.max(.60,bestContent.score-.075)&&p.contentFit.witnesses.heldOut>=24).sort((a,b)=>b.score-a.score);
+    const seeds=contentSeeds.filter(resilientContentSeed).sort((a,b)=>b.score-a.score);
     const verified=[];
     for(const seed of seeds.slice(0,4)){
       try{
@@ -838,7 +849,7 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
               if(candidate?.inFrame&&(candidate.geometry.verified||candidate.score>p.score))p={...candidate,contentFit:seed.contentFit};
             }
             guidedRecovery.push({stage:'block-proposals',seedSupport:seed.geometry.supported,failed:failed.map(b=>({id:b.id,supported:b.supported,extraRows:b.extraRows,relocatedChoices:b.relocatedChoices})),fits,observations:rings.length});
-            if(fits.length>=2&&!p.refined){
+            if(fits.length>=1&&!p.refined){
               const refined=fits.map(f=>({...f,matrix:applyGuidedTransform(p.pageToSource,f)}));
               const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
               guidedRecovery.push({stage:'blocks',seedSupport:seed.geometry.supported,fits,supported:candidate?.geometry.supported,verified:candidate?.geometry.verified});
@@ -846,7 +857,31 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
             }
           }else guidedRecovery.push({stage:'block-proposals',status:'structural-conflict',seedSupport:seed.geometry.supported,failed});
         }
-        if(p.score>bestContent.score)bestContent=p;
+        // R2 independent local raster extraction, even if global recovery
+        // cannot fit the remaining NR region. Each admitted improvement must
+        // pass the full unchanged local geometry check and not break a prior
+        // verified block. Keep competing local models distinct.
+        if(!p.geometry.verified){
+          const failed=p.geometry.blocks.filter(b=>!b.verified&&!b.extraRows&&!b.relocatedChoices);
+          for(const f of failed.slice(0,4)){
+            const block=profile.components.find(b=>b.id===f.id);if(block?.kind!=='nr')continue;
+            const local=guidedObservations(gray,profile,p.pageToSource,{blockIds:[f.id],padding:8});
+            const proposals=regionalNrFits(profile,local,f.id);
+            const valid=[];
+            for(const fit of proposals){
+              const refined=[...(p.refined??[]).filter(b=>b.id!==f.id),{...fit,matrix:applyGuidedTransform(p.pageToSource,fit)}];
+              const candidate=inspectPose(gray,profile,p.pageToSource,false,p.corners,refined);
+              if(!candidate?.inFrame||!candidate.geometry.blocks.find(b=>b.id===f.id)?.verified||
+                p.geometry.blocks.some(b=>b.verified&&!candidate.geometry.blocks.find(c=>c.id===b.id)?.verified))continue;
+              const semantic=inspectSemanticIdentity(gray,profile,candidate);
+              if(['uncertain','incompatible'].includes(semantic.status))continue;
+              valid.push(candidate);
+            }
+            guidedRecovery.push({stage:'r2-local-nr',id:f.id,observations:local.length,proposals:proposals.length,verified:valid.length});
+            if(valid.length===1)p={...valid[0],contentFit:seed.contentFit};
+          }
+        }
+        if(!bestContent||p.score>bestContent.score||p.geometry.verified&&!bestContent.geometry.verified)bestContent=p;
         if(p.geometry.verified){
           const identity=inspectSemanticIdentity(gray,profile,p),landmarks=checkPrintedLandmarks(gray,profile,p);
           guidedRecovery.push({stage:'identity',seedSupport:seed.geometry.supported,semanticStatus:identity.status,landmarkStatus:landmarks.status,landmarkEvidence:landmarks});
@@ -952,6 +987,24 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     if(contentRecovery)diagnostics.contentRecovery=contentRecovery;
     if(guidedRecovery.length)diagnostics.guidedRecovery=guidedRecovery;
     if(attempted){diagnostics.bestAttempt={path:'content-fit',transform:first.pageToSource,geometry:first.geometry,refinedBlocks:first.refined?.map(({id,matrix})=>({id,matrix}))};diagnostics.initialGeometry=original?.geometry;}
+    // Partial key suggestions are opt-in and never enter the student read
+    // authorization path. A geometric score alone cannot authorize a region.
+    if(allowPartialKey&&first.inFrame&&!first.mirrored&&first.geometry.blocks.some(b=>b.verified)&&
+      first.geometry.blocks.every(b=>!b.extraRows&&!b.relocatedChoices)){
+      const identity=inspectDocumentIdentity(gray,profile,first),semantic=inspectSemanticIdentity(gray,profile,first);
+      diagnostics.documentIdentity=identity;diagnostics.semanticIdentity=semantic;
+      const rival=contentSeeds.some(q=>q!==first&&q.score>=first.score-.05&&profile.components.some(b=>b.items.flatMap(choicesFor).some(c=>{
+        const a=project(first.refined?.find(f=>f.id===b.id)?.matrix??first.pageToSource,c.x,c.y),z=project(q.pageToSource,c.x,c.y);
+        return a&&z&&distance(a,z)>4;
+      })));
+      if(identity.status==='corroborated'&&!['uncertain','incompatible'].includes(semantic.status)&&!rival&&
+        !additionalSheet(gray,profile,first,candidates.filter(q=>q.geometry.verified))){
+        const regionIds=first.geometry.blocks.filter(b=>b.verified&&
+          (identity.regions.some(r=>r.ids.includes(b.id)&&r.agreement>=1&&!r.conflicts)||
+          semantic.blocks.some(r=>r.id===b.id&&r.status==='corroborated'))).map(b=>b.id);
+        if(regionIds.length)return {...failure('response-geometry',{canSetCorners:true,geometry:first.geometry,diagnostics}),status:'partial',authorization:'key-review-only',verifiedRegionIds:regionIds,pageToSource:first.pageToSource,refinedBlocks:first.refined??[]};
+      }
+    }
     if (first.inFrame && !first.mirrored && first.score >= .45) {
       const local = diagnoseNrOffsets(gray,profile,first);
       if (local?.attempted) diagnostics.localNrRecovery = local;
@@ -993,4 +1046,20 @@ export function registerMarkerless(image, profile, { corners, batch } = {}) {
     cornerPath: path, corners: aligned.corners, geometry: aligned.geometry,
     diagnostics,
   };
+}
+
+// Manual correction identifies an orientation, not an irrevocable geometric
+// choice. On a recoverable geometry failure compare the compatible automatic
+// prior; never override explicit mirror, identity or multiple-sheet rejection.
+export function registerMarkerless(image,profile,options={}){
+ const first=registerMarkerlessAttempt(image,profile,options);
+ if(!options.corners||first.status==='registered'||!first.reasons?.every(r=>['response-geometry','clipped-content'].includes(r)))return first;
+ const auto=proposePageCorners(image);
+ if(!compatibleCornerHypotheses(options.corners,auto,image.width,image.height))return first;
+ const other=registerMarkerlessAttempt(image,profile,{...options,corners:auto,orientationPrior:options.corners});
+ const score=r=>r.status==='registered'?Infinity:r.geometry?.supported??0;
+ const hard=other.reasons?.some(r=>!['response-geometry','clipped-content'].includes(r));
+ const chosen=!hard&&score(other)>score(first)?other:first;
+ const provenance={manual:{status:first.status,supported:first.geometry?.supported??0},automatic:{status:other.status,supported:other.geometry?.supported??0},selected:chosen===first?'manual':'automatic'};
+ return {...chosen,diagnostics:{...chosen.diagnostics,cornerHypotheses:provenance,manualCorners:options.corners,automaticCorners:auto}};
 }

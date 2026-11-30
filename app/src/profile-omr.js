@@ -16,11 +16,12 @@ export function readProfileSheet(image, profile, options = {}) {
     return { ...header, status: 'retake', registration: { status: 'retake', reasons: ['invalid-profile'] }, items: [] };
   }
   const registration = registerMarkerless(image, validated, options);
-  if (registration.status !== 'registered') return { ...header, status: 'retake', registration, items: [] };
+  const partial=options.allowPartialKey===true&&registration.status==='partial'&&registration.authorization==='key-review-only';
+  if (registration.status !== 'registered'&&!partial) return { ...header, status: 'retake', registration, items: [] };
   const gray = toGrayImage(image);
-  const items = validated.components.flatMap(({ id, items }) => {
+  const items = validated.components.filter(b=>!partial||registration.verifiedRegionIds.includes(b.id)).flatMap(({ id, items }) => {
     const refined = registration.refinedBlocks?.find((block) => block.id === id);
     return readBubbleRegions(gray, refined?.matrix ?? registration.pageToSource, items);
   });
-  return { ...header, status: 'read', registration, items };
+  return { ...header, status: partial?'partial':'read', registration, items };
 }

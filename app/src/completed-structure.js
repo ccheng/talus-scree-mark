@@ -27,11 +27,11 @@ function split(sites,observed,map,tolerance){
 }
 function spatialSpan(sites,k){return Math.max(...sites.map(s=>s.q[k]))-Math.min(...sites.map(s=>s.q[k]));}
 function evidence(p){return {fit:p.training.length,heldOut:p.held.length,maxHeldOutErrorPt:Math.max(0,...p.held.map(m=>m.error)),medianHeldOutErrorPt:median(p.held.map(m=>m.error))};}
-export function guidedObservations(gray,profile,matrix){
- const sites=profile.components.flatMap(choices);
+export function guidedObservations(gray,profile,matrix,{blockIds,padding=12}={}){
+ const sites=profile.components.filter(b=>!blockIds||blockIds.includes(b.id)).flatMap(choices);
  if(sites.length<12)return [];
- const x=Math.max(0,Math.min(...sites.map(p=>p.x-p.radius))-12),y=Math.max(0,Math.min(...sites.map(p=>p.y-p.radius))-12);
- const right=Math.min(profile.page.width,Math.max(...sites.map(p=>p.x+p.radius))+12),bottom=Math.min(profile.page.height,Math.max(...sites.map(p=>p.y+p.radius))+12);
+ const x=Math.max(0,Math.min(...sites.map(p=>p.x-p.radius))-padding),y=Math.max(0,Math.min(...sites.map(p=>p.y-p.radius))-padding);
+ const right=Math.min(profile.page.width,Math.max(...sites.map(p=>p.x+p.radius))+padding),bottom=Math.min(profile.page.height,Math.max(...sites.map(p=>p.y+p.radius))+padding);
  const region={x,y,width:right-x,height:bottom-y};
  const scale=Math.min(2.7,2100/Math.max(region.width,region.height),Math.sqrt(3000000/(region.width*region.height)));
  const width=Math.ceil(region.width*scale),height=Math.ceil(region.height*scale);
@@ -193,4 +193,43 @@ export function deformableMcFits(profile,observed,failedIds){
    return {id:b.id,itemIds:b.items.map(i=>i.id),dx:p.x-x,dy:p.y-y,...fit};
   });
  });
+}
+
+// R2: local, multi-start bounded geometry proposals. A sub-pitch search
+// seed is not evidence; reserve sites before fitting, and retain actual
+// one-to-one observation identities. Final raster/semantic checks are external.
+export function regionalNrFits(profile,observed,id){
+ const all=allSites(profile),sites=all.filter(s=>s.block===id),b=profile.components.find(b=>b.id===id);
+ if(b?.kind!=='nr'||b.items.length!==1||sites.length!==42||observed.length<24)return [];
+ const pitch=Math.min(...sites.map(s=>Math.min(...all.filter(t=>t!==s).map(t=>dist(t.q,s.q)))));
+ const limit=Math.min(6,pitch*.44);
+ if(!(limit>=.8))return [];
+ const hypotheses=[{x:0,y:0}];
+ for(const s of sites.filter(s=>!s.hold))for(const o of observed){
+  if(o.radius<s.q.radius*.65||o.radius>s.q.radius*1.45)continue;
+  const x=o.x-s.q.x,y=o.y-s.q.y;if(Math.hypot(x,y)>limit)continue;
+  if(!hypotheses.some(q=>Math.hypot(q.x-x,q.y-y)<.55))hypotheses.push({x,y});
+ }
+ const training=sites.filter(s=>!s.hold),held=sites.filter(s=>s.hold),tol=s=>Math.max(.85,Math.min(1.7,s.q.radius*.48));
+ const seeds=hypotheses.map(h=>({h,pairs:associate(training,observed,q=>({x:q.x+h.x,y:q.y+h.y}),()=>Math.min(2.6,limit))})).filter(x=>x.pairs.length>=14).sort((a,b)=>b.pairs.length-a.pairs.length||median(a.pairs.map(q=>q.error))-median(b.pairs.map(q=>q.error))).slice(0,5);
+ const proposals=[];
+ for(const {pairs} of seeds){
+  const dx=median(pairs.map(p=>p.o.x-p.s.q.x)),dy=median(pairs.map(p=>p.o.y-p.s.q.y));
+  for(const m of [[1,0,dx,0,1,dy,0,0,1],affineResidual(pairs)]){
+   if(!m||Math.abs(m[0]-1)>.12||Math.abs(m[4]-1)>.12||Math.abs(m[1])>.10||Math.abs(m[3])>.10||m[0]*m[4]-m[1]*m[3]<.75)continue;
+   const map=q=>project(m,q.x,q.y);
+   if(sites.some(s=>!map(s.q)||dist(map(s.q),s.q)>limit))continue;
+   const after=split(sites,observed,map,tol),both=[...after.training,...after.held];
+   if(after.training.length<14||after.held.length<8||both.length<28)continue;
+   if([0,1,2,3].some(c=>both.filter(q=>q.s.c===c).length<5||after.held.filter(q=>q.s.c===c).length<1))continue;
+   if([...Array(10)].some((_,r)=>!both.some(q=>q.s.q.symbol===String(r)))||both.filter(q=>q.s.q.symbol==='.').length<2)continue;
+   if(['x','y'].some(k=>spatialSpan(after.held.map(p=>p.s),k)<.50*spatialSpan(sites,k)))continue;
+   const before=median(after.held.map(p=>dist(p.s.q,p.o))),residual=median(after.held.map(p=>p.error));
+   if(before-residual<.12||residual>1.1)continue;
+   if(proposals.some(p=>sites.every(s=>dist(project(p.transform,s.q.x,s.q.y),map(s.q))<.35)))continue;
+   const center={x:b.bounds.x+b.bounds.width/2,y:b.bounds.y+b.bounds.height/2},q=map(center);
+   proposals.push({id,itemIds:b.items.map(i=>i.id),dx:q.x-center.x,dy:q.y-center.y,transform:m,witnesses:{...evidence(after),before,after:residual},bound:limit});
+  }
+ }
+ return proposals.sort((a,b)=>b.witnesses.fit+b.witnesses.heldOut-a.witnesses.fit-a.witnesses.heldOut||a.witnesses.after-b.witnesses.after).slice(0,3);
 }
