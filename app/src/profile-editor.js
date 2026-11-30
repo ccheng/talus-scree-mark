@@ -3,6 +3,8 @@ import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignatu
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
+import {startDocumentOcr} from './document-ocr.js';
+import {reconcileDocumentSemantics,enrollDocumentReferences,nrDocumentLabel} from './document-semantics.js';
 import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './markerless-registration.js';
 import {refineEnrollment,refineReviewSlots,refineFailedNr,preferNrRepair} from './nr-metrology.js';
 import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
@@ -623,6 +625,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             const proposals = await psaSearch.result;
             if (state !== original || state.discoveryWorker !== job) return;
             result = reconcileStructured(result, proposals, exclusions, frame);
+            discoveryMessage('processing','Checking printed headings and question labels locally…');
+            psaSearch=startDocumentOcr(state.image,pose,frame);const tokens=await psaSearch.result;
+            if(state!==original||state.discoveryWorker!==job)return;
+            state.documentMap={matrix:[...pose],tokens};
+            if(tokens.length)result=reconcileDocumentSemantics({...result,page:frame},tokens);
             if (!state.scope) {
               discoveryMessage('processing', 'Recovering numerical-response grids from printed digits…');
               psaSearch = startSemanticPageRecovery(state.image, pose, frame, result, exclusions, {
@@ -633,7 +640,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
               if (state !== original || state.discoveryWorker !== job) return;
             }
             state.structuredDiagnostics = {
-              summary: result.psa,
+              summary: result.psa,documentSemantics:result.documentSummary,
               mc: proposals.mc.rows.map(({ points, observed, number, decision, review_reasons, arbitration }) =>
                 ({ points: points.map(([x, y]) => ({ x: x / pageScale, y: y / pageScale })), observed, number, decision, review_reasons, arbitration })),
               nr: proposals.nr.proposals.map(({ path, decision, completeOutlines, evidence, centers, decimals }) => ({
@@ -857,12 +864,20 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     }));
   }
 
+  function documentNrLabel(region){
+    const map=state.documentMap;
+    return map?.matrix?.every((v,i)=>Math.abs(v-state.matrix?.[i])<1e-8)?nrDocumentLabel(map.tokens,region):null;
+  }
   function showAlberta(slots, region, semantic = null) {
     validateAlbertaMapping(slots, region);
     const refined=refineReviewSlots(state.image,state.matrix,slots,region);
     try{validateAlbertaMapping(refined,region);slots=refined;}catch{/* retain the valid original */}
     const existingIds = state.editing ? state.grid?.existingIds : undefined;
-    if(semantic?.numberSuggestion&&!state.editing)write('item-start',semantic.numberSuggestion);
+    const printedNumber=documentNrLabel(region);
+    if(!state.editing){
+      if(printedNumber)write('item-start',printedNumber);
+      else if(semantic?.numberSuggestion)write('item-start',semantic.numberSuggestion);
+    }
     const cells = slots.flatMap(({ choices }, column) => choices.map(({ x, y, radius, symbol, observed, provenance, needsDecimal }) => ({
       row: symbol === '.' ? 0 : Number(symbol) + 1, column, order: column, x, y, radius, symbol, missing: observed === false,
       provenance: provenance ?? (observed === false ? 'inferred' : 'observed'),
@@ -977,7 +992,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const ids = new Set(state.blocks.flatMap(({ items }) => items.map(({ id }) => id)));
     let next = 1;
     while (ids.has('NR' + next)) next++;
-    write('item-start', cached?.mapping?.numberSuggestion??next);
+    write('item-start',documentNrLabel(region)??cached?.mapping?.numberSuggestion??next);
     state.recoveringNr = candidate;
     show('Looking for the bubbles in this question…');
     canvas.scrollIntoView({ block: 'nearest' });
@@ -1142,6 +1157,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       throw new TypeError('Use a valid item prefix and positive starting number.');
     }
     if (state.grid.alberta && kind !== 'nr') throw new Error('Select Numerical response to confirm this Alberta NR mapping.');
+    const printedNumber=kind==='nr'?documentNrLabel(bounds):null;
+    if(printedNumber&&prefix==='NR'&&start!==printedNumber&&!confirm('Printed text suggests NR'+printedNumber+' for this physical region, but you selected NR'+start+'. Check the original printed question number. Confirm this exception only if the OCR is wrong.'))return;
 
     const available = state.grid.cells.filter((cell) => !cell.omit);
     const missing = available.filter((cell) => cell.missing);
@@ -1574,7 +1591,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
       let reviewPanel;
       const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the enlarged crop and verify the printed grid. No individual digit entry is needed.');};
-      listEntry(conflictsList,'Printed NR digits require review', [['Review printed digits',()=>{
+      const label=documentNrLabel(lock.semanticBlocked.structuralDraft?.region??lock.bounds);
+      listEntry(conflictsList,(label?'NR'+label+' — ':'')+'Printed NR digits require review', [['Review printed digits',()=>{
         inspect();
         if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'nearest'});}
       }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
@@ -1609,7 +1627,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         }else if(retained)state.conflictRegions.push(retained);
         lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits explicitly checked. Refit the question and review its mapping.');
       }catch(error){say(error.message);}};
-      reviewPanel.append(caption,crop,accept,reject);conflictsList.lastElementChild.append(reviewPanel);
+      reviewPanel.append(caption,crop,accept,reject);const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(lock.bounds.x);entry.dataset.regionWidth=String(lock.bounds.width);if(label)entry.dataset.documentNr=String(label);entry.append(reviewPanel);
     }
     state.conflictRegions.forEach((candidate, index) => {
       const { bounds, reason, requiresResolution, recovery } = candidate;
@@ -1638,7 +1656,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
         }]);
       }
-      listEntry(conflictsList, offerRecovery ? (candidate.semanticRecovery ? (candidate.semanticRecovery.mapping.structural ? 'NR grid automatically recovered — review all printed positions.' : 'NR digit grid recovered — check the remaining printed positions.') : 'Numerical-response question needs a grid.') : reason, actions);
+      const printedLabel=recovery==='nr'?documentNrLabel(candidate.semanticRecovery?.region??bounds):null;
+      listEntry(conflictsList, (printedLabel?'NR'+printedLabel+' — ':'')+(offerRecovery ? (candidate.semanticRecovery ? (candidate.semanticRecovery.mapping.structural ? 'NR grid automatically recovered — review all printed positions.' : 'NR digit grid recovered — check the remaining printed positions.') : 'Numerical-response question needs a grid.') : reason), actions);
+      const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(bounds.x);entry.dataset.regionWidth=String(bounds.width);if(printedLabel)entry.dataset.documentNr=String(printedLabel);
     });
     const zones = byId('profile-exclusions');
     zones.replaceChildren();
@@ -1931,7 +1951,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     });
   }
   handle('anchor-nr-grid', () => {
-    inputRegion();
+    const region=inputRegion();
+    if(semanticLockAt(state.semanticLocks,region))throw Error('Review the printed digits for this region first. Select Review printed digits below, then place the grid.');
     const missingDecimals = state.grid?.semantic ? state.grid.cells.filter(cell => cell.needsDecimal) : [];
     if (missingDecimals.length) {
       state.endpoints = [];
@@ -2095,8 +2116,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
       const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
       const writingBoxes=proposedWritingBoxes(blankGray,{page:page(),components},{status:'registered',pageToSource:state.matrix});
+      const documentReferences=state.documentMap?.matrix.every((v,i)=>Math.abs(v-state.matrix[i])<1e-8)?enrollDocumentReferences(state.documentMap.tokens,page(),components):[];
       const profile = createMarkerlessProfile({
-        printedLandmarks, semanticReferences, writingBoxes, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
+        printedLandmarks, semanticReferences, writingBoxes, documentReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
         name: value('profile-name'), page: page(), components, scope: state.scope, exclusions: state.exclusions,
         mcCompleteness: state.scope ? value('mc-completeness') || undefined : undefined,
         mcExpectedCount: mcCoverage().expected ?? undefined,

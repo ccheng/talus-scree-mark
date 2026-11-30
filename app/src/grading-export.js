@@ -147,7 +147,7 @@ function checkKey(key, keys) {
 async function checkScan(scan, keys) {
   validateTemplate(scan.template);
   requireValid(text(scan.label) && text(scan.batchId) && text(scan.createdAt) && text(scan.updatedAt) &&
-    scan.observation?.status === 'read' && text(scan.observation.captureId) && Array.isArray(scan.history),
+    (scan.observation?.status === 'read' || (scan.observation?.status==='partial'&&scan.observation.partialReview===true&&scan.observation.registration?.authorization==='teacher-confirmed-partial-review'&&scan.observation.items?.some(i=>i.review&&i.status==='unreadable'))) && text(scan.observation.captureId) && Array.isArray(scan.history),
   'Invalid saved scan.');
   unique(scan.observation.items, 'observation');
   requireValid(scan.observation.items.length === scan.template.items.length &&

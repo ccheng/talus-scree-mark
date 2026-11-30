@@ -1,3 +1,6 @@
+import {confirmPartialStudentReview} from './profile-omr.js';
+import {documentSourceEvidence} from './document-ocr.js';
+import {pageTransform,proposePageCorners} from './markerless-registration.js';
 import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import { isCompactReference } from './cpas-recognition/compact-reference.js';
 import { blankReference, referenceKey } from './cpas-recognition/reference-store.js';
@@ -337,10 +340,11 @@ export function createRecognitionView({ button, status, results, table, overlay,
 
   const scanDownload=document.getElementById('download-scan-registration');
   let scanDiagnostic;
+  const partialButton=document.createElement('button');partialButton.type='button';partialButton.hidden=true;partialButton.textContent='Review partial scan';results.append(partialButton);
   scanDownload.onclick=()=>{if(scanDiagnostic)downloadRegistrationDiagnostics(scanDiagnostic);};
   function reset() {
-    scanDiagnostic=undefined;scanDownload.hidden=true;
-    active?.worker.terminate();
+    scanDiagnostic=undefined;scanDownload.hidden=true;partialButton.hidden=true;partialButton.onclick=null;
+    active?.controller?.abort();active?.worker.terminate();
     active = undefined;
     setStatus('idle');
     cancelComparison();
@@ -433,7 +437,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     diagnostics.hidden = false;
   }
 
-  function read(image, request) {
+  async function read(image, request) {
     if (!available || active || !image) return;
     reset();
     let worker;
@@ -443,7 +447,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
       setStatus('error', 'Recognition could not start. Reopen the app or reconnect to restore its offline files.');
       return;
     }
-    const job = { id: ++jobId, worker };
+    const job = { id: ++jobId, worker,controller:new AbortController() };
     active = job;
     setStatus('processing', 'Reading bubbles…');
 
@@ -478,6 +482,16 @@ export function createRecognitionView({ button, status, results, table, overlay,
         return;
       }
 
+      if(result.status==='partial'){
+        if(result.registration.authorization!=='student-review-only'||!request?.profile){setStatus('retake','Partial scan not authorized. Retake the photograph.');return;}
+        drawOverlay(overlay,image,result.registration,result.items);addItems(table,result.items);results.hidden=false;
+        const missing=request.profile.components.flatMap(b=>b.items).length-result.items.length;
+        setStatus('partial',result.items.length+' responses from verified regions; '+missing+' unresolved. No grade saved. Check the sheet identity before continuing.');
+        partialButton.hidden=false;partialButton.onclick=()=>{
+          if(!confirm('Confirm this is the selected assessment. Save a provisional result and manually review unresolved responses?'))return;
+          try{const review=confirmPartialStudentReview(result,request.profile);partialButton.hidden=true;partialButton.onclick=null;addItems(table,review.items);setStatus('partial','Provisional scan: complete unresolved responses in the review panel.');onRead?.(review,request.profile,image);}catch(error){setStatus('retake',error.message);partialButton.hidden=true;}
+        };return;
+      }
       drawOverlay(overlay, image, result.registration, result.items);
       addItems(table, result.items);
       results.hidden = false;
@@ -492,9 +506,14 @@ export function createRecognitionView({ button, status, results, table, overlay,
     worker.addEventListener('error', () => complete());
     worker.addEventListener('messageerror', () => complete());
     try {
+      let evidence=[];if(request?.profile?.documentReferences?.length>=6){
+        const corners=request.options?.corners??proposePageCorners(image);
+        if(corners?.length===4)evidence=await documentSourceEvidence(image,pageTransform(request.profile.page,corners),request.profile,job.controller.signal);
+      }
+      if(active!==job)return;
       worker.postMessage({
         type: request ? 'read-profile' : 'read-reference', jobId: job.id,
-        ...request,
+        ...request,...(request?{options:{...request.options,documentEvidence:evidence,allowPartialStudent:true}}:{}),
         image: serialize(image),
       });
     } catch {

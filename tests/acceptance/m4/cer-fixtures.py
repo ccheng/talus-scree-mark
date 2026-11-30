@@ -105,5 +105,14 @@ for strength in [.75,1.0]:
     data['dtrWrong'+label]=photo('dtr-wrong-'+label,print_shift(deform(wrong_key,strength)),1)
 
 data['r1ThreeBlank']=photo('r1-three-blank',P.render(blocks[:-1],written,'Classroom CER'),0)
+# R4: A damaged answer row on an otherwise correct completed sheet. Two
+# outlines remain and printed numbering outside the response ink is retained.
+# This tests incomplete evidence, not a wrong-layout digit-row shift.
+partial=student.copy()
+draw=ImageDraw.Draw(partial)
+for q in blocks[0]['items'][4]['choices'][2:]:
+    x,y,r=q['x'],q['y'],q['radius']+1.5
+    draw.rectangle(P.scaled((x-r,y-r,x+r,y+r)),fill=(250,249,247))
+data['r4Partial']=photo('r4-partial',partial,0)
 (P.OUT/'cer-oracle.json').write_text(json.dumps(data,indent=2)+'\n')
 print('CER fixture: 14 MC, 4 NR, two WR areas, smaller zero/decimal rings, independently posed photographs')

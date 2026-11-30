@@ -5,7 +5,8 @@ import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPe
 import { importWorkingImage } from './image.js';
 import {describeKeyRegistration,validKeyCorners} from './key-registration.js';
 import { nearestCorner, paintCornerMarkers, insetCorners, sourceOnCanvas } from './profile-editor.js';
-import { proposePageCorners } from './markerless-registration.js';
+import { documentSourceEvidence } from './document-ocr.js';
+import { pageTransform, proposePageCorners } from './markerless-registration.js';
 import { project } from './projective.js';
 import { createBackup, exportCsv, parseBackupFile } from './grading-export.js';
 
@@ -222,7 +223,8 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     for (const flag of flags) {
       const card = node('article');
       card.className = 'classroom-review-card';
-      card.append(node('strong', flag.id), node('p', 'Check the marks for this question.'));
+      const raw=scan.observation.items.find(i=>i.id===flag.id);
+      card.append(node('strong', flag.id),node('p',raw?.reasons?.includes('insufficient-region-evidence')?'Alignment not verified. Check the original photograph; this crop is approximate. Enter the answer manually.':'Check the marks for this question.'));
       const crop = node('canvas');
       crop.hidden = true;
       crop.setAttribute('role', 'img');
@@ -263,9 +265,10 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         { x: evidence.source.x - evidence.sourceRadius, y: evidence.source.y - evidence.sourceRadius },
         { x: evidence.source.x + evidence.sourceRadius, y: evidence.source.y + evidence.sourceRadius },
       ] : []);
-      const points = samples.length ? samples : registration.pageToSource ?
+      const matrix=registration.refinedBlocks?.find(b=>b.itemIds?.includes(item.id))?.matrix??registration.pageToSource;
+      const points = samples.length ? samples : matrix ?
         [[x, y], [x + width, y], [x, y + height], [x + width, y + height]]
-          .map(([px, py]) => project(registration.pageToSource, px, py)) : [];
+          .map(([px, py]) => project(matrix, px, py)) : [];
       if (!points.length || points.some(point => !point)) continue;
       const left = Math.max(0, Math.floor(Math.min(...points.map(point => point.x)) - 8));
       const top = Math.max(0, Math.floor(Math.min(...points.map(point => point.y)) - 8));
@@ -326,7 +329,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   }
 
   async function observe(observation, profile, image) {
-    if (!profile || observation.status !== 'read') return;
+    if (!profile || !(observation.status==='read'||(observation.status==='partial'&&observation.partialReview===true&&observation.registration?.authorization==='teacher-confirmed-partial-review'))) return;
     const entry = pending.get(image.id);
     if (!entry || saving.has(image.id) || stored.scans.some((scan) => scan.id === image.id)) return;
     const template = templateSnapshot(profile);
@@ -484,7 +487,31 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   const copyCorners=points=>points.map(p=>({...p}));
   const remember=()=>{keyUndo.push(copyCorners(keyCorners));if(keyUndo.length>20)keyUndo.shift();};
   const bounded=points=>points.map(p=>({x:Math.max(0,Math.min(keyCapture.image.width-1,p.x)),y:Math.max(0,Math.min(keyCapture.image.height-1,p.y))}));
+  const keyRegionReview=byId('classroom-key-region-review');
+  function renderKeyRegionReview(observation,profile){
+    keyRegionReview.replaceChildren();
+    const regions=observation.registration?.geometry?.blocks??[];
+    const unresolved=new Set(regions.filter(b=>!b.verified).map(b=>b.id));
+    const attempt=observation.registration?.diagnostics?.bestAttempt;
+    const transform=observation.registration?.pageToSource??attempt?.transform;
+    if(!transform||!keyCapture||!unresolved.size)return;
+    keyRegionReview.append(node('h4','Review unresolved regions'));
+    for(const b of profile.components.filter(b=>unresolved.has(b.id))){
+      const card=node('article');card.className='classroom-review-card';
+      card.append(node('strong',b.items.map(i=>i.id).join(', ')),node('p','Alignment not verified. Inspect the original photograph before entering an answer. The crop is approximate.'));
+      const matrix=observation.registration.refinedBlocks?.find(r=>r.id===b.id)?.matrix??attempt?.refinedBlocks?.find(r=>r.id===b.id)?.matrix??transform;
+      const {x,y,width,height}=b.bounds,points=[[x,y],[x+width,y],[x,y+height],[x+width,y+height]].map(([u,v])=>project(matrix,u,v));
+      if(points.every(Boolean)){
+        const sx=keyBackground.width/keyCapture.image.width,sy=keyBackground.height/keyCapture.image.height;
+        const left=Math.max(0,Math.floor(Math.min(...points.map(p=>p.x))*sx)-12),top=Math.max(0,Math.floor(Math.min(...points.map(p=>p.y))*sy)-12),right=Math.min(keyBackground.width,Math.ceil(Math.max(...points.map(p=>p.x))*sx)+12),bottom=Math.min(keyBackground.height,Math.ceil(Math.max(...points.map(p=>p.y))*sy)+12);
+        if(right>left&&bottom>top){const c=node('canvas');c.width=right-left;c.height=bottom-top;c.setAttribute('aria-label','Approximate photo crop for '+b.items.map(i=>i.id).join(', '));c.getContext('2d').drawImage(keyBackground,left,top,c.width,c.height,0,0,c.width,c.height);card.append(c);}
+      }
+      for(const item of b.items){const button=node('button','Enter '+item.id);button.type='button';button.onclick=()=>{const input=[...byId('grading-key-inputs').querySelectorAll('[name]')].find(i=>i.name===item.id);input?.scrollIntoView({block:'center'});input?.focus();};card.append(button);}
+      keyRegionReview.append(card);
+    }
+  }
   function clearKeyCapture(){
+    keyRegionReview.replaceChildren();
     keyCapture=undefined;keyAutoCorners=undefined;keyUndo=[];keyDrag=-1;keyCorners=[];keyFailure=undefined;keyManual=false;keyDiagnostic=undefined;keyDownload.hidden=true;
     keyRecovery.hidden=true;keyCanvas.width=1;keyCanvas.height=1;keyBackground.width=1;keyBackground.height=1;keyDetails.replaceChildren();
   }
@@ -551,6 +578,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       signal.throwIfAborted();if(!image||!current())return;
       keyCapture={image,template};
       if(file){keyAutoCorners=proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
+      const textSeed=keyAutoCorners??corners;
+      const documentEvidence=profile.documentReferences?.length>=6&&textSeed?.length===4?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
+      signal.throwIfAborted();if(!current())return;
       const observation = await new Promise((resolve, reject) => {
         signal.throwIfAborted();
         const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
@@ -566,7 +596,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
           // Retain only a local in-memory working copy for same-photo retry.
           const pixels=image.pixels.data.slice();
           worker.postMessage({ type: 'read-profile', jobId: 1, profile,
-            options: { batch: { profileId: profile.id, revision: profile.revision },...(corners?{corners}:{}) },
+            options: { batch: { profileId: profile.id, revision: profile.revision },allowPartialKey:true,documentEvidence,...(corners?{corners}:{}) },
             image: { id: image.id, width: image.width, height: image.height, pixels },
           }, [pixels.buffer]);
         } catch (error) { finish(error); }
@@ -574,12 +604,12 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       if (!current()) return;
       if(observation.captureId!==image.id)throw Error('The key read returned a stale photograph. No answers were imported.');
       keyDiagnostic=registrationDiagnostic(observation.registration,profile,image,'key');keyDownload.hidden=false;
-      if(observation.status!=='read'){
+      if(observation.status!=='read'&&observation.status!=='partial'){
         keyFailure=describeKeyRegistration(observation,profile);
         if(!corners&&keyFailure.corners.length===4)keyAutoCorners=copyCorners(keyFailure.corners);
         keyManual=false;keyCorners=copyCorners(corners??keyAutoCorners??[]);keyRecovery.hidden=false;keyPlace.hidden=!keyFailure.canSetCorners;
         keyDetails.replaceChildren(node('p',keyFailure.message),...keyFailure.details.map(d=>node('p',d)));
-        paintKeyCapture();
+        paintKeyCapture();renderKeyRegionReview(observation,profile);
         if(!keyFailure.canSetCorners)keyHint.textContent='Choose another photograph or enter answers directly.';
         say('Key not registered. No answers imported. '+keyFailure.message);
         return;
@@ -593,12 +623,14 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const corroborated=observation.items.filter(i=>i.writingEvidence?.status==='agreement').length;
       const partial=observation.items.filter(i=>i.writingEvidence?.status==='partial-agreement').length;
       const count = Object.keys(answers).length;
-      const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;
-      if (!count&&!writingReview.length) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
+      const partialKey=observation.status==='partial';
+      if(!partialKey){const registeredDiagnostic=keyDiagnostic;clearKeyCapture();keyDiagnostic=registeredDiagnostic;keyDownload.hidden=false;}
+      else {keyFailure=describeKeyRegistration(observation,profile);keyManual=false;keyCorners=copyCorners(corners??keyAutoCorners??[]);keyRecovery.hidden=false;keyDetails.replaceChildren(node('p','Partial key: only independently corroborated regions are suggested. Complete unresolved answers before saving.'),...keyFailure.details.map(d=>node('p',d)));paintKeyCapture();renderKeyRegionReview(observation,profile);}
+      if (!count&&!writingReview.length&&!partialKey) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
-      for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name))input.value=answers[input.name];
+      for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&(!partialKey||!input.value))input.value=answers[input.name];
       const missing = template.items.length - count;
-      say(`${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
+      say(`${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);
@@ -635,6 +667,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     act(async () => {
       const answers = Object.fromEntries([...new FormData(keyPanel)].filter(([, value]) => value !== ''));
       if (classroom && !Object.keys(answers).length) throw new Error('Enter at least one answer before confirming the key.');
+      if(classroom&&keyCapture&&keyFailure&&Object.keys(answers).length<keyTemplate.items.length)throw Error('Complete the unresolved key responses before saving, or cancel and enter a new key directly.');
       if (classroom && Object.keys(answers).length < keyTemplate.items.length &&
           !confirm('Some questions have no answer. Leave them unscored?')) return;
       const dimensions = categoryFields();

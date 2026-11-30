@@ -309,3 +309,25 @@ export function fitPrintedPose(gray,profile,seed,{responseField=false}={}){
  if(Math.max(...after)>1.2||mean(after)>.60||mean(before)-mean(after)<.45||Math.max(...residual(fit,inverse))>1.5)return null;
  return {matrix,fit:fit.length,heldOut:held.length,fitCoverage,heldOutCoverage,meanBefore:mean(before),meanAfter:mean(after),maxHeldOut:Math.max(...after)};
 }
+
+// Independent document identity witness for a partially recovered key. A
+// missing reference is not permission. Match print outside answer ink,
+// require spatially distributed agreement, and retain explicit contradictions.
+// This is image-patch identity, not general OCR.
+export function inspectDocumentIdentity(gray,profile,pose){
+ const sites=profile.printedLandmarks??[];
+ if(sites.length<6)return {status:'unavailable',agreed:0,conflicts:0,regions:[]};
+ const regions=landmarkRegions(profile,pose),rows=new Map(regions.map(r=>[r,{ids:r.ids,agreement:0,conflicts:0}]));
+ const agreed=[],bad=[];
+ for(const site of sites){
+  const owner=landmarkOwner(regions,site),matrix=owner?.matrix??pose.pageToSource;
+  const result=match(gray,matrix,site);if(!result)continue;
+  if(contradicts(result,0,0)){bad.push({x:site.x,y:site.y});if(owner)rows.get(owner).conflicts++;}
+  else if(Math.hypot(result.x,result.y)<=1.5){agreed.push(site);if(owner)rows.get(owner).agreement++;}
+ }
+ const bounds=profile.components.map(b=>b.bounds),width=Math.max(...bounds.map(b=>b.x+b.width))-Math.min(...bounds.map(b=>b.x)),height=Math.max(...bounds.map(b=>b.y+b.height))-Math.min(...bounds.map(b=>b.y));
+ const span=k=>agreed.length?Math.max(...agreed.map(q=>q[k]))-Math.min(...agreed.map(q=>q[k])):0;
+ const covered=[...rows.values()].filter(r=>r.agreement>0);
+ const status=bad.length?'incompatible':agreed.length>=6&&covered.length>=3&&span('x')>=.45*width&&span('y')>=.30*height?'corroborated':'insufficient';
+ return {status,agreed:agreed.length,conflicts:bad.length,regions:[...rows.values()],coverage:{width:span('x')/width,height:span('y')/height}};
+}
