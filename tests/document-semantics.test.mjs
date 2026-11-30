@@ -24,3 +24,6 @@ test('R3 text correspondences use independent held-out labels and reject duplica
  const seed=[2,0,0,0,2,0,0,0,1],fit=fitDocumentTextPose(profile,obs,seed);assert.ok(fit);assert.ok(fit.meanAfter<.01);
  assert.equal(fitDocumentTextPose(profile,[...obs,...obs],seed),null);
 });
+
+import {nrDocumentLabel} from '../app/src/document-semantics.js';
+test('R3 NR identity follows the local printed label, not review order',()=>{const labels=[{key:'nr:2',bounds:{x:390,y:108,width:20,height:10}},{key:'nr:1',bounds:{x:322,y:108,width:20,height:10}}];assert.equal(nrDocumentLabel(labels,{x:315,y:145,width:54,height:135}),1);assert.equal(nrDocumentLabel(labels,{x:383,y:145,width:54,height:135}),2);assert.equal(nrDocumentLabel(labels,{x:450,y:145,width:54,height:135}),null);});

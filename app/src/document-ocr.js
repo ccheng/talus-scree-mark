@@ -2,7 +2,8 @@
 import {rectifiedRegion} from './psa-nr-discovery.js';
 import {semanticTokens} from './document-semantics.js';
 import {project} from './projective.js';
-let library;
+// Load with the ordinary app module graph, including on offline reopen.
+import '../assets/document-ocr/tesseract.min.js';
 const asset=name=>new URL('../assets/document-ocr/'+name,import.meta.url).href;
 export function startDocumentOcr(image,matrix,page,{timeout=15000,onDiagnostic=()=>{}}={}){
  let worker,canceled=false,timer,finish,stage='library';
@@ -12,8 +13,6 @@ export function startDocumentOcr(image,matrix,page,{timeout=15000,onDiagnostic=(
   (async()=>{
    try{
     if(!matrix||typeof document==='undefined')return [];
-    library??=import('../assets/document-ocr/tesseract.min.js');
-    await library;
     if(canceled)return [];
     const api=globalThis.Tesseract;if(!api?.createWorker)throw Error('Local OCR unavailable');
     const scale=Math.min(2.7,2200/Math.max(page.width,page.height),Math.sqrt(3_000_000/(page.width*page.height)));

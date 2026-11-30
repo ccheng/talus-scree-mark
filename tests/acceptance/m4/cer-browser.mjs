@@ -83,17 +83,19 @@ try{
  };
  const bbox=b=>{const x=b.bounds.x-1,y=b.writingBoxes[0].y-13,right=b.bounds.x+b.bounds.width+1,bottom=b.bounds.y+b.bounds.height+1;return{x,y,width:right-x,height:bottom-y};};
  const waitFit=async()=>{await page.waitForFunction(()=>!document.querySelector('#nr-fit-status').textContent.includes('Searching for the printed grid'),null,{timeout:60000});};
- const confirmGrid=async()=>{
+ const confirmGrid=async(expected)=>{
   await waitFit();
-  const locks=page.getByRole('button',{name:'Review printed digits',exact:true});
-  if(await locks.count()){
+  const localRows=async(name)=>{const rows=page.locator('#profile-discovery-conflicts > li').filter({has:page.getByRole('button',{name,exact:true})});for(const row of await rows.all()){const x=Number(await row.getAttribute('data-region-x')),w=Number(await row.getAttribute('data-region-width'));if(expected&&Math.abs(x+w/2-(expected.bounds.x+expected.bounds.width/2))<expected.bounds.width*.5)return row;}return null;};
+  const lockRow=await localRows('Review printed digits');
+  const locks=lockRow?.getByRole('button',{name:'Review printed digits',exact:true});
+  if(locks&&await locks.count()){
    visualReviews++;assert.equal(await page.getByRole('button',{name:'Show conflicting digits',exact:true}).count(),0);
    await locks.first().click();
    const panel=page.locator('.printed-nr-review:visible');assert.equal(await panel.count(),1);assert.ok(await panel.locator('canvas').isVisible());
    await panel.getByRole('button',{name:'Does not match / cancel'}).click();assert.ok(await locks.first().isVisible());
    await locks.first().click();await panel.getByRole('button',{name:'Printed grid matches 0–9',exact:true}).click();
-   const retained=page.getByRole('button',{name:'Review recovered NR grid',exact:true});
-   if(await retained.count())await retained.first().click();
+   const target=await localRows('Review recovered NR grid');
+   if(target)await target.getByRole('button',{name:'Review recovered NR grid',exact:true}).click();
    else if(!(await page.locator('#accept-nr-fit').isVisible())&&!(await page.locator('#nr-fit-status').textContent()).includes('42'))throw Error('Real semantic review did not retain a recoverable grid: '+JSON.stringify(await page.evaluate(()=>window.cer)));
   }
   const accept=page.locator('#accept-nr-fit'),confirm=page.locator('#confirm-block');
@@ -117,7 +119,7 @@ try{
  // Bounded recovery from a teacher-supplied rectangle.
  const nr1=oracle.components.find(b=>b.id==='numeric-1');
  await setBox(bbox(nr1));await page.locator('#item-start').fill('1');
- await page.locator('#fit-nr-grid').click();await confirmGrid();
+ await page.locator('#fit-nr-grid').click();await confirmGrid(nr1);
  check((await rows.allTextContents()).some(s=>s.includes('NR1 · Numerical response')),'NR1 must be authored from a box');
  // Four approximate taps with zoom and a temporary pan. Actual touch events.
  const nr2=oracle.components.find(b=>b.id==='numeric-2');
@@ -142,7 +144,7 @@ try{
   if(i<3)await page.waitForFunction(n=>document.querySelector('#nr-tap-prompt').textContent.includes('Tap '+n+' of 4'),i+2);
  }
  try{await page.waitForFunction(()=>window.cer.requests.some(r=>r.anchors?.length===4),null,{timeout:30000});}catch(error){console.log('Four-tap regression diagnostics',await page.locator('#nr-fit-status').textContent(),await page.locator('#nr-tap-prompt').textContent(),await page.locator('#template-save-status').textContent(),JSON.stringify(await page.evaluate(()=>window.cer)));throw error;}
- await confirmGrid();
+ await confirmGrid(nr2);
  check((await rows.allTextContents()).some(s=>s.includes('NR2 · Numerical response')),'NR2 must be authored after four taps');
  await page.locator('#editor-zoom-out').click();
  await confirmNumbers();
@@ -155,7 +157,7 @@ try{
  await page.locator('#profile-name').fill('CER verified classroom assessment');
  assert.match(await status.textContent(),/NR4/);
  // Targeted refit must actually repair the template, not just start a worker.
- const refit=page.locator('#refit-enrollment-nr');await refit.click();await confirmGrid();
+ const refit=page.locator('#refit-enrollment-nr');await refit.click();await confirmGrid(oracle.components.find(b=>b.id==='numeric-4'));
  await log('After refit');
  await confirmNumbers();
  await page.waitForFunction(()=>!document.querySelector('#enroll-profile').disabled,null,{timeout:30000});

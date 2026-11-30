@@ -111,3 +111,14 @@ export function fitDocumentTextPose(profile,observed,seed){
  if(choices.some(c=>{const s=project(matrix,c.x,c.y),q=s&&project(old,s.x,s.y);return !q||Math.hypot(q.x-c.x,q.y-c.y)>65;}))return null;
  return {matrix,fit:fit.length,heldOut:held.length,meanBefore:mean(before),meanAfter:mean(after)};
 }
+
+// A printed label is a teacher-facing suggestion tied to this physical grid.
+export function nrDocumentLabel(tokens,region){
+ if(!box(region))return null;
+ const plausible=(tokens??[]).filter(t=>/^nr:[1-9][0-9]{0,3}$/.test(t.key)&&box(t.bounds)).filter(t=>{
+  const c=center(t.bounds),x=region.x+region.width/2;
+  return Math.abs(c.x-x)<=region.width*.42&&c.y>=region.y-58&&c.y<=region.y+Math.min(36,region.height*.28);
+ });
+ const ids=[...new Set(plausible.map(t=>Number(t.key.slice(3))))];
+ return ids.length===1?ids[0]:null;
+}

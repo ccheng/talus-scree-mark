@@ -9,7 +9,7 @@ const oracle=JSON.parse(await readFile(resolve(folder,'cer-oracle.json'),'utf8')
 const server=await openServer(resolve('app')),browser=await PW[engine].launch({headless:true});
 try{
  const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
- const external=[];await context.route('**/*',r=>{if(r.request().url().startsWith(server.origin+'/'))return r.continue();external.push(r.request().url());return r.abort();});
+ const external=[];await context.route(url=>url.origin!==server.origin,r=>{external.push(r.request().url());return r.abort();});
  const page=await context.newPage();page.on('console',m=>console.log('browser',m.type(),m.text().slice(0,300)));page.on('pageerror',e=>console.log('pageerror',e.message));page.on('requestfailed',r=>console.log('requestfailed',r.url(),r.failure()));
  await page.goto(server.origin+projectPath+'?classroom=1');
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
