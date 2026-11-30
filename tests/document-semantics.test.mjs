@@ -17,7 +17,7 @@ test('R3 OCR alone cannot suppress a corroborated numbered row or low-confidence
  assert.equal(result.components.length,1);
 });
 test('R3 text correspondences use independent held-out labels and reject duplicate keys',()=>{
- const points=[[60,60],[300,70],[530,90],[90,160],[310,180],[520,210],[60,280],[320,300],[520,330]];
+ const points=[[60,60],[300,70],[530,90],[520,160],[310,180],[90,210],[320,280],[60,300],[520,330]];
  const documentReferences=points.map(([x,y],i)=>({key:'number:'+(i+1),bounds:{x:x-2,y:y-3,width:4,height:6}}));
  const profile={page:{width:612,height:792},documentReferences,components:[{items:[real]}]};
  const obs=points.map(([x,y],i)=>({key:'number:'+(i+1),x:x*2+12,y:y*2-18}));

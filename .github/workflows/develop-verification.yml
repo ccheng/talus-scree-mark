@@ -97,3 +97,8 @@ jobs:
           CER_BROWSER: ${{ matrix.browser }}
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
         run: node tests/acceptance/m4/cer-browser.mjs
+      - name: Real offline document OCR and heading quarantine
+        env:
+          CER_BROWSER: ${{ matrix.browser }}
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+        run: node tests/acceptance/m4/document-ocr-browser.mjs

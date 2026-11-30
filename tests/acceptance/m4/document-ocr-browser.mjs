@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {openServer,projectPath} from '../m1/server.mjs';
+const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright');
+const engine=process.env.CER_BROWSER||'chromium';
+const folder=resolve('tests/acceptance/m4/fixtures');
+const oracle=JSON.parse(await readFile(resolve(folder,'cer-oracle.json'),'utf8'));
+const server=await openServer(resolve('app')),browser=await PW[engine].launch({headless:true});
+try{
+ const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const external=[];await context.route('**/*',r=>{if(r.request().url().startsWith(server.origin+'/'))return r.continue();external.push(r.request().url());return r.abort();});
+ const page=await context.newPage();page.on('console',m=>console.log('browser',m.type(),m.text().slice(0,300)));page.on('pageerror',e=>console.log('pageerror',e.message));
+ await page.goto(server.origin+projectPath+'?classroom=1');
+ await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
+ await context.setOffline(true);
+ const bytes=Array.from(await readFile(resolve(folder,oracle.blank.file)));
+ const result=await page.evaluate(async({bytes,oracle})=>{
+  const {startDocumentOcr}=await import('./src/document-ocr.js');
+  const {pageTransform}=await import('./src/markerless-registration.js');
+  const {reconcileDocumentSemantics}=await import('./src/document-semantics.js');
+  const bitmap=await createImageBitmap(new Blob([Uint8Array.from(bytes)],{type:'image/jpeg'})),canvas=document.createElement('canvas');
+  canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();
+  const image={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height)};
+  const frame={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
+  const tokens=await startDocumentOcr(image,pageTransform(frame,oracle.blank.corners),frame,{timeout:45000}).result;
+  const h=tokens.find(t=>t.key==='heading-mc');if(!h)return {tokens};
+  const b=h.bounds, row={id:'false-heading',kind:'mc',bounds:b,choices:Array.from({length:4},(_,i)=>({x:b.x+(i+.5)*b.width/4,y:b.y+b.height/2,radius:2,symbol:'ABCD'[i]}))};
+  const data=reconcileDocumentSemantics({page:frame,components:[...oracle.components,{id:'false-heading',kind:'mc',bounds:b,items:[row]}],diagnostics:[],conflictRegions:[],status:'proposed'},tokens);
+  return {tokens,summary:data.documentSummary,retained:data.components.flatMap(b=>b.items).length,removed:!data.components.some(b=>b.id==='false-heading')};
+ },{bytes,oracle});
+ console.log('Offline OCR',engine,JSON.stringify(result));
+ assert.ok(result.tokens.some(t=>t.key==='heading-mc'),'actual OCR must read MC heading');
+ assert.ok(result.tokens.some(t=>t.key==='heading-nr'),'actual OCR must read NR heading');
+ assert.equal(result.removed,true);assert.equal(result.retained,18);
+ assert.deepEqual(external,[],'no non-local runtime resource requests');
+ console.log('PASS offline OCR and real-heading reconciliation',engine);
+}finally{await browser.close();await server.close();}
