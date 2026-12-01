@@ -1,0 +1,17 @@
+// RRE-23f: actual SRE/CPAS image evidence exact-integration control. Selected groups and compact features only; blank enrollment cached.
+function exactImagePlan(candidates,p,quad,strat){
+ const nodes=[...candidates.map((c,i)=>({xy:[c.dx,c.dy],weight:p[i],method:"exact"}))];
+ for(const k of [1,5,9,17])for(const [name,fn] of [["centroid",quad],["stratified",strat]]){if(k===1&&name==="stratified")continue;nodes.push(...fn(candidates,p,k).nodes.map(n=>({...n,method:name+k})))}
+ return nodes;
+}
+function prepareSelectedEvidence(f,spatial,base,soft,gray,ids){
+ const eye=[1,0,0,0,1,0,0,0,1],ref=gray.toGrayImage(f.blank),photo=gray.toGrayImage(f.photo),components=base.measureNumericalBlankInk(ref,eye,f.profile.components),choices=new Map(components.flatMap(b=>b.items.flatMap(i=>i.kind==="mc"?[[i.id,i.choices]]:i.slots.map(s=>[s.id,s.choices]))));
+ const groups=f.groups.flatMap((g,j)=>{if(!ids.includes(g.id))return [];const cs=choices.get(g.id),pitch=Math.min(...cs.flatMap((a,i)=>cs.slice(i+1).map(b=>Math.hypot(a.x-b.x,a.y-b.y))))/cs[0].radius,strip=spatial.backgroundStrip(pitch);return [{g,cs,strip,refs:cs.map(c=>spatial.samplePatch(ref,eye,c,g.nr)),truth:f.truth[j]}]});
+ if(groups.length!==ids.length)throw Error("Group selection mismatch");
+ return node=>{const [x,y]=node.xy,m=[1,0,x,0,1,y,0,0,1];return groups.map(({g,cs,strip,refs,truth})=>{const features=cs.map((c,i)=>{const q=soft.observeBubble(photo,m,c),a=q.research,p=spatial.samplePatch(photo,m,c,g.nr),v=p&&spatial.completionFeatures(p,refs[i],strip,g.nr);return {s:[Number(Boolean(a)),a?.signed??0,a?.rawScore??0,c.blankInk??0,(q.quality.contrast??0)/255,q.quality.outlineSupport??0,(q.quality.background??0)/255],p:v?Array.from({length:59},(_,j)=>[1,6,7,8,9,10,37,58].includes(j)?v[j]:0):null}});return {family:f.family,condition:f.condition,id:g.id,nr:g.nr,mode:truth.mode,selected:truth.selected,legacy:-1,features,method:node.method,weight:node.weight,xy:node.xy}})};
+}
+function compareExactImage(rows,predictions){
+ const results={};for(const [name,pred] of Object.entries(predictions)){const groups=new Map();rows.forEach((r,i)=>{const key=r.family+"/"+r.id,a=groups.get(key)??[];a.push({r,p:pred[i]});groups.set(key,a)});const methods={};for(const [key,g] of groups){const distributions={};for(const method of [...new Set(g.map(q=>q.r.method))]){const a=g.filter(q=>q.r.method===method),mass=a.reduce((s,q)=>s+q.r.weight,0);if(Math.abs(mass-1)>1e-6)throw Error("lost mass");distributions[method]=a[0].p.map((_,j)=>a.reduce((s,q)=>s+q.r.weight*q.p[j],0));}const ex=distributions.exact;for(const [method,p] of Object.entries(distributions)){const y=g[0].r.selected.length===0?0:g[0].r.selected.length===1?g[0].r.selected[0]+1:p.length-1,k=p.indexOf(Math.max(...p)),ek=ex.indexOf(Math.max(...ex)),decision=(a,i)=>a[i]>=.95&&i!==a.length-1?i:-1,m=methods[method]??={tv:[],nll:[],decisionChanges:0,correct:0,wrong:0,review:0};m.tv.push(p.reduce((s,v,i)=>s+Math.abs(v-ex[i]),0)/2);m.nll.push(-Math.log(Math.max(1e-12,p[y])));const d=decision(p,k);m.decisionChanges+=Number(d!==decision(ex,ek));m[d<0?"review":d===y?"correct":"wrong"]++;}}
+ results[name]=Object.fromEntries(Object.entries(methods).map(([k,m])=>[k,{meanTV:m.tv.reduce((a,b)=>a+b,0)/m.tv.length,maxTV:Math.max(...m.tv),meanNLL:m.nll.reduce((a,b)=>a+b,0)/m.nll.length,decisionChanges:m.decisionChanges,correct:m.correct,wrong:m.wrong,review:m.review}]))}return results;
+}
+export {exactImagePlan,prepareSelectedEvidence,compareExactImage};
