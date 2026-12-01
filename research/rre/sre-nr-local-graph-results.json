@@ -1,0 +1,2948 @@
+{
+  "plans": [
+    {
+      "family": 103,
+      "kind": "none",
+      "condition": "ordinary"
+    },
+    {
+      "family": 104,
+      "kind": "smooth",
+      "condition": "ordinary"
+    },
+    {
+      "family": 105,
+      "kind": "alternating",
+      "condition": "shadow"
+    },
+    {
+      "family": 106,
+      "kind": "offset",
+      "condition": "combined"
+    },
+    {
+      "family": 107,
+      "kind": "occluded",
+      "condition": "ordinary"
+    },
+    {
+      "family": 108,
+      "kind": "smooth",
+      "condition": "lowContrast"
+    },
+    {
+      "family": 109,
+      "kind": "none",
+      "condition": "ordinary"
+    },
+    {
+      "family": 110,
+      "kind": "smooth",
+      "condition": "ordinary"
+    },
+    {
+      "family": 111,
+      "kind": "alternating",
+      "condition": "shadow"
+    },
+    {
+      "family": 112,
+      "kind": "offset",
+      "condition": "combined"
+    },
+    {
+      "family": 113,
+      "kind": "occluded",
+      "condition": "ordinary"
+    },
+    {
+      "family": 114,
+      "kind": "smooth",
+      "condition": "lowContrast"
+    }
+  ],
+  "train": 46,
+  "test": 6,
+  "diagnostics": [
+    {
+      "family": 103,
+      "kind": "none",
+      "condition": "ordinary",
+      "slots": 8,
+      "suppressed": 0,
+      "nominalWeak": 0,
+      "recoverable": 0,
+      "erasedStrong": 0,
+      "states": {
+        "supported-original": 8
+      }
+    },
+    {
+      "family": 104,
+      "kind": "smooth",
+      "condition": "ordinary",
+      "slots": 8,
+      "suppressed": 0,
+      "nominalWeak": 0,
+      "recoverable": 0,
+      "erasedStrong": 0,
+      "states": {
+        "supported-correction": 8
+      }
+    },
+    {
+      "family": 105,
+      "kind": "alternating",
+      "condition": "shadow",
+      "slots": 8,
+      "suppressed": 0,
+      "nominalWeak": 84,
+      "recoverable": 84,
+      "erasedStrong": 0,
+      "states": {
+        "supported-correction": 8
+      }
+    },
+    {
+      "family": 106,
+      "kind": "offset",
+      "condition": "combined",
+      "slots": 8,
+      "suppressed": 6804,
+      "nominalWeak": 84,
+      "recoverable": 84,
+      "erasedStrong": 0,
+      "states": {
+        "unreliable": 8
+      }
+    },
+    {
+      "family": 107,
+      "kind": "occluded",
+      "condition": "ordinary",
+      "slots": 8,
+      "suppressed": 1782,
+      "nominalWeak": 22,
+      "recoverable": 0,
+      "erasedStrong": 0,
+      "states": {
+        "supported-correction": 6,
+        "unreliable": 2
+      }
+    },
+    {
+      "family": 108,
+      "kind": "smooth",
+      "condition": "lowContrast",
+      "slots": 8,
+      "suppressed": 5022,
+      "nominalWeak": 84,
+      "recoverable": 84,
+      "erasedStrong": 0,
+      "states": {
+        "unreliable": 6,
+        "supported-correction": 2
+      }
+    },
+    {
+      "family": 109,
+      "kind": "none",
+      "condition": "ordinary",
+      "slots": 8,
+      "suppressed": 0,
+      "nominalWeak": 0,
+      "recoverable": 0,
+      "erasedStrong": 0,
+      "states": {
+        "supported-original": 8
+      }
+    },
+    {
+      "family": 110,
+      "kind": "smooth",
+      "condition": "ordinary",
+      "slots": 8,
+      "suppressed": 0,
+      "nominalWeak": 0,
+      "recoverable": 0,
+      "erasedStrong": 0,
+      "states": {
+        "supported-correction": 8
+      }
+    },
+    {
+      "family": 111,
+      "kind": "alternating",
+      "condition": "shadow",
+      "slots": 8,
+      "suppressed": 0,
+      "nominalWeak": 46,
+      "recoverable": 46,
+      "erasedStrong": 0,
+      "states": {
+        "supported-correction": 8
+      }
+    },
+    {
+      "family": 112,
+      "kind": "offset",
+      "condition": "combined",
+      "slots": 8,
+      "suppressed": 6804,
+      "nominalWeak": 84,
+      "recoverable": 84,
+      "erasedStrong": 0,
+      "states": {
+        "unreliable": 8
+      }
+    },
+    {
+      "family": 113,
+      "kind": "occluded",
+      "condition": "ordinary",
+      "slots": 8,
+      "suppressed": 1782,
+      "nominalWeak": 22,
+      "recoverable": 0,
+      "erasedStrong": 0,
+      "states": {
+        "supported-correction": 6,
+        "unreliable": 2
+      }
+    },
+    {
+      "family": 114,
+      "kind": "smooth",
+      "condition": "lowContrast",
+      "slots": 8,
+      "suppressed": 3240,
+      "nominalWeak": 84,
+      "recoverable": 84,
+      "erasedStrong": 0,
+      "states": {
+        "unreliable": 4,
+        "supported-correction": 4
+      }
+    }
+  ],
+  "results": {
+    "split": {
+      "summary": {
+        "all": {
+          "n": 46,
+          "legacy": 0.8054977216021504,
+          "independent": 0.13452507126933344,
+          "graph": 0.12462867553177019
+        },
+        "none": {
+          "n": 8,
+          "legacy": 0,
+          "independent": 0.0048296811576189185,
+          "graph": 0.00442073912478728
+        },
+        "smooth": {
+          "n": 16,
+          "legacy": 0.582704656277968,
+          "independent": 0.06479592173130891,
+          "graph": 0.08036054075339315
+        },
+        "alternating": {
+          "n": 8,
+          "legacy": 0.1811077027627483,
+          "independent": 0.04065360391306055,
+          "graph": 0.04012361117274849
+        },
+        "offset": {
+          "n": 8,
+          "legacy": 3.100774096899031,
+          "independent": 0.5756651426910995,
+          "graph": 0.4767946441986657
+        },
+        "occluded": {
+          "n": 6,
+          "legacy": 0.24576104932619902,
+          "independent": 0.030371851432360628,
+          "graph": 0.046073077739588
+        }
+      },
+      "rows": [
+        {
+          "family": 109,
+          "id": "N1S0",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.005277163257241904,
+          "graphError": 0.0038807729892617244,
+          "legacyState": "supported-original",
+          "independentMean": [
+            -0.0041744283346543416,
+            -0.003228405197991566
+          ],
+          "graphMean": [
+            -0.0034318546912381065,
+            -0.001811842259251721
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S1",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.008639869636447965,
+          "graphError": 0.007101652413123698,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.004736878113280804,
+            0.0072256026097991845
+          ],
+          "graphMean": [
+            0.003555580485140614,
+            0.006147464063377099
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S2",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0037439486471055067,
+          "graphError": 0.004594876402268264,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0022734526240469756,
+            0.0029746537005804685
+          ],
+          "graphMean": [
+            0.002038486535402274,
+            0.004117943879790664
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S3",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.003160280294933821,
+          "graphError": 0.001577639822153644,
+          "legacyState": "supported-original",
+          "independentMean": [
+            -0.0006420826385408439,
+            -0.0030943660785096886
+          ],
+          "graphMean": [
+            -0.0002263238113484863,
+            -0.0015613215366674718
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S0",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0019668104318270514,
+          "graphError": 0.002078598009499935,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.00006793465545927037,
+            0.001965636832512899
+          ],
+          "graphMean": [
+            0.0005251939047643782,
+            0.002011154158063334
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S1",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.003907083847192628,
+          "graphError": 0.002936705181394407,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0036218568676446273,
+            0.0014654204240725588
+          ],
+          "graphMean": [
+            0.002803138780178342,
+            0.0008755856905460672
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S2",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0037121249306983134,
+          "graphError": 0.00460580365711771,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0014417403587580334,
+            -0.003420709902789217
+          ],
+          "graphMean": [
+            0.0013327067599800647,
+            -0.004408777610610714
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S3",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.008230168215504156,
+          "graphError": 0.008589864523478862,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.000829116262455522,
+            -0.008188298668149975
+          ],
+          "graphMean": [
+            0.0009917927942817608,
+            -0.008532415811769344
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.43680659335683103,
+          "independentError": 0.03639135758365115,
+          "graphError": 0.07049171611394806,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.709783564050781,
+            -1.5190889928694435
+          ],
+          "graphMean": [
+            0.7504916646194181,
+            -1.5399147951121288
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.40496913462633166,
+          "independentError": 0.043930663957194985,
+          "graphError": 0.024321631367077687,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.9208047176500754,
+            -1.3013080504598098
+          ],
+          "graphMean": [
+            0.9198035769210144,
+            -1.3541194933864316
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.019999999999999796,
+          "independentError": 0.07715609704734079,
+          "graphError": 0.034607970124170266,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.0766539525136634,
+            -1.076170669133298
+          ],
+          "graphMean": [
+            1.0893748885202978,
+            -1.1238812487155092
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.28425340807103794,
+          "independentError": 0.03265850015642802,
+          "graphError": 0.07810699502686914,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.3073415336199161,
+            -0.9400469698662427
+          ],
+          "graphMean": [
+            1.2717939491635568,
+            -0.9780609682144829
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.28425340807103794,
+          "independentError": 0.030236097112370706,
+          "graphError": 0.0786292944428627,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.3100483806947212,
+            0.9441378822579136
+          ],
+          "graphMean": [
+            -1.3002636974579374,
+            1.0078497767488446
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.019999999999999796,
+          "independentError": 0.07505686745076055,
+          "graphError": 0.027666038690561053,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.078580927900862,
+            1.0774061199639497
+          ],
+          "graphMean": [
+            -1.0952027965834588,
+            1.1277318135184415
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.22803508501982758,
+          "independentError": 0.05402306424391093,
+          "graphError": 0.024341366748275566,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.923567021267229,
+            1.2913884069496617
+          ],
+          "graphMean": [
+            -0.9230747338252345,
+            1.3322502390960345
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.43680659335683103,
+          "independentError": 0.03651276642931767,
+          "graphError": 0.0901778678953114,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.7114092929477793,
+            1.521381771597639
+          ],
+          "graphMean": [
+            -0.7459770245755789,
+            1.4785257770582036
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S0",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.01888019501942712,
+          "graphError": 0.016813774072390156,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.8189501330221491,
+            1.0388509825553052
+          ],
+          "graphMean": [
+            -1.815991943330107,
+            1.0363290685676896
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S1",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.03302885630112044,
+          "graphError": 0.033905632062400826,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8011874261383733,
+            -1.0471476041900738
+          ],
+          "graphMean": [
+            1.7925419272141119,
+            -1.0398908552967383
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S2",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.05329493160973106,
+          "graphError": 0.05764961289043857,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.7729585175180078,
+            1.0450489253498498
+          ],
+          "graphMean": [
+            -1.7655087896605575,
+            1.0388198263052577
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S3",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.046204363826379595,
+          "graphError": 0.042797252261581556,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8567847235084591,
+            -1.0479593875649424
+          ],
+          "graphMean": [
+            1.8541808863686962,
+            -1.0457540639160448
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S0",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.02498158667243084,
+          "graphError": 0.023510756556197297,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.8246896539531319,
+            1.044537457457366
+          ],
+          "graphMean": [
+            -1.8232933247620862,
+            1.043278953710513
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S1",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.05924381637439046,
+          "graphError": 0.05755685252654117,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8009769129084525,
+            -1.0761066122316247
+          ],
+          "graphMean": [
+            1.7978234274982052,
+            -1.0731130012787327
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S2",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.048373139439741135,
+          "graphError": 0.04931491416069659,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.7803013530573666,
+            1.0476401528610244
+          ],
+          "graphMean": [
+            -1.7774123960998598,
+            1.0448647693076298
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S3",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.04122194206126375,
+          "graphError": 0.03944009485174178,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8522062824306862,
+            -1.0457294360470075
+          ],
+          "graphMean": [
+            1.850856141104751,
+            -1.0445646013205603
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S0",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5697023777468767,
+          "graphError": 0.47187595514696024,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.048226208984866,
+            -1.5156047104264938
+          ],
+          "graphMean": [
+            2.10896642046483,
+            -1.6918169555203708
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S1",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5867997078957974,
+          "graphError": 0.46402371135104653,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.043750671441989,
+            -1.4817342768930553
+          ],
+          "graphMean": [
+            2.1165277640882088,
+            -1.6973838280223168
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S2",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5797765280943254,
+          "graphError": 0.4599267260454842,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0563114677200485,
+            -1.471220692806696
+          ],
+          "graphMean": [
+            2.122085675654994,
+            -1.6770225071627674
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S3",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5701554536009265,
+          "graphError": 0.5109263974053735,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0521195577601166,
+            -1.5045481957107267
+          ],
+          "graphMean": [
+            2.0822802822398323,
+            -1.604583943411791
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S0",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5790903203918857,
+          "graphError": 0.4723784749853818,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.051153502928379,
+            1.4840614874450275
+          ],
+          "graphMean": [
+            -2.109258312721656,
+            1.6807102114048338
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S1",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5755450306234916,
+          "graphError": 0.45869648626932,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.0538971754006385,
+            1.4866164096943204
+          ],
+          "graphMean": [
+            -2.1213597088773404,
+            1.712820175855743
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S2",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5667833505618006,
+          "graphError": 0.4621550061314247,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.0516033016054323,
+            1.5149626970529968
+          ],
+          "graphMean": [
+            -2.117936156479118,
+            1.7108209911729557
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S3",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5774683726136914,
+          "graphError": 0.5143743962543346,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.0465636597682244,
+            1.498831755694371
+          ],
+          "graphMean": [
+            -2.0755969659137126,
+            1.6192101258728901
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S0",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.033753221397778706,
+          "graphError": 0.05137962219520059,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4870364519908397,
+            -0.7936228692696633
+          ],
+          "graphMean": [
+            1.5129602911064715,
+            -0.8059640142853911
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S1",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.03179400845817647,
+          "graphError": 0.05260748223531053,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.48481268960679,
+            -0.7913679898100451
+          ],
+          "graphMean": [
+            1.510667431671904,
+            -0.8083777268505424
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S2",
+          "kind": "occluded",
+          "erased": true,
+          "legacyError": 1.6726326554267676,
+          "independentError": 1.6726326554267676,
+          "graphError": 0.05727113344291188,
+          "legacyState": "unreliable",
+          "independentMean": [
+            6.245004513516506e-17,
+            1.0408340855860843e-17
+          ],
+          "graphMean": [
+            1.4454724745419265,
+            -0.796017803964379
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S3",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.043062178802654505,
+          "graphError": 0.05245203809538288,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4932532897873916,
+            -0.8029391121099522
+          ],
+          "graphMean": [
+            1.498567219135931,
+            -0.8117476478367514
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S0",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.019880527914533215,
+          "graphError": 0.039105193021004056,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4864652714869289,
+            0.7795637696904103
+          ],
+          "graphMean": [
+            -1.5126959817720944,
+            0.7918450707741519
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S1",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.02531398586211933,
+          "graphError": 0.04571738565773178,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4925293790764496,
+            0.7851873008024917
+          ],
+          "graphMean": [
+            -1.5177318882654602,
+            0.7963458625514626
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S2",
+          "kind": "occluded",
+          "erased": true,
+          "legacyError": 1.6726326554267676,
+          "independentError": 1.6726326554267676,
+          "graphError": 0.05108860931713804,
+          "legacyState": "unreliable",
+          "independentMean": [
+            6.245004513516506e-17,
+            1.0408340855860843e-17
+          ],
+          "graphMean": [
+            -1.4438452921731222,
+            0.7819040851754806
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S3",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.02842718615890156,
+          "graphError": 0.035176745232898196,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4820344238238696,
+            0.7872883584902997
+          ],
+          "graphMean": [
+            -1.4876464934877391,
+            0.7950979260395393
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6459647626847909,
+          "independentError": 0.05519582171527496,
+          "graphError": 0.12314828104493984,
+          "legacyState": "unreliable",
+          "independentMean": [
+            0.7938567088576904,
+            -1.4164075465229358
+          ],
+          "graphMean": [
+            0.8643021423025004,
+            -1.5254718430734346
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.19798989873223324,
+          "independentError": 0.04485111512979816,
+          "graphError": 0.0934725941534644,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.9615617343617603,
+            -1.2191141480626841
+          ],
+          "graphMean": [
+            1.0141541348234924,
+            -1.3470093152038158
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.10000000000000023,
+          "independentError": 0.10049728260326295,
+          "graphError": 0.07407693318917853,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.1062106639726976,
+            -1.0238992485092369
+          ],
+          "graphMean": [
+            1.1879737344877521,
+            -1.1330941924405962
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6601204775557707,
+          "independentError": 0.11354396855180345,
+          "graphError": 0.11853322419383008,
+          "legacyState": "unreliable",
+          "independentMean": [
+            1.3094562485443424,
+            -0.8340710237648553
+          ],
+          "graphMean": [
+            1.3516275557275457,
+            -0.9568263089350971
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6601204775557707,
+          "independentError": 0.10092223072922588,
+          "graphError": 0.17593653548138452,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -1.3246329336206408,
+            0.893021497627424
+          ],
+          "graphMean": [
+            -1.3796982268253648,
+            1.0312583767182577
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.10000000000000023,
+          "independentError": 0.11470933796225719,
+          "graphError": 0.09504352049863307,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.0867539489391458,
+            1.041736261750077
+          ],
+          "graphMean": [
+            -1.177456860218333,
+            1.1523313469930894
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.19798989873223324,
+          "independentError": 0.02807242247493815,
+          "graphError": 0.082276541862686,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.9802568176701129,
+            1.2319287522846645
+          ],
+          "graphMean": [
+            -1.025059042875754,
+            1.3288412085600136
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6459647626847909,
+          "independentError": 0.092977154553407,
+          "graphError": 0.09493814122109794,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -0.7834212885574963,
+            1.3700211440884325
+          ],
+          "graphMean": [
+            -0.8429181786904839,
+            1.4137633662430955
+          ]
+        }
+      ]
+    },
+    "ring": {
+      "summary": {
+        "all": {
+          "n": 46,
+          "legacy": 0.8054977216021504,
+          "independent": 0.13421631679715296,
+          "graph": 0.12402478039450034
+        },
+        "none": {
+          "n": 8,
+          "legacy": 0,
+          "independent": 0.004098114028430451,
+          "graph": 0.003649220876634958
+        },
+        "smooth": {
+          "n": 16,
+          "legacy": 0.582704656277968,
+          "independent": 0.06558757107397224,
+          "graph": 0.08084492554296077
+        },
+        "alternating": {
+          "n": 8,
+          "legacy": 0.1811077027627483,
+          "independent": 0.03890567764002101,
+          "graph": 0.038571402737041294
+        },
+        "offset": {
+          "n": 8,
+          "legacy": 3.100774096899031,
+          "independent": 0.5752784614133105,
+          "graph": 0.4750751633439382
+        },
+        "occluded": {
+          "n": 6,
+          "legacy": 0.24576104932619902,
+          "independent": 0.029715235138563972,
+          "graph": 0.04554246563312154
+        }
+      },
+      "rows": [
+        {
+          "family": 109,
+          "id": "N1S0",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0037401129942070768,
+          "graphError": 0.0022874497150909435,
+          "legacyState": "supported-original",
+          "independentMean": [
+            -0.0014086857420782725,
+            -0.0034646860881618136
+          ],
+          "graphMean": [
+            -0.0011818767206121681,
+            -0.0019584671598841443
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S1",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.008025952704924911,
+          "graphError": 0.006031049741562791,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.002745453743879224,
+            0.007541777016188629
+          ],
+          "graphMean": [
+            0.0019916997263039154,
+            0.0056926876943536545
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S2",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.000817376180906496,
+          "graphError": 0.00147943136609981,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.00036109630946220704,
+            0.000733289353806574
+          ],
+          "graphMean": [
+            0.0004941545371967552,
+            0.0013944635027019572
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S3",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.004689576274105379,
+          "graphError": 0.004192985852818193,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.001606906710491354,
+            -0.004405675482196793
+          ],
+          "graphMean": [
+            0.0016461560509245805,
+            -0.0038563325346678673
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S0",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0034951605768833325,
+          "graphError": 0.0034273313470428264,
+          "legacyState": "supported-original",
+          "independentMean": [
+            -0.0026544478761314208,
+            0.0022737752595849967
+          ],
+          "graphMean": [
+            -0.0019557273579634007,
+            0.002814556921388497
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S1",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0030607179310713347,
+          "graphError": 0.0025518985347957584,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0022638446348198123,
+            0.002059854782012349
+          ],
+          "graphMean": [
+            0.0016520810524314534,
+            0.0019449458419425769
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S2",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0034545833926085743,
+          "graphError": 0.0034224553055550357,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.002755340597944519,
+            -0.0020838053185952155
+          ],
+          "graphMean": [
+            0.0023578273960265734,
+            -0.0024806955252647113
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S3",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.005501432172736499,
+          "graphError": 0.005801165150114306,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0015105735939248055,
+            -0.005289983305130304
+          ],
+          "graphMean": [
+            0.0016565006327557495,
+            -0.005559633328968785
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.43680659335683103,
+          "independentError": 0.038961021751881514,
+          "graphError": 0.07359386708969663,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.7127441272208613,
+            -1.5188864179141808
+          ],
+          "graphMean": [
+            0.753593549933848,
+            -1.53978394132707
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.40496913462633166,
+          "independentError": 0.04628363830667473,
+          "graphError": 0.024658970735455983,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.9216342804644134,
+            -1.2990838285797635
+          ],
+          "graphMean": [
+            0.9212494931063857,
+            -1.3525109504216803
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.019999999999999796,
+          "independentError": 0.0754389975721032,
+          "graphError": 0.03326848868350554,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.0780853156075316,
+            -1.077276785900565
+          ],
+          "graphMean": [
+            1.0905872617349834,
+            -1.1244538375462572
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.28425340807103794,
+          "independentError": 0.03533276339033157,
+          "graphError": 0.0798063316702633,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.3047013880013563,
+            -0.9384468870722469
+          ],
+          "graphMean": [
+            1.2695369125027494,
+            -0.977470039698656
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.28425340807103794,
+          "independentError": 0.03351531370086487,
+          "graphError": 0.0776562113251493,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.3065391959662942,
+            0.9419107186829337
+          ],
+          "graphMean": [
+            -1.2970550576223168,
+            1.004700997531365
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.019999999999999796,
+          "independentError": 0.07517316790340497,
+          "graphError": 0.029730269921665164,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.0762235111157912,
+            1.0788884283166906
+          ],
+          "graphMean": [
+            -1.0932166598762507,
+            1.12709489862765
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.22803508501982758,
+          "independentError": 0.058055273124442267,
+          "graphError": 0.02842579704876022,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.9280253891564108,
+            1.2891571804461504
+          ],
+          "graphMean": [
+            -0.9266500996519826,
+            1.3301107064763604
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.43680659335683103,
+          "independentError": 0.03679844648546059,
+          "graphError": 0.09126498515538607,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.7101984390686978,
+            1.5189719249203013
+          ],
+          "graphMean": [
+            -0.745059222441199,
+            1.4759953510222936
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S0",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.017787090052083142,
+          "graphError": 0.01608236401278427,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.817276432277368,
+            1.03757733629937
+          ],
+          "graphMean": [
+            -1.8143285597158942,
+            1.0350491593567057
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S1",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.03817771412465958,
+          "graphError": 0.0404223485933443,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.7936929975838023,
+            -1.047667299825939
+          ],
+          "graphMean": [
+            1.7851906069584627,
+            -1.040549268159271
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S2",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.052136153175558905,
+          "graphError": 0.05639221729344616,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.7744023953962953,
+            1.045279179621767
+          ],
+          "graphMean": [
+            -1.766890848698577,
+            1.0389604910093022
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S3",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.039930159172624415,
+          "graphError": 0.036470448172006766,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.851175292014065,
+            -1.0449503262381254
+          ],
+          "graphMean": [
+            1.8485345941689635,
+            -1.0427127833054335
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S0",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.02317167690231255,
+          "graphError": 0.021610514467446173,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.8259796836302438,
+            1.0423868263527316
+          ],
+          "graphMean": [
+            -1.8245692051607447,
+            1.0411219482942915
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S1",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.05229380582599078,
+          "graphError": 0.05072986939933297,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.802224167176556,
+            -1.069179893200366
+          ],
+          "graphMean": [
+            1.7991079096825313,
+            -1.0662281322512615
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S2",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.04726418147487797,
+          "graphError": 0.04812404042652011,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.7818900968308553,
+            1.0479560034863467
+          ],
+          "graphMean": [
+            -1.7790155448783733,
+            1.0452229598849287
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S3",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.040484640392060706,
+          "graphError": 0.03873941953144958,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8518132602464652,
+            -1.045038422078181
+          ],
+          "graphMean": [
+            1.850501392766259,
+            -1.0438832088495673
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S0",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5719558713729228,
+          "graphError": 0.4721367759711968,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0474353725264605,
+            -1.5114132402046345
+          ],
+          "graphMean": [
+            2.1086172655084674,
+            -1.6933269265407738
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S1",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5804171715045049,
+          "graphError": 0.4591233649931316,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0492084405921966,
+            -1.4851715233649843
+          ],
+          "graphMean": [
+            2.1211493255079383,
+            -1.7041784071346662
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S2",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5743572617144663,
+          "graphError": 0.45647708099163825,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.05751094590926,
+            -1.481480708454214
+          ],
+          "graphMean": [
+            2.124582887250281,
+            -1.6889101481933997
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S3",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5746889862062019,
+          "graphError": 0.5110433538473045,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0543994330944284,
+            -1.4875963104095509
+          ],
+          "graphMean": [
+            2.0838308167329567,
+            -1.5976012619034967
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S0",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5698635208996805,
+          "graphError": 0.468272901231053,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.055819107054099,
+            1.4964405584131628
+          ],
+          "graphMean": [
+            -2.1131102275741576,
+            1.684035428106364
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S1",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5760161156459424,
+          "graphError": 0.45729800409706367,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.054593608279348,
+            1.48390110330007
+          ],
+          "graphMean": [
+            -2.1228750840936503,
+            1.7074192286098668
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S2",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5722341973793375,
+          "graphError": 0.45863613174525214,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.0557958563231016,
+            1.490517991114022
+          ],
+          "graphMean": [
+            -2.12233231119494,
+            1.6902109421753027
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S3",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5826945665834284,
+          "graphError": 0.5176136938748648,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.046539410451998,
+            1.4855799553686855
+          ],
+          "graphMean": [
+            -2.076258283200039,
+            1.6009696725947116
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S0",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.034373438643054983,
+          "graphError": 0.0517886327565936,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4881471540795608,
+            -0.7943234649495499
+          ],
+          "graphMean": [
+            1.5140794524911863,
+            -0.8058502175624285
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S1",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.028176326869425145,
+          "graphError": 0.04927958432367507,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4856168710030766,
+            -0.7878333177334111
+          ],
+          "graphMean": [
+            1.5119825919371919,
+            -0.8041049099629181
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S2",
+          "kind": "occluded",
+          "erased": true,
+          "legacyError": 1.6726326554267676,
+          "independentError": 1.6726326554267676,
+          "graphError": 0.054690335426859575,
+          "legacyState": "unreliable",
+          "independentMean": [
+            6.245004513516506e-17,
+            1.0408340855860843e-17
+          ],
+          "graphMean": [
+            1.4448661700822987,
+            -0.7908864077882557
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S3",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.03732807798521859,
+          "graphError": 0.0460755126063406,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4905101624535877,
+            -0.7973245916299363
+          ],
+          "graphMean": [
+            1.4958501476519503,
+            -0.8057026108049358
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S0",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.025033195833855926,
+          "graphError": 0.04371640758353852,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4874972492470022,
+            0.7849077725283605
+          ],
+          "graphMean": [
+            -1.5134999765009707,
+            0.7968629271282666
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S1",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.023178579024407713,
+          "graphError": 0.044878889028805345,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4903864248438532,
+            0.7831753576332873
+          ],
+          "graphMean": [
+            -1.515943276303205,
+            0.7966205010221786
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S2",
+          "kind": "occluded",
+          "erased": true,
+          "legacyError": 1.6726326554267676,
+          "independentError": 1.6726326554267676,
+          "graphError": 0.051585259700621416,
+          "legacyState": "unreliable",
+          "independentMean": [
+            6.245004513516506e-17,
+            1.0408340855860843e-17
+          ],
+          "graphMean": [
+            -1.4439174957598395,
+            0.7831827914914522
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S3",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.030201792475421485,
+          "graphError": 0.03751576749977613,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4840733794964938,
+            0.7896145815120836
+          ],
+          "graphMean": [
+            -1.4896713455036374,
+            0.7975143278937432
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6459647626847909,
+          "independentError": 0.054276649166447366,
+          "graphError": 0.12197766081496966,
+          "legacyState": "unreliable",
+          "independentMean": [
+            0.7926539211368646,
+            -1.4166447687225054
+          ],
+          "graphMean": [
+            0.8632363019939477,
+            -1.5249678050153013
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.19798989873223324,
+          "independentError": 0.045661942354722825,
+          "graphError": 0.09207142987142666,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.9635895250699692,
+            -1.2173888595297326
+          ],
+          "graphMean": [
+            1.0151216118691695,
+            -1.3451094623310502
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.10000000000000023,
+          "independentError": 0.1009233792585304,
+          "graphError": 0.0734316391940736,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.1058362186529087,
+            -1.02368594262027
+          ],
+          "graphMean": [
+            1.1875460409118668,
+            -1.1323678418757923
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6601204775557707,
+          "independentError": 0.11279448538817612,
+          "graphError": 0.11709829304831766,
+          "legacyState": "unreliable",
+          "independentMean": [
+            1.3106189383338094,
+            -0.832461312980455
+          ],
+          "graphMean": [
+            1.3522823859671513,
+            -0.955531853245542
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6601204775557707,
+          "independentError": 0.099857708175153,
+          "graphError": 0.17549580297821363,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -1.3249446515300574,
+            0.8905948134371131
+          ],
+          "graphMean": [
+            -1.3801353475947533,
+            1.030908122544181
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.10000000000000023,
+          "independentError": 0.11531184350270086,
+          "graphError": 0.09986118765938867,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.0857587602371377,
+            1.0443232532253803
+          ],
+          "graphMean": [
+            -1.1756341675111823,
+            1.1568429812008618
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.19798989873223324,
+          "independentError": 0.02339036367669608,
+          "graphError": 0.0816914771448433,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.9732569325499901,
+            1.2376026752871527
+          ],
+          "graphMean": [
+            -1.0177342872070259,
+            1.3324542683841618
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6459647626847909,
+          "independentError": 0.09762614342596536,
+          "graphError": 0.0934863963462569,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -0.780737960761495,
+            1.3646018822843875
+          ],
+          "graphMean": [
+            -0.8388330559189995,
+            1.409750068693765
+          ]
+        }
+      ]
+    },
+    "joint": {
+      "summary": {
+        "all": {
+          "n": 46,
+          "legacy": 0.8054977216021504,
+          "independent": 0.12424583692388896,
+          "graph": 0.12069567070044951
+        },
+        "none": {
+          "n": 8,
+          "legacy": 0,
+          "independent": 0.004973641939318066,
+          "graph": 0.004440404607485688
+        },
+        "smooth": {
+          "n": 16,
+          "legacy": 0.582704656277968,
+          "independent": 0.05384213283855702,
+          "graph": 0.0781689715991082
+        },
+        "alternating": {
+          "n": 8,
+          "legacy": 0.1811077027627483,
+          "independent": 0.043234420066581285,
+          "graph": 0.04246960817374397
+        },
+        "offset": {
+          "n": 8,
+          "legacy": 3.100774096899031,
+          "independent": 0.5365329259760208,
+          "graph": 0.4598499371213999
+        },
+        "occluded": {
+          "n": 6,
+          "legacy": 0.24576104932619902,
+          "independent": 0.02931774487110343,
+          "graph": 0.04120295123565156
+        }
+      },
+      "rows": [
+        {
+          "family": 109,
+          "id": "N1S0",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.005113074021818431,
+          "graphError": 0.0034711818901182754,
+          "legacyState": "supported-original",
+          "independentMean": [
+            -0.002762278935117384,
+            -0.004302713218098701
+          ],
+          "graphMean": [
+            -0.0023031533212875556,
+            -0.00259703455751501
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S1",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.008878454058940041,
+          "graphError": 0.007064757746037653,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.003573691531920864,
+            0.008127464260849506
+          ],
+          "graphMean": [
+            0.0026508860447102423,
+            0.006548557489108537
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S2",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.003285507929456099,
+          "graphError": 0.0037461874527647348,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0013019390266446708,
+            0.003016540589055355
+          ],
+          "graphMean": [
+            0.0011885955693067445,
+            0.0035526273381648555
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N1S3",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.004404173818524317,
+          "graphError": 0.003170474077523494,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0005069538806749198,
+            -0.0043748994030313095
+          ],
+          "graphMean": [
+            0.0006455663130836273,
+            -0.0031040538029583286
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S0",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.002868732088461541,
+          "graphError": 0.002955830334157503,
+          "legacyState": "supported-original",
+          "independentMean": [
+            -0.0006976912864436996,
+            0.0027825978265264015
+          ],
+          "graphMean": [
+            -0.00029224880362084576,
+            0.0029413472425247316
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S1",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.0033143512294169855,
+          "graphError": 0.002485703939905659,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.002611276589363805,
+            0.0020411170093305327
+          ],
+          "graphMean": [
+            0.001967476016823342,
+            0.0015191320548548354
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S2",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.003737975233460222,
+          "graphError": 0.004268277287948891,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0017969772255456843,
+            -0.0032777021977037713
+          ],
+          "graphMean": [
+            0.0014999256035895315,
+            -0.003996049823327647
+          ]
+        },
+        {
+          "family": 109,
+          "id": "N2S3",
+          "kind": "none",
+          "erased": false,
+          "legacyError": 0,
+          "independentError": 0.008186867134466891,
+          "graphError": 0.008360824131429296,
+          "legacyState": "supported-original",
+          "independentMean": [
+            0.0011694696336621401,
+            -0.008102908999449288
+          ],
+          "graphMean": [
+            0.001206143373422337,
+            -0.008273366806774604
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.43680659335683103,
+          "independentError": 0.03302517699491358,
+          "graphError": 0.06618661966852829,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.7111810718356705,
+            -1.5291186823075456
+          ],
+          "graphMean": [
+            0.7461522446434965,
+            -1.5421328740641205
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.40496913462633166,
+          "independentError": 0.041616426892264476,
+          "graphError": 0.015400571314469345,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.9158554934553849,
+            -1.3015223400586076
+          ],
+          "graphMean": [
+            0.913905376111611,
+            -1.3466195250589974
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.019999999999999796,
+          "independentError": 0.08485246913501544,
+          "graphError": 0.04439943060317509,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.0761155402555822,
+            -1.0673770304156507
+          ],
+          "graphMean": [
+            1.088242399977097,
+            -1.1089715569409055
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N1S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.28425340807103794,
+          "independentError": 0.031026561678677914,
+          "graphError": 0.06973231620452762,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.3093032011233103,
+            -0.9354884516710043
+          ],
+          "graphMean": [
+            1.2760598807657773,
+            -0.9678254752980356
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.28425340807103794,
+          "independentError": 0.028249896770127892,
+          "graphError": 0.06686340686704652,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.3117622291896887,
+            0.9408276274446913
+          ],
+          "graphMean": [
+            -1.3015083844682487,
+            0.994672760234179
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.019999999999999796,
+          "independentError": 0.08355254671810172,
+          "graphError": 0.03992288232886371,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.0762429615764373,
+            1.0688217051940732
+          ],
+          "graphMean": [
+            -1.091857258876572,
+            1.11168352678203
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.22803508501982758,
+          "independentError": 0.05433137146602924,
+          "graphError": 0.024817404601539486,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.9210802761705098,
+            1.2899248576441895
+          ],
+          "graphMean": [
+            -0.9191334414824236,
+            1.3241944633689589
+          ]
+        },
+        {
+          "family": 110,
+          "id": "N2S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.43680659335683103,
+          "independentError": 0.031996391908296604,
+          "graphError": 0.08447565733343106,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.710750274802843,
+            1.5311575063076674
+          ],
+          "graphMean": [
+            -0.7411133970532156,
+            1.4816794257355839
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S0",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.021635784959011216,
+          "graphError": 0.019862261195713545,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.8233405501164315,
+            1.0413763400916103
+          ],
+          "graphMean": [
+            -1.821589783203701,
+            1.0397985355309927
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S1",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.03665299881801032,
+          "graphError": 0.03600714272395047,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8005346526177564,
+            -1.0510570857235777
+          ],
+          "graphMean": [
+            1.7965037073834855,
+            -1.0472844014122002
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S2",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.052974739098591114,
+          "graphError": 0.05441647116459841,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.775186485574152,
+            1.0482501665016
+          ],
+          "graphMean": [
+            -1.7716275819964822,
+            1.0449251180639236
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N1S3",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.05140745878097853,
+          "graphError": 0.04930693470361996,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8604295537962332,
+            -1.0517518188164943
+          ],
+          "graphMean": [
+            1.8588491492533938,
+            -1.0503630929280032
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S0",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.027692267318466895,
+          "graphError": 0.02666049962122806,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.8274058052277016,
+            1.0466836226582295
+          ],
+          "graphMean": [
+            -1.8265038842570132,
+            1.0458550136264686
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S1",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.061429941315537806,
+          "graphError": 0.060263266883319865,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8016264057624998,
+            -1.0786178191749414
+          ],
+          "graphMean": [
+            1.7997741559102713,
+            -1.076767742304131
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S2",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.04973101849388966,
+          "graphError": 0.05004900814242799,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.7811323703852353,
+            1.051023887064149
+          ],
+          "graphMean": [
+            -1.7794120319776123,
+            1.0492834435791707
+          ]
+        },
+        {
+          "family": 111,
+          "id": "N2S3",
+          "kind": "alternating",
+          "erased": false,
+          "legacyError": 0.18110770276274826,
+          "independentError": 0.04435115174816471,
+          "graphError": 0.04319128095509342,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.8544423078993826,
+            -1.0479419413776647
+          ],
+          "graphMean": [
+            1.8535699974172177,
+            -1.0471761296720081
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S0",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5314418097718441,
+          "graphError": 0.4561788503164884,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.075902411490635,
+            -1.5517263584734202
+          ],
+          "graphMean": [
+            2.1238593588237866,
+            -1.714095853708955
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S1",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5450819804513151,
+          "graphError": 0.44798001120646136,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0736240270092905,
+            -1.5182631927722656
+          ],
+          "graphMean": [
+            2.132022478339586,
+            -1.7185065049265802
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S2",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5377421415182756,
+          "graphError": 0.44352422004809017,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.084795123188167,
+            -1.5103843022423216
+          ],
+          "graphMean": [
+            2.136889409182152,
+            -1.7008495933639922
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N1S3",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5335229980212985,
+          "graphError": 0.489844233691028,
+          "legacyState": "unreliable",
+          "independentMean": [
+            2.0803332313430953,
+            -1.5329708319068875
+          ],
+          "graphMean": [
+            2.09989974430338,
+            -1.6227831405547863
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S0",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5353052718911254,
+          "graphError": 0.45446982854946677,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.080963271933107,
+            1.5263144864613738
+          ],
+          "graphMean": [
+            -2.125788062143257,
+            1.7046918136213316
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S1",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5376516429345631,
+          "graphError": 0.4449146151344927,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.0802709679951534,
+            1.521656399846796
+          ],
+          "graphMean": [
+            -2.1352323381739873,
+            1.7314342360521064
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S2",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5302889817058021,
+          "graphError": 0.44622930738079836,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.080619448520316,
+            1.5416030579790585
+          ],
+          "graphMean": [
+            -2.133786863692626,
+            1.723798914619194
+          ]
+        },
+        {
+          "family": 112,
+          "id": "N2S3",
+          "kind": "offset",
+          "erased": false,
+          "legacyError": 3.100774096899031,
+          "independentError": 0.5412285815139419,
+          "graphError": 0.49565843064437354,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -2.0728280561597043,
+            1.531042341174406
+          ],
+          "graphMean": [
+            -2.091621804090713,
+            1.6353594799801339
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S0",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.03281952306876244,
+          "graphError": 0.04560843975893533,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4879846055054273,
+            -0.7927575835417126
+          ],
+          "graphMean": [
+            1.5109763151663291,
+            -0.8004984441588472
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S1",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.029424565669601038,
+          "graphError": 0.04509748276922627,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.4853383797014421,
+            -0.7890529578707012
+          ],
+          "graphMean": [
+            1.5089275762097514,
+            -0.8009332360184815
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S2",
+          "kind": "occluded",
+          "erased": true,
+          "legacyError": 1.6726326554267676,
+          "independentError": 1.6726326554267676,
+          "graphError": 0.05326887115429592,
+          "legacyState": "unreliable",
+          "independentMean": [
+            6.245004513516506e-17,
+            1.0408340855860843e-17
+          ],
+          "graphMean": [
+            1.4468896221352598,
+            -0.7912900615916988
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N1S3",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.04107776598847433,
+          "graphError": 0.04783618776049071,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.493153348054188,
+            -0.8009565532565059
+          ],
+          "graphMean": [
+            1.4979916127097164,
+            -0.8071639161409951
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S0",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.02093277254410998,
+          "graphError": 0.03533882559681929,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4872843926946573,
+            0.7807558773205715
+          ],
+          "graphMean": [
+            -1.5105881772219836,
+            0.7887221091363188
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S1",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.16031219541881403,
+          "independentError": 0.02291958388006833,
+          "graphError": 0.03986599211617989,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4929015181114378,
+            0.7827351823807175
+          ],
+          "graphMean": [
+            -1.5157238730541025,
+            0.7904561928432254
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S2",
+          "kind": "occluded",
+          "erased": true,
+          "legacyError": 1.6726326554267676,
+          "independentError": 1.6726326554267676,
+          "graphError": 0.04855922901819305,
+          "legacyState": "unreliable",
+          "independentMean": [
+            6.245004513516506e-17,
+            1.0408340855860843e-17
+          ],
+          "graphMean": [
+            -1.4454633620716133,
+            0.7793516563858784
+          ]
+        },
+        {
+          "family": 113,
+          "id": "N2S3",
+          "kind": "occluded",
+          "erased": false,
+          "legacyError": 0.33120990323358396,
+          "independentError": 0.02873225807560443,
+          "graphError": 0.03347077941225789,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.4827545273287024,
+            0.7878037008308717
+          ],
+          "graphMean": [
+            -1.4878568198113453,
+            0.7934020935443122
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6459647626847909,
+          "independentError": 0.05727398043011142,
+          "graphError": 0.13189764943057025,
+          "legacyState": "unreliable",
+          "independentMean": [
+            0.8152620279446569,
+            -1.4750471625814554
+          ],
+          "graphMean": [
+            0.8630832705614659,
+            -1.5422850487978297
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.19798989873223324,
+          "independentError": 0.015974462037094878,
+          "graphError": 0.09118845851071081,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            0.9737929094166632,
+            -1.2452807791012963
+          ],
+          "graphMean": [
+            1.0093454939149757,
+            -1.3463375755534388
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.10000000000000023,
+          "independentError": 0.07338256593079169,
+          "graphError": 0.07062312185259596,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            1.1276676101723944,
+            -1.0476296174507713
+          ],
+          "graphMean": [
+            1.189174805334106,
+            -1.1297885413277287
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N1S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6601204775557707,
+          "independentError": 0.07246836015385727,
+          "graphError": 0.11121373650346052,
+          "legacyState": "unreliable",
+          "independentMean": [
+            1.3476628245210194,
+            -0.8643584707309224
+          ],
+          "graphMean": [
+            1.3622444100287252,
+            -0.9550409754481249
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S0",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6601204775557707,
+          "independentError": 0.08845037752818621,
+          "graphError": 0.17276787566970142,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -1.3614762298407281,
+            0.926320717812938
+          ],
+          "graphMean": [
+            -1.3871033889546645,
+            1.0296070512837048
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S1",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.10000000000000023,
+          "independentError": 0.09564017195256934,
+          "graphError": 0.09388500853546453,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -1.1045788854561527,
+            1.0664694196282947
+          ],
+          "graphMean": [
+            -1.1757768634415928,
+            1.1507063089480383
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S2",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 0.19798989873223324,
+          "independentError": 0.010491016395050946,
+          "graphError": 0.08017863388849295,
+          "legacyState": "supported-correction",
+          "independentMean": [
+            -0.990391993988237,
+            1.2614380145860444
+          ],
+          "graphMean": [
+            -1.0182991477095624,
+            1.3304399646290805
+          ]
+        },
+        {
+          "family": 114,
+          "id": "N2S3",
+          "kind": "smooth",
+          "erased": false,
+          "legacyError": 1.6459647626847909,
+          "independentError": 0.05914234942582383,
+          "graphError": 0.08715077227315365,
+          "legacyState": "unreliable",
+          "independentMean": [
+            -0.7997041876805597,
+            1.4161662803742012
+          ],
+          "graphMean": [
+            -0.839885251226211,
+            1.425163184067251
+          ]
+        }
+      ]
+    }
+  }
+}
