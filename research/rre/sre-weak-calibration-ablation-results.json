@@ -1,0 +1,2488 @@
+{
+  "fresh": [
+    {
+      "family": 47,
+      "condition": "ordinary",
+      "shift": [
+        0.7,
+        -1.2
+      ]
+    },
+    {
+      "family": 48,
+      "condition": "ordinary",
+      "shift": [
+        -1.1,
+        0.6
+      ]
+    },
+    {
+      "family": 49,
+      "condition": "combined",
+      "shift": [
+        -1.4,
+        1.5
+      ]
+    },
+    {
+      "family": 50,
+      "condition": "shadow",
+      "shift": [
+        1.2,
+        0.8
+      ]
+    }
+  ],
+  "seed": 89131,
+  "priorSeed": 69131,
+  "results": {
+    "fixed": {
+      "train": 196,
+      "cal": 84,
+      "temperatures": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.5
+        ]
+      ],
+      "by": {
+        "priorDevelopment": {
+          "0.9": {
+            "correct": 39,
+            "wrong": 2,
+            "review": 15,
+            "falseBlank": 2,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 6,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 2,
+                "review": 5,
+                "falseBlank": 2,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 38,
+            "wrong": 1,
+            "review": 17,
+            "falseBlank": 1,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 1,
+                "review": 6,
+                "falseBlank": 1,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 33,
+            "wrong": 0,
+            "review": 23,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 30,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "clean": {
+          "0.9": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 6,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 2,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 21,
+            "wrong": 0,
+            "review": 7,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 10,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "stress": {
+          "0.9": {
+            "correct": 22,
+            "wrong": 1,
+            "review": 5,
+            "falseBlank": 1,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 1,
+                "review": 1,
+                "falseBlank": 1,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 21,
+            "wrong": 0,
+            "review": 7,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 10,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "allFresh": {
+          "0.9": {
+            "correct": 44,
+            "wrong": 1,
+            "review": 11,
+            "falseBlank": 1,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 1,
+                "review": 3,
+                "falseBlank": 1,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 42,
+            "wrong": 0,
+            "review": 14,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 36,
+            "wrong": 0,
+            "review": 20,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "calibrationOnly": {
+      "train": 196,
+      "cal": 112,
+      "temperatures": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.5
+        ]
+      ],
+      "by": {
+        "priorDevelopment": {
+          "0.9": {
+            "correct": 39,
+            "wrong": 2,
+            "review": 15,
+            "falseBlank": 2,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 6,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 2,
+                "review": 5,
+                "falseBlank": 2,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 38,
+            "wrong": 1,
+            "review": 17,
+            "falseBlank": 1,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 1,
+                "review": 6,
+                "falseBlank": 1,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 33,
+            "wrong": 0,
+            "review": 23,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 30,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "clean": {
+          "0.9": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 6,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 2,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 21,
+            "wrong": 0,
+            "review": 7,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 10,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "stress": {
+          "0.9": {
+            "correct": 22,
+            "wrong": 1,
+            "review": 5,
+            "falseBlank": 1,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 1,
+                "review": 1,
+                "falseBlank": 1,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 21,
+            "wrong": 0,
+            "review": 7,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 10,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "allFresh": {
+          "0.9": {
+            "correct": 44,
+            "wrong": 1,
+            "review": 11,
+            "falseBlank": 1,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 1,
+                "review": 3,
+                "falseBlank": 1,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 42,
+            "wrong": 0,
+            "review": 14,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 36,
+            "wrong": 0,
+            "review": 20,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "ordinaryTrainingOnly": {
+      "train": 252,
+      "cal": 84,
+      "temperatures": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          1,
+          0.5
+        ]
+      ],
+      "by": {
+        "priorDevelopment": {
+          "0.9": {
+            "correct": 38,
+            "wrong": 0,
+            "review": 18,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 36,
+            "wrong": 0,
+            "review": 20,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 3,
+                "wrong": 0,
+                "review": 5,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 33,
+            "wrong": 0,
+            "review": 23,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 30,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "clean": {
+          "0.9": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 4,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 4,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 8,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 10,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "stress": {
+          "0.9": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 8,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 8,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 10,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "allFresh": {
+          "0.9": {
+            "correct": 44,
+            "wrong": 0,
+            "review": 12,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 6,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 40,
+            "wrong": 0,
+            "review": 16,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 3,
+                "wrong": 0,
+                "review": 5,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 36,
+            "wrong": 0,
+            "review": 20,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 2,
+                "wrong": 0,
+                "review": 6,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "ordinaryTrainingAndCalibration": {
+      "train": 252,
+      "cal": 112,
+      "temperatures": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.7,
+          0.5
+        ]
+      ],
+      "by": {
+        "priorDevelopment": {
+          "0.9": {
+            "correct": 38,
+            "wrong": 0,
+            "review": 18,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 38,
+            "wrong": 0,
+            "review": 18,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 36,
+            "wrong": 0,
+            "review": 20,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 3,
+                "wrong": 0,
+                "review": 5,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 1,
+                "wrong": 0,
+                "review": 7,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "clean": {
+          "0.9": {
+            "correct": 25,
+            "wrong": 0,
+            "review": 3,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 4,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 3,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 2,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 21,
+            "wrong": 0,
+            "review": 7,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 1,
+                "wrong": 0,
+                "review": 1,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 19,
+            "wrong": 0,
+            "review": 9,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "stress": {
+          "0.9": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 6,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 4,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 8,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 8,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 16,
+                "correct": 16,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 2,
+                "correct": 0,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        },
+        "allFresh": {
+          "0.9": {
+            "correct": 47,
+            "wrong": 0,
+            "review": 9,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 8,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 5,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 2,
+                "wrong": 0,
+                "review": 2,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.95": {
+            "correct": 41,
+            "wrong": 0,
+            "review": 15,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 1,
+                "wrong": 0,
+                "review": 3,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          },
+          "0.99": {
+            "correct": 39,
+            "wrong": 0,
+            "review": 17,
+            "falseBlank": 0,
+            "falseSingle": 0,
+            "byMode": {
+              "normal": {
+                "n": 32,
+                "correct": 32,
+                "wrong": 0,
+                "review": 0,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "blank": {
+                "n": 8,
+                "correct": 3,
+                "wrong": 0,
+                "review": 5,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "weak": {
+                "n": 8,
+                "correct": 4,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "ghost": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              },
+              "multiple": {
+                "n": 4,
+                "correct": 0,
+                "wrong": 0,
+                "review": 4,
+                "falseBlank": 0,
+                "falseSingle": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
