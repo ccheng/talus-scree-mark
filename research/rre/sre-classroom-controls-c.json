@@ -1,0 +1,36 @@
+[
+  {
+    "family": 0,
+    "condition": "occludedRow",
+    "identityValid": true,
+    "printedLandmarks": 12,
+    "semanticSites": 0,
+    "blankInk": 84,
+    "registration": "retake",
+    "reasons": [
+      "response-geometry"
+    ],
+    "read": "retake",
+    "actual": {
+      "correct": 0,
+      "wrong": 0,
+      "review": 0,
+      "notRead": 8
+    },
+    "oracle": {
+      "correct": 7,
+      "wrong": 0,
+      "review": 1,
+      "notRead": 0
+    },
+    "providers": {
+      "registerMarkerlessAttempt": 2,
+      "measureHypotheses": 2,
+      "edgePose": 4,
+      "inspectPose": 4,
+      "proposeContentPoses": 2,
+      "refineNrBlockAdvisory": 2
+    },
+    "poseCount": 4
+  }
+]
