@@ -1,0 +1,39 @@
+name: RRE CP23 geometry hypotheses
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/rre-cp23-geometry.yml'
+      - 'research/rre/verify-rre-cp23-geometry.mjs'
+      - 'research/rre/generate-rre-cp23-geometry.py'
+permissions:
+  contents: read
+jobs:
+  geometry-hypotheses:
+    if: github.head_ref == 'research/rre-unified-inference' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python -B research/rre/generate-rre-cp23-geometry.py _sre-baseline
+      - run: node research/rre/verify-rre-cp23-geometry.mjs _sre-baseline _sre-baseline/tests/acceptance/m4/fixtures "$RUNNER_TEMP/cp23-geometry-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rre-cp23-geometry-results
+          path: ${{ runner.temp }}/cp23-geometry-results.json
+          retention-days: 7
