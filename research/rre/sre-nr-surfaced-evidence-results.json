@@ -1,0 +1,860 @@
+{
+  "plans": [
+    {
+      "family": 61,
+      "condition": "ordinary",
+      "shift": [
+        0.6731767878463173,
+        0.4862720752813258
+      ],
+      "spec": {
+        "N1": "1   ",
+        "N2": "3.14"
+      }
+    },
+    {
+      "family": 62,
+      "condition": "ordinary",
+      "shift": [
+        0.7274379414605454,
+        -0.3745321528924282
+      ],
+      "spec": {
+        "N1": "    ",
+        "N2": "0.23"
+      }
+    },
+    {
+      "family": 63,
+      "condition": "shadow",
+      "shift": [
+        0.11289600644789377,
+        -0.8909932469404009
+      ],
+      "spec": {
+        "N1": "22  ",
+        "N2": "1234"
+      }
+    },
+    {
+      "family": 64,
+      "condition": "combined",
+      "shift": [
+        -0.6054419962463427,
+        -0.5882792587772507
+      ],
+      "spec": {
+        "N1": "0   ",
+        "N2": "1*23"
+      }
+    },
+    {
+      "family": 65,
+      "condition": "ordinary",
+      "shift": [
+        -0.7671394197305108,
+        0.25529596691690365
+      ],
+      "spec": {
+        "N1": "7.81",
+        "N2": "56  "
+      }
+    },
+    {
+      "family": 66,
+      "condition": "ordinary",
+      "shift": [
+        -0.2235323985591407,
+        0.8641532579853294
+      ],
+      "spec": {
+        "N1": "2   ",
+        "N2": "01  "
+      }
+    },
+    {
+      "family": 67,
+      "condition": "shadow",
+      "shift": [
+        0.5255892789750313,
+        0.6785120289089741
+      ],
+      "spec": {
+        "N1": "    ",
+        "N2": "9.01"
+      }
+    },
+    {
+      "family": 68,
+      "condition": "combined",
+      "shift": [
+        0.7914865972987055,
+        -0.1309500304277522
+      ],
+      "spec": {
+        "N1": "12  ",
+        "N2": "4.56"
+      }
+    },
+    {
+      "family": 69,
+      "condition": "ordinary",
+      "shift": [
+        0.3296947881934053,
+        -0.8200172356962092
+      ],
+      "spec": {
+        "N1": "8   ",
+        "N2": "0.05"
+      }
+    },
+    {
+      "family": 70,
+      "condition": "ordinary",
+      "shift": [
+        -0.43521688871149583,
+        -0.7551643761688072
+      ],
+      "spec": {
+        "N1": "    ",
+        "N2": "7.89"
+      }
+    },
+    {
+      "family": 71,
+      "condition": "shadow",
+      "shift": [
+        -0.7999921652405628,
+        0.003983128189245707
+      ],
+      "spec": {
+        "N1": "51  ",
+        "N2": "1*23"
+      }
+    },
+    {
+      "family": 72,
+      "condition": "combined",
+      "shift": [
+        -0.429258334400348,
+        0.7594685628592429
+      ],
+      "spec": {
+        "N1": "0.25",
+        "N2": "    "
+      }
+    },
+    {
+      "family": 73,
+      "condition": "ordinary",
+      "shift": [
+        0.33613362946131276,
+        0.8167021033051766
+      ],
+      "spec": {
+        "N1": "6   ",
+        "N2": "12.3"
+      }
+    },
+    {
+      "family": 74,
+      "condition": "ordinary",
+      "shift": [
+        0.7924858845558963,
+        0.12306349638705025
+      ],
+      "spec": {
+        "N1": "45  ",
+        "N2": "0.89"
+      }
+    },
+    {
+      "family": 75,
+      "condition": "shadow",
+      "shift": [
+        0.5202302721256935,
+        -0.6837191215729392
+      ],
+      "spec": {
+        "N1": "    ",
+        "N2": "9   "
+      }
+    },
+    {
+      "family": 76,
+      "condition": "combined",
+      "shift": [
+        -0.23032265333205226,
+        -0.8618935322910463
+      ],
+      "spec": {
+        "N1": "1  2",
+        "N2": "8.76"
+      }
+    },
+    {
+      "family": 77,
+      "condition": "ordinary",
+      "shift": [
+        -0.7691179935036455,
+        -0.24764700424643724
+      ],
+      "spec": {
+        "N1": "0   ",
+        "N2": "12. "
+      }
+    },
+    {
+      "family": 78,
+      "condition": "ordinary",
+      "shift": [
+        -0.6007897974173408,
+        0.5942850374196722
+      ],
+      "spec": {
+        "N1": "1234",
+        "N2": "5   "
+      }
+    }
+  ],
+  "seed": 119131,
+  "train": 192,
+  "cal": 24,
+  "testSheets": 7,
+  "counts": {
+    "referenceItems": 36,
+    "poseBubbleParity": 4536,
+    "rejectedBaseline": 0,
+    "observedRejected": 0
+  },
+  "models": {
+    "baseLinear": {
+      "tc": 0.5,
+      "ts": 0.5,
+      "result": {
+        "slots": {
+          "correct": 55,
+          "wrong": 0,
+          "review": 1
+        },
+        "blankSlots": {
+          "correct": 25,
+          "wrong": 0,
+          "review": 0
+        },
+        "valid": {
+          "correct": 11,
+          "wrong": 0,
+          "review": 1
+        },
+        "invalid": {
+          "withheld": 2,
+          "accepted": 0
+        },
+        "whole": {
+          "exact": 5,
+          "total": 5
+        },
+        "rows": [
+          {
+            "family": 72,
+            "id": "N1",
+            "truth": "0.25",
+            "answer": "0.25",
+            "bestP": 0.99377123361327,
+            "invalidMass": 0.005751103988422601,
+            "exceptionMass": 0.00014244770001614615
+          },
+          {
+            "family": 72,
+            "id": "N2",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.9960786212661408,
+            "invalidMass": 0.002906999886905126,
+            "exceptionMass": 0.0004648858592312122
+          },
+          {
+            "family": 73,
+            "id": "N1",
+            "truth": "6   ",
+            "answer": "6   ",
+            "bestP": 0.9999962976647376,
+            "invalidMass": 0.000002106722855166332,
+            "exceptionMass": 8.612170943056441e-7
+          },
+          {
+            "family": 73,
+            "id": "N2",
+            "truth": "12.3",
+            "answer": "12.3",
+            "bestP": 0.9999999630859358,
+            "invalidMass": 2.1735294009062045e-8,
+            "exceptionMass": 1.5114810847371984e-8
+          },
+          {
+            "family": 74,
+            "id": "N1",
+            "truth": "45  ",
+            "answer": "45  ",
+            "bestP": 0.9999896714720751,
+            "invalidMass": 0.000008778131100450892,
+            "exceptionMass": 7.716969497861825e-7
+          },
+          {
+            "family": 74,
+            "id": "N2",
+            "truth": "0.89",
+            "answer": "0.89",
+            "bestP": 0.9999976767065705,
+            "invalidMass": 0.0000022479143525488965,
+            "exceptionMass": 7.128210333107177e-8
+          },
+          {
+            "family": 75,
+            "id": "N1",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.9999679492824536,
+            "invalidMass": 0.00001474947524326975,
+            "exceptionMass": 0.000009368331346903958
+          },
+          {
+            "family": 75,
+            "id": "N2",
+            "truth": "9   ",
+            "answer": "9   ",
+            "bestP": 0.999980024440764,
+            "invalidMass": 0.000004494731920989814,
+            "exceptionMass": 0.0000030655605622875726
+          },
+          {
+            "family": 76,
+            "id": "N1",
+            "truth": "1  2",
+            "answer": null,
+            "bestP": 0.043530962303744626,
+            "invalidMass": 0.9552539850013093,
+            "exceptionMass": 0.0005843868430404076
+          },
+          {
+            "family": 76,
+            "id": "N2",
+            "truth": "8.76",
+            "answer": null,
+            "bestP": 0.8137052017977382,
+            "invalidMass": 0.1834576843182194,
+            "exceptionMass": 0.002310896853523703
+          },
+          {
+            "family": 77,
+            "id": "N1",
+            "truth": "0   ",
+            "answer": "0   ",
+            "bestP": 0.9999967170646805,
+            "invalidMass": 0.0000025696531859020766,
+            "exceptionMass": 7.043336713863368e-7
+          },
+          {
+            "family": 77,
+            "id": "N2",
+            "truth": "12. ",
+            "answer": null,
+            "bestP": 4.055840338985932e-7,
+            "invalidMass": 0.999997321782278,
+            "exceptionMass": 0.0000014777243950714336
+          },
+          {
+            "family": 78,
+            "id": "N1",
+            "truth": "1234",
+            "answer": "1234",
+            "bestP": 0.9999428791093327,
+            "invalidMass": 0.00003632792256769157,
+            "exceptionMass": 0.000005662464367395259
+          },
+          {
+            "family": 78,
+            "id": "N2",
+            "truth": "5   ",
+            "answer": "5   ",
+            "bestP": 0.999979635976877,
+            "invalidMass": 0.000005397216050528897,
+            "exceptionMass": 0.000013077608017830755
+          }
+        ]
+      }
+    },
+    "referenceLinear": {
+      "tc": 0.5,
+      "ts": 0.5,
+      "result": {
+        "slots": {
+          "correct": 54,
+          "wrong": 0,
+          "review": 2
+        },
+        "blankSlots": {
+          "correct": 25,
+          "wrong": 0,
+          "review": 0
+        },
+        "valid": {
+          "correct": 11,
+          "wrong": 0,
+          "review": 1
+        },
+        "invalid": {
+          "withheld": 2,
+          "accepted": 0
+        },
+        "whole": {
+          "exact": 5,
+          "total": 5
+        },
+        "rows": [
+          {
+            "family": 72,
+            "id": "N1",
+            "truth": "0.25",
+            "answer": "0.25",
+            "bestP": 0.9989225489362703,
+            "invalidMass": 0.0005010166729738641,
+            "exceptionMass": 0.0000385288666985284
+          },
+          {
+            "family": 72,
+            "id": "N2",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.9954588662733386,
+            "invalidMass": 0.0014605012616009105,
+            "exceptionMass": 0.0003084089111726751
+          },
+          {
+            "family": 73,
+            "id": "N1",
+            "truth": "6   ",
+            "answer": "6   ",
+            "bestP": 0.9999972033323652,
+            "invalidMass": 0.0000010001016205185564,
+            "exceptionMass": 1.801623121799878e-7
+          },
+          {
+            "family": 73,
+            "id": "N2",
+            "truth": "12.3",
+            "answer": "12.3",
+            "bestP": 0.9999999456460756,
+            "invalidMass": 5.17514876507974e-8,
+            "exceptionMass": 2.239130991732452e-9
+          },
+          {
+            "family": 74,
+            "id": "N1",
+            "truth": "45  ",
+            "answer": "45  ",
+            "bestP": 0.9999981941223952,
+            "invalidMass": 0.000001147528066569592,
+            "exceptionMass": 2.0091980323933e-7
+          },
+          {
+            "family": 74,
+            "id": "N2",
+            "truth": "0.89",
+            "answer": "0.89",
+            "bestP": 0.9999994394747486,
+            "invalidMass": 4.931485324544127e-7,
+            "exceptionMass": 3.427833061842023e-8
+          },
+          {
+            "family": 75,
+            "id": "N1",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.9999345519838287,
+            "invalidMass": 0.000010490366112558824,
+            "exceptionMass": 0.0000026347048602826106
+          },
+          {
+            "family": 75,
+            "id": "N2",
+            "truth": "9   ",
+            "answer": "9   ",
+            "bestP": 0.9999903974469553,
+            "invalidMass": 0.0000018813524774730084,
+            "exceptionMass": 8.941923681504704e-7
+          },
+          {
+            "family": 76,
+            "id": "N1",
+            "truth": "1  2",
+            "answer": null,
+            "bestP": 0.11874013967373044,
+            "invalidMass": 0.8809570521845052,
+            "exceptionMass": 0.00014941024517678425
+          },
+          {
+            "family": 76,
+            "id": "N2",
+            "truth": "8.76",
+            "answer": null,
+            "bestP": 0.8315853239954958,
+            "invalidMass": 0.16556413372875745,
+            "exceptionMass": 0.0006336637513892907
+          },
+          {
+            "family": 77,
+            "id": "N1",
+            "truth": "0   ",
+            "answer": "0   ",
+            "bestP": 0.9999974076547544,
+            "invalidMass": 0.0000024150016491031323,
+            "exceptionMass": 1.7519013106870318e-7
+          },
+          {
+            "family": 77,
+            "id": "N2",
+            "truth": "12. ",
+            "answer": null,
+            "bestP": 1.328766737851959e-7,
+            "invalidMass": 0.9999990224482238,
+            "exceptionMass": 6.122851068379731e-7
+          },
+          {
+            "family": 78,
+            "id": "N1",
+            "truth": "1234",
+            "answer": "1234",
+            "bestP": 0.9999496480995272,
+            "invalidMass": 0.000009080623927903986,
+            "exceptionMass": 0.000004648428404530058
+          },
+          {
+            "family": 78,
+            "id": "N2",
+            "truth": "5   ",
+            "answer": "5   ",
+            "bestP": 0.9999817537376716,
+            "invalidMass": 0.0000023632871064549477,
+            "exceptionMass": 0.000011771742387423068
+          }
+        ]
+      }
+    },
+    "differentialLinear": {
+      "tc": 0.5,
+      "ts": 0.5,
+      "result": {
+        "slots": {
+          "correct": 54,
+          "wrong": 0,
+          "review": 2
+        },
+        "blankSlots": {
+          "correct": 25,
+          "wrong": 0,
+          "review": 0
+        },
+        "valid": {
+          "correct": 11,
+          "wrong": 0,
+          "review": 1
+        },
+        "invalid": {
+          "withheld": 2,
+          "accepted": 0
+        },
+        "whole": {
+          "exact": 5,
+          "total": 5
+        },
+        "rows": [
+          {
+            "family": 72,
+            "id": "N1",
+            "truth": "0.25",
+            "answer": "0.25",
+            "bestP": 0.9999388715329052,
+            "invalidMass": 0.00003659561309632409,
+            "exceptionMass": 0.0000049252585413439576
+          },
+          {
+            "family": 72,
+            "id": "N2",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.998726051462354,
+            "invalidMass": 0.0004836061124043889,
+            "exceptionMass": 0.00022810982951482206
+          },
+          {
+            "family": 73,
+            "id": "N1",
+            "truth": "6   ",
+            "answer": "6   ",
+            "bestP": 0.999996202835232,
+            "invalidMass": 0.0000012480140348936075,
+            "exceptionMass": 2.3375529045743804e-7
+          },
+          {
+            "family": 73,
+            "id": "N2",
+            "truth": "12.3",
+            "answer": "12.3",
+            "bestP": 0.9999999965000833,
+            "invalidMass": 2.881719973757413e-9,
+            "exceptionMass": 5.436280314796704e-10
+          },
+          {
+            "family": 74,
+            "id": "N1",
+            "truth": "45  ",
+            "answer": "45  ",
+            "bestP": 0.9999988894196494,
+            "invalidMass": 6.6830485501157e-7,
+            "exceptionMass": 4.3774295521714635e-8
+          },
+          {
+            "family": 74,
+            "id": "N2",
+            "truth": "0.89",
+            "answer": "0.89",
+            "bestP": 0.9999995779460213,
+            "invalidMass": 3.688557282943705e-7,
+            "exceptionMass": 7.66121377449025e-9
+          },
+          {
+            "family": 75,
+            "id": "N1",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.9999561616240472,
+            "invalidMass": 0.00001713487804966274,
+            "exceptionMass": 0.0000070256712758620665
+          },
+          {
+            "family": 75,
+            "id": "N2",
+            "truth": "9   ",
+            "answer": "9   ",
+            "bestP": 0.9999872399079257,
+            "invalidMass": 0.0000028688059177106595,
+            "exceptionMass": 0.000002889408430406526
+          },
+          {
+            "family": 76,
+            "id": "N1",
+            "truth": "1  2",
+            "answer": null,
+            "bestP": 0.12172946711215694,
+            "invalidMass": 0.8781046485686903,
+            "exceptionMass": 0.0000693081587490596
+          },
+          {
+            "family": 76,
+            "id": "N2",
+            "truth": "8.76",
+            "answer": null,
+            "bestP": 0.9470822044155803,
+            "invalidMass": 0.05223178720829791,
+            "exceptionMass": 0.00021123669185363347
+          },
+          {
+            "family": 77,
+            "id": "N1",
+            "truth": "0   ",
+            "answer": "0   ",
+            "bestP": 0.9999977827947536,
+            "invalidMass": 0.000002064826803649389,
+            "exceptionMass": 1.5201539393938646e-7
+          },
+          {
+            "family": 77,
+            "id": "N2",
+            "truth": "12. ",
+            "answer": null,
+            "bestP": 7.431877388999061e-8,
+            "invalidMass": 0.9999993473705919,
+            "exceptionMass": 4.0336809437047094e-7
+          },
+          {
+            "family": 78,
+            "id": "N1",
+            "truth": "1234",
+            "answer": "1234",
+            "bestP": 0.9999714140584562,
+            "invalidMass": 0.000025553574192760387,
+            "exceptionMass": 0.0000013157891183279702
+          },
+          {
+            "family": 78,
+            "id": "N2",
+            "truth": "5   ",
+            "answer": "5   ",
+            "bestP": 0.9999862513213807,
+            "invalidMass": 0.000002587651714680561,
+            "exceptionMass": 0.0000055426793772461735
+          }
+        ]
+      }
+    },
+    "differentialANN": {
+      "tc": 0.5,
+      "ts": 0.5,
+      "result": {
+        "slots": {
+          "correct": 55,
+          "wrong": 0,
+          "review": 1
+        },
+        "blankSlots": {
+          "correct": 25,
+          "wrong": 0,
+          "review": 0
+        },
+        "valid": {
+          "correct": 12,
+          "wrong": 0,
+          "review": 0
+        },
+        "invalid": {
+          "withheld": 2,
+          "accepted": 0
+        },
+        "whole": {
+          "exact": 5,
+          "total": 5
+        },
+        "rows": [
+          {
+            "family": 72,
+            "id": "N1",
+            "truth": "0.25",
+            "answer": "0.25",
+            "bestP": 0.9999690224935158,
+            "invalidMass": 0.000005211269285654296,
+            "exceptionMass": 0.000006538583120607733
+          },
+          {
+            "family": 72,
+            "id": "N2",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.999881039178934,
+            "invalidMass": 0.000040217662781172336,
+            "exceptionMass": 0.00004261175697739539
+          },
+          {
+            "family": 73,
+            "id": "N1",
+            "truth": "6   ",
+            "answer": "6   ",
+            "bestP": 0.9999913364963249,
+            "invalidMass": 0.0000036161322437555654,
+            "exceptionMass": 0.0000023312805699227113
+          },
+          {
+            "family": 73,
+            "id": "N2",
+            "truth": "12.3",
+            "answer": "12.3",
+            "bestP": 0.9999973124491028,
+            "invalidMass": 0.0000013563274018357774,
+            "exceptionMass": 0.0000013311487442324577
+          },
+          {
+            "family": 74,
+            "id": "N1",
+            "truth": "45  ",
+            "answer": "45  ",
+            "bestP": 0.9999935925458684,
+            "invalidMass": 0.0000028169771546515676,
+            "exceptionMass": 0.0000017990624427977053
+          },
+          {
+            "family": 74,
+            "id": "N2",
+            "truth": "0.89",
+            "answer": "0.89",
+            "bestP": 0.9999966627151822,
+            "invalidMass": 0.0000015881548904861376,
+            "exceptionMass": 0.0000012687572180647422
+          },
+          {
+            "family": 75,
+            "id": "N1",
+            "truth": "    ",
+            "answer": "    ",
+            "bestP": 0.9999810538693696,
+            "invalidMass": 0.000007602592994038204,
+            "exceptionMass": 0.00000579259421018552
+          },
+          {
+            "family": 75,
+            "id": "N2",
+            "truth": "9   ",
+            "answer": "9   ",
+            "bestP": 0.9999878269186946,
+            "invalidMass": 0.000003867276876512449,
+            "exceptionMass": 0.000004272505225833001
+          },
+          {
+            "family": 76,
+            "id": "N1",
+            "truth": "1  2",
+            "answer": null,
+            "bestP": 0.14803215987313467,
+            "invalidMass": 0.8518424163837446,
+            "exceptionMass": 0.00011982625529183277
+          },
+          {
+            "family": 76,
+            "id": "N2",
+            "truth": "8.76",
+            "answer": "8.76",
+            "bestP": 0.9877360030274338,
+            "invalidMass": 0.012055637006255338,
+            "exceptionMass": 0.00011155521233696675
+          },
+          {
+            "family": 77,
+            "id": "N1",
+            "truth": "0   ",
+            "answer": "0   ",
+            "bestP": 0.9999921369594874,
+            "invalidMass": 0.000005435267325659687,
+            "exceptionMass": 0.000002105093962700977
+          },
+          {
+            "family": 77,
+            "id": "N2",
+            "truth": "12. ",
+            "answer": null,
+            "bestP": 5.518262303093248e-7,
+            "invalidMass": 0.9999959306285527,
+            "exceptionMass": 0.000001754471263715196
+          },
+          {
+            "family": 78,
+            "id": "N1",
+            "truth": "1234",
+            "answer": "1234",
+            "bestP": 0.9999903735304609,
+            "invalidMass": 0.000003847602363937774,
+            "exceptionMass": 0.0000037089245668031623
+          },
+          {
+            "family": 78,
+            "id": "N2",
+            "truth": "5   ",
+            "answer": "5   ",
+            "bestP": 0.9999874711034489,
+            "invalidMass": 0.000003756310262059692,
+            "exceptionMass": 0.000005912978586319895
+          }
+        ]
+      }
+    }
+  }
+}
