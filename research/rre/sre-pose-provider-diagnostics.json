@@ -1,0 +1,847 @@
+{
+  "results": [
+    {
+      "case": {
+        "family": 20,
+        "condition": "ordinary",
+        "truth": [
+          1.35,
+          -0.85
+        ],
+        "response": true
+      },
+      "qualities": {
+        "enrolled": 12,
+        "observed": 12,
+        "legacyAccepted": 10,
+        "medianPeak": 0.9849414441795773,
+        "medianMargin": 0.10719707342443208,
+        "boundary": 2,
+        "ambiguous": 2
+      },
+      "joint": {
+        "map": [
+          1.5,
+          -1
+        ],
+        "mean": [
+          1.3153532843236844,
+          -0.913031048557504
+        ],
+        "mapError": 0.2121320343559642,
+        "meanError": 0.07192571160172068,
+        "massWithinHalf": 0.5449193825855271,
+        "massWithinOne": 0.8803953738633014,
+        "edgeMass": 0.010223608776714483,
+        "entropy": 2.595921665400715,
+        "maxProbability": 0.20024396630140615,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "ring": {
+        "map": [
+          2,
+          0
+        ],
+        "mean": [
+          1.3167417730575277,
+          -0.8779761208110788
+        ],
+        "mapError": 1.0700467279516346,
+        "meanError": 0.04346001604915802,
+        "massWithinHalf": 0.13267927475191893,
+        "massWithinOne": 0.4057364902465036,
+        "edgeMass": 0.0358850909409843,
+        "entropy": 3.729893511590439,
+        "maxProbability": 0.04806654855397199,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "meanDisagreement": 0.03508241525709292,
+      "observations": [
+        {
+          "peak": 0.9737319917367241,
+          "margin": 0.4086392492936394,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9729503360372665,
+          "margin": 0.40593665510236054,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9734187701708005,
+          "margin": 0.4078274348741696,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.983172299676468,
+          "margin": 0.1523131154113313,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9849414441795773,
+          "margin": 0.08833118416981167,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.984155092563625,
+          "margin": 0.08757010492324413,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9895775567408311,
+          "margin": 0.06655725349147201,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9860414347549338,
+          "margin": 0.07731563662489838,
+          "x": 1,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9869391638794371,
+          "margin": 0.00020310469059436898,
+          "x": 1.5,
+          "y": 10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.9877290189424918,
+          "margin": 0.00004345776237701937,
+          "x": 3,
+          "y": 10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.9749618182374878,
+          "margin": 0.24459964134234624,
+          "x": 1.5,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.986730423892114,
+          "margin": 0.10719707342443208,
+          "x": 1,
+          "y": -1,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 21,
+        "condition": "combined",
+        "truth": [
+          -1.9,
+          1.6
+        ],
+        "response": true
+      },
+      "qualities": {
+        "enrolled": 12,
+        "observed": 12,
+        "legacyAccepted": 9,
+        "medianPeak": 0.9700735107076974,
+        "medianMargin": 0.1257137923703704,
+        "boundary": 0,
+        "ambiguous": 3
+      },
+      "joint": {
+        "map": [
+          -2,
+          1.5
+        ],
+        "mean": [
+          -1.8724440086115262,
+          1.635148555926172
+        ],
+        "mapError": 0.14142135623730964,
+        "meanError": 0.04466266500217913,
+        "massWithinHalf": 0.43299264281745814,
+        "massWithinOne": 0.8732588889460449,
+        "edgeMass": 0.05501090173742817,
+        "entropy": 2.739724398168324,
+        "maxProbability": 0.18815777605878697,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "ring": {
+        "map": [
+          -2.5,
+          0.5
+        ],
+        "mean": [
+          -1.6406697715747536,
+          1.4242722435273298
+        ],
+        "mapError": 1.252996408614167,
+        "meanError": 0.31326093240301855,
+        "massWithinHalf": 0.07339246405353572,
+        "massWithinOne": 0.30686344270182825,
+        "edgeMass": 0.230116838294187,
+        "entropy": 4.046113945524653,
+        "maxProbability": 0.03042205705654863,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "meanDisagreement": 0.3133498301976756,
+      "observations": [
+        {
+          "peak": 0.972704331319372,
+          "margin": 0.35292885724786927,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9713145183576325,
+          "margin": 0.3474406885160187,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9729182978246724,
+          "margin": 0.3594169874761617,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9587070313258078,
+          "margin": 0.20234870584439302,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9444407077376933,
+          "margin": 0.09328584390331218,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9472562500877054,
+          "margin": 0.10937593669125156,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9607076855794234,
+          "margin": 0.03043909989750815,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.9585920902219466,
+          "margin": 0.027048740002220018,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.9700735107076974,
+          "margin": 0.11806361824401335,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9697096019254241,
+          "margin": 0.1257137923703704,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9725101076014278,
+          "margin": 0.12583965882136794,
+          "x": -2,
+          "y": 1.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9724656915934903,
+          "margin": 0.004332957294784223,
+          "x": -2,
+          "y": -9.5,
+          "boundary": false,
+          "ambiguous": true,
+          "legacyAccepted": false
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 22,
+        "condition": "shadow",
+        "truth": [
+          2.85,
+          -2.6
+        ]
+      },
+      "qualities": {
+        "enrolled": 12,
+        "observed": 12,
+        "legacyAccepted": 12,
+        "medianPeak": 0.975595338948376,
+        "medianMargin": 0.1732847376458111,
+        "boundary": 0,
+        "ambiguous": 0
+      },
+      "joint": {
+        "map": [
+          3,
+          -2.5
+        ],
+        "mean": [
+          2.6710701963934143,
+          -2.5990132170803446
+        ],
+        "mapError": 0.18027756377319942,
+        "meanError": 0.1789325245985813,
+        "massWithinHalf": 0.6158529653292615,
+        "massWithinOne": 0.942240787189484,
+        "edgeMass": 0.7002928820539792,
+        "entropy": 2.10949686767975,
+        "maxProbability": 0.273913899123505,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "ring": {
+        "map": [
+          2,
+          -2
+        ],
+        "mean": [
+          2.319975220756548,
+          -2.186753199575623
+        ],
+        "mapError": 1.0404326023342407,
+        "meanError": 0.6720856974174163,
+        "massWithinHalf": 0.1961757845385308,
+        "massWithinOne": 0.509174629694136,
+        "edgeMass": 0.49430779095082344,
+        "entropy": 3.0386379229192797,
+        "maxProbability": 0.08334365184389168,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "meanDisagreement": 0.5415034662404711,
+      "observations": [
+        {
+          "peak": 0.9780916617444393,
+          "margin": 0.3532105730107662,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9779851936347403,
+          "margin": 0.35164534082483434,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9777183614272543,
+          "margin": 0.3485101542968222,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9635268135659161,
+          "margin": 0.1732847376458111,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.955848410602298,
+          "margin": 0.09296049165317077,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9573125150148888,
+          "margin": 0.09579335712838366,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9643644810185308,
+          "margin": 0.07414520983551687,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9791383467675628,
+          "margin": 0.14108619318022153,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.975595338948376,
+          "margin": 0.13265161097825273,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9664276139538789,
+          "margin": 0.3108007805150056,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9756792180113703,
+          "margin": 0.11108267231511171,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9548152507837446,
+          "margin": 0.19121353045064526,
+          "x": 3,
+          "y": -2.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 23,
+        "condition": "ordinary",
+        "truth": [
+          4.2,
+          -3.8
+        ]
+      },
+      "qualities": {
+        "enrolled": 12,
+        "observed": 12,
+        "legacyAccepted": 12,
+        "medianPeak": 0.984993069456985,
+        "medianMargin": 0.12252129336293316,
+        "boundary": 0,
+        "ambiguous": 0
+      },
+      "joint": {
+        "map": [
+          3,
+          -3
+        ],
+        "mean": [
+          2.8678168777913484,
+          -2.9737204447939427
+        ],
+        "mapError": 1.4422205101855956,
+        "meanError": 1.5676255211143735,
+        "massWithinHalf": 0,
+        "massWithinOne": 0,
+        "edgeMass": 0.9905397544200449,
+        "entropy": 0.8553012362705755,
+        "maxProbability": 0.7469027110248517,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "ring": {
+        "map": [
+          3,
+          -3
+        ],
+        "mean": [
+          2.886171046614891,
+          -2.787614130181681
+        ],
+        "mapError": 1.4422205101855956,
+        "meanError": 1.658635483812162,
+        "massWithinHalf": 0,
+        "massWithinOne": 0,
+        "edgeMass": 0.938116166998162,
+        "entropy": 1.3713414098367684,
+        "maxProbability": 0.46916031934731856,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "meanDisagreement": 0.18700918654376644,
+      "observations": [
+        {
+          "peak": 0.9852393901544151,
+          "margin": 0.40261316659026714,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9850462188766039,
+          "margin": 0.4008691420600451,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.984993069456985,
+          "margin": 0.39860501794712777,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9819214542828741,
+          "margin": 0.19919600090610412,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.981889357015405,
+          "margin": 0.11439596597841772,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9814090391635195,
+          "margin": 0.11208256688110985,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.987446338127659,
+          "margin": 0.08946505207876987,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9819049024239176,
+          "margin": 0.197667517627775,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9854307863056834,
+          "margin": 0.05872983663679909,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9836468221753416,
+          "margin": 0.12252129336293316,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9847496119952907,
+          "margin": 0.10068130173451795,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        },
+        {
+          "peak": 0.9881856071642482,
+          "margin": 0.059909008710726463,
+          "x": 4,
+          "y": -4,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": true
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 24,
+        "condition": "ordinary",
+        "truth": [
+          1.7,
+          -1.2
+        ],
+        "occlude": true
+      },
+      "qualities": {
+        "enrolled": 12,
+        "observed": 12,
+        "legacyAccepted": 0,
+        "medianPeak": 0.18335965875995222,
+        "medianMargin": 0.014280123877668277,
+        "boundary": 8,
+        "ambiguous": 9
+      },
+      "joint": {
+        "map": [
+          1,
+          1
+        ],
+        "mean": [
+          0.7280338328363801,
+          1.6125169233199086
+        ],
+        "mapError": 2.3086792761230392,
+        "meanError": 2.9757301077334986,
+        "massWithinHalf": 0.0000021245308932004646,
+        "massWithinOne": 0.000006817770085676553,
+        "edgeMass": 0.18779053789778744,
+        "entropy": 3.905632976492826,
+        "maxProbability": 0.058368004992522246,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "ring": {
+        "map": [
+          1,
+          -2
+        ],
+        "mean": [
+          1.7065745612202095,
+          -1.158736996990852
+        ],
+        "mapError": 1.0630145812734648,
+        "meanError": 0.0417834928239757,
+        "massWithinHalf": 0.13504870195542132,
+        "massWithinOne": 0.4122526325079716,
+        "edgeMass": 0.14144516941102667,
+        "entropy": 3.6843629117788335,
+        "maxProbability": 0.04799743221763151,
+        "observedSites": 12,
+        "siteCount": 12
+      },
+      "meanDisagreement": 2.9389437299723378,
+      "observations": [
+        {
+          "peak": 0.28678025497020343,
+          "margin": 0.11467252863467792,
+          "x": -8.5,
+          "y": 8.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.270440860260658,
+          "margin": 0.040375439990691875,
+          "x": -6.5,
+          "y": 6.5,
+          "boundary": false,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.18335965875995222,
+          "margin": 0.030462852162242565,
+          "x": 4,
+          "y": 6,
+          "boundary": false,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.2295627130748271,
+          "margin": 0.014280123877668277,
+          "x": 10,
+          "y": 7,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.23917447757586865,
+          "margin": 0.07289683055743604,
+          "x": -0.5,
+          "y": 7.5,
+          "boundary": false,
+          "ambiguous": false,
+          "legacyAccepted": false
+        },
+        {
+          "peak": 0.2327683086123963,
+          "margin": 0.07275572070746619,
+          "x": 9.5,
+          "y": 10,
+          "boundary": true,
+          "ambiguous": false,
+          "legacyAccepted": false
+        },
+        {
+          "peak": -1,
+          "margin": 0,
+          "x": -10,
+          "y": -10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": -1,
+          "margin": 0,
+          "x": -10,
+          "y": -10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": -1,
+          "margin": 0,
+          "x": -10,
+          "y": -10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": -1,
+          "margin": 0,
+          "x": -10,
+          "y": -10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": -1,
+          "margin": 0,
+          "x": -10,
+          "y": -10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        },
+        {
+          "peak": -1,
+          "margin": 0,
+          "x": -10,
+          "y": -10,
+          "boundary": true,
+          "ambiguous": true,
+          "legacyAccepted": false
+        }
+      ]
+    }
+  ]
+}
