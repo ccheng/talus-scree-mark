@@ -31,7 +31,10 @@ jobs:
       - run: python -B tests/acceptance/m4/numerical-photos.py
       - run: python research/rre/prepare-correspondence.py "$RUNNER_TEMP/rre-numerical" --numerical
       - run: node research/rre/compare-numerical.mjs "$RUNNER_TEMP/rre-numerical" | tee "$RUNNER_TEMP/rre-numerical.jsonl"
+      - run: node research/rre/compare-unified-corpus.mjs "$RUNNER_TEMP/rre" | tee "$RUNNER_TEMP/rre-unified-cer.jsonl"
+      - run: node research/rre/compare-unified-corpus.mjs "$RUNNER_TEMP/rre-numerical" | tee "$RUNNER_TEMP/rre-unified-numerical.jsonl"
       - run: node research/rre/build-replay.mjs "$RUNNER_TEMP/rre-private-replay.html"
+      - run: node research/rre/build-replay-d.mjs "$RUNNER_TEMP/rre-private-replay-d.html"
       - uses: actions/upload-artifact@v4
         with:
           name: rre-synthetic-metrics
@@ -40,6 +43,9 @@ jobs:
             ${{ runner.temp }}/rre-cpas.jsonl
             ${{ runner.temp }}/rre-numerical.jsonl
             ${{ runner.temp }}/rre-private-replay.html
+            ${{ runner.temp }}/rre-private-replay-d.html
+            ${{ runner.temp }}/rre-unified-cer.jsonl
+            ${{ runner.temp }}/rre-unified-numerical.jsonl
   replay-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -60,6 +66,8 @@ jobs:
       - run: "$RUNNER_TEMP/rre-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
       - run: node research/rre/build-replay.mjs "$RUNNER_TEMP/rre-private-replay.html"
       - run: TALUS_TEST_PLAYWRIGHT_PATH="$RUNNER_TEMP/rre-browser/node_modules/playwright/index.mjs" node research/rre/test-replay.mjs "$RUNNER_TEMP/rre-private-replay.html" ${{ matrix.browser }}
+      - run: node research/rre/build-replay-d.mjs "$RUNNER_TEMP/rre-private-replay-d.html"
+      - run: TALUS_TEST_PLAYWRIGHT_PATH="$RUNNER_TEMP/rre-browser/node_modules/playwright/index.mjs" node research/rre/test-replay-d.mjs "$RUNNER_TEMP/rre-private-replay-d.html" ${{ matrix.browser }}
   batches-a-c-reproduction:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -69,3 +77,12 @@ jobs:
         with:
           node-version: 22
       - run: node research/rre/verify-batches-a-c.mjs
+  batch-d-reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/rre/verify-batch-d.mjs
