@@ -17,7 +17,7 @@ assert.equal(meta.dimension,324);assert.equal(meta.labels.length,540);assert.equ
 const strip=s=>s.replace(/^import .*;\s*$/gm,'').replace(/\bexport (?=(function|const|class|let|var)\b)/g,'').replace(/^export \{[^}]+\};$/gm,'');
 const load=(s,n)=>Function(strip(s)+'\nreturn {'+n+'};')();
 const lattice=source('psa-nr/semantic-lattice.js'),corrective=source('psa-nr/semantic-corrective.js'),structure=source('psa-nr/semantic-structure.js');
-const L=load(lattice,'createClassifier,locateDigits,reconstructWithConsensus'),S=load(instrumentSemanticLattice(instrumentClassifier(lattice)),'createClassifier,reconstruct'),C=load(corrective,'auditSites,auditGeometry,extractInterior'),D=load(instrumentSemanticGeometry(corrective),'auditGeometry');
+const L=load(lattice,'createClassifier,locateDigits,reconstructWithConsensus'),S=load(instrumentSemanticLattice(instrumentClassifier(lattice)),'createClassifier,reconstruct'),C=Function('normalizeGlyph',strip(corrective)+'\nreturn {auditSites,auditGeometry,extractInterior};')(load(lattice,'normalizeGlyph').normalizeGlyph),D=load(instrumentSemanticGeometry(corrective),'auditGeometry');
 const {hog324}=load(source('psa-nr/hog.js'),'hog324'),{infer}=load(source('cpas-recognition/digit-cnn.js'),'infer'),config={hog324,infer,bank,weights,labels:meta.labels};
 const {makeFixture,fonts}=await import(pathToFileURL(resolve(root,'tests/fixtures/cr2-semantic-fixtures.mjs')).href);
 const same=(a,b)=>assert.deepEqual(a,b),rows=[],vectors=[];
