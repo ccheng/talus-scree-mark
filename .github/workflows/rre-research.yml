@@ -33,6 +33,9 @@ jobs:
       - run: node research/rre/compare-numerical.mjs "$RUNNER_TEMP/rre-numerical" | tee "$RUNNER_TEMP/rre-numerical.jsonl"
       - run: node research/rre/compare-unified-corpus.mjs "$RUNNER_TEMP/rre" | tee "$RUNNER_TEMP/rre-unified-cer.jsonl"
       - run: node research/rre/compare-unified-corpus.mjs "$RUNNER_TEMP/rre-numerical" | tee "$RUNNER_TEMP/rre-unified-numerical.jsonl"
+      - run: python research/rre/fresh-photographic-corpus.py "$RUNNER_TEMP/rre-fresh"
+      - run: node research/rre/compare-unified-corpus.mjs "$RUNNER_TEMP/rre-fresh/family-0" | tee "$RUNNER_TEMP/rre-fresh-0.jsonl"
+      - run: node research/rre/compare-unified-corpus.mjs "$RUNNER_TEMP/rre-fresh/family-1" | tee "$RUNNER_TEMP/rre-fresh-1.jsonl"
       - run: node research/rre/build-replay.mjs "$RUNNER_TEMP/rre-private-replay.html"
       - run: node research/rre/build-replay-d.mjs "$RUNNER_TEMP/rre-private-replay-d.html"
       - uses: actions/upload-artifact@v4
@@ -46,6 +49,8 @@ jobs:
             ${{ runner.temp }}/rre-private-replay-d.html
             ${{ runner.temp }}/rre-unified-cer.jsonl
             ${{ runner.temp }}/rre-unified-numerical.jsonl
+            ${{ runner.temp }}/rre-fresh-0.jsonl
+            ${{ runner.temp }}/rre-fresh-1.jsonl
   replay-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
