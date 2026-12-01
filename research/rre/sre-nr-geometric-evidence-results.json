@@ -1,0 +1,4123 @@
+{
+  "ring": [
+    {
+      "family": 85,
+      "type": "ordinary",
+      "rows": [
+        {
+          "symbol": "2",
+          "legacy": {
+            "x": 93,
+            "y": 387,
+            "radius": 7.3375,
+            "symbol": "2"
+          },
+          "summary": {
+            "evaluated": 309,
+            "qualified": 86,
+            "rejected": 223,
+            "best": {
+              "x": 93,
+              "y": 387,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "bestQualified": {
+              "x": 93,
+              "y": 387,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "distinctMargin": 30.27150496304853,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 93,
+                "y": 387,
+                "radius": 7.3375,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": {
+                "x": 93,
+                "y": 387,
+                "radius": 7.5,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "pitch": 24,
+              "min": 4.35,
+              "cap": 11.52
+            }
+          }
+        },
+        {
+          "symbol": "3",
+          "legacy": {
+            "x": 117,
+            "y": 411,
+            "radius": 7.3375,
+            "symbol": "3"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 87,
+            "rejected": 268,
+            "best": {
+              "x": 117,
+              "y": 411,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "bestQualified": {
+              "x": 117,
+              "y": 411,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "distinctMargin": 30.27150496304853,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 117,
+                "y": 411,
+                "radius": 7.3375,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": {
+                "x": 117,
+                "y": 411,
+                "radius": 7.5,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "pitch": 24,
+              "min": 4.35,
+              "cap": 11.52
+            }
+          }
+        },
+        {
+          "symbol": "4",
+          "legacy": {
+            "x": 141,
+            "y": 435,
+            "radius": 7.3375,
+            "symbol": "4"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 84,
+            "rejected": 271,
+            "best": {
+              "x": 141,
+              "y": 435,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "bestQualified": {
+              "x": 141,
+              "y": 435,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "distinctMargin": 30.27150496304853,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 141,
+                "y": 435,
+                "radius": 7.3375,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": {
+                "x": 141,
+                "y": 435,
+                "radius": 7.5,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "pitch": 24,
+              "min": 4.35,
+              "cap": 11.52
+            }
+          }
+        },
+        {
+          "symbol": "5",
+          "legacy": {
+            "x": 165,
+            "y": 459,
+            "radius": 7.3375,
+            "symbol": "5"
+          },
+          "summary": {
+            "evaluated": 309,
+            "qualified": 86,
+            "rejected": 223,
+            "best": {
+              "x": 165,
+              "y": 459,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "bestQualified": {
+              "x": 165,
+              "y": 459,
+              "radius": 7.3375,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.16249999999999964
+            },
+            "distinctMargin": 30.27150496304853,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 165,
+                "y": 459,
+                "radius": 7.3375,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": {
+                "x": 165,
+                "y": 459,
+                "radius": 7.5,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "pitch": 24,
+              "min": 4.35,
+              "cap": 11.52
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 86,
+      "type": "seed-offset",
+      "rows": [
+        {
+          "symbol": "2",
+          "legacy": {
+            "x": 95.92415278568545,
+            "y": 379.9969574957298,
+            "radius": 6.9002958072379945,
+            "symbol": "2"
+          },
+          "summary": {
+            "evaluated": 330,
+            "qualified": 86,
+            "rejected": 244,
+            "best": {
+              "x": 95.92415278568545,
+              "y": 379.9969574957298,
+              "radius": 6.9002958072379945,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.7232467385352,
+              "ringScore": 119.72324673853525,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.07590821267498868,
+              "radiusError": 0.09970419276200548
+            },
+            "bestQualified": {
+              "x": 95.92415278568545,
+              "y": 379.9969574957298,
+              "radius": 6.9002958072379945,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.7232467385352,
+              "ringScore": 119.72324673853525,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.07590821267498868,
+              "radiusError": 0.09970419276200548
+            },
+            "distinctMargin": 29.417440187787633,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 95.92415278568545,
+                "y": 379.9969574957298,
+                "radius": 6.9002958072379945,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.72324673853525,
+                "sectors": 12,
+                "score": 1319.7232467385352
+              },
+              "baseline": {
+                "x": 97.4,
+                "y": 379.2,
+                "radius": 7,
+                "hit": 17,
+                "inside": 12,
+                "ringScore": 37.00069189488218,
+                "sectors": 12,
+                "score": 1237.0006918948823
+              },
+              "pitch": 23.613555429032704,
+              "min": 4.06,
+              "cap": 11.334506605935697
+            }
+          }
+        },
+        {
+          "symbol": "3",
+          "legacy": {
+            "x": 120.92415278568545,
+            "y": 404.9969574957298,
+            "radius": 6.9002958072379945,
+            "symbol": "3"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 84,
+            "rejected": 271,
+            "best": {
+              "x": 120.92415278568545,
+              "y": 404.9969574957298,
+              "radius": 6.9002958072379945,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.7232467385352,
+              "ringScore": 119.72324673853525,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.07590821267498868,
+              "radiusError": 0.09970419276200548
+            },
+            "bestQualified": {
+              "x": 120.92415278568545,
+              "y": 404.9969574957298,
+              "radius": 6.9002958072379945,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.7232467385352,
+              "ringScore": 119.72324673853525,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.07590821267498868,
+              "radiusError": 0.09970419276200548
+            },
+            "distinctMargin": 29.41744018778786,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 120.92415278568545,
+                "y": 404.9969574957298,
+                "radius": 6.9002958072379945,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.72324673853525,
+                "sectors": 12,
+                "score": 1319.7232467385352
+              },
+              "baseline": {
+                "x": 122.4,
+                "y": 404.2,
+                "radius": 7,
+                "hit": 17,
+                "inside": 12,
+                "ringScore": 37.000691894882145,
+                "sectors": 12,
+                "score": 1237.000691894882
+              },
+              "pitch": 23.613555429032704,
+              "min": 4.06,
+              "cap": 11.334506605935697
+            }
+          }
+        },
+        {
+          "symbol": "4",
+          "legacy": {
+            "x": 146.18980528426212,
+            "y": 429.9969574957298,
+            "radius": 6.9002958072379945,
+            "symbol": "4"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 83,
+            "rejected": 272,
+            "best": {
+              "x": 146.18980528426212,
+              "y": 429.9969574957298,
+              "radius": 6.9002958072379945,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.806149793539,
+              "ringScore": 119.80614979353895,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.1898296677710276,
+              "radiusError": 0.09970419276200548
+            },
+            "bestQualified": {
+              "x": 146.18980528426212,
+              "y": 429.9969574957298,
+              "radius": 6.9002958072379945,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.806149793539,
+              "ringScore": 119.80614979353895,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.1898296677710276,
+              "radiusError": 0.09970419276200548
+            },
+            "distinctMargin": 21.49040267878354,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 146.18980528426212,
+                "y": 429.9969574957298,
+                "radius": 6.9002958072379945,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.80614979353895,
+                "sectors": 12,
+                "score": 1319.806149793539
+              },
+              "baseline": {
+                "x": 147.4,
+                "y": 429.2,
+                "radius": 7,
+                "hit": 17,
+                "inside": 15,
+                "ringScore": 38.66783109949617,
+                "sectors": 12,
+                "score": 1238.6678310994962
+              },
+              "pitch": 23.613555429032704,
+              "min": 4.06,
+              "cap": 11.334506605935697
+            }
+          }
+        },
+        {
+          "symbol": "5",
+          "legacy": {
+            "x": 170.8849711223874,
+            "y": 455.0181155939108,
+            "radius": 6.90812813536307,
+            "symbol": "5"
+          },
+          "summary": {
+            "evaluated": 270,
+            "qualified": 84,
+            "rejected": 186,
+            "best": {
+              "x": 170.8849711223874,
+              "y": 455.0181155939108,
+              "radius": 6.90812813536307,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.720351635343,
+              "ringScore": 119.72035163534288,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.11644662909484721,
+              "radiusError": 0.09187186463693031
+            },
+            "bestQualified": {
+              "x": 170.8849711223874,
+              "y": 455.0181155939108,
+              "radius": 6.90812813536307,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.720351635343,
+              "ringScore": 119.72035163534288,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0.11644662909484721,
+              "radiusError": 0.09187186463693031
+            },
+            "distinctMargin": 28.656365860808364,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 170.8849711223874,
+                "y": 455.0181155939108,
+                "radius": 6.90812813536307,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.72035163534288,
+                "sectors": 12,
+                "score": 1319.720351635343
+              },
+              "baseline": {
+                "x": 172.4,
+                "y": 454.2,
+                "radius": 7,
+                "hit": 17,
+                "inside": 12,
+                "ringScore": 37.00069189488218,
+                "sectors": 12,
+                "score": 1237.0006918948823
+              },
+              "pitch": 24.24046204180109,
+              "min": 4.06,
+              "cap": 11.549999999999999
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 87,
+      "type": "radius-offset",
+      "rows": [
+        {
+          "symbol": "2",
+          "legacy": {
+            "x": 90,
+            "y": 385,
+            "radius": 7.496666666666666,
+            "symbol": "2"
+          },
+          "summary": {
+            "evaluated": 343,
+            "qualified": 104,
+            "rejected": 239,
+            "best": {
+              "x": 90,
+              "y": 385,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "bestQualified": {
+              "x": 90,
+              "y": 385,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "distinctMargin": 14.279577691399936,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 90,
+                "y": 385,
+                "radius": 7.496666666666666,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": null,
+              "pitch": 23,
+              "min": 3.68,
+              "cap": 9.405
+            }
+          }
+        },
+        {
+          "symbol": "3",
+          "legacy": {
+            "x": 113,
+            "y": 408,
+            "radius": 7.496666666666666,
+            "symbol": "3"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 101,
+            "rejected": 254,
+            "best": {
+              "x": 113,
+              "y": 408,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "bestQualified": {
+              "x": 113,
+              "y": 408,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "distinctMargin": 14.279577691399936,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 113,
+                "y": 408,
+                "radius": 7.496666666666666,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": null,
+              "pitch": 23,
+              "min": 3.68,
+              "cap": 9.405
+            }
+          }
+        },
+        {
+          "symbol": "4",
+          "legacy": {
+            "x": 136,
+            "y": 431,
+            "radius": 7.496666666666666,
+            "symbol": "4"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 98,
+            "rejected": 257,
+            "best": {
+              "x": 136,
+              "y": 431,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "bestQualified": {
+              "x": 136,
+              "y": 431,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "distinctMargin": 13.586221775895638,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 136,
+                "y": 431,
+                "radius": 7.496666666666666,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": null,
+              "pitch": 23,
+              "min": 3.68,
+              "cap": 9.405
+            }
+          }
+        },
+        {
+          "symbol": "5",
+          "legacy": {
+            "x": 159,
+            "y": 454,
+            "radius": 7.496666666666666,
+            "symbol": "5"
+          },
+          "summary": {
+            "evaluated": 343,
+            "qualified": 104,
+            "rejected": 239,
+            "best": {
+              "x": 159,
+              "y": 454,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "bestQualified": {
+              "x": 159,
+              "y": 454,
+              "radius": 7.496666666666666,
+              "hit": 24,
+              "inside": 24,
+              "score": 1320,
+              "ringScore": 120,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.0033333333333338544
+            },
+            "distinctMargin": 14.279577691400391,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 159,
+                "y": 454,
+                "radius": 7.496666666666666,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 120,
+                "sectors": 12,
+                "score": 1320
+              },
+              "baseline": null,
+              "pitch": 23,
+              "min": 3.68,
+              "cap": 9.405
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 88,
+      "type": "weak-contrast",
+      "rows": [
+        {
+          "symbol": "2",
+          "legacy": {
+            "x": 93,
+            "y": 378,
+            "radius": 7.168333333333333,
+            "symbol": "2"
+          },
+          "summary": {
+            "evaluated": 301,
+            "qualified": 19,
+            "rejected": 282,
+            "best": {
+              "x": 93,
+              "y": 378,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.576329604042,
+              "ringScore": 26.57632960404213,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "bestQualified": {
+              "x": 93,
+              "y": 378,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.576329604042,
+              "ringScore": 26.57632960404213,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "distinctMargin": 22.293197969672747,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 93,
+                "y": 378,
+                "radius": 7.168333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.57632960404213,
+                "sectors": 12,
+                "score": 1226.576329604042
+              },
+              "baseline": {
+                "x": 93,
+                "y": 378,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.262964241967065,
+                "sectors": 12,
+                "score": 1226.262964241967
+              },
+              "pitch": 24,
+              "min": 4.06,
+              "cap": 11.52
+            }
+          }
+        },
+        {
+          "symbol": "3",
+          "legacy": {
+            "x": 117,
+            "y": 402,
+            "radius": 7.168333333333333,
+            "symbol": "3"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 19,
+            "rejected": 336,
+            "best": {
+              "x": 117,
+              "y": 402,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.576329604042,
+              "ringScore": 26.57632960404213,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "bestQualified": {
+              "x": 117,
+              "y": 402,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.576329604042,
+              "ringScore": 26.57632960404213,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "distinctMargin": 22.293197969672747,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 117,
+                "y": 402,
+                "radius": 7.168333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.57632960404213,
+                "sectors": 12,
+                "score": 1226.576329604042
+              },
+              "baseline": {
+                "x": 117,
+                "y": 402,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.262964241967065,
+                "sectors": 12,
+                "score": 1226.262964241967
+              },
+              "pitch": 24,
+              "min": 4.06,
+              "cap": 11.52
+            }
+          }
+        },
+        {
+          "symbol": "4",
+          "legacy": {
+            "x": 141,
+            "y": 426,
+            "radius": 7.168333333333333,
+            "symbol": "4"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 19,
+            "rejected": 336,
+            "best": {
+              "x": 141,
+              "y": 426,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.611188349643,
+              "ringScore": 26.61118834964314,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "bestQualified": {
+              "x": 141,
+              "y": 426,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.611188349643,
+              "ringScore": 26.61118834964314,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "distinctMargin": 22.28196877172377,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 141,
+                "y": 426,
+                "radius": 7.168333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.61118834964314,
+                "sectors": 12,
+                "score": 1226.611188349643
+              },
+              "baseline": {
+                "x": 141,
+                "y": 426,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.329319083880748,
+                "sectors": 12,
+                "score": 1226.3293190838808
+              },
+              "pitch": 24,
+              "min": 4.06,
+              "cap": 11.52
+            }
+          }
+        },
+        {
+          "symbol": "5",
+          "legacy": {
+            "x": 165,
+            "y": 450,
+            "radius": 7.168333333333333,
+            "symbol": "5"
+          },
+          "summary": {
+            "evaluated": 301,
+            "qualified": 19,
+            "rejected": 282,
+            "best": {
+              "x": 165,
+              "y": 450,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.576329604042,
+              "ringScore": 26.576329604042115,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "bestQualified": {
+              "x": 165,
+              "y": 450,
+              "radius": 7.168333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1226.576329604042,
+              "ringScore": 26.576329604042115,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.168333333333333
+            },
+            "distinctMargin": 22.293197969672747,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 165,
+                "y": 450,
+                "radius": 7.168333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.576329604042115,
+                "sectors": 12,
+                "score": 1226.576329604042
+              },
+              "baseline": {
+                "x": 165,
+                "y": 450,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 26.262964241967058,
+                "sectors": 12,
+                "score": 1226.262964241967
+              },
+              "pitch": 24,
+              "min": 4.06,
+              "cap": 11.52
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 89,
+      "type": "missing-ring",
+      "rows": [
+        {
+          "symbol": "2",
+          "legacy": null,
+          "summary": {
+            "evaluated": 219,
+            "qualified": 0,
+            "rejected": 219,
+            "best": {
+              "x": 96,
+              "y": 384.75,
+              "radius": 10.0875,
+              "hit": 0,
+              "inside": 0,
+              "score": 100,
+              "ringScore": 0,
+              "sectors": 1,
+              "qualified": false,
+              "error": 4.25,
+              "radiusError": 2.5875000000000004
+            },
+            "bestQualified": null,
+            "distinctMargin": 0,
+            "comparison": null
+          }
+        },
+        {
+          "symbol": "3",
+          "legacy": null,
+          "summary": {
+            "evaluated": 273,
+            "qualified": 0,
+            "rejected": 273,
+            "best": {
+              "x": 121,
+              "y": 409.75,
+              "radius": 12,
+              "hit": 1,
+              "inside": 3,
+              "score": 100.06108537788428,
+              "ringScore": 0.06108537788428684,
+              "sectors": 1,
+              "qualified": false,
+              "error": 4.25,
+              "radiusError": 4.5
+            },
+            "bestQualified": null,
+            "distinctMargin": 0,
+            "comparison": null
+          }
+        },
+        {
+          "symbol": "4",
+          "legacy": null,
+          "summary": {
+            "evaluated": 273,
+            "qualified": 0,
+            "rejected": 273,
+            "best": {
+              "x": 146,
+              "y": 434.75,
+              "radius": 12,
+              "hit": 1,
+              "inside": 3,
+              "score": 100.06108537788428,
+              "ringScore": 0.06108537788428685,
+              "sectors": 1,
+              "qualified": false,
+              "error": 4.25,
+              "radiusError": 4.5
+            },
+            "bestQualified": null,
+            "distinctMargin": 0,
+            "comparison": null
+          }
+        },
+        {
+          "symbol": "5",
+          "legacy": null,
+          "summary": {
+            "evaluated": 219,
+            "qualified": 0,
+            "rejected": 219,
+            "best": {
+              "x": 168.875,
+              "y": 461.875,
+              "radius": 12,
+              "hit": 0,
+              "inside": 0,
+              "score": 200,
+              "ringScore": 0,
+              "sectors": 2,
+              "qualified": false,
+              "error": 3.0052038200428273,
+              "radiusError": 4.5
+            },
+            "bestQualified": null,
+            "distinctMargin": 100,
+            "comparison": null
+          }
+        }
+      ]
+    },
+    {
+      "family": 90,
+      "type": "dense-core",
+      "rows": [
+        {
+          "symbol": "2",
+          "legacy": {
+            "x": 90,
+            "y": 376,
+            "radius": 6.968333333333333,
+            "symbol": "2"
+          },
+          "summary": {
+            "evaluated": 309,
+            "qualified": 87,
+            "rejected": 222,
+            "best": {
+              "x": 90,
+              "y": 376,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.8004123790427,
+              "ringScore": 119.8004123790426,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "bestQualified": {
+              "x": 90,
+              "y": 376,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.8004123790427,
+              "ringScore": 119.8004123790426,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "distinctMargin": 33.400412379042564,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 90,
+                "y": 376,
+                "radius": 6.968333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.8004123790426,
+                "sectors": 12,
+                "score": 1319.8004123790427
+              },
+              "baseline": {
+                "x": 90,
+                "y": 376,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.79672850767061,
+                "sectors": 12,
+                "score": 1319.7967285076707
+              },
+              "pitch": 23,
+              "min": 4.06,
+              "cap": 11.04
+            }
+          }
+        },
+        {
+          "symbol": "3",
+          "legacy": {
+            "x": 113,
+            "y": 399,
+            "radius": 6.968333333333333,
+            "symbol": "3"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 87,
+            "rejected": 268,
+            "best": {
+              "x": 113,
+              "y": 399,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.8004123790427,
+              "ringScore": 119.8004123790426,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "bestQualified": {
+              "x": 113,
+              "y": 399,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.8004123790427,
+              "ringScore": 119.8004123790426,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "distinctMargin": 33.400412379042564,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 113,
+                "y": 399,
+                "radius": 6.968333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.8004123790426,
+                "sectors": 12,
+                "score": 1319.8004123790427
+              },
+              "baseline": {
+                "x": 113,
+                "y": 399,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.79672850767061,
+                "sectors": 12,
+                "score": 1319.7967285076707
+              },
+              "pitch": 23,
+              "min": 4.06,
+              "cap": 11.04
+            }
+          }
+        },
+        {
+          "symbol": "4",
+          "legacy": {
+            "x": 136,
+            "y": 422,
+            "radius": 6.968333333333333,
+            "symbol": "4"
+          },
+          "summary": {
+            "evaluated": 355,
+            "qualified": 89,
+            "rejected": 266,
+            "best": {
+              "x": 136,
+              "y": 422,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.850309284282,
+              "ringScore": 119.85030928428193,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "bestQualified": {
+              "x": 136,
+              "y": 422,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.850309284282,
+              "ringScore": 119.85030928428193,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "distinctMargin": 33.45030928428196,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 136,
+                "y": 422,
+                "radius": 6.968333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.85030928428193,
+                "sectors": 12,
+                "score": 1319.850309284282
+              },
+              "baseline": {
+                "x": 136,
+                "y": 422,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.84754638075295,
+                "sectors": 12,
+                "score": 1319.8475463807529
+              },
+              "pitch": 23,
+              "min": 4.06,
+              "cap": 11.04
+            }
+          }
+        },
+        {
+          "symbol": "5",
+          "legacy": {
+            "x": 159,
+            "y": 445,
+            "radius": 6.968333333333333,
+            "symbol": "5"
+          },
+          "summary": {
+            "evaluated": 309,
+            "qualified": 87,
+            "rejected": 222,
+            "best": {
+              "x": 159,
+              "y": 445,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.8004123790427,
+              "ringScore": 119.80041237904258,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "bestQualified": {
+              "x": 159,
+              "y": 445,
+              "radius": 6.968333333333333,
+              "hit": 24,
+              "inside": 24,
+              "score": 1319.8004123790427,
+              "ringScore": 119.80041237904258,
+              "sectors": 12,
+              "qualified": true,
+              "error": 0,
+              "radiusError": 0.031666666666667176
+            },
+            "distinctMargin": 33.400412379042564,
+            "comparison": {
+              "kind": "comparison",
+              "best": {
+                "x": 159,
+                "y": 445,
+                "radius": 6.968333333333333,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.80041237904258,
+                "sectors": 12,
+                "score": 1319.8004123790427
+              },
+              "baseline": {
+                "x": 159,
+                "y": 445,
+                "radius": 7,
+                "hit": 24,
+                "inside": 24,
+                "ringScore": 119.79672850767061,
+                "sectors": 12,
+                "score": 1319.7967285076707
+              },
+              "pitch": 23,
+              "min": 4.06,
+              "cap": 11.04
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "association": [
+    {
+      "family": 91,
+      "kind": "ordinary-shift",
+      "shift": [
+        1.6,
+        -1.2
+      ],
+      "legacy": {
+        "dx": 1.5999999999999943,
+        "dy": -1.1999999999999886,
+        "fit": 21,
+        "held": 21,
+        "expectedHeld": 21,
+        "before": 1.9999999999999887,
+        "after": 0,
+        "diagnosticOnly": true
+      },
+      "summary": {
+        "stages": [
+          {
+            "stage": "seed",
+            "dx": 0,
+            "dy": 0,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          },
+          {
+            "stage": "fit",
+            "dx": 1.5999999999999943,
+            "dy": -1.1999999999999886,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          },
+          {
+            "stage": "held",
+            "dx": 1.5999999999999943,
+            "dy": -1.1999999999999886,
+            "observed": 441,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              5,
+              6,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14
+            ],
+            "vectors": [
+              [
+                0,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          }
+        ],
+        "shift": {
+          "kind": "shift",
+          "dx": 1.5999999999999943,
+          "dy": -1.1999999999999886,
+          "shift": 1.9999999999999887,
+          "radius": 7.5,
+          "limit": [
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76,
+            5.76
+          ]
+        },
+        "validation": {
+          "kind": "validation",
+          "before": 1.9999999999999887,
+          "after": 0,
+          "radius": 7.5
+        },
+        "rejection": null
+      }
+    },
+    {
+      "family": 92,
+      "kind": "small-shift",
+      "shift": [
+        0.2,
+        0.1
+      ],
+      "legacy": null,
+      "summary": {
+        "stages": [
+          {
+            "stage": "seed",
+            "dx": 0,
+            "dy": 0,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774997896,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165,
+              0.22360679774999165
+            ],
+            "vectors": [
+              [
+                2,
+                1,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                2,
+                3,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                2,
+                5,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                2,
+                7,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                2,
+                9,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                3,
+                0,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                3,
+                2,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                3,
+                4,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                3,
+                6,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                3,
+                8,
+                0.19999999999998863,
+                0.10000000000002274
+              ],
+              [
+                0,
+                1,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                0,
+                3,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                0,
+                5,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                0,
+                7,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                0,
+                9,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                1,
+                0,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                1,
+                2,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                1,
+                4,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                1,
+                6,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                1,
+                8,
+                0.20000000000000284,
+                0.10000000000002274
+              ],
+              [
+                1,
+                10,
+                0.20000000000000284,
+                0.10000000000002274
+              ]
+            ]
+          }
+        ],
+        "shift": {
+          "kind": "shift",
+          "dx": 0.20000000000000284,
+          "dy": 0.10000000000002274,
+          "shift": 0.22360679774999165,
+          "radius": 7,
+          "limit": [
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005,
+            5.6000000000000005
+          ]
+        },
+        "validation": null,
+        "rejection": "shift"
+      }
+    },
+    {
+      "family": 93,
+      "kind": "large-shift",
+      "shift": [
+        4.5,
+        0
+      ],
+      "legacy": {
+        "dx": 4.5,
+        "dy": 0,
+        "fit": 21,
+        "held": 21,
+        "expectedHeld": 21,
+        "before": 4.5,
+        "after": 0,
+        "diagnosticOnly": true
+      },
+      "summary": {
+        "stages": [
+          {
+            "stage": "seed",
+            "dx": 0,
+            "dy": 0,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5,
+              4.5
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                4.5,
+                0
+              ],
+              [
+                0,
+                3,
+                4.5,
+                0
+              ],
+              [
+                0,
+                5,
+                4.5,
+                0
+              ],
+              [
+                0,
+                7,
+                4.5,
+                0
+              ],
+              [
+                0,
+                9,
+                4.5,
+                0
+              ],
+              [
+                1,
+                0,
+                4.5,
+                0
+              ],
+              [
+                1,
+                2,
+                4.5,
+                0
+              ],
+              [
+                1,
+                4,
+                4.5,
+                0
+              ],
+              [
+                1,
+                6,
+                4.5,
+                0
+              ],
+              [
+                1,
+                8,
+                4.5,
+                0
+              ],
+              [
+                1,
+                10,
+                4.5,
+                0
+              ],
+              [
+                2,
+                1,
+                4.5,
+                0
+              ],
+              [
+                2,
+                3,
+                4.5,
+                0
+              ],
+              [
+                2,
+                5,
+                4.5,
+                0
+              ],
+              [
+                2,
+                7,
+                4.5,
+                0
+              ],
+              [
+                2,
+                9,
+                4.5,
+                0
+              ],
+              [
+                3,
+                0,
+                4.5,
+                0
+              ],
+              [
+                3,
+                2,
+                4.5,
+                0
+              ],
+              [
+                3,
+                4,
+                4.5,
+                0
+              ],
+              [
+                3,
+                6,
+                4.5,
+                0
+              ],
+              [
+                3,
+                8,
+                4.5,
+                0
+              ]
+            ]
+          },
+          {
+            "stage": "fit",
+            "dx": 4.5,
+            "dy": 0,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                4.5,
+                0
+              ],
+              [
+                0,
+                3,
+                4.5,
+                0
+              ],
+              [
+                0,
+                5,
+                4.5,
+                0
+              ],
+              [
+                0,
+                7,
+                4.5,
+                0
+              ],
+              [
+                0,
+                9,
+                4.5,
+                0
+              ],
+              [
+                1,
+                0,
+                4.5,
+                0
+              ],
+              [
+                1,
+                2,
+                4.5,
+                0
+              ],
+              [
+                1,
+                4,
+                4.5,
+                0
+              ],
+              [
+                1,
+                6,
+                4.5,
+                0
+              ],
+              [
+                1,
+                8,
+                4.5,
+                0
+              ],
+              [
+                1,
+                10,
+                4.5,
+                0
+              ],
+              [
+                2,
+                1,
+                4.5,
+                0
+              ],
+              [
+                2,
+                3,
+                4.5,
+                0
+              ],
+              [
+                2,
+                5,
+                4.5,
+                0
+              ],
+              [
+                2,
+                7,
+                4.5,
+                0
+              ],
+              [
+                2,
+                9,
+                4.5,
+                0
+              ],
+              [
+                3,
+                0,
+                4.5,
+                0
+              ],
+              [
+                3,
+                2,
+                4.5,
+                0
+              ],
+              [
+                3,
+                4,
+                4.5,
+                0
+              ],
+              [
+                3,
+                6,
+                4.5,
+                0
+              ],
+              [
+                3,
+                8,
+                4.5,
+                0
+              ]
+            ]
+          },
+          {
+            "stage": "held",
+            "dx": 4.5,
+            "dy": 0,
+            "observed": 441,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              5,
+              6,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "vectors": [
+              [
+                0,
+                0,
+                4.5,
+                0
+              ],
+              [
+                0,
+                2,
+                4.5,
+                0
+              ],
+              [
+                0,
+                4,
+                4.5,
+                0
+              ],
+              [
+                0,
+                6,
+                4.5,
+                0
+              ],
+              [
+                0,
+                8,
+                4.5,
+                0
+              ],
+              [
+                1,
+                1,
+                4.5,
+                0
+              ],
+              [
+                1,
+                3,
+                4.5,
+                0
+              ],
+              [
+                1,
+                5,
+                4.5,
+                0
+              ],
+              [
+                1,
+                7,
+                4.5,
+                0
+              ],
+              [
+                1,
+                9,
+                4.5,
+                0
+              ],
+              [
+                2,
+                0,
+                4.5,
+                0
+              ],
+              [
+                2,
+                2,
+                4.5,
+                0
+              ],
+              [
+                2,
+                4,
+                4.5,
+                0
+              ],
+              [
+                2,
+                6,
+                4.5,
+                0
+              ],
+              [
+                2,
+                8,
+                4.5,
+                0
+              ],
+              [
+                2,
+                10,
+                4.5,
+                0
+              ],
+              [
+                3,
+                1,
+                4.5,
+                0
+              ],
+              [
+                3,
+                3,
+                4.5,
+                0
+              ],
+              [
+                3,
+                5,
+                4.5,
+                0
+              ],
+              [
+                3,
+                7,
+                4.5,
+                0
+              ],
+              [
+                3,
+                9,
+                4.5,
+                0
+              ]
+            ]
+          }
+        ],
+        "shift": {
+          "kind": "shift",
+          "dx": 4.5,
+          "dy": 0,
+          "shift": 4.5,
+          "radius": 7.5,
+          "limit": [
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52
+          ]
+        },
+        "validation": {
+          "kind": "validation",
+          "before": 4.5,
+          "after": 0,
+          "radius": 7.5
+        },
+        "rejection": null
+      }
+    },
+    {
+      "family": 94,
+      "kind": "missing-column",
+      "shift": [
+        1.6,
+        -1.2
+      ],
+      "legacy": null,
+      "summary": {
+        "stages": [
+          {
+            "stage": "seed",
+            "dx": 0,
+            "dy": 0,
+            "observed": 672,
+            "eligible": 16,
+            "selected": 16,
+            "columns": [
+              5,
+              6,
+              5,
+              0
+            ],
+            "residuals": [
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          }
+        ],
+        "shift": null,
+        "validation": null,
+        "rejection": "seed"
+      }
+    },
+    {
+      "family": 95,
+      "kind": "held-inconsistent",
+      "shift": [
+        1.6,
+        -1.2
+      ],
+      "legacy": {
+        "dx": 1.5999999999999943,
+        "dy": -1.1999999999999886,
+        "fit": 21,
+        "held": 21,
+        "expectedHeld": 21,
+        "before": 3.794733192202046,
+        "after": 2,
+        "diagnosticOnly": true
+      },
+      "summary": {
+        "stages": [
+          {
+            "stage": "seed",
+            "dx": 0,
+            "dy": 0,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                7,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                0,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          },
+          {
+            "stage": "fit",
+            "dx": 1.5999999999999943,
+            "dy": -1.1999999999999886,
+            "observed": 882,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                7,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                0,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          },
+          {
+            "stage": "held",
+            "dx": 1.5999999999999943,
+            "dy": -1.1999999999999886,
+            "observed": 441,
+            "eligible": 21,
+            "selected": 21,
+            "columns": [
+              5,
+              5,
+              6,
+              5
+            ],
+            "residuals": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "vectors": [
+              [
+                0,
+                0,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                2,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                4,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                6,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                8,
+                3.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                1,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                3,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                5,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                7,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                9,
+                3.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                0,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                2,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                4,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                6,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                8,
+                3.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                10,
+                3.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                1,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                3,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                5,
+                3.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                7,
+                3.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                9,
+                3.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          }
+        ],
+        "shift": {
+          "kind": "shift",
+          "dx": 1.5999999999999943,
+          "dy": -1.1999999999999886,
+          "shift": 1.9999999999999887,
+          "radius": 7.5,
+          "limit": [
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        "validation": {
+          "kind": "validation",
+          "before": 3.794733192202046,
+          "after": 2,
+          "radius": 7.5
+        },
+        "rejection": null
+      }
+    },
+    {
+      "family": 96,
+      "kind": "clutter",
+      "shift": [
+        1.6,
+        -1.2
+      ],
+      "legacy": {
+        "dx": 1.5999999999999943,
+        "dy": -1.1999999999999886,
+        "fit": 21,
+        "held": 21,
+        "expectedHeld": 21,
+        "before": 1.9999999999999887,
+        "after": 0,
+        "diagnosticOnly": true
+      },
+      "summary": {
+        "stages": [
+          {
+            "stage": "seed",
+            "dx": 0,
+            "dy": 0,
+            "observed": 1134,
+            "eligible": 27,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              0.36055512754639024,
+              0.36055512754639024,
+              0.36055512754639024,
+              0.36055512754639024,
+              0.36055512754639024,
+              0.3605551275464218,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              1.9999999999999887,
+              2.0000000000000226,
+              2.0000000000000226,
+              2.0000000000000226
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                0.29999999999999716,
+                -0.19999999999998863
+              ],
+              [
+                0,
+                3,
+                0.29999999999999716,
+                -0.19999999999998863
+              ],
+              [
+                0,
+                5,
+                0.29999999999999716,
+                -0.19999999999998863
+              ],
+              [
+                0,
+                7,
+                0.29999999999999716,
+                -0.19999999999998863
+              ],
+              [
+                1,
+                0,
+                0.29999999999999716,
+                -0.19999999999998863
+              ],
+              [
+                0,
+                9,
+                0.29999999999999716,
+                -0.20000000000004547
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          },
+          {
+            "stage": "fit",
+            "dx": 1.5999999999999943,
+            "dy": -1.1999999999999886,
+            "observed": 1134,
+            "eligible": 27,
+            "selected": 21,
+            "columns": [
+              5,
+              6,
+              5,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14
+            ],
+            "vectors": [
+              [
+                0,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          },
+          {
+            "stage": "held",
+            "dx": 1.5999999999999943,
+            "dy": -1.1999999999999886,
+            "observed": 693,
+            "eligible": 27,
+            "selected": 21,
+            "columns": [
+              5,
+              5,
+              6,
+              5
+            ],
+            "residuals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14,
+              5.684341886080802e-14
+            ],
+            "vectors": [
+              [
+                0,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                1,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                0,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                2,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                4,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                6,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                2,
+                8,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                1,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                3,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                5,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                3,
+                7,
+                1.5999999999999943,
+                -1.1999999999999886
+              ],
+              [
+                0,
+                8,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                1,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                2,
+                10,
+                1.5999999999999943,
+                -1.2000000000000455
+              ],
+              [
+                3,
+                9,
+                1.5999999999999943,
+                -1.2000000000000455
+              ]
+            ]
+          }
+        ],
+        "shift": {
+          "kind": "shift",
+          "dx": 1.5999999999999943,
+          "dy": -1.1999999999999886,
+          "shift": 1.9999999999999887,
+          "radius": 7,
+          "limit": [
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52,
+            5.52
+          ]
+        },
+        "validation": {
+          "kind": "validation",
+          "before": 1.9999999999999887,
+          "after": 0,
+          "radius": 7
+        },
+        "rejection": null
+      }
+    }
+  ]
+}
