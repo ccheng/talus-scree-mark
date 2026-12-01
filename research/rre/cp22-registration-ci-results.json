@@ -1,0 +1,1553 @@
+{
+  "source": {
+    "workflowRun": 46710432860,
+    "job": 142868096586,
+    "commit": "1f86fde4c6cbd35c20bd8c3b10bd78c51cd441fa",
+    "conclusion": "success",
+    "note": "Actual CI log summaries; complete diagnostics in Actions artifact."
+  },
+  "summary": {
+    "pin": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+    "distinctCaptures": 10,
+    "scanModeEvaluations": 20,
+    "validEvaluations": 16,
+    "wrongLayoutEvaluations": 4,
+    "cells": {
+      "solid-flat": {
+        "read": 4,
+        "retake": 0,
+        "total": 4,
+        "reasons": [
+          {
+            "family": "fresh-1",
+            "mode": "automatic",
+            "reasons": []
+          },
+          {
+            "family": "fresh-1",
+            "mode": "manual",
+            "reasons": []
+          },
+          {
+            "family": "fresh-2",
+            "mode": "automatic",
+            "reasons": []
+          },
+          {
+            "family": "fresh-2",
+            "mode": "manual",
+            "reasons": []
+          }
+        ]
+      },
+      "solid-curved": {
+        "read": 0,
+        "retake": 4,
+        "total": 4,
+        "reasons": [
+          {
+            "family": "fresh-1",
+            "mode": "automatic",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-1",
+            "mode": "manual",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-2",
+            "mode": "automatic",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-2",
+            "mode": "manual",
+            "reasons": [
+              "response-geometry"
+            ]
+          }
+        ]
+      },
+      "pen-flat": {
+        "read": 4,
+        "retake": 0,
+        "total": 4,
+        "reasons": [
+          {
+            "family": "fresh-1",
+            "mode": "automatic",
+            "reasons": []
+          },
+          {
+            "family": "fresh-1",
+            "mode": "manual",
+            "reasons": []
+          },
+          {
+            "family": "fresh-2",
+            "mode": "automatic",
+            "reasons": []
+          },
+          {
+            "family": "fresh-2",
+            "mode": "manual",
+            "reasons": []
+          }
+        ]
+      },
+      "pen-curved": {
+        "read": 0,
+        "retake": 4,
+        "total": 4,
+        "reasons": [
+          {
+            "family": "fresh-1",
+            "mode": "automatic",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-1",
+            "mode": "manual",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-2",
+            "mode": "automatic",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-2",
+            "mode": "manual",
+            "reasons": [
+              "response-geometry"
+            ]
+          }
+        ]
+      },
+      "wrong-row": {
+        "read": 0,
+        "retake": 4,
+        "total": 4,
+        "reasons": [
+          {
+            "family": "fresh-1",
+            "mode": "automatic",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-1",
+            "mode": "manual",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-2",
+            "mode": "automatic",
+            "reasons": [
+              "response-geometry"
+            ]
+          },
+          {
+            "family": "fresh-2",
+            "mode": "manual",
+            "reasons": [
+              "response-geometry"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rows": [
+    {
+      "family": "fresh-1",
+      "name": "solid-flat",
+      "mode": "automatic",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 200,
+        "supported": 200,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 32,
+            "supported": 32,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "solid-flat",
+      "mode": "manual",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 200,
+        "supported": 200,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 32,
+            "supported": 32,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "solid-curved",
+      "mode": "automatic",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 200,
+        "supported": 183,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 32,
+            "supported": 15,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "solid-curved",
+      "mode": "manual",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 200,
+        "supported": 185,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 32,
+            "supported": 21,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 38,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "cornerHypotheses",
+        "manualCorners",
+        "automaticCorners"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen-flat",
+      "mode": "automatic",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 200,
+        "supported": 200,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 32,
+            "supported": 32,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen-flat",
+      "mode": "manual",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 200,
+        "supported": 200,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 32,
+            "supported": 32,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen-curved",
+      "mode": "automatic",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 200,
+        "supported": 183,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 32,
+            "supported": 15,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen-curved",
+      "mode": "manual",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 200,
+        "supported": 185,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 32,
+            "supported": 21,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 38,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "cornerHypotheses",
+        "manualCorners",
+        "automaticCorners"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "wrong-row",
+      "mode": "automatic",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 200,
+        "supported": 196,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 32,
+            "supported": 32,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": false,
+            "checked": 42,
+            "supported": 38,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "localNrRecovery"
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "wrong-row",
+      "mode": "manual",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 200,
+        "supported": 196,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 32,
+            "supported": 32,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": false,
+            "checked": 42,
+            "supported": 38,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "localNrRecovery",
+        "cornerHypotheses",
+        "manualCorners",
+        "automaticCorners"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "solid-flat",
+      "mode": "automatic",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 208,
+        "supported": 208,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 40,
+            "supported": 40,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "solid-flat",
+      "mode": "manual",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 208,
+        "supported": 208,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 40,
+            "supported": 40,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "solid-curved",
+      "mode": "automatic",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 208,
+        "supported": 182,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 40,
+            "supported": 16,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "solid-curved",
+      "mode": "manual",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 208,
+        "supported": 192,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 40,
+            "supported": 26,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "cornerHypotheses",
+        "manualCorners",
+        "automaticCorners"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen-flat",
+      "mode": "automatic",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 208,
+        "supported": 208,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 40,
+            "supported": 40,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen-flat",
+      "mode": "manual",
+      "status": "read",
+      "registrationStatus": "registered",
+      "reasons": [],
+      "geometry": {
+        "checked": 208,
+        "supported": 208,
+        "verified": true,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 40,
+            "supported": 40,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "printedLandmarks",
+        "semanticIdentity"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen-curved",
+      "mode": "automatic",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 208,
+        "supported": 182,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 40,
+            "supported": 16,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen-curved",
+      "mode": "manual",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 208,
+        "supported": 192,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": false,
+            "checked": 40,
+            "supported": 26,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 41,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "cornerHypotheses",
+        "manualCorners",
+        "automaticCorners"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "wrong-row",
+      "mode": "automatic",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 208,
+        "supported": 204,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 40,
+            "supported": 40,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": false,
+            "checked": 42,
+            "supported": 38,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "localNrRecovery"
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "wrong-row",
+      "mode": "manual",
+      "status": "retake",
+      "registrationStatus": "retake",
+      "reasons": [
+        "response-geometry"
+      ],
+      "geometry": {
+        "checked": 208,
+        "supported": 204,
+        "verified": false,
+        "blocks": [
+          {
+            "id": "left-choice",
+            "verified": true,
+            "checked": 40,
+            "supported": 40,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-2",
+            "verified": false,
+            "checked": 42,
+            "supported": 38,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-3",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          },
+          {
+            "id": "numeric-4",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "extraRows": 0,
+            "relocatedChoices": 0,
+            "spacingMismatch": false
+          }
+        ]
+      },
+      "diagnosticKeys": [
+        "pagePose",
+        "orientation",
+        "responseGeometry",
+        "contentRecovery",
+        "localNrRecovery",
+        "cornerHypotheses",
+        "manualCorners",
+        "automaticCorners"
+      ]
+    }
+  ]
+}
