@@ -1,0 +1,45 @@
+name: RRE frozen SRE full-pipeline baseline
+on:
+  push:
+    branches: [research/rre-unified-inference]
+    paths:
+      - '.github/workflows/rre-frozen-baseline.yml'
+permissions:
+  contents: read
+jobs:
+  original-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/cr2-semantic-registration.test.mjs tests/cr2-automatic-registration.test.mjs tests/question-identity.test.mjs
+  original-mixed-photo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python -B tests/acceptance/m4/numerical-photos.py
+      - run: node tests/acceptance/m4/numerical-photos.mjs | tee "$RUNNER_TEMP/rre-frozen-numerical-baseline.jsonl"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rre-frozen-sre-numerical-baseline
+          path: ${{ runner.temp }}/rre-frozen-numerical-baseline.jsonl
+          retention-days: 7
