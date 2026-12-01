@@ -1,0 +1,49 @@
+name: RRE asset-backed semantic evidence
+on:
+  push:
+    branches: [research/rre-unified-inference]
+    paths:
+      - '.github/workflows/rre-asset-semantic.yml'
+      - 'research/rre/verify-sre-nr-asset-semantic.mjs'
+permissions:
+  contents: read
+jobs:
+  asset-semantic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/rre/verify-sre-nr-asset-semantic.mjs _sre-baseline "$RUNNER_TEMP/rre-asset-semantic.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rre-asset-semantic-synthetic-evidence
+          path: |
+            ${{ runner.temp }}/rre-asset-semantic.json
+            ${{ runner.temp }}/rre-asset-semantic-vectors.json
+          retention-days: 7
+  semantic-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/rre/verify-sre-nr-semantic-fusion.mjs _sre-baseline
