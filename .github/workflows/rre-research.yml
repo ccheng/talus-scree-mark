@@ -107,4 +107,5 @@ jobs:
       - run: node research/rre/verify-sre-research.mjs _sre-baseline
       - run: node research/rre/verify-sre-structural.mjs _sre-baseline
       - run: node research/rre/verify-sre-cpas-fusion.mjs
+      - run: node research/rre/verify-sre-pose-marginal.mjs
       - run: node research/rre/verify-sre-registration-trace.mjs _sre-baseline
