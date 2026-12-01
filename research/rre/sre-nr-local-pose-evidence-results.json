@@ -1,0 +1,4396 @@
+{
+  "results": [
+    {
+      "case": {
+        "family": 97,
+        "condition": "ordinary",
+        "truth": [
+          0,
+          0
+        ]
+      },
+      "rows": [
+        {
+          "id": "N1S0",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.6243767606707971
+            },
+            {
+              "symbol": "1",
+              "value": 0.6215392447083101
+            },
+            {
+              "symbol": "2",
+              "value": 0.6199912264908216
+            },
+            {
+              "symbol": "3",
+              "value": 0.624700455449121
+            },
+            {
+              "symbol": "4",
+              "value": 0.6223488111228236
+            },
+            {
+              "symbol": "5",
+              "value": 0.625819867458375
+            },
+            {
+              "symbol": "6",
+              "value": 0.6238647074797212
+            },
+            {
+              "symbol": "7",
+              "value": 0.6259438863946862
+            },
+            {
+              "symbol": "8",
+              "value": 0.6261391671950842
+            },
+            {
+              "symbol": "9",
+              "value": 0.6224259401808491
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6238647074797212,
+                "support": 1,
+                "origin": 0.6238647074797212
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.624700455449121,
+                "support": 1,
+                "origin": 0.624700455449121
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6238647074797212,
+                "support": 1
+              },
+              {
+                "value": 0.624700455449121,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N1S1",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.6242628328665245
+            },
+            {
+              "symbol": "0",
+              "value": 0.6283839751434621
+            },
+            {
+              "symbol": "1",
+              "value": 0.626087598727628
+            },
+            {
+              "symbol": "2",
+              "value": 0.6245512089718217
+            },
+            {
+              "symbol": "3",
+              "value": 0.6249499941387264
+            },
+            {
+              "symbol": "4",
+              "value": 0.6224498976478536
+            },
+            {
+              "symbol": "5",
+              "value": 0.6210197617385547
+            },
+            {
+              "symbol": "6",
+              "value": 0.6234252346203395
+            },
+            {
+              "symbol": "7",
+              "value": 0.6245276122608243
+            },
+            {
+              "symbol": "8",
+              "value": 0.6191986428810565
+            },
+            {
+              "symbol": "9",
+              "value": 0.6248040916079505
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6246658519343874,
+                "support": 1,
+                "origin": 0.6246658519343874
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6234252346203395,
+                "support": 1,
+                "origin": 0.6234252346203395
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6246658519343874,
+                "support": 1
+              },
+              {
+                "value": 0.6234252346203395,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N1S2",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.6245574197014707
+            },
+            {
+              "symbol": "0",
+              "value": 0.6244654909465559
+            },
+            {
+              "symbol": "1",
+              "value": 0.6208688235687279
+            },
+            {
+              "symbol": "2",
+              "value": 0.6225702671597457
+            },
+            {
+              "symbol": "3",
+              "value": 0.6246186776630945
+            },
+            {
+              "symbol": "4",
+              "value": 0.6265651114941098
+            },
+            {
+              "symbol": "5",
+              "value": 0.6260951843500613
+            },
+            {
+              "symbol": "6",
+              "value": 0.6232412058589878
+            },
+            {
+              "symbol": "7",
+              "value": 0.6221026631081055
+            },
+            {
+              "symbol": "8",
+              "value": 0.6246489477974633
+            },
+            {
+              "symbol": "9",
+              "value": 0.6241835791989018
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6243704994501862,
+                "support": 1,
+                "origin": 0.6243704994501862
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6244654909465559,
+                "support": 1,
+                "origin": 0.6244654909465559
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6243704994501862,
+                "support": 1
+              },
+              {
+                "value": 0.6244654909465559,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N1S3",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.6220015591380912
+            },
+            {
+              "symbol": "1",
+              "value": 0.6301683174506684
+            },
+            {
+              "symbol": "2",
+              "value": 0.6256005592188583
+            },
+            {
+              "symbol": "3",
+              "value": 0.6225367011938343
+            },
+            {
+              "symbol": "4",
+              "value": 0.6225124689732822
+            },
+            {
+              "symbol": "5",
+              "value": 0.6242984633911033
+            },
+            {
+              "symbol": "6",
+              "value": 0.622054485878127
+            },
+            {
+              "symbol": "7",
+              "value": 0.6275188222080759
+            },
+            {
+              "symbol": "8",
+              "value": 0.6223126164064622
+            },
+            {
+              "symbol": "9",
+              "value": 0.625207660437971
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6223126164064622,
+                "support": 1,
+                "origin": 0.6223126164064622
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.625207660437971,
+                "support": 1,
+                "origin": 0.625207660437971
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6223126164064622,
+                "support": 1
+              },
+              {
+                "value": 0.625207660437971,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N2S0",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.6219326034817676
+            },
+            {
+              "symbol": "1",
+              "value": 0.6276015845084582
+            },
+            {
+              "symbol": "2",
+              "value": 0.6217198497104899
+            },
+            {
+              "symbol": "3",
+              "value": 0.6204845814320681
+            },
+            {
+              "symbol": "4",
+              "value": 0.623048825694461
+            },
+            {
+              "symbol": "5",
+              "value": 0.6206236803521357
+            },
+            {
+              "symbol": "6",
+              "value": 0.6259123991668174
+            },
+            {
+              "symbol": "7",
+              "value": 0.626293160101413
+            },
+            {
+              "symbol": "8",
+              "value": 0.6260756343562521
+            },
+            {
+              "symbol": "9",
+              "value": 0.6262590400988661
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.623048825694461,
+                "support": 1,
+                "origin": 0.623048825694461
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6262590400988661,
+                "support": 1,
+                "origin": 0.6262590400988661
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.623048825694461,
+                "support": 1
+              },
+              {
+                "value": 0.6262590400988661,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N2S1",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.6244459728662879
+            },
+            {
+              "symbol": "0",
+              "value": 0.62464867324453
+            },
+            {
+              "symbol": "1",
+              "value": 0.6240810925078861
+            },
+            {
+              "symbol": "2",
+              "value": 0.6234590575036802
+            },
+            {
+              "symbol": "3",
+              "value": 0.6247680933499995
+            },
+            {
+              "symbol": "4",
+              "value": 0.6258900963189338
+            },
+            {
+              "symbol": "5",
+              "value": 0.6243200341074999
+            },
+            {
+              "symbol": "6",
+              "value": 0.6228521369513956
+            },
+            {
+              "symbol": "7",
+              "value": 0.6251275673557964
+            },
+            {
+              "symbol": "8",
+              "value": 0.6338892470079732
+            },
+            {
+              "symbol": "9",
+              "value": 0.6271267007989352
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6246070331081437,
+                "support": 1,
+                "origin": 0.6246070331081437
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.62464867324453,
+                "support": 1,
+                "origin": 0.62464867324453
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6246070331081437,
+                "support": 1
+              },
+              {
+                "value": 0.62464867324453,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N2S2",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.6266083746298815
+            },
+            {
+              "symbol": "0",
+              "value": 0.6242826674331072
+            },
+            {
+              "symbol": "1",
+              "value": 0.6252663083334815
+            },
+            {
+              "symbol": "2",
+              "value": 0.6246000432017145
+            },
+            {
+              "symbol": "3",
+              "value": 0.621888279843102
+            },
+            {
+              "symbol": "4",
+              "value": 0.6229286457405956
+            },
+            {
+              "symbol": "5",
+              "value": 0.6259369400439534
+            },
+            {
+              "symbol": "6",
+              "value": 0.6216671862906158
+            },
+            {
+              "symbol": "7",
+              "value": 0.6236771365264167
+            },
+            {
+              "symbol": "8",
+              "value": 0.6245409177407626
+            },
+            {
+              "symbol": "9",
+              "value": 0.6254369558684828
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6253516321009822,
+                "support": 1,
+                "origin": 0.6253516321009822
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6242826674331072,
+                "support": 1,
+                "origin": 0.6242826674331072
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6253516321009822,
+                "support": 1
+              },
+              {
+                "value": 0.6242826674331072,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        },
+        {
+          "id": "N2S3",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.6236008834049821
+            },
+            {
+              "symbol": "1",
+              "value": 0.6274848563844826
+            },
+            {
+              "symbol": "2",
+              "value": 0.6197301283193664
+            },
+            {
+              "symbol": "3",
+              "value": 0.6236619059044728
+            },
+            {
+              "symbol": "4",
+              "value": 0.6224557685412664
+            },
+            {
+              "symbol": "5",
+              "value": 0.6229348834442168
+            },
+            {
+              "symbol": "6",
+              "value": 0.6233561169704844
+            },
+            {
+              "symbol": "7",
+              "value": 0.622564223489533
+            },
+            {
+              "symbol": "8",
+              "value": 0.6272660030366977
+            },
+            {
+              "symbol": "9",
+              "value": 0.6243408400543065
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6233561169704844,
+                "support": 1,
+                "origin": 0.6233561169704844
+              },
+              {
+                "u": 0,
+                "v": 0,
+                "value": 0.6236619059044728,
+                "support": 1,
+                "origin": 0.6236619059044728
+              }
+            ],
+            "proposed": [
+              0,
+              0
+            ],
+            "validation": [
+              {
+                "value": 0.6233561169704844,
+                "support": 1
+              },
+              {
+                "value": 0.6236619059044728,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 98,
+        "condition": "ordinary",
+        "truth": [
+          0.5,
+          -0.4
+        ]
+      },
+      "rows": [
+        {
+          "id": "N1S0",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.48176139279500046
+            },
+            {
+              "symbol": "1",
+              "value": 0.4819335042013825
+            },
+            {
+              "symbol": "2",
+              "value": 0.4870627620180932
+            },
+            {
+              "symbol": "3",
+              "value": 0.48790503668143914
+            },
+            {
+              "symbol": "4",
+              "value": 0.4877787239592605
+            },
+            {
+              "symbol": "5",
+              "value": 0.4883919129552796
+            },
+            {
+              "symbol": "6",
+              "value": 0.4792465394019568
+            },
+            {
+              "symbol": "7",
+              "value": 0.4908795273891328
+            },
+            {
+              "symbol": "8",
+              "value": 0.49179057227296064
+            },
+            {
+              "symbol": "9",
+              "value": 0.4907504834180164
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.49711932262835334,
+                "support": 1,
+                "origin": 0.4870627620180932
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4975994347054339,
+                "support": 1,
+                "origin": 0.4883919129552796
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.49711932262835334,
+                "support": 1
+              },
+              {
+                "value": 0.4975994347054339,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        },
+        {
+          "id": "N1S1",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.49616718654579695
+            },
+            {
+              "symbol": "0",
+              "value": 0.4872305391386623
+            },
+            {
+              "symbol": "1",
+              "value": 0.48488205237852844
+            },
+            {
+              "symbol": "2",
+              "value": 0.48498363887294627
+            },
+            {
+              "symbol": "3",
+              "value": 0.4880732914923589
+            },
+            {
+              "symbol": "4",
+              "value": 0.4868194185905944
+            },
+            {
+              "symbol": "5",
+              "value": 0.48207773549630495
+            },
+            {
+              "symbol": "6",
+              "value": 0.49226950546923154
+            },
+            {
+              "symbol": "7",
+              "value": 0.48567862363399017
+            },
+            {
+              "symbol": "8",
+              "value": 0.4807444778533757
+            },
+            {
+              "symbol": "9",
+              "value": 0.4862115646714444
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.49889758618541796,
+                "support": 1,
+                "origin": 0.48594509415271725
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4968625777959885,
+                "support": 1,
+                "origin": 0.4868194185905944
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.49889758618541796,
+                "support": 1
+              },
+              {
+                "value": 0.4968625777959885,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        },
+        {
+          "id": "N1S2",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.4928693791190959
+            },
+            {
+              "symbol": "0",
+              "value": 0.480836159356826
+            },
+            {
+              "symbol": "1",
+              "value": 0.4809573057062893
+            },
+            {
+              "symbol": "2",
+              "value": 0.48534942395322245
+            },
+            {
+              "symbol": "3",
+              "value": 0.48158752616908135
+            },
+            {
+              "symbol": "4",
+              "value": 0.48960678753784015
+            },
+            {
+              "symbol": "5",
+              "value": 0.4798421434711403
+            },
+            {
+              "symbol": "6",
+              "value": 0.485196690470463
+            },
+            {
+              "symbol": "7",
+              "value": 0.47964384775328994
+            },
+            {
+              "symbol": "8",
+              "value": 0.4869677664329535
+            },
+            {
+              "symbol": "9",
+              "value": 0.47987792751623404
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4944927450018706,
+                "support": 1,
+                "origin": 0.4804176166112617
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.497200819300995,
+                "support": 1,
+                "origin": 0.48534942395322245
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.4944927450018706,
+                "support": 1
+              },
+              {
+                "value": 0.497200819300995,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        },
+        {
+          "id": "N1S3",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.4820868214584306
+            },
+            {
+              "symbol": "1",
+              "value": 0.48904446379683775
+            },
+            {
+              "symbol": "2",
+              "value": 0.4853891322567624
+            },
+            {
+              "symbol": "3",
+              "value": 0.4948834269183
+            },
+            {
+              "symbol": "4",
+              "value": 0.4823407237682903
+            },
+            {
+              "symbol": "5",
+              "value": 0.4845449993748778
+            },
+            {
+              "symbol": "6",
+              "value": 0.4828947727016445
+            },
+            {
+              "symbol": "7",
+              "value": 0.4867579556159241
+            },
+            {
+              "symbol": "8",
+              "value": 0.4921402529329094
+            },
+            {
+              "symbol": "9",
+              "value": 0.4845726318039698
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4957946528600309,
+                "support": 1,
+                "origin": 0.4828947727016445
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4969255992979176,
+                "support": 1,
+                "origin": 0.4867579556159241
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.4957946528600309,
+                "support": 1
+              },
+              {
+                "value": 0.4969255992979176,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        },
+        {
+          "id": "N2S0",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.48214566357206434
+            },
+            {
+              "symbol": "1",
+              "value": 0.4857377893772087
+            },
+            {
+              "symbol": "2",
+              "value": 0.4841885108652708
+            },
+            {
+              "symbol": "3",
+              "value": 0.48563903476066217
+            },
+            {
+              "symbol": "4",
+              "value": 0.4865930417183837
+            },
+            {
+              "symbol": "5",
+              "value": 0.48407589690680575
+            },
+            {
+              "symbol": "6",
+              "value": 0.48225291745518345
+            },
+            {
+              "symbol": "7",
+              "value": 0.48566228806738293
+            },
+            {
+              "symbol": "8",
+              "value": 0.4887285771248697
+            },
+            {
+              "symbol": "9",
+              "value": 0.48661416533451984
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.49753507238628625,
+                "support": 1,
+                "origin": 0.4841885108652708
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.49705225029002253,
+                "support": 1,
+                "origin": 0.48566228806738293
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.49753507238628625,
+                "support": 1
+              },
+              {
+                "value": 0.49705225029002253,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        },
+        {
+          "id": "N2S1",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.4849861160596042
+            },
+            {
+              "symbol": "0",
+              "value": 0.4840520134008663
+            },
+            {
+              "symbol": "1",
+              "value": 0.48514889334750666
+            },
+            {
+              "symbol": "2",
+              "value": 0.48896616472237553
+            },
+            {
+              "symbol": "3",
+              "value": 0.48603851402768466
+            },
+            {
+              "symbol": "4",
+              "value": 0.49161447449705337
+            },
+            {
+              "symbol": "5",
+              "value": 0.4903184460109367
+            },
+            {
+              "symbol": "6",
+              "value": 0.48278824178488267
+            },
+            {
+              "symbol": "7",
+              "value": 0.4840158855837361
+            },
+            {
+              "symbol": "8",
+              "value": 0.4883009193078748
+            },
+            {
+              "symbol": "9",
+              "value": 0.4853331141901012
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4971520378974017,
+                "support": 1,
+                "origin": 0.48524100376880397
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.496201405146633,
+                "support": 1,
+                "origin": 0.4883009193078748
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.4971520378974017,
+                "support": 1
+              },
+              {
+                "value": 0.496201405146633,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        },
+        {
+          "id": "N2S2",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.4880775927105967
+            },
+            {
+              "symbol": "0",
+              "value": 0.484386615632321
+            },
+            {
+              "symbol": "1",
+              "value": 0.48439403548947313
+            },
+            {
+              "symbol": "2",
+              "value": 0.4806581312407416
+            },
+            {
+              "symbol": "3",
+              "value": 0.47894557286828976
+            },
+            {
+              "symbol": "4",
+              "value": 0.4861726636229572
+            },
+            {
+              "symbol": "5",
+              "value": 0.4824408407032752
+            },
+            {
+              "symbol": "6",
+              "value": 0.48503453210943437
+            },
+            {
+              "symbol": "7",
+              "value": 0.4819963783641626
+            },
+            {
+              "symbol": "8",
+              "value": 0.48800359959036343
+            },
+            {
+              "symbol": "9",
+              "value": 0.48277131475054225
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": 0,
+                "value": 0.4964603577641681,
+                "support": 1,
+                "origin": 0.4826060777269087
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4958867995743771,
+                "support": 1,
+                "origin": 0.48503453210943437
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.28
+            ],
+            "validation": [
+              {
+                "value": 0.49867003305622837,
+                "support": 1
+              },
+              {
+                "value": 0.501594800357388,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08
+          },
+          "proposedError": 0.13416407864998742
+        },
+        {
+          "id": "N2S3",
+          "state": "supported-original",
+          "status": "no-supported-change",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.48300155668627065
+            },
+            {
+              "symbol": "1",
+              "value": 0.48752248591529485
+            },
+            {
+              "symbol": "2",
+              "value": 0.4811831522296658
+            },
+            {
+              "symbol": "3",
+              "value": 0.4869796115020142
+            },
+            {
+              "symbol": "4",
+              "value": 0.48710338066214937
+            },
+            {
+              "symbol": "5",
+              "value": 0.48078794838352723
+            },
+            {
+              "symbol": "6",
+              "value": 0.4904244353348374
+            },
+            {
+              "symbol": "7",
+              "value": 0.4842096596130797
+            },
+            {
+              "symbol": "8",
+              "value": 0.4819051008939389
+            },
+            {
+              "symbol": "9",
+              "value": 0.4878843629606274
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.497605589967794,
+                "support": 1,
+                "origin": 0.48300155668627065
+              },
+              {
+                "u": 0.08,
+                "v": -0.08,
+                "value": 0.4974690732745588,
+                "support": 1,
+                "origin": 0.4869796115020142
+              }
+            ],
+            "proposed": [
+              0.56,
+              -0.56
+            ],
+            "validation": [
+              {
+                "value": 0.497605589967794,
+                "support": 1
+              },
+              {
+                "value": 0.4974690732745588,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.17088007490635068
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 99,
+        "condition": "ordinary",
+        "truth": [
+          1.5,
+          -1.1
+        ]
+      },
+      "rows": [
+        {
+          "id": "N1S0",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.5532314052449427
+            },
+            {
+              "symbol": "1",
+              "value": 0.5536113603041276
+            },
+            {
+              "symbol": "2",
+              "value": 0.560525870701428
+            },
+            {
+              "symbol": "3",
+              "value": 0.5430644501298845
+            },
+            {
+              "symbol": "4",
+              "value": 0.5480648996010868
+            },
+            {
+              "symbol": "5",
+              "value": 0.5608067789565735
+            },
+            {
+              "symbol": "6",
+              "value": 0.5461282571902532
+            },
+            {
+              "symbol": "7",
+              "value": 0.5609367937328967
+            },
+            {
+              "symbol": "8",
+              "value": 0.5530173265567948
+            },
+            {
+              "symbol": "9",
+              "value": 0.5510735549955978
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5530173265567937,
+                "support": 1,
+                "origin": 0.1747839614204879
+              },
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5536113603041264,
+                "support": 1,
+                "origin": 0.17423907546156914
+              }
+            ],
+            "proposed": [
+              1.7999999999999998,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5530173265567937,
+                "support": 1
+              },
+              {
+                "value": 0.5536113603041264,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.3162277660168377
+        },
+        {
+          "id": "N1S1",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.5507963178158708
+            },
+            {
+              "symbol": "0",
+              "value": 0.5539775434672378
+            },
+            {
+              "symbol": "1",
+              "value": 0.5498386073449116
+            },
+            {
+              "symbol": "2",
+              "value": 0.5466053214153647
+            },
+            {
+              "symbol": "3",
+              "value": 0.554897722252549
+            },
+            {
+              "symbol": "4",
+              "value": 0.5565351654589394
+            },
+            {
+              "symbol": "5",
+              "value": 0.5523013952641416
+            },
+            {
+              "symbol": "6",
+              "value": 0.5572666616979558
+            },
+            {
+              "symbol": "7",
+              "value": 0.5465111105873796
+            },
+            {
+              "symbol": "8",
+              "value": 0.5586811039261477
+            },
+            {
+              "symbol": "9",
+              "value": 0.5549415361067529
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5515488565400055,
+                "support": 1,
+                "origin": 0.17414307299691104
+              },
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5565351654589394,
+                "support": 1,
+                "origin": 0.17445186037099927
+              }
+            ],
+            "proposed": [
+              1.2,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5515488565400055,
+                "support": 1
+              },
+              {
+                "value": 0.5565351654589394,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.31622776601683794
+        },
+        {
+          "id": "N1S2",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.5558455417339998
+            },
+            {
+              "symbol": "0",
+              "value": 0.5605722873555732
+            },
+            {
+              "symbol": "1",
+              "value": 0.5501350247478437
+            },
+            {
+              "symbol": "2",
+              "value": 0.5556920049959474
+            },
+            {
+              "symbol": "3",
+              "value": 0.5490441908843748
+            },
+            {
+              "symbol": "4",
+              "value": 0.5558029493312718
+            },
+            {
+              "symbol": "5",
+              "value": 0.558651813443329
+            },
+            {
+              "symbol": "6",
+              "value": 0.5475909785147757
+            },
+            {
+              "symbol": "7",
+              "value": 0.5509131873249298
+            },
+            {
+              "symbol": "8",
+              "value": 0.5575556779888455
+            },
+            {
+              "symbol": "9",
+              "value": 0.5550576293823135
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5529854083536216,
+                "support": 1,
+                "origin": 0.1746785442277593
+              },
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5558029493312718,
+                "support": 1,
+                "origin": 0.17612909612108768
+              }
+            ],
+            "proposed": [
+              1.7999999999999998,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5529854083536216,
+                "support": 1
+              },
+              {
+                "value": 0.5558029493312718,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.3162277660168377
+        },
+        {
+          "id": "N1S3",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.5392466592060366
+            },
+            {
+              "symbol": "1",
+              "value": 0.5462528438322158
+            },
+            {
+              "symbol": "2",
+              "value": 0.548171169379182
+            },
+            {
+              "symbol": "3",
+              "value": 0.5411689426366466
+            },
+            {
+              "symbol": "4",
+              "value": 0.5435722849967692
+            },
+            {
+              "symbol": "5",
+              "value": 0.5410685034526961
+            },
+            {
+              "symbol": "6",
+              "value": 0.5434520590104239
+            },
+            {
+              "symbol": "7",
+              "value": 0.5410676462912569
+            },
+            {
+              "symbol": "8",
+              "value": 0.5454228161721908
+            },
+            {
+              "symbol": "9",
+              "value": 0.5390493236249689
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.554271969515135,
+                "support": 1,
+                "origin": 0.17751288630390238
+              },
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5579361265034666,
+                "support": 1,
+                "origin": 0.17293439865939103
+              }
+            ],
+            "proposed": [
+              1.5,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5435722849967692,
+                "support": 1
+              },
+              {
+                "value": 0.5410685034526961,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.07999999999999999
+          },
+          "proposedError": 0.09999999999999987
+        },
+        {
+          "id": "N2S0",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.5542498225167625
+            },
+            {
+              "symbol": "1",
+              "value": 0.5553209947914735
+            },
+            {
+              "symbol": "2",
+              "value": 0.5490839959792719
+            },
+            {
+              "symbol": "3",
+              "value": 0.5504174310270175
+            },
+            {
+              "symbol": "4",
+              "value": 0.5504288826141455
+            },
+            {
+              "symbol": "5",
+              "value": 0.5556405933256062
+            },
+            {
+              "symbol": "6",
+              "value": 0.5521576407410411
+            },
+            {
+              "symbol": "7",
+              "value": 0.5495182687278479
+            },
+            {
+              "symbol": "8",
+              "value": 0.5558878512043661
+            },
+            {
+              "symbol": "9",
+              "value": 0.5555072131121204
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5521576407410391,
+                "support": 1,
+                "origin": 0.1762491400827353
+              },
+              {
+                "u": 0.24,
+                "v": -0.16,
+                "value": 0.5553209947914735,
+                "support": 1,
+                "origin": 0.17890831759278414
+              }
+            ],
+            "proposed": [
+              1.7999999999999998,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5521576407410391,
+                "support": 1
+              },
+              {
+                "value": 0.5553209947914735,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.3162277660168377
+        },
+        {
+          "id": "N2S1",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.553684005390778
+            },
+            {
+              "symbol": "0",
+              "value": 0.5508271478680085
+            },
+            {
+              "symbol": "1",
+              "value": 0.5501497676931224
+            },
+            {
+              "symbol": "2",
+              "value": 0.5606801117199101
+            },
+            {
+              "symbol": "3",
+              "value": 0.5549273812448845
+            },
+            {
+              "symbol": "4",
+              "value": 0.5533714449653686
+            },
+            {
+              "symbol": "5",
+              "value": 0.5525044775432877
+            },
+            {
+              "symbol": "6",
+              "value": 0.5545706805634243
+            },
+            {
+              "symbol": "7",
+              "value": 0.5597489066855779
+            },
+            {
+              "symbol": "8",
+              "value": 0.5514831799890143
+            },
+            {
+              "symbol": "9",
+              "value": 0.5605428808190338
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5543056933178303,
+                "support": 1,
+                "origin": 0.17695911410378157
+              },
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5533714449653686,
+                "support": 1,
+                "origin": 0.1788878508340751
+              }
+            ],
+            "proposed": [
+              1.2,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5543056933178303,
+                "support": 1
+              },
+              {
+                "value": 0.5533714449653686,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.31622776601683794
+        },
+        {
+          "id": "N2S2",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.5559283541618726
+            },
+            {
+              "symbol": "0",
+              "value": 0.5589636358552035
+            },
+            {
+              "symbol": "1",
+              "value": 0.5574433388544615
+            },
+            {
+              "symbol": "2",
+              "value": 0.5589325881443676
+            },
+            {
+              "symbol": "3",
+              "value": 0.5573252426628186
+            },
+            {
+              "symbol": "4",
+              "value": 0.5560837079561757
+            },
+            {
+              "symbol": "5",
+              "value": 0.5477588498888748
+            },
+            {
+              "symbol": "6",
+              "value": 0.5513788996695854
+            },
+            {
+              "symbol": "7",
+              "value": 0.5597705407813984
+            },
+            {
+              "symbol": "8",
+              "value": 0.5518957162031293
+            },
+            {
+              "symbol": "9",
+              "value": 0.5547450550909154
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5566267984123447,
+                "support": 1,
+                "origin": 0.17399825631950577
+              },
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5560837079561739,
+                "support": 1,
+                "origin": 0.17090901682339493
+              }
+            ],
+            "proposed": [
+              1.2,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5566267984123447,
+                "support": 1
+              },
+              {
+                "value": 0.5560837079561739,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.31622776601683794
+        },
+        {
+          "id": "N2S3",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.5537569453265825
+            },
+            {
+              "symbol": "1",
+              "value": 0.5615043521770084
+            },
+            {
+              "symbol": "2",
+              "value": 0.5522113109971343
+            },
+            {
+              "symbol": "3",
+              "value": 0.5550938186668467
+            },
+            {
+              "symbol": "4",
+              "value": 0.5533037784261929
+            },
+            {
+              "symbol": "5",
+              "value": 0.5568013912132646
+            },
+            {
+              "symbol": "6",
+              "value": 0.5534075999306832
+            },
+            {
+              "symbol": "7",
+              "value": 0.5603808200092077
+            },
+            {
+              "symbol": "8",
+              "value": 0.5533536448393319
+            },
+            {
+              "symbol": "9",
+              "value": 0.5568220536118547
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5533536448393319,
+                "support": 1,
+                "origin": 0.17649952024488624
+              },
+              {
+                "u": 0.16,
+                "v": -0.16,
+                "value": 0.5568220536118547,
+                "support": 1,
+                "origin": 0.17352013122631355
+              }
+            ],
+            "proposed": [
+              1.2,
+              -1.2
+            ],
+            "validation": [
+              {
+                "value": 0.5533536448393319,
+                "support": 1
+              },
+              {
+                "value": 0.5568220536118547,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.31622776601683794
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 100,
+        "condition": "shadow",
+        "truth": [
+          2.5,
+          1.2
+        ]
+      },
+      "rows": [
+        {
+          "id": "N1S0",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.020992602753388462
+            },
+            {
+              "symbol": "1",
+              "value": 0.01991722800789858
+            },
+            {
+              "symbol": "2",
+              "value": 0.021529729819317823
+            },
+            {
+              "symbol": "3",
+              "value": 0.016976786181691426
+            },
+            {
+              "symbol": "4",
+              "value": 0.013286315075041324
+            },
+            {
+              "symbol": "5",
+              "value": 0.02161075554604885
+            },
+            {
+              "symbol": "6",
+              "value": 0.017463321371729266
+            },
+            {
+              "symbol": "7",
+              "value": 0.019409285809214846
+            },
+            {
+              "symbol": "8",
+              "value": 0.026665841671983152
+            },
+            {
+              "symbol": "9",
+              "value": 0.019414898715785743
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": 0.16,
+                "value": 0.3621731872727443,
+                "support": 1,
+                "origin": 0.020992602753388462
+              },
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.3645186226752174,
+                "support": 1,
+                "origin": 0.019414898715785743
+              }
+            ],
+            "proposed": [
+              2.52,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.36435265313696896,
+                "support": 1
+              },
+              {
+                "value": 0.36412303553135594,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08000000000000002
+          },
+          "proposedError": 0.08246211251235308
+        },
+        {
+          "id": "N1S1",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.02376436810388929
+            },
+            {
+              "symbol": "0",
+              "value": 0.019443893889483962
+            },
+            {
+              "symbol": "1",
+              "value": 0.02030850748953702
+            },
+            {
+              "symbol": "2",
+              "value": 0.02387999121721513
+            },
+            {
+              "symbol": "3",
+              "value": 0.024061737041221495
+            },
+            {
+              "symbol": "4",
+              "value": 0.016636709639681436
+            },
+            {
+              "symbol": "5",
+              "value": 0.02290091231966438
+            },
+            {
+              "symbol": "6",
+              "value": 0.024539980603744058
+            },
+            {
+              "symbol": "7",
+              "value": 0.02666230674196266
+            },
+            {
+              "symbol": "8",
+              "value": 0.016491508805107316
+            },
+            {
+              "symbol": "9",
+              "value": 0.018603789955218483
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": 0.16,
+                "value": 0.36858298280022217,
+                "support": 1,
+                "origin": 0.023332640211776834
+              },
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.3686184597579389,
+                "support": 1,
+                "origin": 0.019443893889483962
+              }
+            ],
+            "proposed": [
+              2.52,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.372019491209985,
+                "support": 1
+              },
+              {
+                "value": 0.3706703289752226,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08000000000000002
+          },
+          "proposedError": 0.08246211251235308
+        },
+        {
+          "id": "N1S2",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.02235406565815052
+            },
+            {
+              "symbol": "0",
+              "value": 0.019556481631979816
+            },
+            {
+              "symbol": "1",
+              "value": 0.024314618770205465
+            },
+            {
+              "symbol": "2",
+              "value": 0.01966922488185191
+            },
+            {
+              "symbol": "3",
+              "value": 0.023706765020254053
+            },
+            {
+              "symbol": "4",
+              "value": 0.026302501979005917
+            },
+            {
+              "symbol": "5",
+              "value": 0.019597762232834492
+            },
+            {
+              "symbol": "6",
+              "value": 0.02118986917548403
+            },
+            {
+              "symbol": "7",
+              "value": 0.021976859621597657
+            },
+            {
+              "symbol": "8",
+              "value": 0.020075924151301723
+            },
+            {
+              "symbol": "9",
+              "value": 0.01862642121559441
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.37696848132448035,
+                "support": 1,
+                "origin": 0.022165462639874088
+              },
+              {
+                "u": 0.4,
+                "v": 0.16,
+                "value": 0.37661977021608434,
+                "support": 1,
+                "origin": 0.020075924151301723
+              }
+            ],
+            "proposed": [
+              2.52,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.38116221900651975,
+                "support": 1
+              },
+              {
+                "value": 0.3802183619285717,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08000000000000002
+          },
+          "proposedError": 0.08246211251235308
+        },
+        {
+          "id": "N1S3",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.38157333765480383
+            },
+            {
+              "symbol": "1",
+              "value": 0.3776622047612661
+            },
+            {
+              "symbol": "2",
+              "value": 0.3855696266210976
+            },
+            {
+              "symbol": "3",
+              "value": 0.38562099088563584
+            },
+            {
+              "symbol": "4",
+              "value": 0.38377765938960107
+            },
+            {
+              "symbol": "5",
+              "value": 0.38456037476029037
+            },
+            {
+              "symbol": "6",
+              "value": 0.3803238655976743
+            },
+            {
+              "symbol": "7",
+              "value": 0.37670663563735796
+            },
+            {
+              "symbol": "8",
+              "value": 0.38319404167053456
+            },
+            {
+              "symbol": "9",
+              "value": 0.3846508946756544
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.38319404167053456,
+                "support": 1,
+                "origin": 0.019852350913983706
+              },
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.38456037476029037,
+                "support": 1,
+                "origin": 0.02097736657568402
+              }
+            ],
+            "proposed": [
+              2.24,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.38319404167053456,
+                "support": 1
+              },
+              {
+                "value": 0.38456037476029037,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.2720294101747086
+        },
+        {
+          "id": "N2S0",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.033016327842235973
+            },
+            {
+              "symbol": "1",
+              "value": 0.02574505103593626
+            },
+            {
+              "symbol": "2",
+              "value": 0.028144403900464555
+            },
+            {
+              "symbol": "3",
+              "value": 0.022469670900586807
+            },
+            {
+              "symbol": "4",
+              "value": 0.028263944699390534
+            },
+            {
+              "symbol": "5",
+              "value": 0.029889695158028563
+            },
+            {
+              "symbol": "6",
+              "value": 0.01846111585947728
+            },
+            {
+              "symbol": "7",
+              "value": 0.03534341913574547
+            },
+            {
+              "symbol": "8",
+              "value": 0.01657208619112719
+            },
+            {
+              "symbol": "9",
+              "value": 0.028360834807768236
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": 0.16,
+                "value": 0.44293540508512874,
+                "support": 1,
+                "origin": 0.028144403900464555
+              },
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.4431549655924407,
+                "support": 1,
+                "origin": 0.028360834807768236
+              }
+            ],
+            "proposed": [
+              2.52,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.4479012457458462,
+                "support": 1
+              },
+              {
+                "value": 0.44490154395048065,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08000000000000002
+          },
+          "proposedError": 0.08246211251235308
+        },
+        {
+          "id": "N2S1",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.4520635713129926
+            },
+            {
+              "symbol": "0",
+              "value": 0.44933467490466794
+            },
+            {
+              "symbol": "1",
+              "value": 0.4541434114958769
+            },
+            {
+              "symbol": "2",
+              "value": 0.44990590633891936
+            },
+            {
+              "symbol": "3",
+              "value": 0.44128420504326504
+            },
+            {
+              "symbol": "4",
+              "value": 0.45049610265305895
+            },
+            {
+              "symbol": "5",
+              "value": 0.46030596778962474
+            },
+            {
+              "symbol": "6",
+              "value": 0.4402074438736008
+            },
+            {
+              "symbol": "7",
+              "value": 0.45288201638938574
+            },
+            {
+              "symbol": "8",
+              "value": 0.44499654420516677
+            },
+            {
+              "symbol": "9",
+              "value": 0.44916526378423083
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.45247279385118916,
+                "support": 1,
+                "origin": 0.02805026678528215
+              },
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.44933467490466794,
+                "support": 1,
+                "origin": 0.022956977603623238
+              }
+            ],
+            "proposed": [
+              2.24,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.45247279385118916,
+                "support": 1
+              },
+              {
+                "value": 0.44933467490466794,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.2720294101747086
+        },
+        {
+          "id": "N2S2",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.02404724127161851
+            },
+            {
+              "symbol": "0",
+              "value": 0.016873737989329732
+            },
+            {
+              "symbol": "1",
+              "value": 0.016716655486892232
+            },
+            {
+              "symbol": "2",
+              "value": 0.026812387513003463
+            },
+            {
+              "symbol": "3",
+              "value": 0.018076339898943097
+            },
+            {
+              "symbol": "4",
+              "value": 0.026167601776661158
+            },
+            {
+              "symbol": "5",
+              "value": 0.02448544203643816
+            },
+            {
+              "symbol": "6",
+              "value": 0.028153464923286943
+            },
+            {
+              "symbol": "7",
+              "value": 0.027148544722052078
+            },
+            {
+              "symbol": "8",
+              "value": 0.030056652583383137
+            },
+            {
+              "symbol": "9",
+              "value": 0.023297104298781415
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": 0.16,
+                "value": 0.46004735358887594,
+                "support": 1,
+                "origin": 0.023672172785199962
+              },
+              {
+                "u": 0.4,
+                "v": 0.16,
+                "value": 0.4591120987465636,
+                "support": 1,
+                "origin": 0.026812387513003463
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.46004735358887594,
+                "support": 1
+              },
+              {
+                "value": 0.4591120987465636,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.3104834939252007
+        },
+        {
+          "id": "N2S3",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.46786648666659386
+            },
+            {
+              "symbol": "1",
+              "value": 0.4640184642559093
+            },
+            {
+              "symbol": "2",
+              "value": 0.4688923985599994
+            },
+            {
+              "symbol": "3",
+              "value": 0.4648975112248906
+            },
+            {
+              "symbol": "4",
+              "value": 0.46771372425458213
+            },
+            {
+              "symbol": "5",
+              "value": 0.45921297117177706
+            },
+            {
+              "symbol": "6",
+              "value": 0.46335543346436375
+            },
+            {
+              "symbol": "7",
+              "value": 0.46202244438684237
+            },
+            {
+              "symbol": "8",
+              "value": 0.4650475464577205
+            },
+            {
+              "symbol": "9",
+              "value": 0.46320290296810607
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.46771372425458213,
+                "support": 1,
+                "origin": 0.025311279896669033
+              },
+              {
+                "u": 0.32,
+                "v": 0.16,
+                "value": 0.46320290296810607,
+                "support": 1,
+                "origin": 0.025878177551605437
+              }
+            ],
+            "proposed": [
+              2.24,
+              1.12
+            ],
+            "validation": [
+              {
+                "value": 0.46771372425458213,
+                "support": 1
+              },
+              {
+                "value": 0.46320290296810607,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.2720294101747086
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 101,
+        "condition": "lowContrast",
+        "truth": [
+          1.2,
+          0.8
+        ]
+      },
+      "rows": [
+        {
+          "id": "N1S0",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.12646682323797948
+            },
+            {
+              "symbol": "1",
+              "value": 0.1203885062261234
+            },
+            {
+              "symbol": "2",
+              "value": 0.12344834297321292
+            },
+            {
+              "symbol": "3",
+              "value": 0.12056683595830187
+            },
+            {
+              "symbol": "4",
+              "value": 0.12024181736087296
+            },
+            {
+              "symbol": "5",
+              "value": 0.12378839277696002
+            },
+            {
+              "symbol": "6",
+              "value": 0.12304111593614664
+            },
+            {
+              "symbol": "7",
+              "value": 0.12032161699276192
+            },
+            {
+              "symbol": "8",
+              "value": 0.1243937554908515
+            },
+            {
+              "symbol": "9",
+              "value": 0.12174129652899551
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12344834297321314,
+                "support": 1,
+                "origin": 0.06756205919905052
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12056683595830187,
+                "support": 1,
+                "origin": 0.06644715229209551
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.6
+            ],
+            "validation": [
+              {
+                "value": 0.12344834297321314,
+                "support": 1
+              },
+              {
+                "value": 0.12056683595830187,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.20000000000000007
+        },
+        {
+          "id": "N1S1",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.1192569478626821
+            },
+            {
+              "symbol": "0",
+              "value": 0.12505423338691388
+            },
+            {
+              "symbol": "1",
+              "value": 0.1263228056133699
+            },
+            {
+              "symbol": "2",
+              "value": 0.1277613798919885
+            },
+            {
+              "symbol": "3",
+              "value": 0.12370706274686907
+            },
+            {
+              "symbol": "4",
+              "value": 0.12309640876695643
+            },
+            {
+              "symbol": "5",
+              "value": 0.1235810798815636
+            },
+            {
+              "symbol": "6",
+              "value": 0.1220521715786742
+            },
+            {
+              "symbol": "7",
+              "value": 0.12440474630222545
+            },
+            {
+              "symbol": "8",
+              "value": 0.12415466017749895
+            },
+            {
+              "symbol": "9",
+              "value": 0.12404745394169585
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.16,
+                "value": 0.12162106842674039,
+                "support": 1,
+                "origin": 0.0640258263180784
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12221385082228886,
+                "support": 1,
+                "origin": 0.06249552533034674
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.8999999999999999
+            ],
+            "validation": [
+              {
+                "value": 0.12387725834428259,
+                "support": 1
+              },
+              {
+                "value": 0.12415466017749945,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08
+          },
+          "proposedError": 0.09999999999999987
+        },
+        {
+          "id": "N1S2",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.12451450823233762
+            },
+            {
+              "symbol": "0",
+              "value": 0.12196013014582041
+            },
+            {
+              "symbol": "1",
+              "value": 0.12487069128665812
+            },
+            {
+              "symbol": "2",
+              "value": 0.12273490233901321
+            },
+            {
+              "symbol": "3",
+              "value": 0.12046049203998528
+            },
+            {
+              "symbol": "4",
+              "value": 0.12224513839202096
+            },
+            {
+              "symbol": "5",
+              "value": 0.12317034291266178
+            },
+            {
+              "symbol": "6",
+              "value": 0.12722489521985464
+            },
+            {
+              "symbol": "7",
+              "value": 0.12609109191153836
+            },
+            {
+              "symbol": "8",
+              "value": 0.12095073130888925
+            },
+            {
+              "symbol": "9",
+              "value": 0.12110634171611043
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12384242557249969,
+                "support": 1,
+                "origin": 0.06346815766483097
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12224513839202096,
+                "support": 1,
+                "origin": 0.06480491381456448
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.6
+            ],
+            "validation": [
+              {
+                "value": 0.12384242557249969,
+                "support": 1
+              },
+              {
+                "value": 0.12224513839202096,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.20000000000000007
+        },
+        {
+          "id": "N1S3",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.1264366796355381
+            },
+            {
+              "symbol": "1",
+              "value": 0.12901308283556528
+            },
+            {
+              "symbol": "2",
+              "value": 0.12392145751527756
+            },
+            {
+              "symbol": "3",
+              "value": 0.12253890737741624
+            },
+            {
+              "symbol": "4",
+              "value": 0.1243476824406981
+            },
+            {
+              "symbol": "5",
+              "value": 0.12292428781633047
+            },
+            {
+              "symbol": "6",
+              "value": 0.11951491579357934
+            },
+            {
+              "symbol": "7",
+              "value": 0.12613072674346235
+            },
+            {
+              "symbol": "8",
+              "value": 0.1233008855184535
+            },
+            {
+              "symbol": "9",
+              "value": 0.12644605130341957
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12227590457365634,
+                "support": 1,
+                "origin": 0.06380100459992996
+              },
+              {
+                "u": 0.16,
+                "v": 0.16,
+                "value": 0.12325711496172852,
+                "support": 1,
+                "origin": 0.06807572587038607
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.8999999999999999
+            ],
+            "validation": [
+              {
+                "value": 0.12392145751527756,
+                "support": 1
+              },
+              {
+                "value": 0.12613072674346235,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08
+          },
+          "proposedError": 0.09999999999999987
+        },
+        {
+          "id": "N2S0",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.12049313152913813
+            },
+            {
+              "symbol": "1",
+              "value": 0.12160830353265713
+            },
+            {
+              "symbol": "2",
+              "value": 0.12108359669204738
+            },
+            {
+              "symbol": "3",
+              "value": 0.12337898081568091
+            },
+            {
+              "symbol": "4",
+              "value": 0.1241408875405293
+            },
+            {
+              "symbol": "5",
+              "value": 0.12198067093835044
+            },
+            {
+              "symbol": "6",
+              "value": 0.12642074442497792
+            },
+            {
+              "symbol": "7",
+              "value": 0.12296697254948087
+            },
+            {
+              "symbol": "8",
+              "value": 0.12203427757870527
+            },
+            {
+              "symbol": "9",
+              "value": 0.12392156862744963
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12203427757870527,
+                "support": 1,
+                "origin": 0.06272778698106515
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.1229669725494815,
+                "support": 1,
+                "origin": 0.06474664704907834
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.6
+            ],
+            "validation": [
+              {
+                "value": 0.12203427757870527,
+                "support": 1
+              },
+              {
+                "value": 0.1229669725494815,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.20000000000000007
+        },
+        {
+          "id": "N2S1",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.12252790702350144
+            },
+            {
+              "symbol": "0",
+              "value": 0.12281593231060552
+            },
+            {
+              "symbol": "1",
+              "value": 0.12240281322759627
+            },
+            {
+              "symbol": "2",
+              "value": 0.12707561972425147
+            },
+            {
+              "symbol": "3",
+              "value": 0.12479115486964099
+            },
+            {
+              "symbol": "4",
+              "value": 0.1209897959032196
+            },
+            {
+              "symbol": "5",
+              "value": 0.12480451733047515
+            },
+            {
+              "symbol": "6",
+              "value": 0.12490273239513497
+            },
+            {
+              "symbol": "7",
+              "value": 0.12694731428488965
+            },
+            {
+              "symbol": "8",
+              "value": 0.12528388229021184
+            },
+            {
+              "symbol": "9",
+              "value": 0.1271575462491141
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.16,
+                "value": 0.12266158095786275,
+                "support": 1,
+                "origin": 0.06813273663140287
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12301238611506465,
+                "support": 1,
+                "origin": 0.06753506364599365
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.8999999999999999
+            ],
+            "validation": [
+              {
+                "value": 0.12479783610005762,
+                "support": 1
+              },
+              {
+                "value": 0.12490273239513552,
+                "support": 1
+              }
+            ],
+            "disagreement": 0.08
+          },
+          "proposedError": 0.09999999999999987
+        },
+        {
+          "id": "N2S2",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 11,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.12304347320595194
+            },
+            {
+              "symbol": "0",
+              "value": 0.12337026181006733
+            },
+            {
+              "symbol": "1",
+              "value": 0.12217678923090747
+            },
+            {
+              "symbol": "2",
+              "value": 0.12297518708433948
+            },
+            {
+              "symbol": "3",
+              "value": 0.12169794371127894
+            },
+            {
+              "symbol": "4",
+              "value": 0.120808856244176
+            },
+            {
+              "symbol": "5",
+              "value": 0.11888638094780342
+            },
+            {
+              "symbol": "6",
+              "value": 0.12339487718905327
+            },
+            {
+              "symbol": "7",
+              "value": 0.12384844768789574
+            },
+            {
+              "symbol": "8",
+              "value": 0.12408620361626518
+            },
+            {
+              "symbol": "9",
+              "value": 0.12569353174411996
+            }
+          ],
+          "ringCandidates": 891,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12261013121842926,
+                "support": 1,
+                "origin": 0.06350114340247454
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12337026181006733,
+                "support": 1,
+                "origin": 0.06545376079609469
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.6
+            ],
+            "validation": [
+              {
+                "value": 0.12261013121842926,
+                "support": 1
+              },
+              {
+                "value": 0.12337026181006733,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.20000000000000007
+        },
+        {
+          "id": "N2S3",
+          "state": "supported-correction",
+          "status": "proposed",
+          "supported": 10,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.12620729475821085
+            },
+            {
+              "symbol": "1",
+              "value": 0.12173647148510083
+            },
+            {
+              "symbol": "2",
+              "value": 0.1223333060443515
+            },
+            {
+              "symbol": "3",
+              "value": 0.12301154341218845
+            },
+            {
+              "symbol": "4",
+              "value": 0.12005464849512937
+            },
+            {
+              "symbol": "5",
+              "value": 0.12110592383998672
+            },
+            {
+              "symbol": "6",
+              "value": 0.12265436550267184
+            },
+            {
+              "symbol": "7",
+              "value": 0.12012560320582708
+            },
+            {
+              "symbol": "8",
+              "value": 0.1221434700150144
+            },
+            {
+              "symbol": "9",
+              "value": 0.12074169630271218
+            }
+          ],
+          "ringCandidates": 810,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.1223333060443515,
+                "support": 1,
+                "origin": 0.06595228049098745
+              },
+              {
+                "u": 0.16,
+                "v": 0.08,
+                "value": 0.12110592383998706,
+                "support": 1,
+                "origin": 0.0637238119633145
+              }
+            ],
+            "proposed": [
+              1.2,
+              0.6
+            ],
+            "validation": [
+              {
+                "value": 0.1223333060443515,
+                "support": 1
+              },
+              {
+                "value": 0.12110592383998706,
+                "support": 1
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 0.20000000000000007
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 102,
+        "condition": "combined",
+        "truth": [
+          4.5,
+          -3.8
+        ]
+      },
+      "rows": [
+        {
+          "id": "N1S0",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.013998528456054697
+            },
+            {
+              "symbol": "1",
+              "value": 0.017455317669468822
+            },
+            {
+              "symbol": "2",
+              "value": 0.013815656250056528
+            },
+            {
+              "symbol": "3",
+              "value": 0.005048408934124372
+            },
+            {
+              "symbol": "4",
+              "value": 0.007829492634683853
+            },
+            {
+              "symbol": "5",
+              "value": 0.01305687558265397
+            },
+            {
+              "symbol": "6",
+              "value": 0.007292388516779736
+            },
+            {
+              "symbol": "7",
+              "value": -0.006608949745946309
+            },
+            {
+              "symbol": "8",
+              "value": 0.010327094874142295
+            },
+            {
+              "symbol": "9",
+              "value": 0.018760198899314236
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.06067008544661316,
+                "support": 0,
+                "origin": 0.010327094874142295
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.06603751978773009,
+                "support": 0,
+                "origin": 0.01305687558265397
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.06067008544661316,
+                "support": 0
+              },
+              {
+                "value": 0.06603751978773009,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N1S1",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.01516284588062879
+            },
+            {
+              "symbol": "0",
+              "value": 0.006996759031862804
+            },
+            {
+              "symbol": "1",
+              "value": 0.019493260094117094
+            },
+            {
+              "symbol": "2",
+              "value": 0.009445108400055347
+            },
+            {
+              "symbol": "3",
+              "value": 0.002508607978279598
+            },
+            {
+              "symbol": "4",
+              "value": 0.0037435029960780817
+            },
+            {
+              "symbol": "5",
+              "value": 0.007832245691335237
+            },
+            {
+              "symbol": "6",
+              "value": 0.010728694589397715
+            },
+            {
+              "symbol": "7",
+              "value": 0.002476116852341304
+            },
+            {
+              "symbol": "8",
+              "value": 0.008330581865521155
+            },
+            {
+              "symbol": "9",
+              "value": 0.004565853648246304
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05571855806334939,
+                "support": 0,
+                "origin": 0.0061990496697907705
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05806078359874667,
+                "support": 0,
+                "origin": 0.008330581865521155
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.05571855806334939,
+                "support": 0
+              },
+              {
+                "value": 0.05806078359874667,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N1S2",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.005519980953143953
+            },
+            {
+              "symbol": "0",
+              "value": 0.008706736709238643
+            },
+            {
+              "symbol": "1",
+              "value": 0.011870311819725105
+            },
+            {
+              "symbol": "2",
+              "value": 0.006774253551163035
+            },
+            {
+              "symbol": "3",
+              "value": 0.009580166396047859
+            },
+            {
+              "symbol": "4",
+              "value": 0.01692000306560241
+            },
+            {
+              "symbol": "5",
+              "value": 0.01664137326419413
+            },
+            {
+              "symbol": "6",
+              "value": 0.00987691519198766
+            },
+            {
+              "symbol": "7",
+              "value": -0.003265149380171481
+            },
+            {
+              "symbol": "8",
+              "value": 0.025504115753922994
+            },
+            {
+              "symbol": "9",
+              "value": 0.019799800988825576
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05867149541344238,
+                "support": 0,
+                "origin": 0.010725239107886482
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.06030388273316734,
+                "support": 0,
+                "origin": 0.00987691519198766
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.05867149541344238,
+                "support": 0
+              },
+              {
+                "value": 0.06030388273316734,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N1S3",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.014667473678910907
+            },
+            {
+              "symbol": "1",
+              "value": 0.013462247179492749
+            },
+            {
+              "symbol": "2",
+              "value": 0.00908139922019642
+            },
+            {
+              "symbol": "3",
+              "value": 0.010897168552225747
+            },
+            {
+              "symbol": "4",
+              "value": 0.0052882211714853165
+            },
+            {
+              "symbol": "5",
+              "value": 0.00662688476727013
+            },
+            {
+              "symbol": "6",
+              "value": 0.01949166862253543
+            },
+            {
+              "symbol": "7",
+              "value": 0.005627432096086331
+            },
+            {
+              "symbol": "8",
+              "value": 0.005048051687292148
+            },
+            {
+              "symbol": "9",
+              "value": 0.012111180334143764
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05351179268526968,
+                "support": 0,
+                "origin": 0.00908139922019642
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.06017254646817809,
+                "support": 0,
+                "origin": 0.010897168552225747
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.05351179268526968,
+                "support": 0
+              },
+              {
+                "value": 0.06017254646817809,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N2S0",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.0034669946454632915
+            },
+            {
+              "symbol": "1",
+              "value": 0.01733423511058347
+            },
+            {
+              "symbol": "2",
+              "value": 0.016057013194326505
+            },
+            {
+              "symbol": "3",
+              "value": 0.010529620094354687
+            },
+            {
+              "symbol": "4",
+              "value": 0.002688894197332029
+            },
+            {
+              "symbol": "5",
+              "value": 0.007016738004785385
+            },
+            {
+              "symbol": "6",
+              "value": -0.001778037253564983
+            },
+            {
+              "symbol": "7",
+              "value": 0.006349051514173291
+            },
+            {
+              "symbol": "8",
+              "value": 0.013468209892207251
+            },
+            {
+              "symbol": "9",
+              "value": 0.020516847627700105
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05420930195414926,
+                "support": 0,
+                "origin": 0.0034669946454632915
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05676906515787849,
+                "support": 0,
+                "origin": 0.010529620094354687
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.05420930195414926,
+                "support": 0
+              },
+              {
+                "value": 0.05676906515787849,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N2S1",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": 0.015962189751046726
+            },
+            {
+              "symbol": "0",
+              "value": 0.004791086456569081
+            },
+            {
+              "symbol": "1",
+              "value": 0.018902801116200026
+            },
+            {
+              "symbol": "2",
+              "value": 0.00004113540714289391
+            },
+            {
+              "symbol": "3",
+              "value": 0.0011650744929107872
+            },
+            {
+              "symbol": "4",
+              "value": 0.015071590653228245
+            },
+            {
+              "symbol": "5",
+              "value": 0.019503771715267973
+            },
+            {
+              "symbol": "6",
+              "value": 0.01824267337610535
+            },
+            {
+              "symbol": "7",
+              "value": -0.002497304648750956
+            },
+            {
+              "symbol": "8",
+              "value": 0.010881059111614758
+            },
+            {
+              "symbol": "9",
+              "value": 0.012026625201628897
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05978882994877846,
+                "support": 0,
+                "origin": 0.013994407476337812
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.06121844963784772,
+                "support": 0,
+                "origin": 0.010881059111614758
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.05978882994877846,
+                "support": 0
+              },
+              {
+                "value": 0.06121844963784772,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N2S2",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 11,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": ".",
+              "value": -0.002407717316293489
+            },
+            {
+              "symbol": "0",
+              "value": 0.012553534986158764
+            },
+            {
+              "symbol": "1",
+              "value": 0.008186100384833752
+            },
+            {
+              "symbol": "2",
+              "value": 0.0008238777170857126
+            },
+            {
+              "symbol": "3",
+              "value": 0.011701441546887282
+            },
+            {
+              "symbol": "4",
+              "value": 0.016601360470106415
+            },
+            {
+              "symbol": "5",
+              "value": 0.013414392062085043
+            },
+            {
+              "symbol": "6",
+              "value": 0.001816858842971502
+            },
+            {
+              "symbol": "7",
+              "value": 0.005331566119197947
+            },
+            {
+              "symbol": "8",
+              "value": 0.011734062888960332
+            },
+            {
+              "symbol": "9",
+              "value": 0.006823529411764518
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05851054301736919,
+                "support": 0,
+                "origin": 0.007504814898299135
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.06321606214580464,
+                "support": 0,
+                "origin": 0.011734062888960332
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.05851054301736919,
+                "support": 0
+              },
+              {
+                "value": 0.06321606214580464,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        },
+        {
+          "id": "N2S3",
+          "state": "unreliable",
+          "status": "insufficient-consensus",
+          "supported": 0,
+          "total": 10,
+          "poseCandidates": 242,
+          "finiteCandidates": 242,
+          "ringOrigins": [
+            {
+              "symbol": "0",
+              "value": 0.009420884239928925
+            },
+            {
+              "symbol": "1",
+              "value": 0.005236182344961827
+            },
+            {
+              "symbol": "2",
+              "value": 0.005114882122725148
+            },
+            {
+              "symbol": "3",
+              "value": -0.0004360980287929369
+            },
+            {
+              "symbol": "4",
+              "value": 0.007665806920491259
+            },
+            {
+              "symbol": "5",
+              "value": 0.01644329383377246
+            },
+            {
+              "symbol": "6",
+              "value": 0.0126282056941447
+            },
+            {
+              "symbol": "7",
+              "value": 0.010453024106848719
+            },
+            {
+              "symbol": "8",
+              "value": 0.004344693532279973
+            },
+            {
+              "symbol": "9",
+              "value": 0.008758019774570618
+            }
+          ],
+          "ringCandidates": 0,
+          "validation": {
+            "provider": "pose",
+            "kind": "validation",
+            "fits": [
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.058699876048525015,
+                "support": 0,
+                "origin": 0.007665806920491259
+              },
+              {
+                "u": 0.4,
+                "v": -0.4,
+                "value": 0.05400145611203043,
+                "support": 0,
+                "origin": 0.008758019774570618
+              }
+            ],
+            "proposed": [
+              2.8000000000000003,
+              -2.8000000000000003
+            ],
+            "validation": [
+              {
+                "value": 0.058699876048525015,
+                "support": 0
+              },
+              {
+                "value": 0.05400145611203043,
+                "support": 0
+              }
+            ],
+            "disagreement": 0
+          },
+          "proposedError": 1.9723082923316015
+        }
+      ]
+    }
+  ]
+}
