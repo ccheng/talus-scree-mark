@@ -91,3 +91,17 @@ jobs:
         with:
           node-version: 22
       - run: node research/rre/verify-batch-d.mjs
+  sre-evidence-reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node research/rre/verify-sre-research.mjs _sre-baseline
