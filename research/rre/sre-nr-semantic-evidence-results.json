@@ -1,0 +1,130 @@
+{
+  "results": [
+    {
+      "kind": "ordinary",
+      "status": "provisional",
+      "reason": null,
+      "glyphs": 40,
+      "evaluated": 2696,
+      "below24": 2603,
+      "bestScore": 40,
+      "bestMatches": 40,
+      "bestWrong": 0,
+      "rival": false,
+      "geometry": {
+        "status": "affine-supported",
+        "trace": [
+          {
+            "witnesses": 40,
+            "maxResidual": 5.921189464667502e-15,
+            "affine": {
+              "rms": 1.0776727494507374e-15,
+              "max": 2.6480364301304245e-15
+            },
+            "quadratic": {
+              "rms": 2.0557274917850008e-14,
+              "max": 5.244181936225925e-14
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "missing",
+      "status": "provisional",
+      "reason": null,
+      "glyphs": 32,
+      "evaluated": 1666,
+      "below24": 1631,
+      "bestScore": 32,
+      "bestMatches": 32,
+      "bestWrong": 0,
+      "rival": false,
+      "geometry": {
+        "status": "affine-supported",
+        "trace": [
+          {
+            "witnesses": 32,
+            "maxResidual": 2.6480364301304237e-15,
+            "affine": {
+              "rms": 8.726224278389274e-16,
+              "max": 2.368475785867e-15
+            },
+            "quadratic": {
+              "rms": 1.878490941866381e-14,
+              "max": 4.767936478628436e-14
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "contradiction",
+      "status": "unresolved",
+      "reason": "insufficient-consistent-sequences",
+      "glyphs": 40,
+      "evaluated": 2226,
+      "below24": 2191,
+      "bestScore": 29.6,
+      "bestMatches": 36,
+      "bestWrong": 4,
+      "rival": false,
+      "geometry": null
+    },
+    {
+      "kind": "competing",
+      "status": "unresolved",
+      "reason": "competing-lattices",
+      "glyphs": 80,
+      "evaluated": 5891,
+      "below24": 5681,
+      "bestScore": 40,
+      "bestMatches": 40,
+      "bestWrong": 0,
+      "rival": true,
+      "geometry": null
+    },
+    {
+      "kind": "extra-column",
+      "status": "unresolved",
+      "reason": "competing-lattices",
+      "glyphs": 50,
+      "evaluated": 3390,
+      "below24": 3183,
+      "bestScore": 40,
+      "bestMatches": 40,
+      "bestWrong": 0,
+      "rival": true,
+      "geometry": null
+    },
+    {
+      "kind": "warped",
+      "status": "provisional",
+      "reason": null,
+      "glyphs": 40,
+      "evaluated": 2915,
+      "below24": 2814,
+      "bestScore": 38.0019866609905,
+      "bestMatches": 40,
+      "bestWrong": 0,
+      "rival": false,
+      "geometry": {
+        "status": "affine-supported",
+        "trace": [
+          {
+            "witnesses": 40,
+            "maxResidual": 0.05432098765432398,
+            "affine": {
+              "rms": 0.039492907254763274,
+              "max": 0.08299039780521515
+            },
+            "quadratic": {
+              "rms": 2.2758867950056674e-14,
+              "max": 5.194472928702803e-14
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
