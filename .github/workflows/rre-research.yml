@@ -105,3 +105,4 @@ jobs:
         with:
           node-version: 22
       - run: node research/rre/verify-sre-research.mjs _sre-baseline
+      - run: node research/rre/verify-sre-structural.mjs _sre-baseline
