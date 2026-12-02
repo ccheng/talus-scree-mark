@@ -149,7 +149,12 @@ function mapsFor(components,geometry,m){
   const direct=api.L.locateDigits(pixels,w,h,api.classify),grid=api.L.reconstructWithConsensus(direct,w,h),initial=api.C.evaluateProposal(grid,direct);
   const recovered=structuralProposal(pixels,w,h,initial,direct,[],{auditSites:api.C.auditSites,extractInterior:api.C.extractInterior,classify:api.classify,allowIncomplete:true,resolveCollective:(g,a)=>api.C.collectiveDigitReview(a,{})});
   const structure=grid.status==='provisional'?api.structure.corroborateStructure(pixels,w,h,api.L.corroborate(pixels,w,h,grid)):null;
-  return {initial,grid,structure,recovered,automaticAcceptance:false};
+  // CP27d: the two orderings had different valid-grid symbol contradictions.
+  // Preserve both; do not pick the successful proposal to bypass a hard lock.
+  const structuralFirst=structuralProposal(pixels,w,h,{status:'unresolved'},[],[],{auditSites:api.C.auditSites,extractInterior:api.C.extractInterior,classify:api.classify,allowIncomplete:true,resolveCollective:(g,a)=>api.C.collectiveDigitReview(a,{})});
+  const paths=[initial,recovered,structuralFirst],blocked=paths.some(v=>['blocked-symbols','blocked-uncertain'].includes(v.status)||v.semantic?.contradictions?.length>0);
+  const status=blocked?'blocked':paths.some(v=>['provisional-review','structural-review'].includes(v.status))?'review':'unresolved';
+  return {status,initial,grid,structure,recovered,structuralFirst,automaticAcceptance:false};
  }
  // Only explicitly confirmed component geometry is enrolled. No discovery output
  // is implicitly promoted, and alternate print evidence is optional.
