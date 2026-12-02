@@ -6,9 +6,16 @@ import {resolve} from 'node:path';
 import {createReferenceEngine,pin,enginePin} from './cp28-reference-engine.mjs';
 const [root,folder,output]=process.argv.slice(2).map(x=>resolve(x)),engine=await createReferenceEngine(root);
 function image(f){const b=execFileSync('python3',['-c',"from PIL import Image; import sys; sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').tobytes())",resolve(folder,f.file)],{maxBuffer:2600**2*4});assert.equal(b.length,f.width*f.height*4);return {id:f.file,width:f.width,height:f.height,pixels:new Uint8ClampedArray(b)};}
-const manifests=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'))),rows=[];
+const manifests=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'))),rows=[],pageRows=[];
 for(const {family,blank,alternate,components,cases} of manifests){
- const enrollment=engine.enroll({reference:image(blank),corners:blank.corners,components,alternate:image(alternate),alternateCorners:alternate.corners});
+ const reference=image(blank),pageDiscovery=await engine.discoverPage(reference,blank.corners);
+ assert.equal(pageDiscovery.automaticAcceptance,false);
+ const actualMC=components.filter(b=>b.kind==='mc').flatMap(b=>b.items),actualNR=components.filter(b=>b.kind==='nr');
+ const mcRows=pageDiscovery.mc?.rows??[],nrProposals=pageDiscovery.nr?.proposals??[],scale=pageDiscovery.pixelScale??2.4;
+ const dist=(a,b)=>Math.hypot(a[0]/scale-b.x,a[1]/scale-b.y),mcMatch=(r,i)=>r.points.length===i.choices.length&&r.points.every((p,j)=>dist(p,i.choices[j])<i.choices[j].radius),nrMatch=(r,b)=>r.centers?.length===40&&r.centers.every((p,j)=>{const c=b.items[0].slots[j%4].choices.find(c=>c.symbol===String(Math.floor(j/4)));return dist(p,c)<c.radius;});
+ const pageRow={family,status:pageDiscovery.status,reason:pageDiscovery.reason??null,expectedMC:actualMC.length,matchedMC:actualMC.filter(i=>mcRows.some(r=>mcMatch(r,i))).length,mcRows:mcRows.length,unmatchedMC:mcRows.filter(r=>!actualMC.some(i=>mcMatch(r,i))).length,expectedNR:actualNR.length,matchedNR:actualNR.filter(b=>nrProposals.some(r=>nrMatch(r,b))).length,nrProposals:nrProposals.length,unmatchedNR:nrProposals.filter(r=>!actualNR.some(b=>nrMatch(r,b))).length,regional:pageDiscovery.regions?.map(r=>({nativeDecision:r.nativeDecision,semantic:r.semantic.initial.status,recovered:r.semantic.recovered.status}))??[]};
+ console.log('CP28_PAGE '+JSON.stringify(pageRow));pageRows.push(pageRow);
+ const enrollment=engine.enroll({reference,corners:blank.corners,components,alternate:image(alternate),alternateCorners:alternate.corners});
  // Review-only authoring proposals are diagnosed separately from confirmed profile enrollment.
  for(const b of components.filter(b=>b.kind==='nr')){
   const cs=b.items[0].slots.flatMap(s=>s.choices),boxes=b.writingBoxes,S=2.5,l=Math.floor(Math.min(boxes[0].x,...cs.map(c=>c.x-c.radius))*S-8),t=Math.floor(Math.min(boxes[0].y,...cs.map(c=>c.y-c.radius))*S-8),r=Math.ceil(Math.max(boxes.at(-1).x+boxes.at(-1).width,...cs.map(c=>c.x+c.radius))*S+8),bottom=Math.ceil(Math.max(...cs.map(c=>c.y+c.radius))*S+8),w=r-l,h=bottom-t;
@@ -30,4 +37,4 @@ for(const kind of ['mc','nr']){
  for(const r of rows.filter(r=>r.valid))for(const i of r.items.filter(i=>i.kind===kind)){const key=i.unsafe?(i.review||!r.admitted?'unsafeWithheld':'unsafeAccepted'):!r.admitted?'notAdmitted':i.review?'review':i.answer===i.truth?'correct':'wrong';z[key]++;}
  summary[kind]=z;
 }
-writeFileSync(output,JSON.stringify({summary,rows},null,2)+'\n');console.log('CP28_SUMMARY '+JSON.stringify(summary));
+writeFileSync(output,JSON.stringify({summary,pageRows,rows},null,2)+'\n');console.log('CP28_SUMMARY '+JSON.stringify(summary));
