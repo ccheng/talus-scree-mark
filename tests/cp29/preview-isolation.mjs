@@ -17,9 +17,17 @@ try{
  browser=await PW[name].launch({headless:true});
  const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
  const root=server.origin+projectPath,child=root+'cp29-preview/';
- const ready=async page=>page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
- let production=await context.newPage();await production.goto(root+'?classroom=1');await ready(production);
- const previewPage=await context.newPage();await previewPage.goto(child);await ready(previewPage);
+ const ready=async page=>page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status')?.textContent.trim()??''),null,{timeout:90000});
+ const load=async(page,url)=>{
+  const response=await page.goto(url,{waitUntil:'domcontentloaded'});
+  const evidence={url:page.url(),status:response?.status(),title:await page.title()};
+  console.log('CP29_PREVIEW_NAVIGATION '+JSON.stringify(evidence));
+  assert.equal(response?.status(),200,'Document not served: '+JSON.stringify(evidence));
+  assert.equal(await page.locator('#offline-status').count(),1,'Application shell missing: '+JSON.stringify(evidence));
+  await ready(page);
+ };
+ let production=await context.newPage();await load(production,root+'?classroom=1');
+ const previewPage=await context.newPage();await load(previewPage,child);
  const info=async page=>page.evaluate(async()=>({scope:(await navigator.serviceWorker.getRegistration()).scope,controller:navigator.serviceWorker.controller.scriptURL,candidate:(await import('./src/cp29/adapter.js')).candidateMode(),classroom:(await import('./src/classroom.js')).classroomEnabled,manifest:document.querySelector('link[rel=manifest]').href,title:document.title}));
  const a=await info(production),b=await info(previewPage);
  assert.equal(a.scope,root);assert.equal(b.scope,child);
@@ -59,7 +67,10 @@ try{
  // This probe is outside page CSP and proves the HTTP server is actually down.
  await assert.rejects(fetch(root+'cp29-network-probe'));
  await previewPage.close();
- const reopened=await context.newPage();await reopened.goto(child+'?classroom=1&cp29=preview');await ready(reopened);
+ const reopened=await context.newPage();await load(reopened,child+'?classroom=1&cp29=preview');
  assert.equal((await info(reopened)).candidate,true);
+ assert.equal((await info(reopened)).scope,child);
+ assert.deepEqual(await store(reopened,'read'),{profiles:[],keys:['preview'],scans:[],reference:null,batch:null});
+ assert.deepEqual(await store(production,'read'),expected('production'));
  console.log('CP29_PREVIEW_ISOLATION '+JSON.stringify({browser:name,isolatedProfiles:true,isolatedKeys:true,isolatedScans:true,isolatedReferences:true,isolatedActiveBatch:true,separateCache:true,separateInstallIdentity:true,offlineReopen:true}));
 }finally{await browser?.close();if(server&&!stopped)await server.close();await rm(stage,{recursive:true,force:true});}

@@ -26,7 +26,8 @@ export async function openServer(appPath) {
       response.end('Outside test project');
       return;
     }
-    const relativePath = decodeURIComponent(url.pathname.slice(projectPath.length)) || 'index.html';
+    const decoded = decodeURIComponent(url.pathname.slice(projectPath.length));
+    const relativePath = !decoded || decoded.endsWith('/') ? decoded + 'index.html' : decoded;
     const path = resolve(state.appPath, relativePath);
     if (!path.startsWith(`${state.appPath}${sep}`)) {
       response.writeHead(403);

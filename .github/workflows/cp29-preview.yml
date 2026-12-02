@@ -2,7 +2,7 @@ name: CP29 isolated preview qualification
 on:
   push:
     branches: [development/cp29-browser-integration]
-    paths: ['app/**','scripts/build-cp29-preview.mjs','tests/cp29/**','.github/workflows/cp29-preview.yml']
+    paths: ['app/**','scripts/build-cp29-preview.mjs','tests/cp29/**','tests/acceptance/m1/server.mjs','.github/workflows/cp29-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,3 +44,36 @@ jobs:
           name: cp29-preview-${{ matrix.browser }}
           path: ${{ runner.temp }}/cp29-preview/
           retention-days: 14
+  stage-deployment:
+    # Stage an exact tested payload, not a public deployment. The PSDE verifies
+    # this commit and fast-forwards gh-pages separately, preserving existing files.
+    needs: qualify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: cp29-preview-chromium
+          path: ${{ runner.temp }}/cp29-chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: cp29-preview-webkit
+          path: ${{ runner.temp }}/cp29-webkit
+      - name: Stage byte-identical qualified payload
+        run: |
+          set -euo pipefail
+          diff -qr "$RUNNER_TEMP/cp29-chromium" "$RUNNER_TEMP/cp29-webkit"
+          test ! -e cp29-preview
+          base=$(git rev-parse HEAD)
+          cp -a "$RUNNER_TEMP/cp29-chromium" cp29-preview
+          git add -- cp29-preview
+          git diff --cached --name-only | awk '$0 !~ /^cp29-preview\// {bad=1} END {exit bad}'
+          git -c user.name='Talus CP29 qualification' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage qualified CP29 isolated preview ${GITHUB_SHA}"
+          test "$(git rev-parse HEAD^)" = "$base"
+          git push origin "HEAD:refs/heads/deployment/cp29-preview-${GITHUB_SHA}"
+          echo "CP29_STAGE base=$base commit=$(git rev-parse HEAD) candidate=$GITHUB_SHA"
