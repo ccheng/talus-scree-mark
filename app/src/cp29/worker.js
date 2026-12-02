@@ -1,0 +1,15 @@
+import {createBrowserEngine} from './engine.js';
+let pending, enrollment=null;
+const engine=()=>pending??=createBrowserEngine().catch(error=>{pending=null;throw error;});
+self.addEventListener('message',async ({data:m})=>{
+ const {id,type}=m??{};
+ try{
+  if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
+  const e=await engine();let result;
+  if(type==='discover')result=await e.discoverPage(m.image,m.corners);
+  else if(type==='enroll'){enrollment=null;enrollment=e.enroll(m.reference);result={status:'enrolled'};}
+  else if(type==='recognize'){if(!enrollment)throw Error('Confirm and enroll a blank first');result=e.recognize(enrollment,m.image,m.options);}
+  else throw Error('Unknown CP29 operation');
+  self.postMessage({id,ok:true,result});
+ }catch(error){self.postMessage({id,ok:false,error:String(error?.message??error)});}
+});

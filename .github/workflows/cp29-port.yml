@@ -1,0 +1,28 @@
+name: CP29 browser-port regression
+on:
+  push:
+    branches: [development/cp29-browser-integration]
+    paths: ['app/src/cp29/**','tests/cp29/**','.github/workflows/cp29-port.yml']
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Frozen research fixtures and evidence
+        run: |
+          git fetch --depth=1 origin 6f8e885d152e71ddc3f6fea6d69bce78e879b19a
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp26b-physical-ink.py" "$PWD"
+      - name: Exact replay of browser-native ES modules
+        run: node tests/cp29/parity.mjs "$RUNNER_TEMP/cp28" "$PWD"

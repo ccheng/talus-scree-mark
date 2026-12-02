@@ -1,0 +1,2 @@
+# CP29 initial browser-port gate
+Research engine ported as static ES modules without Node runtime, dynamic evaluation or Git. No active app workflow changed. Worker session is ephemeral; no profile persistence or UI integration yet. Full frozen-corpus parity must pass before wiring into classroom workflow. Fixed Letter portrait and confirmed geometry assumptions are inherited from CP28. Assets already in app; offline cache coverage still needs verification. No deployment or merge authorized.
