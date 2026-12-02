@@ -1,4 +1,5 @@
 import {proposedWritingBoxes} from './completed-handwriting.js';
+import {candidateMode} from './cp29/adapter.js';
 import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
@@ -2128,8 +2129,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       saveTemplate.disabled = true;
       const acceptedBoxes = cpas && state.cpasProposals?.binding === boxBinding()
         ? state.cpasProposals.items.filter(item => state.cpasConfirmed.has(item.id)).flatMap(item => item.boxes) : [];
-      const evidence = cpas ? {
-        reference: byId('template-cpas-blank').checked ? { image: state.image, matrix: state.matrix } : undefined,
+      const evidence = (cpas || candidateMode()) ? {
+        reference: cpas && byId('template-cpas-blank').checked ? { image: state.image, matrix: state.matrix } : undefined,
+        cp29Reference: candidateMode() ? {image:state.image,matrix:state.matrix,corners:state.corners} : undefined,
         boxes: Object.fromEntries(acceptedBoxes.map(({ id, x, y, width, height }) =>
           [id, { x: x + .35, y, width: width - .7, height }])),
       } : undefined;

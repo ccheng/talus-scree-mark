@@ -147,9 +147,9 @@ function mapsFor(components,geometry,m){
  }
  // Only explicitly confirmed component geometry is enrolled. No discovery output
  // is implicitly promoted, and alternate print evidence is optional.
- function enroll({reference,corners,components,alternate=null,alternateCorners=null}){
+ function enroll({reference,corners,components,referenceMatrix=null,alternate=null,alternateCorners=null}){
   if(!Array.isArray(corners)||corners.length!==4||!Array.isArray(components)||!components.length)throw Error('confirmed geometry required');
-  const rm=pageTransform(page,corners),ref=rectify(reference,rm),tiles=printTiles(ref,components),altTiles=alternate?printTiles(rectify(alternate,pageTransform(page,alternateCorners)),components):[];
+  const rm=referenceMatrix??pageTransform(page,corners);if(!Array.isArray(rm)||rm.length!==9||!rm.every(Number.isFinite))throw Error('Invalid blank transform');const ref=rectify(reference,rm),tiles=printTiles(ref,components),altTiles=alternate?printTiles(rectify(alternate,pageTransform(page,alternateCorners)),components):[];
   const calibrated=measureNumericalBlankInk(toGrayImage(reference),rm,components);
   const nrBlocks=components.filter(b=>b.kind==='nr'),rasterRef=raster(ref),symbolic=new Map(nrBlocks.map(b=>[b.id,enrollSymbolic(ref,b,S,E,api,rasterRef)]));
   return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs:groupDefs(components)};
@@ -180,14 +180,15 @@ function mapsFor(components,geometry,m){
   const nr=items.filter(i=>i.kind==='nr');
   const structured=physical.map(model=>{const es=nr.map(i=>nrEvidence(i,i.groups.map(g=>model.prob.get(g.id)),model.weights[1]));return {prior:nrFitPrior(es,false),byId:new Map(es.map(e=>[e.id,e]))};});
   provenance.models=physical.map(({prob,...v})=>v);
-  return {status:'research-read',provenance,items:items.map(item=>{
+  return {status:'research-read',provenance,pageToSource:m,corners,items:items.map(item=>{
    let q;
    if(item.kind==='mc'){
     const ps=physical.map(f=>f.prob.get(item.groups[0].id)),[a,b]=ps.map(p=>p.indexOf(Math.max(...p))),conf=Math.min(ps[0][a],ps[1][b]),review=!item.groups[0].frames.every(f=>f.observable)||a!==b||conf<.95||a===ps[0].length-1;
     q={answer:review||a===0?null:item.groups[0].choices[a-1].symbol,review,p:conf,poses:ps};
    }else q=nrDecision(item,structured.map(x=>nrDecode(x.byId.get(item.id),x.prior)),.95);
    const advisory=handwriting&&item.kind==='nr'?handPolicy(q,item,sym.get(item.id)):null;
-   return {id:item.id,kind:item.kind,...q,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
+   const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
+   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
  // Native full-page discovery, using the same pinned engines and asset

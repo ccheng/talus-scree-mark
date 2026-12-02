@@ -27,6 +27,7 @@ const staticFiles = [
   'reference/reference-filled.pdf',
   'reference/reference-filled.png',
   'reference/reference-key.json',
+  ...['engine','geometry','observations','causal','structured-nr','nr-grammar','symbolic','assets','worker','adapter','local'].map(module => 'src/cp29/'+module+'.js'),
   'src/camera.js',
   'src/grading.js',
   'src/grading-store.js',

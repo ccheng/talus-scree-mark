@@ -1,4 +1,5 @@
 import {createBrowserEngine} from './engine.js';
+import {createEnrollment,readCandidate} from './adapter.js';
 let pending, enrollment=null;
 const engine=()=>pending??=createBrowserEngine().catch(error=>{pending=null;throw error;});
 let queue=Promise.resolve();
@@ -7,7 +8,9 @@ async function dispatch(m){
  try{
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
   const e=await engine();let result;
-  if(type==='discover')result=await e.discoverPage(m.image,m.corners);
+  if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
+  else if(type==='read-profile')result=readCandidate(e,m.profile,m.envelope,m.image,m.options);
+  else if(type==='discover')result=await e.discoverPage(m.image,m.corners);
   else if(type==='enroll'){enrollment=null;enrollment=e.enroll(m.reference);result={status:'enrolled'};}
   else if(type==='recognize'){if(!enrollment)throw Error('Confirm and enroll a blank first');result=e.recognize(enrollment,m.image,m.options);}
   else throw Error('Unknown CP29 operation');

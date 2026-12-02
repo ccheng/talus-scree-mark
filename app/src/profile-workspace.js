@@ -1,3 +1,5 @@
+import {candidateMode,binding} from './cp29/adapter.js';
+import {getEnrollment,putEnrollment,removeEnrollment,requestCandidate,serializeImage} from './cp29/local.js';
 import { enrollReferencePatches } from './cpas-recognition/compact-reference.js';
 import { blankReference, referenceKey as evidenceKey } from './cpas-recognition/reference-store.js';
 import { toGrayImage } from './omr-image.js';
@@ -137,8 +139,16 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   const editor = createProfileEditor({
     classroom,
     async onSave(profile, evidence) {
+      let cp29Envelope;
+      if(candidateMode()){
+        if(!evidence?.cp29Reference)throw Error('Confirm the blank sheet before saving a CP29 template.');
+        profileStatus.textContent='Validating CP29 blank evidence…';
+        const {image,matrix,corners}=evidence.cp29Reference;
+        cp29Envelope=await requestCandidate('enroll-profile',{profile,reference:{image:serializeImage(image),matrix,corners}});
+      }
       const saved = await saveProfile(profile);
       let previewNote = '';
+      if(cp29Envelope){try{await putEnrollment(saved,cp29Envelope);previewNote=' CP29 blank evidence saved locally.';}catch{previewNote=' CP29 evidence could not be saved. Revise the template before marking.';}}
       if (evidence) {
         const key = evidenceKey(saved);
         try {
@@ -156,7 +166,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       }
       editor.close();
       await refresh(key(saved));
-      profileStatus.textContent = classroom ? `Saved the layout for ${saved.name}. Confirm its answer key before marking.` :
+      profileStatus.textContent = classroom ? `Saved the layout for ${saved.name}. Confirm its answer key before marking.${previewNote}` :
         `Saved ${saved.name}, revision ${saved.revision}. Select Scan completed sheet when you are ready.${previewNote}`;
       onEditorClosed(true);
     },
@@ -255,6 +265,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     try {
       const { action, profile } = intent;
       if (action === 'delete') {
+        for(const revision of profiles.filter(p=>p.id===profile.id))await removeEnrollment(revision);
         await deleteProfile(profile.id);
         await refresh(referenceKey);
         profileStatus.textContent = 'Profile and its revisions deleted.';
@@ -262,6 +273,8 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
         const updated = await saveProfile({
           ...profile, name: byId('rename-profile-name').value.trim(), revision: profile.revision + 1,
         });
+        const previous=await getEnrollment(profile).catch(()=>null);
+        if(previous)await putEnrollment(updated,{...previous,binding:binding(updated)}).catch(()=>{});
         await refresh(key(updated));
         profileStatus.textContent = `Saved ${updated.name}, revision ${updated.revision}.`;
       }

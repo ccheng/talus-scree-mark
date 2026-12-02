@@ -1,3 +1,5 @@
+import {candidateMode} from './cp29/adapter.js';
+import {getEnrollment} from './cp29/local.js';
 import {confirmPartialStudentReview} from './profile-omr.js';
 import {documentSourceEvidence} from './document-ocr.js';
 import {pageTransform,proposePageCorners} from './markerless-registration.js';
@@ -9,6 +11,18 @@ import { importWorkingImage } from './image.js';
 import { project } from './projective.js';
 
 const messages = {
+  'cp29-reference-required':'CP29 requires a saved blank reference for this exact template revision. Revise the template using its blank sheet.',
+  'cp29-engine-error':'CP29 could not safely read this sheet. Retake or check the template.',
+  'cp29-mapping-error':'CP29 response mapping did not match the confirmed template.',
+  'cp29-uncertain':'CP29 could not resolve this response confidently. Review the original marks.',
+  'displaced-row':'A printed response row is displaced from the blank template.',
+  'unobserved-geometry':'Not all response rows could be observed reliably.',
+  'printed-content':'Printed content differs from the confirmed template.',
+  'missing-print':'Required printed content is missing or unreadable.',
+  'insufficient-enrollment':'Insufficient distinct blank-template evidence.',
+  'structural-symbolic-contradiction':'Printed NR structure or digit labels contradict the template.',
+  'alternate-print-hypothesis':'The sheet resembles another template.',
+  'ambiguous-print-hypotheses':'The document identity is ambiguous.',
   'page-corners': 'Could not locate a reliable page outline. Use Set scan corners or retake against a contrasting background.',
   'multiple-sheets': 'More than one complete sheet fits the selected template. Retake with one sheet in the photo.',
   'ambiguous-orientation': 'More than one page orientation fits. Set scan corners to identify the correct orientation.',
@@ -440,16 +454,17 @@ export function createRecognitionView({ button, status, results, table, overlay,
   async function read(image, request) {
     if (!available || active || !image) return;
     reset();
+    const useCandidate=Boolean(request&&candidateMode());
     let worker;
     try {
-      worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
+      worker = new Worker(useCandidate?new URL('./cp29/worker.js',import.meta.url):new URL('./omr-worker.js', import.meta.url), { type: 'module' });
     } catch {
       setStatus('error', 'Recognition could not start. Reopen the app or reconnect to restore its offline files.');
       return;
     }
     const job = { id: ++jobId, worker,controller:new AbortController() };
     active = job;
-    setStatus('processing', 'Reading bubbles…');
+    setStatus('processing', useCandidate?'Reading bubbles with CP29…':'Reading bubbles…');
 
     function complete(response) {
       if (active !== job) return;
@@ -478,7 +493,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
           : ' Retake the photo or choose a clear image of the reference sheet.';
         const local = result.registration.diagnostics?.localNrRecovery?.proposals?.length;
         setStatus('retake', explanation + next + (local ? ` ${local} NR grid${local===1?' appears':'s appear'} locally displaced; see registration details. No answers were graded.` : ''));
-        compare(image, request, result);
+        if(!useCandidate)compare(image, request, result);
         return;
       }
 
@@ -497,15 +512,20 @@ export function createRecognitionView({ button, status, results, table, overlay,
       results.hidden = false;
       const reviewCount = result.items.filter(({ review }) => review).length;
       const summary = reviewCount === 1 ? '1 response needs review.' : `${reviewCount} responses need review.`;
-      const path = request ? ' Read against the confirmed batch profile.' : '';
+      const path = useCandidate?' CP29 candidate — confirmed batch profile.':request ? ' Read against the confirmed batch profile.' : '';
       setStatus('read', (reviewCount ? summary : 'All responses read.') + path);
       onRead?.(result, request?.profile, image);
-      compare(image, request, result);
+      if(!useCandidate)compare(image, request, result);
     }
-    worker.addEventListener('message', ({ data }) => complete(data));
+    worker.addEventListener('message', ({ data }) => complete(useCandidate?{jobId:data.id,result:data.ok?data.result:undefined}:data));
     worker.addEventListener('error', () => complete());
     worker.addEventListener('messageerror', () => complete());
     try {
+      if(useCandidate){
+        const envelope=await getEnrollment(request.profile);
+        if(active!==job)return;
+        worker.postMessage({type:'read-profile',id:job.id,profile:request.profile,envelope,image:serialize(image),options:request.options});return;
+      }
       let evidence=[];if(request?.profile?.documentReferences?.length>=6){
         const corners=request.options?.corners??proposePageCorners(image);
         if(corners?.length===4)evidence=await documentSourceEvidence(image,pageTransform(request.profile.page,corners),request.profile,job.controller.signal);
