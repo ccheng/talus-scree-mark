@@ -100,5 +100,19 @@ export function prepareOffline(output, retry) {
     if (serviceWorker.controller) refresh('repair-shell');
     else register();
   });
-  register();
+  // An already controlled offline document can verify its installed shell without
+  // calling register(), which initiates a service-worker script update check.
+  // Preserve online registration/update handling and the explicit repair action.
+  if (serviceWorker.controller && navigator.onLine === false) {
+    refresh();
+    serviceWorker.getRegistration(scope.href).then((existing) => {
+      registration = existing;
+      if (registration) {
+        registration.addEventListener('updatefound', () => watch(registration.installing));
+        watch(registration.installing);
+      }
+      refresh();
+    }).catch(() => refresh());
+    window.addEventListener('online', () => register(), { once: true });
+  } else register();
 }
