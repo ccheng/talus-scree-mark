@@ -167,7 +167,8 @@ function mapsFor(components,geometry,m){
   const m=pageTransform(page,corners),p=rectify(photo,m),geo=components.map(b=>regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
   const geometry=geo.map(({predict,models,...g})=>g),provenance={identity,geometry,expected,other};
   if(identity.state!=='consistent')return {status:'retake',reason:identity.reason,provenance,items:[]};
-  const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,api,rasterPhoto)]));
+  const symbolicAPI=handwriting?api:{...api,hand:()=>null};
+  const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,symbolicAPI,rasterPhoto)]));
   const symbolChecks=[...sym.values()].map(({hand,...s})=>s);
   provenance.symbolic=symbolChecks;
   if(symbolChecks.some(s=>s.contradictLine||s.contradictGlyph))return {status:'retake',reason:'structural-symbolic-contradiction',provenance,items:[]};
@@ -195,5 +196,34 @@ function mapsFor(components,geometry,m){
    return {id:item.id,kind:item.kind,...q,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
- return {discoverNRRegion,enroll,recognize};
+ // Native full-page discovery, using the same pinned engines and asset
+ // verification as the existing PSA Structured workers. All output is review-only.
+ let discoveryModels;
+ async function discoverPage(image,corners=null){
+  corners=corners??proposePageCorners(image);
+  if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',automaticAcceptance:false};
+  if(!discoveryModels){
+   const {loadBank,discoverNative:mc}=await mod('psa-mc/raster.js'),{loadSVM}=await mod('psa-nr/svm.js'),{discoverNative:nr}=await mod('psa-nr/verifier.js'),{rectifiedRegion,pageScale}=await mod('psa-nr-discovery.js');
+   const asset=(path,sha)=>{const v=readFileSync(resolve(root,'app/assets',path));assert.equal(createHash('sha256').update(v).digest('hex'),sha,path);return v;};
+   const mcMeta=JSON.parse(asset('psa-mc/glyph-bank.json','82d02d2b2a97ad67d2d66e9b085a878ed7829396040606229f514177e5cd0ba4'));
+   const mcBank=loadBank(mcMeta,asset('psa-mc/glyph-bank.f32','7d41987761e78fd7f5ac597d2b80537630b4afe7ff9d3ed8dcc02ba82c83cf8b'));
+   const nrSha='d70778fe1dbea80e1219ff559dd4a5171c884655e80ab44c1b7cbb56e41149c3',meta=JSON.parse(readFileSync(resolve(root,'app/assets/psa-nr/svm-meta.json')));
+   assert.equal(meta.sha256,nrSha);assert.equal(meta.count,3129);assert.equal(meta.dimension,324);assert.equal(meta.gamma,0.2624178494652779);assert.deepEqual(meta.classes,[0,1,2,3,4,5,6,7,8,9]);assert.deepEqual(meta.nSupport,[303,324,263,380,274,302,331,217,366,369]);
+   discoveryModels={mc,nr,mcBank,nrModel:loadSVM(meta,asset('psa-nr/svm.f64',nrSha)),rectifiedRegion,pageScale};
+  }
+  const d=discoveryModels,{pixels,width,height}=d.rectifiedRegion(image,pageTransform(page,corners),{x:0,y:0,...page},d.pageScale);
+  const nr=d.nr(pixels,width,height,d.nrModel,{referenceWidth:Math.min(width,height)});
+  if(nr.status!=='ok')return {status:'review',reason:'nr-search-incomplete',nr,automaticAcceptance:false};
+  const mc=d.mc(pixels,width,height,d.mcBank,nr.proposals),regions=[];
+  for(const p of nr.proposals){
+   if(p.centers?.length!==40||p.decimals?.length!==2)continue;
+   const pts=[...p.centers,...p.decimals],pitch=Math.hypot(p.centers[4][0]-p.centers[0][0],p.centers[4][1]-p.centers[0][1]),margin=Math.max(8,Math.ceil(pitch));
+   const l=Math.max(0,Math.floor(Math.min(...pts.map(v=>v[0]))-margin)),r=Math.min(width,Math.ceil(Math.max(...pts.map(v=>v[0]))+margin)),t=Math.max(0,Math.floor(Math.min(...pts.map(v=>v[1]))-3*margin)),bottom=Math.min(height,Math.ceil(Math.max(...pts.map(v=>v[1]))+margin)),w=r-l,h=bottom-t;
+   if(w<1||h<1)continue;
+   const crop=Uint8Array.from({length:w*h},(_,i)=>pixels[(t+Math.floor(i/w))*width+l+i%w]);
+   regions.push({bounds:{x:l,y:t,width:w,height:h},nativeDecision:p.decision,semantic:discoverNRRegion(crop,w,h)});
+  }
+  return {status:'review',pixelScale:d.pageScale,mc,nr,regions,automaticAcceptance:false};
+ }
+ return {discoverPage,discoverNRRegion,enroll,recognize};
 }
