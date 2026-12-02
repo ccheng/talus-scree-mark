@@ -34,21 +34,23 @@ try{
   const id='cp29-isolation-same-id',key='cp29-isolation-same-ref';
   const scope=new URL('.',location.href).pathname;
   if(operation==='seed'){
-   await p.saveProfile({id,revision:1,name:tag,page:{width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},components});
-   await g.saveKey({id,tag});await g.saveScan({id,tag},{create:true});
+   const profile=await p.saveProfile({id,revision:1,name:tag,page:{width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},components});
+   const {templateSnapshot}=await import('./src/grading.js');
+   const template=templateSnapshot(profile);
+   await g.saveKey({id,tag,template,answers:{},createdAt:'2026-01-01T00:00:00Z'});await g.saveScan({id,tag,template,label:tag,keyId:id,photo:null},{create:true});
    await r.blankReference(key,'save',{tag});
-   localStorage.setItem('cp29-isolation-'+scope,tag);
+   g.writeActiveBatch(localStorage,scope,{id:tag,profileId:id,revision:1});
   }
-  if(operation==='delete'){await p.deleteProfile(id);await g.deleteScans([id]);await r.blankReference(key,'remove');}
-  return {profiles:(await p.listProfiles()).filter(x=>x.id===id).map(x=>x.name),keys:(await g.loadGrading()).keys.filter(x=>x.id===id).map(x=>x.tag),scans:(await g.loadGrading()).scans.filter(x=>x.id===id).map(x=>x.tag),reference:(await r.blankReference(key,'get'))?.tag??null};
+  if(operation==='delete'){await p.deleteProfile(id);await g.deleteScans([id]);await r.blankReference(key,'remove');g.writeActiveBatch(localStorage,scope,undefined,g.readActiveBatch(localStorage,scope));}
+  return {profiles:(await p.listProfiles()).filter(x=>x.id===id).map(x=>x.name),keys:(await g.loadGrading()).keys.filter(x=>x.id===id).map(x=>x.tag),scans:(await g.loadGrading()).scans.filter(x=>x.id===id).map(x=>x.tag),reference:(await r.blankReference(key,'get'))?.tag??null,batch:g.readActiveBatch(localStorage,scope)?.id??null};
  },{operation,tag,components});
- const expected=tag=>({profiles:tag?[tag]:[],keys:tag?[tag]:[],scans:tag?[tag]:[],reference:tag??null});
+ const expected=tag=>({profiles:tag?[tag]:[],keys:tag?[tag]:[],scans:tag?[tag]:[],reference:tag??null,batch:tag??null});
  assert.deepEqual(await store(production,'seed','production'),expected('production'));
  assert.deepEqual(await store(previewPage,'read'),expected(null));
  assert.deepEqual(await store(previewPage,'seed','preview'),expected('preview'));
  assert.deepEqual(await store(production,'read'),expected('production'));
  const deleted=await store(previewPage,'delete');
- assert.deepEqual(deleted,{profiles:[],keys:['preview'],scans:[],reference:null});
+ assert.deepEqual(deleted,{profiles:[],keys:['preview'],scans:[],reference:null,batch:null});
  assert.deepEqual(await store(production,'read'),expected('production'));
  const cacheNames=await previewPage.evaluate(()=>caches.keys());
  assert(cacheNames.some(n=>n.startsWith('scree-mark-shell:'+root+':')));
@@ -59,5 +61,5 @@ try{
  await previewPage.close();
  const reopened=await context.newPage();await reopened.goto(child+'?classroom=1&cp29=preview');await ready(reopened);
  assert.equal((await info(reopened)).candidate,true);
- console.log('CP29_PREVIEW_ISOLATION '+JSON.stringify({browser:name,isolatedProfiles:true,isolatedKeys:true,isolatedScans:true,isolatedReferences:true,separateCache:true,separateInstallIdentity:true,offlineReopen:true}));
+ console.log('CP29_PREVIEW_ISOLATION '+JSON.stringify({browser:name,isolatedProfiles:true,isolatedKeys:true,isolatedScans:true,isolatedReferences:true,isolatedActiveBatch:true,separateCache:true,separateInstallIdentity:true,offlineReopen:true}));
 }finally{await browser?.close();if(server&&!stopped)await server.close();await rm(stage,{recursive:true,force:true});}

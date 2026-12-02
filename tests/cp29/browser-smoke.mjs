@@ -63,7 +63,7 @@ try{
  // Reload may bypass the SW in WebKit. No network emulation is relaxed.
  const beforeCold=server.requests.length;
  if(offlineMode==='emulated') await context.setOffline(true);
- else {await server.close();serverStopped=true;}
+ else {await server.close();serverStopped=true;await assert.rejects(fetch(server.origin+projectPath+'cp29-network-probe'));}
  const checkpoint=label=>console.log('CP29_OFFLINE_TRACE '+JSON.stringify({browser:name,offlineMode,label,requests:server.requests.slice(beforeCold)}));
  checkpoint('offline-established');
  await page.close();
@@ -75,10 +75,6 @@ try{
  checkpoint('navigation-complete');
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
  checkpoint('offline-ready');
- if(serverStopped){
-  const unreachable=await page.evaluate(async()=>{try{await fetch('./cp29-network-probe-'+crypto.randomUUID(),{cache:'no-store'});return false;}catch{return true;}});
-  assert.equal(unreachable,true,'Stopped server must be unreachable for an uncached request');
- }
  const result=await page.evaluate(async ({profile,valid,invalid})=>{
   const {getEnrollment,requestCandidate,closeCandidateWorker}=await import('./src/cp29/local.js');
   const {createRecognitionView}=await import('./src/recognition-view.js');
