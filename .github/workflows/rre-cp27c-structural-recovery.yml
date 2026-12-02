@@ -1,0 +1,44 @@
+name: RRE CP27c structural recovery
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/rre-cp27c-structural-recovery.yml'
+      - 'research/rre/verify-rre-cp27c-structural-recovery.mjs'
+      - 'research/rre/cp26-evidence-adapter.mjs'
+      - 'research/rre/cp26-generative-ablation.mjs'
+      - 'research/rre/cp26b-causal-likelihood.mjs'
+      - 'research/rre/cp27a-structured-nr.mjs'
+      - 'research/rre/cp27b-symbolic-evidence.mjs'
+      - 'research/rre/generate-rre-cp27b-symbolic.py'
+permissions:
+  contents: read
+jobs:
+  structural-recovery:
+    if: github.head_ref == 'research/rre-unified-inference' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python -B research/rre/generate-rre-cp27b-symbolic.py _sre-baseline
+      - run: node research/rre/verify-rre-cp27c-structural-recovery.mjs _sre-baseline _sre-baseline/tests/acceptance/m4/fixtures "$RUNNER_TEMP/cp27c-structural-recovery-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rre-cp27c-structural-recovery-results
+          path: ${{ runner.temp }}/cp27c-structural-recovery-results.json
+          retention-days: 7
