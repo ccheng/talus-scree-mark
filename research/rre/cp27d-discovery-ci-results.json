@@ -1,0 +1,1900 @@
+{
+  "run": 46839941887,
+  "job": 143317689730,
+  "summary": {
+    "pin": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+    "rows": 45,
+    "byCondition": {
+      "offset-asymmetric": {
+        "n": 12,
+        "direct": {
+          "proposals": 4,
+          "blocked": 0,
+          "uncertain": 4,
+          "scored": 4
+        },
+        "structuralFirst": {
+          "proposals": 12,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 12
+        },
+        "combined": {
+          "proposals": 12,
+          "blocked": 0,
+          "uncertain": 4,
+          "scored": 8
+        }
+      },
+      "expanded": {
+        "n": 12,
+        "direct": {
+          "proposals": 4,
+          "blocked": 0,
+          "uncertain": 4,
+          "scored": 4
+        },
+        "structuralFirst": {
+          "proposals": 11,
+          "blocked": 1,
+          "uncertain": 0,
+          "scored": 11
+        },
+        "combined": {
+          "proposals": 11,
+          "blocked": 1,
+          "uncertain": 4,
+          "scored": 7
+        }
+      },
+      "truncated-grid": {
+        "n": 12,
+        "direct": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "structuralFirst": {
+          "proposals": 0,
+          "blocked": 1,
+          "uncertain": 1,
+          "scored": 0
+        },
+        "combined": {
+          "proposals": 0,
+          "blocked": 1,
+          "uncertain": 0,
+          "scored": 0
+        }
+      },
+      "unrelated-table": {
+        "n": 3,
+        "direct": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "structuralFirst": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "combined": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        }
+      },
+      "blank-region": {
+        "n": 3,
+        "direct": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "structuralFirst": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "combined": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        }
+      },
+      "mc-region": {
+        "n": 3,
+        "direct": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "structuralFirst": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        },
+        "combined": {
+          "proposals": 0,
+          "blocked": 0,
+          "uncertain": 0,
+          "scored": 0
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.9067754687604644,
+          "max": 4.686892325108471,
+          "decimalErrors": [
+            0.2017766383560026,
+            0.6688979045218768
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.9067754687604644,
+          "max": 4.686892325108471,
+          "decimalErrors": [
+            0.2017766383560026,
+            0.6688979045218768
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2251
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5768048483455582,
+          "max": 1.0273201734952513,
+          "decimalErrors": [
+            0.4424080410017699,
+            0.292617182636288
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "blocked-symbols",
+        "contradictions": 1,
+        "uncertain": 0,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2178
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5280
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-2",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 3,
+        "proposal": true,
+        "score": {
+          "rms": 0.31020920095865023,
+          "max": 0.599052698165852,
+          "decimalErrors": [
+            null,
+            null
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.855547092426156,
+          "max": 1.1023542794575008,
+          "decimalErrors": [
+            0.9091626925705338,
+            0.7196138472252493
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 3,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1370
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-2",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 4,
+        "proposal": true,
+        "score": {
+          "rms": 0.30482583668873847,
+          "max": 0.5749514571343957,
+          "decimalErrors": [
+            null,
+            null
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.9071229381053459,
+          "max": 1.2528903401536,
+          "decimalErrors": [
+            1.093837323708553,
+            0.47882497020581205
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 4,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1470
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-2",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5904
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-3",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 4,
+        "proposal": true,
+        "score": {
+          "rms": 0.4540359311002826,
+          "max": 0.8271013005786537,
+          "decimalErrors": [
+            1.8663100474983225,
+            1.8941199537715232
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": true
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.7434546073014784,
+          "max": 1.000565542560252,
+          "decimalErrors": [
+            0.648946310135289,
+            0.6967258785217674
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 4,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1369
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-3",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 4,
+        "proposal": true,
+        "score": {
+          "rms": 0.4540359311002402,
+          "max": 0.8271013005784347,
+          "decimalErrors": [
+            1.866310047498328,
+            1.8941199537715432
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": true
+      },
+      "structuralFirst": {
+        "status": "blocked-symbols",
+        "contradictions": 1,
+        "uncertain": 0,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 4,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1425
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-3",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5628
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-4",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0401927398111246,
+          "max": 1.3341241387592289,
+          "decimalErrors": [
+            0.9980959651985655,
+            0.9024018887754355
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0401927398111246,
+          "max": 1.3341241387592289,
+          "decimalErrors": [
+            0.9980959651985655,
+            0.9024018887754355
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 1929
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-4",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.9985697357881671,
+          "max": 1.4746840815123738,
+          "decimalErrors": [
+            1.0602787579455875,
+            0.9686610501626423
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.9985697357881671,
+          "max": 1.4746840815123738,
+          "decimalErrors": [
+            1.0602787579455875,
+            0.9686610501626423
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2081
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-4",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5191
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "condition": "unrelated-table",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2678
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "condition": "blank-region",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2479
+    },
+    {
+      "family": "fresh-1",
+      "id": "left-choice",
+      "condition": "mc-region",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 3832
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5963012639635199,
+          "max": 1.141636086232505,
+          "decimalErrors": [
+            0.752535918328294,
+            0.4509868688532644
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5963012639635199,
+          "max": 1.141636086232505,
+          "decimalErrors": [
+            0.752535918328294,
+            0.4509868688532644
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2098
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5874738160084724,
+          "max": 0.9843826732214139,
+          "decimalErrors": [
+            0.819370165831225,
+            0.5818275247725795
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5874738160084724,
+          "max": 0.9843826732214139,
+          "decimalErrors": [
+            0.819370165831225,
+            0.5818275247725795
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 3956
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5496
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-2",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.6517642823416061,
+          "max": 0.9395803352257781,
+          "decimalErrors": [
+            0.39969849094806736,
+            0.6534006224339517
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.6517642823416061,
+          "max": 0.9395803352257781,
+          "decimalErrors": [
+            0.39969849094806736,
+            0.6534006224339517
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2294
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-2",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5372789452462753,
+          "max": 0.5739141935878151,
+          "decimalErrors": [
+            0.555720524143794,
+            0.4798435488813247
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5372789452462753,
+          "max": 0.5739141935878151,
+          "decimalErrors": [
+            0.555720524143794,
+            0.4798435488813247
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2465
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-2",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 6447
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-3",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 5,
+        "proposal": true,
+        "score": {
+          "rms": 0.3835835898859583,
+          "max": 0.677555264602147,
+          "decimalErrors": [
+            1.947517330103744,
+            1.9025934157669042
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": true
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.7609208494624534,
+          "max": 1.0680990576837548,
+          "decimalErrors": [
+            0.8405362613898044,
+            0.8158756390815317
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 5,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1330
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-3",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 5,
+        "proposal": true,
+        "score": {
+          "rms": 0.383583589885975,
+          "max": 0.6775552646022538,
+          "decimalErrors": [
+            1.947517330103744,
+            1.9025934157669042
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": true
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.7464795308038581,
+          "max": 1.1744372437445123,
+          "decimalErrors": [
+            0.8514556870380856,
+            0.42924834688705604
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 5,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1428
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-3",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "blocked-symbols",
+        "contradictions": 3,
+        "uncertain": 3,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "blocked-symbols",
+        "contradictions": 20,
+        "uncertain": 0,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 3114
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-4",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.8753407259514294,
+          "max": 1.3825122921195632,
+          "decimalErrors": [
+            0.808725904300675,
+            0.9439082412207924
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.8753407259514294,
+          "max": 1.3825122921195632,
+          "decimalErrors": [
+            0.808725904300675,
+            0.9439082412207924
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2056
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-4",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.8206984092392873,
+          "max": 1.1887415270114674,
+          "decimalErrors": [
+            0.788971881786231,
+            0.986448134335725
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.8206984092392873,
+          "max": 1.1887415270114674,
+          "decimalErrors": [
+            0.788971881786231,
+            0.986448134335725
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2371
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-4",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5581
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "condition": "unrelated-table",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2806
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "condition": "blank-region",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2528
+    },
+    {
+      "family": "fresh-2",
+      "id": "left-choice",
+      "condition": "mc-region",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2898
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5770677358681765,
+          "max": 1.0000688757478127,
+          "decimalErrors": [
+            0.33085661455784443,
+            0.6129693084311978
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5770677358681765,
+          "max": 1.0000688757478127,
+          "decimalErrors": [
+            0.33085661455784443,
+            0.6129693084311978
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2073
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5399395338338063,
+          "max": 1.0025205294446187,
+          "decimalErrors": [
+            0.2656813002261951,
+            0.47617900357015697
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.5399395338338063,
+          "max": 1.0025205294446187,
+          "decimalErrors": [
+            0.2656813002261951,
+            0.47617900357015697
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 4065
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5550
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-2",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.910953017909613,
+          "max": 1.208493529800758,
+          "decimalErrors": [
+            0.9589393602139566,
+            0.5735360886583536
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.910953017909613,
+          "max": 1.208493529800758,
+          "decimalErrors": [
+            0.9589393602139566,
+            0.5735360886583536
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2219
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-2",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.8276424317791571,
+          "max": 1.2238355666961849,
+          "decimalErrors": [
+            1.2464702962006573,
+            0.857359365551818
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 0.8276424317791571,
+          "max": 1.2238355666961849,
+          "decimalErrors": [
+            1.2464702962006573,
+            0.857359365551818
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2411
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-2",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 6352
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-3",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 3,
+        "proposal": true,
+        "score": {
+          "rms": 0.5481764969324352,
+          "max": 0.625449196292932,
+          "decimalErrors": [
+            null,
+            null
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.505506365064049,
+          "max": 4.675637903667015,
+          "decimalErrors": [
+            0.5116195459424555,
+            0.5906211411282678
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 3,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1357
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-3",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 3,
+        "proposal": true,
+        "score": {
+          "rms": 0.5481764969324342,
+          "max": 0.625449196292932,
+          "decimalErrors": [
+            null,
+            null
+          ]
+        },
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0549368918290416,
+          "max": 4.556918431258452,
+          "decimalErrors": [
+            0.49126626365508974,
+            0.49336535251599783
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "provisional-review",
+        "contradictions": 0,
+        "uncertain": 3,
+        "proposal": true,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 1462
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-3",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5897
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-4",
+      "condition": "offset-asymmetric",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0329656394333575,
+          "max": 1.5801868275618756,
+          "decimalErrors": [
+            1.036673526236595,
+            1.056787585089892
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0329656394333575,
+          "max": 1.5801868275618756,
+          "decimalErrors": [
+            1.036673526236595,
+            1.056787585089892
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2078
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-4",
+      "condition": "expanded",
+      "valid": true,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0341061777783702,
+          "max": 1.4690034291467113,
+          "decimalErrors": [
+            1.016830786524475,
+            0.780245597595791
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "structural-review",
+        "contradictions": 0,
+        "uncertain": 0,
+        "proposal": true,
+        "score": {
+          "rms": 1.0341061777783702,
+          "max": 1.4690034291467113,
+          "decimalErrors": [
+            1.016830786524475,
+            0.780245597595791
+          ]
+        },
+        "automaticAcceptance": false
+      },
+      "ms": 2199
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-4",
+      "condition": "truncated-grid",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 5478
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "condition": "unrelated-table",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2822
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "condition": "blank-region",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2515
+    },
+    {
+      "family": "fresh-3",
+      "id": "left-choice",
+      "condition": "mc-region",
+      "valid": false,
+      "direct": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false,
+        "header": false
+      },
+      "structuralFirst": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "combined": {
+        "status": "unresolved",
+        "contradictions": null,
+        "uncertain": null,
+        "proposal": false,
+        "score": null,
+        "automaticAcceptance": false
+      },
+      "ms": 2636
+    }
+  ]
+}
