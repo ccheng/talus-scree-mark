@@ -1,0 +1,614 @@
+{
+  "run": 46822044011,
+  "job": 143257895097,
+  "summary": {
+    "pin": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+    "rows": 24,
+    "byPadding": {
+      "8": {
+        "n": 12,
+        "semantic": 4,
+        "structural": 8,
+        "combined": 12,
+        "structuralRms": [
+          0.5378011502925665,
+          1.0107185414573103,
+          0.5555932494665287,
+          0.611760013964332,
+          0.8546410020125489,
+          0.5972562331651605,
+          0.8665936350888813,
+          1.0322503194708794
+        ],
+        "structureWithUncertainty": 0
+      },
+      "20": {
+        "n": 12,
+        "semantic": 4,
+        "structural": 8,
+        "combined": 12,
+        "structuralRms": [
+          0.5685409159987918,
+          1.0230225629981033,
+          0.5971320332389835,
+          0.6562195197727737,
+          0.8813066731890608,
+          0.5807789751308418,
+          0.9599847118236619,
+          1.0535244458417614
+        ],
+        "structureWithUncertainty": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.5378011502925665,
+        "max": 0.8746452235434995,
+        "decimalErrors": [
+          0.22986234528824376,
+          0.4220886976909105
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 774
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-1",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.5685409159987918,
+        "max": 1.0257696215663707,
+        "decimalErrors": [
+          0.6192382291680787,
+          0.6371177090653568
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 758
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-2",
+      "pad": 8,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.31020920095865023,
+        "max": 0.599052698165852,
+        "decimalErrors": [
+          null,
+          null
+        ]
+      },
+      "initial": "provisional-review",
+      "header": false,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 3,
+      "automaticAcceptance": false,
+      "ms": 247
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-2",
+      "pad": 20,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.31020920095865023,
+        "max": 0.599052698165852,
+        "decimalErrors": [
+          null,
+          null
+        ]
+      },
+      "initial": "provisional-review",
+      "header": false,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 3,
+      "automaticAcceptance": false,
+      "ms": 255
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-3",
+      "pad": 8,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.4540359311002741,
+        "max": 0.8271013005785443,
+        "decimalErrors": [
+          1.866310047498328,
+          1.8941199537715432
+        ]
+      },
+      "initial": "provisional-review",
+      "header": true,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 4,
+      "automaticAcceptance": false,
+      "ms": 240
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-3",
+      "pad": 20,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.4540359311002826,
+        "max": 0.8271013005786537,
+        "decimalErrors": [
+          1.8663100474983225,
+          1.8941199537715232
+        ]
+      },
+      "initial": "provisional-review",
+      "header": true,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 4,
+      "automaticAcceptance": false,
+      "ms": 239
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-4",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 1.0107185414573103,
+        "max": 1.5213828956056255,
+        "decimalErrors": [
+          1.5555155201120565,
+          0.9763079414923653
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 617
+    },
+    {
+      "family": "fresh-1",
+      "id": "numeric-4",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 1.0230225629981033,
+        "max": 1.564668264156841,
+        "decimalErrors": [
+          0.8879902589593022,
+          0.871096567317967
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 654
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.5555932494665287,
+        "max": 1.152674543084054,
+        "decimalErrors": [
+          0.5773950321998329,
+          0.4953851994840042
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 640
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-1",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.5971320332389835,
+        "max": 1.1352807998602037,
+        "decimalErrors": [
+          0.5808268886107985,
+          0.30428037759324494
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 621
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-2",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.611760013964332,
+        "max": 0.8654219626346813,
+        "decimalErrors": [
+          0.6007863356463611,
+          0.8002028760791629
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 686
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-2",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.6562195197727737,
+        "max": 0.9104008114425952,
+        "decimalErrors": [
+          0.6145539887682478,
+          0.8055719740447482
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 750
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-3",
+      "pad": 8,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.3835835898859757,
+        "max": 0.677555264602147,
+        "decimalErrors": [
+          1.947517330103744,
+          1.9025934157669042
+        ]
+      },
+      "initial": "provisional-review",
+      "header": true,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 5,
+      "automaticAcceptance": false,
+      "ms": 229
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-3",
+      "pad": 20,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.3835835898859583,
+        "max": 0.677555264602147,
+        "decimalErrors": [
+          1.947517330103744,
+          1.9025934157669042
+        ]
+      },
+      "initial": "provisional-review",
+      "header": true,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 5,
+      "automaticAcceptance": false,
+      "ms": 227
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-4",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.8546410020125489,
+        "max": 1.3560977159555938,
+        "decimalErrors": [
+          1.0531160915233695,
+          1.1533227168733584
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 608
+    },
+    {
+      "family": "fresh-2",
+      "id": "numeric-4",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.8813066731890608,
+        "max": 1.3706685344769405,
+        "decimalErrors": [
+          0.6100678763265245,
+          0.9195636990882453
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 661
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.5972562331651605,
+        "max": 1.1563877793720831,
+        "decimalErrors": [
+          0.4411935429323455,
+          0.5187081164180132
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 665
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-1",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.5807789751308418,
+        "max": 1.104918867122966,
+        "decimalErrors": [
+          0.149137363165543,
+          0.5470973991523055
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 1121
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-2",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.8665936350888813,
+        "max": 1.1894924002160012,
+        "decimalErrors": [
+          1.0469968181869578,
+          0.9361873601175076
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 653
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-2",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 0.9599847118236619,
+        "max": 1.3339755321217868,
+        "decimalErrors": [
+          1.0418105232966335,
+          0.3843946527932843
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 699
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-3",
+      "pad": 8,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.5481764969324532,
+        "max": 0.625449196292932,
+        "decimalErrors": [
+          null,
+          null
+        ]
+      },
+      "initial": "provisional-review",
+      "header": false,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 3,
+      "automaticAcceptance": false,
+      "ms": 226
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-3",
+      "pad": 20,
+      "semanticStatus": "provisional",
+      "semantic": {
+        "rms": 0.5481764969324352,
+        "max": 0.625449196292932,
+        "decimalErrors": [
+          null,
+          null
+        ]
+      },
+      "initial": "provisional-review",
+      "header": false,
+      "decimal": true,
+      "final": "provisional-review",
+      "recovered": null,
+      "contradictions": 0,
+      "uncertain": 3,
+      "automaticAcceptance": false,
+      "ms": 235
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-4",
+      "pad": 8,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 1.0322503194708794,
+        "max": 1.553959754384392,
+        "decimalErrors": [
+          0.7073483607901911,
+          0.8002746703709429
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 599
+    },
+    {
+      "family": "fresh-3",
+      "id": "numeric-4",
+      "pad": 20,
+      "semanticStatus": "unresolved",
+      "semanticReason": "insufficient-consistent-sequences",
+      "semantic": null,
+      "initial": "unresolved",
+      "header": false,
+      "decimal": false,
+      "final": "structural-review",
+      "recovered": {
+        "rms": 1.0535244458417614,
+        "max": 1.5760717580655272,
+        "decimalErrors": [
+          0.6427277896768437,
+          0.574986063723011
+        ]
+      },
+      "contradictions": 0,
+      "uncertain": 0,
+      "automaticAcceptance": false,
+      "ms": 656
+    }
+  ]
+}

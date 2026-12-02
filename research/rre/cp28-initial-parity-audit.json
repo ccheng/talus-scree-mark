@@ -1,0 +1,23 @@
+{
+  "prior": {
+    "run": 46814923471,
+    "job": 143234065871,
+    "method": "NR_structure"
+  },
+  "candidate": {
+    "run": 46840187627,
+    "job": 143318525691,
+    "commit": "db372566412948d25ff0fe4b015320de09a51c8d"
+  },
+  "scanAdmissions": {
+    "compared": 66,
+    "matched": 66
+  },
+  "responseDecisions": {
+    "compared": 576,
+    "matched": 576,
+    "maxAbsoluteConfidenceDelta": 0,
+    "tolerance": 1e-12
+  },
+  "mismatches": []
+}

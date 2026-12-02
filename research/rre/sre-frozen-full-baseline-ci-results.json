@@ -1,0 +1,1555 @@
+{
+  "run": 46663290053,
+  "job": 142698344212,
+  "identityJob": 142698343603,
+  "frozen": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+  "identityTests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "counts": {
+    "mcCorrect": 40,
+    "nrCorrect": 26,
+    "nrOptionalReview": 6,
+    "nrRequiredReview": 8,
+    "wrongLayoutWithheld": 2
+  },
+  "rows": [
+    {
+      "name": "pencil",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "0.25",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "12.7",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": "9   ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "pencil",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "0.25",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "12.7",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": "9   ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "pen",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "competing-mark",
+            "weak-mark"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "weak-mark"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "1.60",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "weak-mark"
+          ],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "pen",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "competing-mark",
+            "weak-mark"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "38  ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "competing-mark"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "weak-mark"
+          ],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "blank",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "blank",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "unsafe",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "004 ",
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "nr-format"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "3 7 ",
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "nr-format"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "multiple-marks"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "weak-mark"
+          ],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "unsafe",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "004 ",
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "nr-format"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "3 7 ",
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "nr-format"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "multiple-marks"
+          ],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": null,
+          "review": true,
+          "pending": true,
+          "reasons": [
+            "weak-mark"
+          ],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "erased",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "21  ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "9.6 ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": "1   ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "erased",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "pass": true,
+      "details": [
+        {
+          "id": "MC1",
+          "rawText": "A",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC2",
+          "rawText": "D",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC3",
+          "rawText": "C",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "MC4",
+          "rawText": null,
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR1",
+          "rawText": "21  ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR2",
+          "rawText": "    ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR3",
+          "rawText": "9.6 ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "id": "NR4",
+          "rawText": "1   ",
+          "review": false,
+          "pending": false,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "reasons": [],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "shifted-nr-row",
+      "mode": "automatic",
+      "valid": false,
+      "status": "retake",
+      "pass": true,
+      "details": [],
+      "reasons": [
+        "response-geometry"
+      ],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 38,
+          "missingRows": 1,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": false
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "shifted-nr-row",
+      "mode": "manual",
+      "valid": false,
+      "status": "retake",
+      "pass": true,
+      "details": [],
+      "reasons": [
+        "response-geometry"
+      ],
+      "blocks": [
+        {
+          "id": "letters",
+          "checked": 16,
+          "supported": 16,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-1",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-2",
+          "checked": 42,
+          "supported": 38,
+          "missingRows": 1,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": false
+        },
+        {
+          "id": "numeric-3",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        },
+        {
+          "id": "numeric-4",
+          "checked": 42,
+          "supported": 42,
+          "missingRows": 0,
+          "missingSlots": 0,
+          "missingColumns": 0,
+          "extraRows": 0,
+          "spacingMismatch": false,
+          "relocatedChoices": 0,
+          "verified": true
+        }
+      ]
+    }
+  ]
+}

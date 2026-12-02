@@ -1,0 +1,2 @@
+import {inferV4,stressFixture,evaluateStress,adaptiveResponse} from './engine.mjs';
+for(const [seed,level] of [[1111,.5],[2222,1],[3333,1.5],[4444,2],[5671,.8],[6782,1.25],[7893,1.75],[9014,2]]){const f=stressFixture(seed,level),a=inferV4(f.reference,f.photo,f.groups),row={seed,level,original:evaluateStress(a,f.truth)};for(const sig of [.026,.018])for(const blank of [.90,.95]){const q=adaptiveResponse(a,{sigmaFloor:sig,blank});row['s'+sig+'b'+blank]={...evaluateStress(q,f.truth),weights:q.weights}}console.log(JSON.stringify(row));}

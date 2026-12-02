@@ -1,0 +1,207 @@
+{
+  "train": 196,
+  "cal": 84,
+  "fitMs": 4688,
+  "temperatures": [
+    [
+      0.5,
+      0.5
+    ],
+    [
+      1,
+      0.5
+    ]
+  ],
+  "predictorParity": 2,
+  "results": [
+    {
+      "family": 17,
+      "condition": "ordinary",
+      "threshold": 0.95,
+      "order": "full-first",
+      "nodes": 49,
+      "groups": 5,
+      "fullGroups": 245,
+      "lazyGroups": 25,
+      "fullBubbles": 1764,
+      "lazyBubbles": 176,
+      "fullMs": 16623,
+      "lazyMs": 1651,
+      "fullSetupMs": 139,
+      "lazySetupMs": 138,
+      "decisions": [
+        {
+          "id": "M1",
+          "mode": "normal",
+          "expected": 3,
+          "decision": 3,
+          "evaluated": 7,
+          "maxProbability": 0.999999992708154,
+          "outcome": "correct"
+        },
+        {
+          "id": "M4",
+          "mode": "blank",
+          "expected": 0,
+          "decision": 0,
+          "evaluated": 7,
+          "maxProbability": 0.9961603539674683,
+          "outcome": "correct"
+        },
+        {
+          "id": "M2",
+          "mode": "weak",
+          "expected": 4,
+          "decision": -1,
+          "evaluated": 1,
+          "maxProbability": 0.7188208903186459,
+          "outcome": "review"
+        },
+        {
+          "id": "N2S0",
+          "mode": "ghost",
+          "expected": 0,
+          "decision": 0,
+          "evaluated": 9,
+          "maxProbability": 0.9745272559508356,
+          "outcome": "correct"
+        },
+        {
+          "id": "N2S1",
+          "mode": "multiple",
+          "expected": 12,
+          "decision": -1,
+          "evaluated": 1,
+          "maxProbability": 0.9985818506526374,
+          "outcome": "review"
+        }
+      ]
+    },
+    {
+      "family": 18,
+      "condition": "combined",
+      "threshold": 0.95,
+      "order": "lazy-first",
+      "nodes": 49,
+      "groups": 5,
+      "fullGroups": 245,
+      "lazyGroups": 71,
+      "fullBubbles": 1960,
+      "lazyBubbles": 348,
+      "fullMs": 18017,
+      "lazyMs": 3376,
+      "fullSetupMs": 140,
+      "lazySetupMs": 137,
+      "decisions": [
+        {
+          "id": "M2",
+          "mode": "normal",
+          "expected": 4,
+          "decision": 4,
+          "evaluated": 30,
+          "maxProbability": 0.9800293847901589,
+          "outcome": "correct"
+        },
+        {
+          "id": "M1",
+          "mode": "blank",
+          "expected": 0,
+          "decision": 0,
+          "evaluated": 31,
+          "maxProbability": 0.9923144027575282,
+          "outcome": "correct"
+        },
+        {
+          "id": "N1S0",
+          "mode": "weak",
+          "expected": 4,
+          "decision": -1,
+          "evaluated": 6,
+          "maxProbability": 0.866577916202288,
+          "outcome": "review"
+        },
+        {
+          "id": "N1S1",
+          "mode": "ghost",
+          "expected": 0,
+          "decision": -1,
+          "evaluated": 2,
+          "maxProbability": 0.8066608774809279,
+          "outcome": "review"
+        },
+        {
+          "id": "N1S2",
+          "mode": "multiple",
+          "expected": 12,
+          "decision": -1,
+          "evaluated": 2,
+          "maxProbability": 0.5100327746636766,
+          "outcome": "review"
+        }
+      ]
+    },
+    {
+      "family": 19,
+      "condition": "shadow",
+      "threshold": 0.95,
+      "order": "full-first",
+      "nodes": 49,
+      "groups": 5,
+      "fullGroups": 245,
+      "lazyGroups": 17,
+      "fullBubbles": 1225,
+      "lazyBubbles": 85,
+      "fullMs": 11915,
+      "lazyMs": 836,
+      "fullSetupMs": 125,
+      "lazySetupMs": 142,
+      "decisions": [
+        {
+          "id": "M1",
+          "mode": "normal",
+          "expected": 4,
+          "decision": -1,
+          "evaluated": 1,
+          "maxProbability": 0.6925873032174239,
+          "outcome": "review"
+        },
+        {
+          "id": "M3",
+          "mode": "blank",
+          "expected": 0,
+          "decision": -1,
+          "evaluated": 12,
+          "maxProbability": 0.9425728468875899,
+          "outcome": "review"
+        },
+        {
+          "id": "M4",
+          "mode": "weak",
+          "expected": 3,
+          "decision": -1,
+          "evaluated": 1,
+          "maxProbability": 0.437066392816433,
+          "outcome": "review"
+        },
+        {
+          "id": "M5",
+          "mode": "ghost",
+          "expected": 0,
+          "decision": -1,
+          "evaluated": 2,
+          "maxProbability": 0.7035489907223506,
+          "outcome": "review"
+        },
+        {
+          "id": "M6",
+          "mode": "multiple",
+          "expected": 6,
+          "decision": -1,
+          "evaluated": 1,
+          "maxProbability": 0.999946363725912,
+          "outcome": "review"
+        }
+      ]
+    }
+  ]
+}

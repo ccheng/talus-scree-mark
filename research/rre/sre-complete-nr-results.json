@@ -1,0 +1,470 @@
+{
+  "threshold": 0.95,
+  "weights": [
+    0.6,
+    0.2,
+    0.2
+  ],
+  "results": [
+    {
+      "case": {
+        "family": 51,
+        "condition": "ordinary",
+        "shift": [
+          0.8,
+          -0.7
+        ],
+        "spec": {
+          "N1": "12.3",
+          "N2": "4.56"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "E",
+          "legacy": "E",
+          "slot": "E",
+          "joint": "E"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "12.3",
+          "valid": true,
+          "legacy": null,
+          "slot": "12.3",
+          "joint": "12.3",
+          "best": "12.3",
+          "bestP": 0.9999922834996255,
+          "legalMass": 0.9999922834996255,
+          "invalidFormatMass": 2.833712664518373e-7,
+          "exceptionMass": 0.0000074331291080032
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "4.56",
+          "valid": true,
+          "legacy": null,
+          "slot": "4.56",
+          "joint": "4.56",
+          "best": "4.56",
+          "bestP": 0.9998173093510376,
+          "legalMass": 0.999883299750721,
+          "invalidFormatMass": 1.2172853569580866e-7,
+          "exceptionMass": 0.00011657852074331565
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 52,
+        "condition": "ordinary",
+        "shift": [
+          -1.1,
+          0.9
+        ],
+        "spec": {
+          "N1": "7   ",
+          "N2": "0.25"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "7   ",
+          "valid": true,
+          "legacy": "7   ",
+          "slot": null,
+          "joint": null,
+          "best": "7   ",
+          "bestP": 0.7579996878830484,
+          "legalMass": 0.8700470504330574,
+          "invalidFormatMass": 0.1286047717917247,
+          "exceptionMass": 0.0013481777752178958
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "0.25",
+          "valid": true,
+          "legacy": "0.25",
+          "slot": "0.25",
+          "joint": "0.25",
+          "best": "0.25",
+          "bestP": 0.9999839644545035,
+          "legalMass": 0.9999839660435995,
+          "invalidFormatMass": 6.175565415711404e-7,
+          "exceptionMass": 0.000015416399858914076
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 53,
+        "condition": "shadow",
+        "shift": [
+          0.9,
+          1.1
+        ],
+        "spec": {
+          "N1": "    ",
+          "N2": "1234"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "    ",
+          "valid": true,
+          "legacy": "    ",
+          "slot": null,
+          "joint": null,
+          "best": "    ",
+          "bestP": 0.7130847065859165,
+          "legalMass": 0.7478736759176261,
+          "invalidFormatMass": 0.250343371725657,
+          "exceptionMass": 0.0017829523567168826
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "1234",
+          "valid": true,
+          "legacy": "1234",
+          "slot": "1234",
+          "joint": "1234",
+          "best": "1234",
+          "bestP": 0.9999855441387027,
+          "legalMass": 0.9999859887704715,
+          "invalidFormatMass": 1.4241433921036162e-8,
+          "exceptionMass": 0.000013996988094566731
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 54,
+        "condition": "ordinary",
+        "shift": [
+          -0.5,
+          1.2
+        ],
+        "spec": {
+          "N1": "01  ",
+          "N2": "1  2"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "01  ",
+          "valid": false,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "0   ",
+          "bestP": 1.7241999789428115e-8,
+          "legalMass": 1.7242035726084118e-8,
+          "invalidFormatMass": 0.9944242750947926,
+          "exceptionMass": 0.005575707663171725
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "1  2",
+          "valid": false,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "1002",
+          "bestP": 0.0021231841871930937,
+          "legalMass": 0.006822604567340772,
+          "invalidFormatMass": 0.9890088105827828,
+          "exceptionMass": 0.004168584849876478
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 55,
+        "condition": "combined",
+        "shift": [
+          -1.2,
+          0.8
+        ],
+        "spec": {
+          "N1": "12. ",
+          "N2": "1*34"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "12. ",
+          "valid": false,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "12.0",
+          "bestP": 0.07662764037570834,
+          "legalMass": 0.11088088970786358,
+          "invalidFormatMass": 0.8873784342661032,
+          "exceptionMass": 0.0017406760260332277
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "1*34",
+          "valid": false,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "1734",
+          "bestP": 0.000008443099585770521,
+          "legalMass": 0.000012594904790530918,
+          "invalidFormatMass": 0.00008586002322522627,
+          "exceptionMass": 0.9999015450719843
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "run": 46662962563,
+  "job": 142697165505,
+  "head": "995a46bf2d1afe161e396761cdce9952574739bf",
+  "frozen": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+  "artifact": 15495781421,
+  "artifactSHA256": "0c505b5ea4f305650072c96ed6f90dd4f63905768228ced41a91be86277de994",
+  "counts": {
+    "cases": 15,
+    "classifierParity": 2076,
+    "directCalls": 1068
+  },
+  "rows": [
+    {
+      "font": 0,
+      "mode": "clean",
+      "calls": 164,
+      "directCalls": 84,
+      "glyphs": 42,
+      "interior": 40,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 40,
+      "latticeCandidates": 704,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 40,
+          "affine": {
+            "rms": 1.6935660649462685e-15,
+            "max": 3.1524993680238935e-15
+          },
+          "quadratic": {
+            "rms": 2.3787209494869898e-14,
+            "max": 5.284551907754227e-14
+          }
+        }
+      ],
+      "ms": 598
+    },
+    {
+      "font": 0,
+      "mode": "shadow",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 36,
+      "latticeCandidates": 637,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 36,
+          "affine": {
+            "rms": 2.8629854533855844e-15,
+            "max": 5.572884202040001e-15
+          },
+          "quadratic": {
+            "rms": 1.963171150097514e-14,
+            "max": 5.726867285152388e-14
+          }
+        }
+      ],
+      "ms": 491
+    },
+    {
+      "font": 0,
+      "mode": "filled",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 36,
+      "latticeCandidates": 637,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 36,
+          "affine": {
+            "rms": 2.8629854533855844e-15,
+            "max": 5.572884202040001e-15
+          },
+          "quadratic": {
+            "rms": 1.963171150097514e-14,
+            "max": 5.726867285152388e-14
+          }
+        }
+      ],
+      "ms": 454
+    },
+    {
+      "font": 0,
+      "mode": "swapped",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 34,
+      "latticeCandidates": 605,
+      "contradictions": 2,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 34,
+          "affine": {
+            "rms": 3.742449067725529e-15,
+            "max": 7.476808743897669e-15
+          },
+          "quadratic": {
+            "rms": 2.2414462084328843e-14,
+            "max": 6.599707380746686e-14
+          }
+        }
+      ],
+      "ms": 421
+    },
+    {
+      "font": 0,
+      "mode": "occluded",
+      "calls": 84,
+      "directCalls": 44,
+      "glyphs": 22,
+      "interior": 20,
+      "latticeStatus": "unresolved",
+      "latticeReason": "insufficient-consistent-sequences",
+      "latticeMatches": null,
+      "latticeCandidates": 267,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "insufficient-witnesses",
+      "cv": [],
+      "ms": 249
+    },
+    {
+      "font": 1,
+      "mode": "clean",
+      "calls": 164,
+      "directCalls": 84,
+      "glyphs": 42,
+      "interior": 40,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 40,
+      "latticeCandidates": 736,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 40,
+          "affine": {
+            "rms": 1.6935660649462685e-15,
+            "max": 3.1524993680238935e-15
+          },
+          "quadratic": {
+            "rms": 2.3787209494869898e-14,
+            "max": 5.284551907754227e-14
+          }
+        }
+      ],
+      "ms": 496
+    },
+    {
+      "font": 1,
+      "mode": "shadow",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 36,
+      "latticeCandidates": 655,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 36,
+          "affine": {
+            "rms": 2.8629854533855844e-15,
+            "max": 5.572884202040001e-15
+          },
+          "quadratic": {
+            "rms": 1.963171150097514e-14,
+            "max": 5.726867285152388e-14
+          }
+        }
+      ],
+      "ms": 405
+    },
+    {
+      "font": 1,
+      "mode": "filled",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 36,
+      "latticeCandidates": 655,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 36,
+          "affine": {
+            "rms": 2.8629854533855844e-15,
+            "max": 5.572884202040001e-15
+          },
+          "quadratic": {
+            "rms": 1.963171150097514e-14,
+            "max": 5.726867285152388e-14
+          }
+        }
+      ],
+      "ms": 407
+    },
+    {
+      "font": 1,
+      "mode": "swapped",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 34,
+      "latticeCandidates": 605,
+      "contradictions": 2,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 34,
+          "affine": {
+            "rms": 3.742449067725529e-15,
+            "max": 7.476808743897669e-15
+          },
+          "quadratic": {
+            "rms": 2.2414462084328843e-14,
+            "max": 6.599707380746686e-14
+          }
+        }
+      ],
+      "ms": 405
+    },
+    {
+      "font": 1,
+      "mode": "occluded",
+      "calls": 84,
+      "directCalls": 44,
+      "glyphs": 22,
+      "interior": 20,
+      "latticeStatus": "unresolved",
+      "latticeReason": "insufficient-consistent-sequences",
+      "latticeMatches": null,
+      "latticeCandidates": 273,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "insufficient-witnesses",
+      "cv": [],
+      "ms": 225
+    },
+    {
+      "font": 2,
+      "mode": "clean",
+      "calls": 164,
+      "directCalls": 84,
+      "glyphs": 42,
+      "interior": 40,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 40,
+      "latticeCandidates": 722,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 40,
+          "affine": {
+            "rms": 1.6935660649462685e-15,
+            "max": 3.1524993680238935e-15
+          },
+          "quadratic": {
+            "rms": 2.3787209494869898e-14,
+            "max": 5.284551907754227e-14
+          }
+        }
+      ],
+      "ms": 455
+    },
+    {
+      "font": 2,
+      "mode": "shadow",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 36,
+      "latticeCandidates": 633,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 36,
+          "affine": {
+            "rms": 2.8629854533855844e-15,
+            "max": 5.572884202040001e-15
+          },
+          "quadratic": {
+            "rms": 1.963171150097514e-14,
+            "max": 5.726867285152388e-14
+          }
+        }
+      ],
+      "ms": 412
+    },
+    {
+      "font": 2,
+      "mode": "filled",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 36,
+      "latticeCandidates": 633,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 36,
+          "affine": {
+            "rms": 2.8629854533855844e-15,
+            "max": 5.572884202040001e-15
+          },
+          "quadratic": {
+            "rms": 1.963171150097514e-14,
+            "max": 5.726867285152388e-14
+          }
+        }
+      ],
+      "ms": 403
+    },
+    {
+      "font": 2,
+      "mode": "swapped",
+      "calls": 148,
+      "directCalls": 76,
+      "glyphs": 38,
+      "interior": 36,
+      "latticeStatus": "provisional",
+      "latticeReason": null,
+      "latticeMatches": 34,
+      "latticeCandidates": 582,
+      "contradictions": 2,
+      "uncertain": 0,
+      "geometry": "affine-supported",
+      "cv": [
+        {
+          "witnesses": 34,
+          "affine": {
+            "rms": 3.742449067725529e-15,
+            "max": 7.476808743897669e-15
+          },
+          "quadratic": {
+            "rms": 2.2414462084328843e-14,
+            "max": 6.599707380746686e-14
+          }
+        }
+      ],
+      "ms": 399
+    },
+    {
+      "font": 2,
+      "mode": "occluded",
+      "calls": 84,
+      "directCalls": 44,
+      "glyphs": 22,
+      "interior": 20,
+      "latticeStatus": "unresolved",
+      "latticeReason": "insufficient-consistent-sequences",
+      "latticeMatches": null,
+      "latticeCandidates": 271,
+      "contradictions": 0,
+      "uncertain": 0,
+      "geometry": "insufficient-witnesses",
+      "cv": [],
+      "ms": 228
+    }
+  ]
+}

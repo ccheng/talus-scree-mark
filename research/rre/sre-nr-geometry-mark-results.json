@@ -1,0 +1,1086 @@
+{
+  "train": 192,
+  "cal": 24,
+  "temperatures": [
+    0.5,
+    0.5
+  ],
+  "limit": 8,
+  "threshold": 0.95,
+  "visibility": 0.8,
+  "summary": {
+    "nominal": {
+      "validCorrect": 6,
+      "validWrong": 0,
+      "validReview": 3,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 1
+    },
+    "legacyPose": {
+      "validCorrect": 7,
+      "validWrong": 0,
+      "validReview": 2,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 1
+    },
+    "mean": {
+      "validCorrect": 8,
+      "validWrong": 0,
+      "validReview": 1,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 1
+    },
+    "graphMean": {
+      "validCorrect": 8,
+      "validWrong": 0,
+      "validReview": 1,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 1
+    },
+    "oracle": {
+      "validCorrect": 9,
+      "validWrong": 0,
+      "validReview": 0,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 1
+    },
+    "independent": {
+      "validCorrect": 0,
+      "validWrong": 0,
+      "validReview": 9,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 0
+    },
+    "graph": {
+      "validCorrect": 0,
+      "validWrong": 0,
+      "validReview": 9,
+      "invalidWithheld": 1,
+      "invalidAccepted": 0,
+      "erasedWithheld": 2,
+      "erasedUnguardedAccepted": 0
+    }
+  },
+  "results": [
+    {
+      "family": 115,
+      "ms": 11307,
+      "counts": {
+        "referenceItems": 2,
+        "poseBubbleParity": 1092,
+        "rejectedBaseline": 0,
+        "observedRejected": 0
+      },
+      "items": [
+        {
+          "id": "N1",
+          "truth": "12.3",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "12.3",
+              "lower": 0.9999945737324488,
+              "upper": 0.9999945737324488,
+              "unguarded": "12.3",
+              "answer": "12.3"
+            },
+            "legacyPose": {
+              "word": "12.3",
+              "lower": 0.9999945737324488,
+              "upper": 0.9999945737324488,
+              "unguarded": "12.3",
+              "answer": "12.3"
+            },
+            "mean": {
+              "word": "12.3",
+              "lower": 0.9999947304668444,
+              "upper": 0.9999947304668444,
+              "unguarded": "12.3",
+              "answer": "12.3"
+            },
+            "graphMean": {
+              "word": "12.3",
+              "lower": 0.9999946983854868,
+              "upper": 0.9999946983854868,
+              "unguarded": "12.3",
+              "answer": "12.3"
+            },
+            "oracle": {
+              "word": "12.3",
+              "lower": 0.9999945737324488,
+              "upper": 0.9999945737324488,
+              "unguarded": "12.3",
+              "answer": "12.3"
+            },
+            "independent": {
+              "word": "12.3",
+              "lower": 0.8918633346252498,
+              "upper": 0.9981176439023449,
+              "omitted": [
+                0.0280789571732884,
+                0.02744989356328784,
+                0.027710233183994366,
+                0.027697601185236315
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "12.3",
+              "lower": 0.944210788873318,
+              "upper": 0.9984986945710307,
+              "omitted": [
+                0.017294615549675513,
+                0.010726999364131608,
+                0.010866411872885003,
+                0.016840472921419634
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        },
+        {
+          "id": "N2",
+          "truth": "8   ",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "8   ",
+              "lower": 0.9999998462446512,
+              "upper": 0.9999998462446512,
+              "unguarded": "8   ",
+              "answer": "8   "
+            },
+            "legacyPose": {
+              "word": "8   ",
+              "lower": 0.9999998462446512,
+              "upper": 0.9999998462446512,
+              "unguarded": "8   ",
+              "answer": "8   "
+            },
+            "mean": {
+              "word": "8   ",
+              "lower": 0.9999998487511952,
+              "upper": 0.9999998487511952,
+              "unguarded": "8   ",
+              "answer": "8   "
+            },
+            "graphMean": {
+              "word": "8   ",
+              "lower": 0.9999998488612393,
+              "upper": 0.9999998488612393,
+              "unguarded": "8   ",
+              "answer": "8   "
+            },
+            "oracle": {
+              "word": "8   ",
+              "lower": 0.9999998462446512,
+              "upper": 0.9999998462446512,
+              "unguarded": "8   ",
+              "answer": "8   "
+            },
+            "independent": {
+              "word": "8   ",
+              "lower": 0.8897914981141023,
+              "upper": 0.9999991087470946,
+              "omitted": [
+                0.029719409777480235,
+                0.02841242628686835,
+                0.0284795092659333,
+                0.02846737352217303
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "8   ",
+              "lower": 0.9434660172190934,
+              "upper": 0.9999992080960063,
+              "omitted": [
+                0.018430019903372348,
+                0.01098160412573758,
+                0.011191514133451564,
+                0.017337506517541675
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 116,
+      "ms": 11283,
+      "counts": {
+        "referenceItems": 2,
+        "poseBubbleParity": 1092,
+        "rejectedBaseline": 0,
+        "observedRejected": 0
+      },
+      "items": [
+        {
+          "id": "N1",
+          "truth": "    ",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "    ",
+              "lower": 0.9999585544923153,
+              "upper": 0.9999585544923153,
+              "unguarded": "    ",
+              "answer": "    "
+            },
+            "legacyPose": {
+              "word": "    ",
+              "lower": 0.9999922545688263,
+              "upper": 0.9999922545688263,
+              "unguarded": "    ",
+              "answer": "    "
+            },
+            "mean": {
+              "word": "    ",
+              "lower": 0.9999939883510923,
+              "upper": 0.9999939883510923,
+              "unguarded": "    ",
+              "answer": "    "
+            },
+            "graphMean": {
+              "word": "    ",
+              "lower": 0.9999950033507872,
+              "upper": 0.9999950033507872,
+              "unguarded": "    ",
+              "answer": "    "
+            },
+            "oracle": {
+              "word": "    ",
+              "lower": 0.9999921347228485,
+              "upper": 0.9999921347228485,
+              "unguarded": "    ",
+              "answer": "    "
+            },
+            "independent": {
+              "word": "    ",
+              "lower": 0.6742476882876409,
+              "upper": 0.999988035928654,
+              "omitted": [
+                0.08289003401428803,
+                0.07074119600412596,
+                0.0906853006220511,
+                0.12993273051548213
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "    ",
+              "lower": 0.7680594431534083,
+              "upper": 0.9999883303739331,
+              "omitted": [
+                0.06993403595274467,
+                0.0401299992615853,
+                0.04411870556249297,
+                0.1020643231202164
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        },
+        {
+          "id": "N2",
+          "truth": "0.25",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "0.25",
+              "lower": 0.25108556622808015,
+              "upper": 0.25108556622808015,
+              "unguarded": null,
+              "answer": null
+            },
+            "legacyPose": {
+              "word": "0.25",
+              "lower": 0.9999998210350552,
+              "upper": 0.9999998210350552,
+              "unguarded": "0.25",
+              "answer": "0.25"
+            },
+            "mean": {
+              "word": "0.25",
+              "lower": 0.9999999364254963,
+              "upper": 0.9999999364254963,
+              "unguarded": "0.25",
+              "answer": "0.25"
+            },
+            "graphMean": {
+              "word": "0.25",
+              "lower": 0.9999998785535151,
+              "upper": 0.9999998785535151,
+              "unguarded": "0.25",
+              "answer": "0.25"
+            },
+            "oracle": {
+              "word": "0.25",
+              "lower": 0.9999998439515346,
+              "upper": 0.9999998439515346,
+              "unguarded": "0.25",
+              "answer": "0.25"
+            },
+            "independent": {
+              "word": "0.25",
+              "lower": 0.6727533620870461,
+              "upper": 0.9998440101577455,
+              "omitted": [
+                0.12814538970768882,
+                0.09311813819077344,
+                0.07463554835459284,
+                0.08035227011890127
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "0.25",
+              "lower": 0.773311478172644,
+              "upper": 0.999873890191805,
+              "omitted": [
+                0.0991210974491771,
+                0.04535673322586412,
+                0.04222198364629945,
+                0.06331024964325499
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 117,
+      "ms": 11214,
+      "counts": {
+        "referenceItems": 2,
+        "poseBubbleParity": 1092,
+        "rejectedBaseline": 0,
+        "observedRejected": 0
+      },
+      "items": [
+        {
+          "id": "N1",
+          "truth": "42  ",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "42  ",
+              "lower": 0.9580549462870209,
+              "upper": 0.9580549462870209,
+              "unguarded": "42  ",
+              "answer": "42  "
+            },
+            "legacyPose": {
+              "word": "42  ",
+              "lower": 0.9999996009574679,
+              "upper": 0.9999996009574679,
+              "unguarded": "42  ",
+              "answer": "42  "
+            },
+            "mean": {
+              "word": "42  ",
+              "lower": 0.9999997432396145,
+              "upper": 0.9999997432396145,
+              "unguarded": "42  ",
+              "answer": "42  "
+            },
+            "graphMean": {
+              "word": "42  ",
+              "lower": 0.9999997429023827,
+              "upper": 0.9999997429023827,
+              "unguarded": "42  ",
+              "answer": "42  "
+            },
+            "oracle": {
+              "word": "42  ",
+              "lower": 0.999999791835346,
+              "upper": 0.999999791835346,
+              "unguarded": "42  ",
+              "answer": "42  "
+            },
+            "independent": {
+              "word": "42  ",
+              "lower": 0.7348125328340718,
+              "upper": 0.9999959787400889,
+              "omitted": [
+                0.07863614503889413,
+                0.0743136280804512,
+                0.07666474280655762,
+                0.06690904305399495
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "42  ",
+              "lower": 0.733883187160382,
+              "upper": 0.9999959717235519,
+              "omitted": [
+                0.078825317898571,
+                0.07480627423745534,
+                0.0771229751443074,
+                0.06705448687698935
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        },
+        {
+          "id": "N2",
+          "truth": "7.89",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "7.89",
+              "lower": 0.9752719226027375,
+              "upper": 0.9752719226027375,
+              "unguarded": "7.89",
+              "answer": "7.89"
+            },
+            "legacyPose": {
+              "word": "7.89",
+              "lower": 0.9999999995436231,
+              "upper": 0.9999999995436231,
+              "unguarded": "7.89",
+              "answer": "7.89"
+            },
+            "mean": {
+              "word": "7.89",
+              "lower": 0.999999999266886,
+              "upper": 0.999999999266886,
+              "unguarded": "7.89",
+              "answer": "7.89"
+            },
+            "graphMean": {
+              "word": "7.89",
+              "lower": 0.9999999992677753,
+              "upper": 0.9999999992677753,
+              "unguarded": "7.89",
+              "answer": "7.89"
+            },
+            "oracle": {
+              "word": "7.89",
+              "lower": 0.9999999995110536,
+              "upper": 0.9999999995110536,
+              "unguarded": "7.89",
+              "answer": "7.89"
+            },
+            "independent": {
+              "word": "7.89",
+              "lower": 0.8351182886721868,
+              "upper": 0.9996314696173191,
+              "omitted": [
+                0.04796335289281809,
+                0.042993384654787165,
+                0.04623286085020895,
+                0.03859832456714042
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "7.89",
+              "lower": 0.8347603523484949,
+              "upper": 0.9996308111134258,
+              "omitted": [
+                0.04803532116303521,
+                0.043142482534693494,
+                0.04639085044521545,
+                0.03865869728845779
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 118,
+      "ms": 11123,
+      "counts": {
+        "referenceItems": 2,
+        "poseBubbleParity": 1092,
+        "rejectedBaseline": 0,
+        "observedRejected": 0
+      },
+      "items": [
+        {
+          "id": "N1",
+          "truth": "6.25",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "6.2 ",
+              "lower": 0.001622530542089859,
+              "upper": 0.001622530542089859,
+              "unguarded": null,
+              "answer": null
+            },
+            "legacyPose": {
+              "word": "6.2 ",
+              "lower": 0.001622530542089859,
+              "upper": 0.001622530542089859,
+              "unguarded": null,
+              "answer": null
+            },
+            "mean": {
+              "word": "6.2 ",
+              "lower": 0.5123496158436386,
+              "upper": 0.5123496158436386,
+              "unguarded": null,
+              "answer": null
+            },
+            "graphMean": {
+              "word": "6.25",
+              "lower": 0.5474229506520645,
+              "upper": 0.5474229506520645,
+              "unguarded": null,
+              "answer": null
+            },
+            "oracle": {
+              "word": "6.25",
+              "lower": 0.9990460336654322,
+              "upper": 0.9990460336654322,
+              "unguarded": "6.25",
+              "answer": "6.25"
+            },
+            "independent": {
+              "word": "6.25",
+              "lower": 0.5324647532435366,
+              "upper": 0.6295006392097937,
+              "omitted": [
+                0.0355644961296425,
+                0.031641102299952116,
+                0.040313589256951866,
+                0.03640999040997781
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "6.25",
+              "lower": 0.65229009481539,
+              "upper": 0.6914441361993622,
+              "omitted": [
+                0.013697388177305253,
+                0.008050193644274705,
+                0.011112305940149662,
+                0.020275548323580934
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        },
+        {
+          "id": "N2",
+          "truth": "3   ",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "3   ",
+              "lower": 0.6371454917848365,
+              "upper": 0.6371454917848365,
+              "unguarded": null,
+              "answer": null
+            },
+            "legacyPose": {
+              "word": "3   ",
+              "lower": 0.6371454917848365,
+              "upper": 0.6371454917848365,
+              "unguarded": null,
+              "answer": null
+            },
+            "mean": {
+              "word": "3   ",
+              "lower": 0.9986029267639402,
+              "upper": 0.9986029267639402,
+              "unguarded": "3   ",
+              "answer": "3   "
+            },
+            "graphMean": {
+              "word": "3   ",
+              "lower": 0.9988737370423778,
+              "upper": 0.9988737370423778,
+              "unguarded": "3   ",
+              "answer": "3   "
+            },
+            "oracle": {
+              "word": "3   ",
+              "lower": 0.9997035479963268,
+              "upper": 0.9997035479963268,
+              "unguarded": "3   ",
+              "answer": "3   "
+            },
+            "independent": {
+              "word": "3   ",
+              "lower": 0.8521549962570465,
+              "upper": 0.9936714170821493,
+              "omitted": [
+                0.036273610191594655,
+                0.03482121375891369,
+                0.03753126741503111,
+                0.04185420319356716
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "3   ",
+              "lower": 0.9396381876932687,
+              "upper": 0.996065463261262,
+              "omitted": [
+                0.01437488865599136,
+                0.009431320260615779,
+                0.011031261827458897,
+                0.02423693427893011
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 119,
+      "ms": 11226,
+      "counts": {
+        "referenceItems": 2,
+        "poseBubbleParity": 1092,
+        "rejectedBaseline": 0,
+        "observedRejected": 0
+      },
+      "items": [
+        {
+          "id": "N1",
+          "truth": "1.23",
+          "valid": true,
+          "observable": false,
+          "erased": true,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "1.73",
+              "lower": 0.000004760533393712344,
+              "upper": 0.000004760533393712344,
+              "unguarded": null,
+              "answer": null
+            },
+            "legacyPose": {
+              "word": "1.73",
+              "lower": 0.000004760534619357711,
+              "upper": 0.000004760534619357711,
+              "unguarded": null,
+              "answer": null
+            },
+            "mean": {
+              "word": "1.73",
+              "lower": 0.000004760534619357728,
+              "upper": 0.000004760534619357728,
+              "unguarded": null,
+              "answer": null
+            },
+            "graphMean": {
+              "word": "1.73",
+              "lower": 0.000004768986571583015,
+              "upper": 0.000004768986571583015,
+              "unguarded": null,
+              "answer": null
+            },
+            "oracle": {
+              "word": "1.73",
+              "lower": 0.000004771255838190738,
+              "upper": 0.000004771255838190738,
+              "unguarded": null,
+              "answer": null
+            },
+            "independent": {
+              "word": "1. 3",
+              "lower": 0,
+              "upper": 1,
+              "omitted": [
+                0.04398449947641691,
+                0.04363946340894348,
+                0.9012345679012363,
+                0.042289855259069406
+              ],
+              "reason": "invalid-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "1. 3",
+              "lower": 0,
+              "upper": 1,
+              "omitted": [
+                0.030535304412142424,
+                0.024152390671217393,
+                0.42781038774125785,
+                0.03363032598913348
+              ],
+              "reason": "invalid-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        },
+        {
+          "id": "N2",
+          "truth": "    ",
+          "valid": true,
+          "observable": false,
+          "erased": true,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "    ",
+              "lower": 0.9998178971811011,
+              "upper": 0.9998178971811011,
+              "unguarded": "    ",
+              "answer": null
+            },
+            "legacyPose": {
+              "word": "    ",
+              "lower": 0.9998302267705287,
+              "upper": 0.9998302267705287,
+              "unguarded": "    ",
+              "answer": null
+            },
+            "mean": {
+              "word": "    ",
+              "lower": 0.9998315148632824,
+              "upper": 0.9998315148632824,
+              "unguarded": "    ",
+              "answer": null
+            },
+            "graphMean": {
+              "word": "    ",
+              "lower": 0.9998310080643864,
+              "upper": 0.9998310080643864,
+              "unguarded": "    ",
+              "answer": null
+            },
+            "oracle": {
+              "word": "    ",
+              "lower": 0.9998315057667341,
+              "upper": 0.9998315057667341,
+              "unguarded": "    ",
+              "answer": null
+            },
+            "independent": {
+              "word": "    ",
+              "lower": 0.08600856134615525,
+              "upper": 0.9999778517858201,
+              "omitted": [
+                0.04600271630430104,
+                0.043752419663032484,
+                0.9012345679012363,
+                0.04524009141173345
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "    ",
+              "lower": 0.5260326789820091,
+              "upper": 0.9998993680205837,
+              "omitted": [
+                0.0321108245835549,
+                0.02448589214902386,
+                0.4290255845238717,
+                0.036022869649400394
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "family": 120,
+      "ms": 11284,
+      "counts": {
+        "referenceItems": 2,
+        "poseBubbleParity": 1092,
+        "rejectedBaseline": 0,
+        "observedRejected": 0
+      },
+      "items": [
+        {
+          "id": "N1",
+          "truth": "0   ",
+          "valid": true,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "0   ",
+              "lower": 0.9989497374984958,
+              "upper": 0.9989497374984958,
+              "unguarded": "0   ",
+              "answer": "0   "
+            },
+            "legacyPose": {
+              "word": "0   ",
+              "lower": 0.999214004162113,
+              "upper": 0.999214004162113,
+              "unguarded": "0   ",
+              "answer": "0   "
+            },
+            "mean": {
+              "word": "0   ",
+              "lower": 0.9995530258254448,
+              "upper": 0.9995530258254448,
+              "unguarded": "0   ",
+              "answer": "0   "
+            },
+            "graphMean": {
+              "word": "0   ",
+              "lower": 0.9993875342070988,
+              "upper": 0.9993875342070988,
+              "unguarded": "0   ",
+              "answer": "0   "
+            },
+            "oracle": {
+              "word": "0   ",
+              "lower": 0.9994223861003625,
+              "upper": 0.9994223861003625,
+              "unguarded": "0   ",
+              "answer": "0   "
+            },
+            "independent": {
+              "word": "0   ",
+              "lower": 0.6253975440649281,
+              "upper": 0.9992398948486474,
+              "omitted": [
+                0.08775828263144478,
+                0.1709956841746992,
+                0.0973653501433034,
+                0.08303683266718331
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "0   ",
+              "lower": 0.7645721486471229,
+              "upper": 0.9992084279653507,
+              "omitted": [
+                0.05997988772417749,
+                0.10877713476414347,
+                0.04244796369174322,
+                0.04815478572829529
+              ],
+              "reason": "bounded-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        },
+        {
+          "id": "N2",
+          "truth": "1*23",
+          "valid": false,
+          "observable": true,
+          "erased": false,
+          "selected": [
+            8,
+            8,
+            8,
+            8
+          ],
+          "methods": {
+            "nominal": {
+              "word": "132 ",
+              "lower": 0.0005368041520284356,
+              "upper": 0.0005368041520284356,
+              "unguarded": null,
+              "answer": null
+            },
+            "legacyPose": {
+              "word": "132 ",
+              "lower": 0.000570105682612425,
+              "upper": 0.000570105682612425,
+              "unguarded": null,
+              "answer": null
+            },
+            "mean": {
+              "word": "1323",
+              "lower": 0.0020566104056499524,
+              "upper": 0.0020566104056499524,
+              "unguarded": null,
+              "answer": null
+            },
+            "graphMean": {
+              "word": "1323",
+              "lower": 0.0025466814322746647,
+              "upper": 0.0025466814322746647,
+              "unguarded": null,
+              "answer": null
+            },
+            "oracle": {
+              "word": "1323",
+              "lower": 0.0032023233956882317,
+              "upper": 0.0032023233956882317,
+              "unguarded": null,
+              "answer": null
+            },
+            "independent": {
+              "word": "1*23",
+              "lower": 0,
+              "upper": 1,
+              "omitted": [
+                0.08443045245198226,
+                0.08067447530628902,
+                0.18860117244982835,
+                0.11487198649739888
+              ],
+              "reason": "invalid-candidate",
+              "unguarded": null,
+              "answer": null
+            },
+            "graph": {
+              "word": "1*23",
+              "lower": 0,
+              "upper": 1,
+              "omitted": [
+                0.04458893181838501,
+                0.03103487775991942,
+                0.1257588684065759,
+                0.08454610650208118
+              ],
+              "reason": "invalid-candidate",
+              "unguarded": null,
+              "answer": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

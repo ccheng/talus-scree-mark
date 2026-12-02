@@ -1,0 +1,98 @@
+[
+  {
+    "family": 0,
+    "condition": "blur",
+    "identityValid": true,
+    "printedLandmarks": 12,
+    "semanticSites": 0,
+    "blankInk": 84,
+    "registration": "registered",
+    "reasons": [],
+    "read": "read",
+    "actual": {
+      "correct": 6,
+      "wrong": 0,
+      "review": 2,
+      "notRead": 0
+    },
+    "oracle": {
+      "correct": 8,
+      "wrong": 0,
+      "review": 0,
+      "notRead": 0
+    },
+    "providers": {
+      "registerMarkerlessAttempt": 1,
+      "measureHypotheses": 1,
+      "edgePose": 2,
+      "inspectPose": 2,
+      "checkPrintedLandmarks": 1,
+      "inspectSemanticIdentity": 1
+    },
+    "poseCount": 2
+  },
+  {
+    "family": 0,
+    "condition": "lowContrast",
+    "identityValid": true,
+    "printedLandmarks": 12,
+    "semanticSites": 0,
+    "blankInk": 84,
+    "registration": "registered",
+    "reasons": [],
+    "read": "read",
+    "actual": {
+      "correct": 7,
+      "wrong": 0,
+      "review": 1,
+      "notRead": 0
+    },
+    "oracle": {
+      "correct": 8,
+      "wrong": 0,
+      "review": 0,
+      "notRead": 0
+    },
+    "providers": {
+      "registerMarkerlessAttempt": 1,
+      "measureHypotheses": 1,
+      "edgePose": 2,
+      "inspectPose": 2,
+      "checkPrintedLandmarks": 1,
+      "inspectSemanticIdentity": 1
+    },
+    "poseCount": 2
+  },
+  {
+    "family": 0,
+    "condition": "changedDigits",
+    "identityValid": false,
+    "printedLandmarks": 12,
+    "semanticSites": 0,
+    "blankInk": 84,
+    "registration": "registered",
+    "reasons": [],
+    "read": "read",
+    "actual": {
+      "correct": 7,
+      "wrong": 0,
+      "review": 1,
+      "notRead": 0
+    },
+    "oracle": {
+      "correct": 7,
+      "wrong": 0,
+      "review": 1,
+      "notRead": 0
+    },
+    "providers": {
+      "registerMarkerlessAttempt": 1,
+      "measureHypotheses": 1,
+      "edgePose": 2,
+      "inspectPose": 2,
+      "checkPrintedLandmarks": 1,
+      "inspectSemanticIdentity": 1
+    },
+    "poseCount": 2
+  }
+]

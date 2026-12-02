@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {resolve} from 'node:path';import {fileURLToPath} from 'node:url';
+const dir=fileURLToPath(new URL('.',import.meta.url));
+const engine=readFileSync(resolve(dir,'engine.mjs'),'utf8').replace(/export \{[^}]+\};/,'');
+const projective=readFileSync(resolve(dir,'../../app/src/projective.js'),'utf8').replace(/export function /g,'function ');
+const ui=readFileSync(resolve(dir,'replay-ui.js'),'utf8');
+const script="'use strict';\n"+engine+'\n'+projective+'\n'+ui;
+if(/<\/script/i.test(script))throw Error('Unsafe script closing sequence');
+const hash=createHash('sha256').update(script).digest('base64');
+const html=readFileSync(resolve(dir,'replay-template.html'),'utf8').replace('__HASH__',hash).replace('__SCRIPT__',()=>script);
+writeFileSync(resolve(process.argv[2]??'rre-private-replay.html'),html);
+console.log('Built standalone CSP-hashed replay laboratory; no external assets.');

@@ -1,0 +1,315 @@
+{
+  "results": [
+    {
+      "family": 115,
+      "index": 0,
+      "budgets": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "baselineMs": 7003,
+      "cachedMs": 3468,
+      "status": "both-certified",
+      "nodes": 16,
+      "bubbleComparisons": 672,
+      "featureParity": 42,
+      "counts": {
+        "grayCalls": 2,
+        "grayHits": 6,
+        "referencePatchCalls": 42,
+        "referencePatchHits": 672,
+        "enrollmentCalls": 2,
+        "enrollmentHits": 4,
+        "slotCalls": 68,
+        "slotHits": 4,
+        "bubbleComparisons": 714
+      },
+      "spatial": {
+        "calls": 714,
+        "hits": 672,
+        "misses": 42
+      },
+      "history": [
+        {
+          "nodesPerSlot": 8,
+          "independent": {
+            "word": "12.3",
+            "lower": 0.8918633346252498,
+            "upper": 0.9981176439023449,
+            "omitted": [
+              0.0280789571732884,
+              0.02744989356328784,
+              0.027710233183994366,
+              0.027697601185236315
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "graph": {
+            "word": "12.3",
+            "lower": 0.944210788873318,
+            "upper": 0.9984986945710307,
+            "omitted": [
+              0.017294615549675513,
+              0.010726999364131608,
+              0.010866411872885003,
+              0.016840472921419634
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "count": 336
+        },
+        {
+          "nodesPerSlot": 16,
+          "independent": {
+            "word": "12.3",
+            "lower": 0.9827311768604232,
+            "upper": 0.9850790192104686,
+            "omitted": [
+              0.0006084804564536566,
+              0.0005777109384452402,
+              0.0005787685348221612,
+              0.0006113611434023209
+            ],
+            "reason": "bounded-candidate",
+            "answer": "12.3"
+          },
+          "graph": {
+            "word": "12.3",
+            "lower": 0.9912160353643762,
+            "upper": 0.9918611841044419,
+            "omitted": [
+              0.00023580338545261997,
+              0.0000906758833468404,
+              0.00009223436695407429,
+              0.00023040302061639228
+            ],
+            "reason": "bounded-candidate",
+            "answer": "12.3"
+          },
+          "count": 672
+        }
+      ]
+    },
+    {
+      "family": 116,
+      "index": 1,
+      "budgets": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "baselineMs": 6718,
+      "cachedMs": 3305,
+      "status": "both-certified",
+      "nodes": 16,
+      "bubbleComparisons": 672,
+      "featureParity": 42,
+      "counts": {
+        "grayCalls": 2,
+        "grayHits": 6,
+        "referencePatchCalls": 42,
+        "referencePatchHits": 672,
+        "enrollmentCalls": 2,
+        "enrollmentHits": 4,
+        "slotCalls": 68,
+        "slotHits": 4,
+        "bubbleComparisons": 714
+      },
+      "spatial": {
+        "calls": 714,
+        "hits": 672,
+        "misses": 42
+      },
+      "history": [
+        {
+          "nodesPerSlot": 8,
+          "independent": {
+            "word": "0.25",
+            "lower": 0.6727533620870461,
+            "upper": 0.9998440101577455,
+            "omitted": [
+              0.12814538970768882,
+              0.09311813819077344,
+              0.07463554835459284,
+              0.08035227011890127
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "graph": {
+            "word": "0.25",
+            "lower": 0.773311478172644,
+            "upper": 0.999873890191805,
+            "omitted": [
+              0.0991210974491771,
+              0.04535673322586412,
+              0.04222198364629945,
+              0.06331024964325499
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "count": 336
+        },
+        {
+          "nodesPerSlot": 16,
+          "independent": {
+            "word": "0.25",
+            "lower": 0.9755826453643329,
+            "upper": 0.9994743707556513,
+            "omitted": [
+              0.0108635779965102,
+              0.005978749023770445,
+              0.0023921258745458356,
+              0.004865910258419386
+            ],
+            "reason": "bounded-candidate",
+            "answer": "0.25"
+          },
+          "graph": {
+            "word": "0.25",
+            "lower": 0.9892984081393845,
+            "upper": 0.999709796497055,
+            "omitted": [
+              0.005928434036290489,
+              0.0016215841134836178,
+              0.0006908566598280335,
+              0.0022184793213223283
+            ],
+            "reason": "bounded-candidate",
+            "answer": "0.25"
+          },
+          "count": 672
+        }
+      ]
+    },
+    {
+      "family": 118,
+      "index": 0,
+      "budgets": [
+        8,
+        16,
+        24
+      ],
+      "baselineMs": 10077,
+      "cachedMs": 4847,
+      "status": "budget-exhausted-or-review",
+      "nodes": 24,
+      "bubbleComparisons": 1008,
+      "featureParity": 42,
+      "counts": {
+        "grayCalls": 2,
+        "grayHits": 8,
+        "referencePatchCalls": 42,
+        "referencePatchHits": 1008,
+        "enrollmentCalls": 2,
+        "enrollmentHits": 6,
+        "slotCalls": 100,
+        "slotHits": 4,
+        "bubbleComparisons": 1050
+      },
+      "spatial": {
+        "calls": 1050,
+        "hits": 1008,
+        "misses": 42
+      },
+      "history": [
+        {
+          "nodesPerSlot": 8,
+          "independent": {
+            "word": "6.25",
+            "lower": 0.5324647532435366,
+            "upper": 0.6295006392097937,
+            "omitted": [
+              0.0355644961296425,
+              0.031641102299952116,
+              0.040313589256951866,
+              0.03640999040997781
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "graph": {
+            "word": "6.25",
+            "lower": 0.65229009481539,
+            "upper": 0.6914441361993622,
+            "omitted": [
+              0.013697388177305253,
+              0.008050193644274705,
+              0.011112305940149662,
+              0.020275548323580934
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "count": 336
+        },
+        {
+          "nodesPerSlot": 16,
+          "independent": {
+            "word": "6.25",
+            "lower": 0.5740541186057196,
+            "upper": 0.5847400460417546,
+            "omitted": [
+              0.004156140058633088,
+              0.004009372632312491,
+              0.003930979208071605,
+              0.0038672112635663096
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "graph": {
+            "word": "6.25",
+            "lower": 0.6685822903407431,
+            "upper": 0.6691517242195433,
+            "omitted": [
+              0.00033348226256357387,
+              0.0000389016947402096,
+              0.000042470521128120926,
+              0.00035786757381568566
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "count": 672
+        },
+        {
+          "nodesPerSlot": 24,
+          "independent": {
+            "word": "6.25",
+            "lower": 0.5751703990611254,
+            "upper": 0.5833581394709242,
+            "omitted": [
+              0.0031688916001983026,
+              0.003107799774668054,
+              0.00299167469256706,
+              0.002966972253775812
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "graph": {
+            "word": "6.25",
+            "lower": 0.6686581991594513,
+            "upper": 0.6690396429192959,
+            "omitted": [
+              0.0002310265430270847,
+              0.000022446444267435538,
+              0.000020251722279900426,
+              0.00024066598292883448
+            ],
+            "reason": "bounded-candidate",
+            "answer": null
+          },
+          "count": 1008
+        }
+      ]
+    }
+  ]
+}

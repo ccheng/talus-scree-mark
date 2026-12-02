@@ -1,0 +1,2 @@
+import {inferV4,inferAlternating,stressFixture,evaluateStress} from './engine.mjs';
+for(const [seed,level] of [[1111,.5],[2222,1],[3333,1.5],[4444,2],[5671,.8],[6782,1.25],[7893,1.75],[9014,2]]){const f=stressFixture(seed,level),p=inferV4(f.reference,f.photo,f.groups),a=inferAlternating(f.reference,f.photo,f.groups,p),m=inferAlternating(f.reference,f.photo,f.groups,p,{cycles:0});console.log(JSON.stringify({seed,level,outer:evaluateStress(p,f.truth),marginal:evaluateStress(m,f.truth),alternating:evaluateStress(a,f.truth),history:a.history}));}

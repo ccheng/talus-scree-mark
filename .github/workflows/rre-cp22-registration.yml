@@ -1,0 +1,39 @@
+name: RRE CP22 registration isolation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/rre-cp22-registration.yml'
+      - 'research/rre/verify-rre-cp22-registration.mjs'
+      - 'research/rre/generate-rre-cp22-registration.py'
+permissions:
+  contents: read
+jobs:
+  registration-isolation:
+    if: github.head_ref == 'research/rre-unified-inference' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python -B research/rre/generate-rre-cp22-registration.py _sre-baseline
+      - run: node research/rre/verify-rre-cp22-registration.mjs _sre-baseline _sre-baseline/tests/acceptance/m4/fixtures "$RUNNER_TEMP/cp22-registration-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rre-cp22-registration-results
+          path: ${{ runner.temp }}/cp22-registration-results.json
+          retention-days: 7

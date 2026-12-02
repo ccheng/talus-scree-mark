@@ -1,0 +1,695 @@
+{
+  "cases": [
+    {
+      "case": {
+        "family": 41,
+        "condition": "ordinary",
+        "truth": [
+          1.3,
+          -0.9
+        ]
+      },
+      "initial": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 30,
+            "supported": 30,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "final": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 30,
+            "supported": 30,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "oracle": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 30,
+            "supported": 30,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "family": 42,
+        "condition": "combined",
+        "truth": [
+          -4.1,
+          3.65
+        ]
+      },
+      "initial": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "final": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "oracle": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "family": 43,
+        "condition": "shadow",
+        "truth": [
+          5.4,
+          -4.8
+        ]
+      },
+      "initial": {
+        "verified": false,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": false,
+            "checked": 30,
+            "supported": 0,
+            "missingRows": 6,
+            "missingSlots": 0,
+            "missingColumns": 5,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "final": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 30,
+            "supported": 30,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "oracle": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 30,
+            "supported": 30,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "family": 44,
+        "condition": "ordinary",
+        "truth": [
+          7.3,
+          6.6
+        ]
+      },
+      "initial": {
+        "verified": false,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": false,
+            "checked": 24,
+            "supported": 0,
+            "missingRows": 6,
+            "missingSlots": 0,
+            "missingColumns": 4,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "final": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "oracle": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "family": 45,
+        "condition": "ordinary",
+        "truth": [
+          11.1,
+          -10.4
+        ]
+      },
+      "initial": {
+        "verified": false,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": false,
+            "checked": 30,
+            "supported": 0,
+            "missingRows": 6,
+            "missingSlots": 0,
+            "missingColumns": 5,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "final": {
+        "verified": false,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": false,
+            "checked": 30,
+            "supported": 0,
+            "missingRows": 6,
+            "missingSlots": 0,
+            "missingColumns": 5,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": false,
+            "checked": 42,
+            "supported": 0,
+            "missingRows": 11,
+            "missingSlots": 4,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "oracle": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 30,
+            "supported": 30,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      }
+    },
+    {
+      "case": {
+        "family": 46,
+        "condition": "ordinary",
+        "truth": [
+          1.6,
+          -1.1
+        ],
+        "mask": 1
+      },
+      "initial": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "final": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      },
+      "oracle": {
+        "verified": true,
+        "blocks": [
+          {
+            "id": "MC",
+            "verified": true,
+            "checked": 24,
+            "supported": 24,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN1",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          },
+          {
+            "id": "BN2",
+            "verified": true,
+            "checked": 42,
+            "supported": 42,
+            "missingRows": 0,
+            "missingSlots": 0,
+            "missingColumns": 0,
+            "extraRows": 0
+          }
+        ]
+      }
+    }
+  ]
+}

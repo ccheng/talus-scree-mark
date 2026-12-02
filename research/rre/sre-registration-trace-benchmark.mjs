@@ -1,0 +1,7 @@
+// RRE-23a/b — actual SRE registration trace and exact legacy parity benchmark.
+function traceBenchmark(modules,trace,geometry,load,conditions=["ordinary","weak","blur","occlusion","displaced","extra"],seeds=[31591,39510]){
+ const base=load(modules),shadow=load(modules,{instrument:trace}),b=base.load("markerless-registration.js"),s=shadow.load("markerless-registration.js"),toRgba=f=>{const pixels=new Uint8ClampedArray(f.values.length*4);for(let i=0;i<f.values.length;i++){pixels[i*4]=pixels[i*4+1]=pixels[i*4+2]=f.values[i];pixels[i*4+3]=255}return{width:f.width,height:f.height,pixels}};
+ const rows=[];for(const [family,seed] of seeds.entries())for(const condition of conditions){const f=geometry(seed,family,condition),profile={...f.profile,id:"fixture",revision:1},image=toRgba(f.image),opts={batch:{profileId:"fixture",revision:1},corners:[{x:0,y:0},{x:image.width-1,y:0},{x:image.width-1,y:image.height-1},{x:0,y:image.height-1}]};const a=b.registerMarkerless(image,profile,opts),q=s.traceRegistration(image,profile,opts);if(JSON.stringify(a)!==JSON.stringify(q.result))throw Error("Original SRE result changed");const poses=q.events.filter(e=>e.name==="inspectPose"&&e.result?.geometry),providers={};for(const e of q.events)providers[e.name]=(providers[e.name]??0)+1;rows.push({seed,family,condition,status:a.status,reasons:a.reasons,poses:poses.length,verified:poses.filter(e=>e.result.geometry.verified).length,failed:poses.filter(e=>!e.result.geometry.verified).length,providers});}
+ return {modules:base.loaded.size,rows};
+}
+export {traceBenchmark};

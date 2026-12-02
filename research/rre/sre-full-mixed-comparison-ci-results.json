@@ -1,0 +1,4631 @@
+{
+  "run": 46673559407,
+  "job": 142735097913,
+  "head": "e7a05d2107a394b0532eda94978ac1b97b2a3707",
+  "summary": {
+    "all": {
+      "registered": 18,
+      "validScans": 22,
+      "wrongLayoutRetake": 6,
+      "wrongLayoutRead": 0,
+      "wrongLayoutOther": 0,
+      "methods": {
+        "original": {
+          "mc": {
+            "correct": 100,
+            "wrong": 0,
+            "review": 0,
+            "unsafeWithheld": 4,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 52,
+            "wrong": 0,
+            "review": 8,
+            "unsafeWithheld": 12,
+            "unsafeAccepted": 0
+          },
+          "wholeExact": 8,
+          "wholeEligible": 12
+        },
+        "candidate": {
+          "mc": {
+            "correct": 100,
+            "wrong": 0,
+            "review": 0,
+            "unsafeWithheld": 4,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 60,
+            "wrong": 0,
+            "review": 0,
+            "unsafeWithheld": 12,
+            "unsafeAccepted": 0
+          },
+          "wholeExact": 12,
+          "wholeEligible": 12
+        },
+        "guarded": {
+          "mc": {
+            "correct": 100,
+            "wrong": 0,
+            "review": 0,
+            "unsafeWithheld": 4,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 52,
+            "wrong": 0,
+            "review": 8,
+            "unsafeWithheld": 12,
+            "unsafeAccepted": 0
+          },
+          "wholeExact": 8,
+          "wholeEligible": 12
+        }
+      }
+    },
+    "families": {
+      "existing": {
+        "registered": 10,
+        "validScans": 10,
+        "wrongLayoutRetake": 2,
+        "wrongLayoutRead": 0,
+        "wrongLayoutOther": 0,
+        "methods": {
+          "original": {
+            "mc": {
+              "correct": 40,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 0,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 26,
+              "wrong": 0,
+              "review": 6,
+              "unsafeWithheld": 8,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 6,
+            "wholeEligible": 8
+          },
+          "candidate": {
+            "mc": {
+              "correct": 40,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 0,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 32,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 8,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 8,
+            "wholeEligible": 8
+          },
+          "guarded": {
+            "mc": {
+              "correct": 40,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 0,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 26,
+              "wrong": 0,
+              "review": 6,
+              "unsafeWithheld": 8,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 6,
+            "wholeEligible": 8
+          }
+        }
+      },
+      "fresh-1": {
+        "registered": 4,
+        "validScans": 6,
+        "wrongLayoutRetake": 2,
+        "wrongLayoutRead": 0,
+        "wrongLayoutOther": 0,
+        "methods": {
+          "original": {
+            "mc": {
+              "correct": 30,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 13,
+              "wrong": 0,
+              "review": 1,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 1,
+            "wholeEligible": 2
+          },
+          "candidate": {
+            "mc": {
+              "correct": 30,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 14,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 2,
+            "wholeEligible": 2
+          },
+          "guarded": {
+            "mc": {
+              "correct": 30,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 13,
+              "wrong": 0,
+              "review": 1,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 1,
+            "wholeEligible": 2
+          }
+        }
+      },
+      "fresh-2": {
+        "registered": 4,
+        "validScans": 6,
+        "wrongLayoutRetake": 2,
+        "wrongLayoutRead": 0,
+        "wrongLayoutOther": 0,
+        "methods": {
+          "original": {
+            "mc": {
+              "correct": 30,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 13,
+              "wrong": 0,
+              "review": 1,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 1,
+            "wholeEligible": 2
+          },
+          "candidate": {
+            "mc": {
+              "correct": 30,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 14,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 2,
+            "wholeEligible": 2
+          },
+          "guarded": {
+            "mc": {
+              "correct": 30,
+              "wrong": 0,
+              "review": 0,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "nr": {
+              "correct": 13,
+              "wrong": 0,
+              "review": 1,
+              "unsafeWithheld": 2,
+              "unsafeAccepted": 0
+            },
+            "wholeExact": 1,
+            "wholeEligible": 2
+          }
+        }
+      }
+    },
+    "parity": 3472,
+    "mcParity": 448
+  },
+  "failed": [
+    {
+      "family": "fresh-1",
+      "name": "pen",
+      "mode": "automatic",
+      "status": "retake"
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen",
+      "mode": "manual",
+      "status": "retake"
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen",
+      "mode": "automatic",
+      "status": "retake"
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen",
+      "mode": "manual",
+      "status": "retake"
+    }
+  ],
+  "rows": [
+    {
+      "family": "existing",
+      "name": "pencil",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 308,
+      "markMs": 229,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999995279,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999979334,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999987242,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.9897991096646128,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "0.25",
+          "unsafe": false,
+          "original": {
+            "answer": "0.25",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "0.25",
+            "review": false,
+            "p": 0.9999928905273325,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.000005803897472178576,
+            "exceptionMass": 2.6016711007770255e-10
+          },
+          "guarded": {
+            "answer": "0.25",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "12.7",
+          "unsafe": false,
+          "original": {
+            "answer": "12.7",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "12.7",
+            "review": false,
+            "p": 0.9999999468752553,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 5.3072796823983026e-8,
+            "exceptionMass": 7.74258435143338e-12
+          },
+          "guarded": {
+            "answer": "12.7",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999991090190896,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.370907099009557e-7,
+            "exceptionMass": 8.269579465647325e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "9   ",
+          "unsafe": false,
+          "original": {
+            "answer": "9   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "9   ",
+            "review": false,
+            "p": 0.9999980750555444,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.0000010229494803448702,
+            "exceptionMass": 2.100441820473975e-9
+          },
+          "guarded": {
+            "answer": "9   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "pencil",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 254,
+      "markMs": 213,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999997549,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999985308,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999993054,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.9926740963999422,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "0.25",
+          "unsafe": false,
+          "original": {
+            "answer": "0.25",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "0.25",
+            "review": false,
+            "p": 0.9999997023975838,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.657328319026874e-8,
+            "exceptionMass": 4.161793132340108e-11
+          },
+          "guarded": {
+            "answer": "0.25",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "12.7",
+          "unsafe": false,
+          "original": {
+            "answer": "12.7",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "12.7",
+            "review": false,
+            "p": 0.9999999999652187,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.7502444766014378e-11,
+            "exceptionMass": 1.1011191958232303e-12
+          },
+          "guarded": {
+            "answer": "12.7",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999984685267843,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.730506403203492e-7,
+            "exceptionMass": 6.606096780714665e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "9   ",
+          "unsafe": false,
+          "original": {
+            "answer": "9   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "9   ",
+            "review": false,
+            "p": 0.9999995107081447,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.950396487648831e-7,
+            "exceptionMass": 1.1661445142863158e-9
+          },
+          "guarded": {
+            "answer": "9   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "pen",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 336,
+      "markMs": 207,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999970441,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999884088,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999936582,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.9960647264401232,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "7.2 ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "7.2 ",
+            "review": false,
+            "p": 0.9999997844930821,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 6.081657399903406e-11,
+            "exceptionMass": 1.5216727877742642e-10
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "38  ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "38  ",
+            "review": false,
+            "p": 0.9999988104954924,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 5.868498381689236e-7,
+            "exceptionMass": 7.9567611388498e-9
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "1.60",
+          "unsafe": false,
+          "original": {
+            "answer": "1.60",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "1.60",
+            "review": false,
+            "p": 0.9999995311792018,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 4.6209681991982166e-7,
+            "exceptionMass": 7.000202639773079e-10
+          },
+          "guarded": {
+            "answer": "1.60",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "99  ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "99  ",
+            "review": false,
+            "p": 0.9999986623799131,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.1330854826917545e-7,
+            "exceptionMass": 5.442708284064679e-9
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "pen",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 268,
+      "markMs": 206,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999996662,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999972342,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999976684,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.993346006191704,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "7.2 ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "7.2 ",
+            "review": false,
+            "p": 0.9999996755628802,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 9.682924728693365e-8,
+            "exceptionMass": 1.3057770420488168e-9
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "38  ",
+          "unsafe": false,
+          "original": {
+            "answer": "38  ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "38  ",
+            "review": false,
+            "p": 0.9999992900140084,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.1608689243214343e-7,
+            "exceptionMass": 3.063918119217135e-9
+          },
+          "guarded": {
+            "answer": "38  ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "1.60",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "1.60",
+            "review": false,
+            "p": 0.999999376243918,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.0291011171291728e-7,
+            "exceptionMass": 2.6348967452349825e-10
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "99  ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "99  ",
+            "review": false,
+            "p": 0.9999988052324917,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.873495355577461e-7,
+            "exceptionMass": 1.0349779699936335e-8
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "blank",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 214,
+      "markMs": 207,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999993454,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999975968,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999986473,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.9939053026588693,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999937347678648,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.331665703321107e-7,
+            "exceptionMass": 7.290298364992509e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999968075567376,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.0000011590833174368598,
+            "exceptionMass": 1.9424688524338762e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.999998144143647,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.3968571877540654e-7,
+            "exceptionMass": 7.943502522422818e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999988567421855,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 5.924784164390573e-7,
+            "exceptionMass": 1.0265402972109428e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "blank",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 192,
+      "markMs": 209,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.999999999999771,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.999999999998582,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999993,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.993522592503035,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "    ",
+            "review": false,
+            "p": 0.999998760616627,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.452188575003845e-7,
+            "exceptionMass": 5.040541317669067e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999981508031965,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 6.435882264899107e-7,
+            "exceptionMass": 6.928575491116362e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999981148472805,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 4.0681232449379934e-7,
+            "exceptionMass": 7.168708959781611e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999988152304363,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 6.828188116037026e-7,
+            "exceptionMass": 9.202840711708404e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "unsafe",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 274,
+      "markMs": 204,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.999999999999033,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999967887,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999984784,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.9954472702061631,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "004 ",
+          "unsafe": true,
+          "original": {
+            "answer": "004 ",
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": null,
+            "review": true,
+            "p": 1.4459756826874589e-8,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.9999999500115627,
+            "exceptionMass": 2.767691720251264e-8
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "3 7 ",
+          "unsafe": true,
+          "original": {
+            "answer": "3 7 ",
+            "review": true
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": null,
+            "review": true,
+            "p": 9.942344652021198e-7,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.9999981194906908,
+            "exceptionMass": 1.9781518645345386e-9
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "44  ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": null,
+            "review": true,
+            "p": 0.24924575019209663,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.09482991024969448,
+            "exceptionMass": 0.655894198238221
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "    ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": null,
+            "review": true,
+            "p": 0.6243936332446745,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 2.1070018785263045e-7,
+            "exceptionMass": 1.150172562747187e-7
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "unsafe",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 257,
+      "markMs": 204,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.999999999999662,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999983848,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999992284,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.99372816678731,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "004 ",
+          "unsafe": true,
+          "original": {
+            "answer": "004 ",
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": null,
+            "review": true,
+            "p": 2.0254366788454354e-8,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.999999960852736,
+            "exceptionMass": 1.6162329474767034e-8
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "3 7 ",
+          "unsafe": true,
+          "original": {
+            "answer": "3 7 ",
+            "review": true
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": null,
+            "review": true,
+            "p": 2.4734439964797074e-7,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.999999284280461,
+            "exceptionMass": 2.518546815544198e-9
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "44  ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": null,
+            "review": true,
+            "p": 0.5021015733600014,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.10244270568200486,
+            "exceptionMass": 0.39542999043515725
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "    ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": null,
+            "review": true,
+            "p": 0.5394989840186419,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 3.15133006578705e-7,
+            "exceptionMass": 8.322311106923053e-8
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "erased",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 206,
+      "markMs": 223,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999994531,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999980327,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.99999999999867,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.9932235830341686,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "21  ",
+          "unsafe": false,
+          "original": {
+            "answer": "21  ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "21  ",
+            "review": false,
+            "p": 0.9999998500163998,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 9.250751853429051e-8,
+            "exceptionMass": 1.0879375178518558e-10
+          },
+          "guarded": {
+            "answer": "21  ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999970584697286,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.000001479075264709806,
+            "exceptionMass": 3.3104038399400793e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "9.6 ",
+          "unsafe": false,
+          "original": {
+            "answer": "9.6 ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "9.6 ",
+            "review": false,
+            "p": 0.999999646665599,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.175821984280347e-7,
+            "exceptionMass": 3.034339446372769e-11
+          },
+          "guarded": {
+            "answer": "9.6 ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "1   ",
+          "unsafe": false,
+          "original": {
+            "answer": "1   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "1   ",
+            "review": false,
+            "p": 0.9999994446161914,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.7926554269086523e-7,
+            "exceptionMass": 8.400801165819871e-10
+          },
+          "guarded": {
+            "answer": "1   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "erased",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 199,
+      "markMs": 225,
+      "parity": 184,
+      "mcParity": 16,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999997874,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999986922,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999992509,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": null,
+            "p": 0.992529323132268,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "21  ",
+          "unsafe": false,
+          "original": {
+            "answer": "21  ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "21  ",
+            "review": false,
+            "p": 0.9999998820870335,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 4.533069897227904e-8,
+            "exceptionMass": 9.20673537407879e-11
+          },
+          "guarded": {
+            "answer": "21  ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999972519526907,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.0000016717522740572477,
+            "exceptionMass": 8.76995365217681e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "9.6 ",
+          "unsafe": false,
+          "original": {
+            "answer": "9.6 ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "9.6 ",
+            "review": false,
+            "p": 0.9999998369603419,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.2856493503132782e-7,
+            "exceptionMass": 1.9013901564335356e-11
+          },
+          "guarded": {
+            "answer": "9.6 ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "1   ",
+          "unsafe": false,
+          "original": {
+            "answer": "1   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "1   ",
+            "review": false,
+            "p": 0.9999993125802334,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.0651411802852238e-7,
+            "exceptionMass": 8.83394357664713e-10
+          },
+          "guarded": {
+            "answer": "1   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "existing",
+      "name": "shifted-nr-row",
+      "mode": "automatic",
+      "valid": false,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 446
+    },
+    {
+      "family": "existing",
+      "name": "shifted-nr-row",
+      "mode": "manual",
+      "valid": false,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 397
+    },
+    {
+      "family": "fresh-1",
+      "name": "solid",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 218,
+      "markMs": 218,
+      "parity": 200,
+      "mcParity": 32,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "B",
+            "p": 0.999999999999328,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999995265,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": null,
+            "p": 0.9949416774863534,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "B",
+            "p": 0.999999999999344,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999995547,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999996132,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999995123,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999993439,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "8   ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "8   ",
+            "review": false,
+            "p": 0.9999986650773851,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.0000010325626655927067,
+            "exceptionMass": 2.1526292970364125e-9
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "6.24",
+          "unsafe": false,
+          "original": {
+            "answer": "6.24",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "6.24",
+            "review": false,
+            "p": 1,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0,
+            "exceptionMass": 0
+          },
+          "guarded": {
+            "answer": "6.24",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999906992813472,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 8.794058943273342e-7,
+            "exceptionMass": 2.850933711329162e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "351 ",
+          "unsafe": false,
+          "original": {
+            "answer": "351 ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "351 ",
+            "review": false,
+            "p": 0.9999999280344624,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0,
+            "exceptionMass": 1.3683609800807517e-11
+          },
+          "guarded": {
+            "answer": "351 ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "solid",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 199,
+      "markMs": 219,
+      "parity": 200,
+      "mcParity": 32,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "B",
+            "p": 0.99999999999964,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999995316,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": null,
+            "p": 0.9928361623943591,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999996261,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999996033,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999997388,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999996204,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999995732,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "8   ",
+          "unsafe": false,
+          "original": {
+            "answer": "8   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "8   ",
+            "review": false,
+            "p": 0.999999389064264,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.7745719699545646e-7,
+            "exceptionMass": 1.207295596827862e-9
+          },
+          "guarded": {
+            "answer": "8   ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "6.24",
+          "unsafe": false,
+          "original": {
+            "answer": "6.24",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "6.24",
+            "review": false,
+            "p": 1,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0,
+            "exceptionMass": 0
+          },
+          "guarded": {
+            "answer": "6.24",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999979225638854,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 6.795903639833512e-7,
+            "exceptionMass": 2.2124417853319756e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "351 ",
+          "unsafe": false,
+          "original": {
+            "answer": "351 ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "351 ",
+            "review": false,
+            "p": 0.9999999284822809,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.3306690738754696e-16,
+            "exceptionMass": 6.869949054078006e-12
+          },
+          "guarded": {
+            "answer": "351 ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen",
+      "mode": "automatic",
+      "valid": true,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 449
+    },
+    {
+      "family": "fresh-1",
+      "name": "pen",
+      "mode": "manual",
+      "valid": true,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 405
+    },
+    {
+      "family": "fresh-1",
+      "name": "pencil",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 249,
+      "markMs": 210,
+      "parity": 200,
+      "mcParity": 32,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "D",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": true,
+            "answer": null,
+            "p": 0.9999993000662089,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999872989,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999859811,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999896291,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": null,
+            "p": 0.99379775717458,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999594608,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999423149,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999972149,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "42  ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": null,
+            "review": true,
+            "p": 0.4335586131843845,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.4747214682373338,
+            "exceptionMass": 0.0917198687483105
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.999998827122734,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 8.010312475548176e-7,
+            "exceptionMass": 1.365392465757509e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "5.12",
+          "unsafe": false,
+          "original": {
+            "answer": "5.12",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "5.12",
+            "review": false,
+            "p": 0.9999999994729023,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 4.335471981420369e-10,
+            "exceptionMass": 1.9615420399077266e-12
+          },
+          "guarded": {
+            "answer": "5.12",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "0   ",
+          "unsafe": false,
+          "original": {
+            "answer": "0   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "0   ",
+            "review": false,
+            "p": 0.9999993194147871,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 6.798857535850189e-7,
+            "exceptionMass": 6.878833058721057e-10
+          },
+          "guarded": {
+            "answer": "0   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "pencil",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 229,
+      "markMs": 215,
+      "parity": 200,
+      "mcParity": 32,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "D",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": true,
+            "answer": null,
+            "p": 0.9999889674510801,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999999918405,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999932389,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999941027,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": null,
+            "p": 0.993771929768255,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999651438,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999777919,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999999983196,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "42  ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": null,
+            "review": true,
+            "p": 0.07677272532338296,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.8042980913919551,
+            "exceptionMass": 0.11892917998527552
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999988917218922,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 6.12696540724933e-7,
+            "exceptionMass": 7.145809499675693e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "5.12",
+          "unsafe": false,
+          "original": {
+            "answer": "5.12",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "5.12",
+            "review": false,
+            "p": 0.9999999997382558,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.642166402859857e-10,
+            "exceptionMass": 5.089262344881718e-13
+          },
+          "guarded": {
+            "answer": "5.12",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "0   ",
+          "unsafe": false,
+          "original": {
+            "answer": "0   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "0   ",
+            "review": false,
+            "p": 0.9999992353082096,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 7.638123163955512e-7,
+            "exceptionMass": 8.771100512561247e-10
+          },
+          "guarded": {
+            "answer": "0   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-1",
+      "name": "wrong-row",
+      "mode": "automatic",
+      "valid": false,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 454
+    },
+    {
+      "family": "fresh-1",
+      "name": "wrong-row",
+      "mode": "manual",
+      "valid": false,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 424
+    },
+    {
+      "family": "fresh-2",
+      "name": "solid",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 203,
+      "markMs": 223,
+      "parity": 208,
+      "mcParity": 40,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999986249,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999984664,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": null,
+            "p": 0.9938411426518603,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999984138,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999984146,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "E",
+          "unsafe": false,
+          "original": {
+            "answer": "E",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "E",
+            "p": 0.9999999999993987,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "E",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999981163,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999985272,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "8   ",
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "8   ",
+            "review": false,
+            "p": 0.9999995700982465,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.97248267941319e-7,
+            "exceptionMass": 7.410418945141828e-10
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "6.24",
+          "unsafe": false,
+          "original": {
+            "answer": "6.24",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "6.24",
+            "review": false,
+            "p": 1,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0,
+            "exceptionMass": 0
+          },
+          "guarded": {
+            "answer": "6.24",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.999994382719231,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0.000002192739523954046,
+            "exceptionMass": 5.321579510386698e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "351 ",
+          "unsafe": false,
+          "original": {
+            "answer": "351 ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "351 ",
+            "review": false,
+            "p": 0.9999999412320454,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0,
+            "exceptionMass": 3.84525744578923e-12
+          },
+          "guarded": {
+            "answer": "351 ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "solid",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 182,
+      "markMs": 215,
+      "parity": 208,
+      "mcParity": 40,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999989784,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999991505,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": null,
+            "p": 0.994031404928573,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999989508,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999992599,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "E",
+          "unsafe": false,
+          "original": {
+            "answer": "E",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "E",
+            "p": 0.9999999999995042,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "E",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "A",
+            "p": 0.9999999999989891,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "A",
+          "unsafe": false,
+          "original": {
+            "answer": "A",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "A",
+            "p": 0.999999999999093,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "A",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "8   ",
+          "unsafe": false,
+          "original": {
+            "answer": "8   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": "8   ",
+            "review": false,
+            "p": 0.9999994765826838,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.5888365196014007e-7,
+            "exceptionMass": 1.0213719869867077e-9
+          },
+          "guarded": {
+            "answer": "8   ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "6.24",
+          "unsafe": false,
+          "original": {
+            "answer": "6.24",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "6.24",
+            "review": false,
+            "p": 1,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 0,
+            "exceptionMass": 0
+          },
+          "guarded": {
+            "answer": "6.24",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999982603597962,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 7.177090957100063e-7,
+            "exceptionMass": 2.053806791302293e-9
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "351 ",
+          "unsafe": false,
+          "original": {
+            "answer": "351 ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "351 ",
+            "review": false,
+            "p": 0.9999998528982684,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.1102230246251565e-16,
+            "exceptionMass": 1.1149303702495672e-11
+          },
+          "guarded": {
+            "answer": "351 ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen",
+      "mode": "automatic",
+      "valid": true,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 441
+    },
+    {
+      "family": "fresh-2",
+      "name": "pen",
+      "mode": "manual",
+      "valid": true,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 407
+    },
+    {
+      "family": "fresh-2",
+      "name": "pencil",
+      "mode": "automatic",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 260,
+      "markMs": 216,
+      "parity": 208,
+      "mcParity": 40,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "C",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": true,
+            "answer": null,
+            "p": 0.9999999741174892,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "E",
+          "unsafe": false,
+          "original": {
+            "answer": "E",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "E",
+            "p": 0.9999999997779971,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "E",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999998657648,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "B",
+            "p": 0.9999999999495018,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": null,
+            "p": 0.993032263417773,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999980160484,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999991941972,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999997107363,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "42  ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": null,
+            "review": true,
+            "p": 0.25841669903245723,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.6648834817787408,
+            "exceptionMass": 0.07669966791300276
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999992053151701,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 4.3163392249301324e-7,
+            "exceptionMass": 9.809201229060704e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "5.12",
+          "unsafe": false,
+          "original": {
+            "answer": "5.12",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "5.12",
+            "review": false,
+            "p": 0.9999999999782618,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 1.2466028209701108e-11,
+            "exceptionMass": 4.525269048372138e-13
+          },
+          "guarded": {
+            "answer": "5.12",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "0   ",
+          "unsafe": false,
+          "original": {
+            "answer": "0   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "0   ",
+            "review": false,
+            "p": 0.9999991906732095,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 7.078861171683215e-7,
+            "exceptionMass": 1.3901565454332854e-9
+          },
+          "guarded": {
+            "answer": "0   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "pencil",
+      "mode": "manual",
+      "valid": true,
+      "status": "read",
+      "registrationMs": 239,
+      "markMs": 228,
+      "parity": 208,
+      "mcParity": 40,
+      "items": [
+        {
+          "kind": "mc",
+          "id": "MC1",
+          "truth": "C",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "MC1",
+            "review": true,
+            "answer": null,
+            "p": 0.9999999865982268,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC2",
+          "truth": "E",
+          "unsafe": false,
+          "original": {
+            "answer": "E",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC2",
+            "review": false,
+            "answer": "E",
+            "p": 0.9999999998114848,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "E",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC3",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC3",
+            "review": false,
+            "answer": "C",
+            "p": 0.999999999926613,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC4",
+          "truth": "B",
+          "unsafe": false,
+          "original": {
+            "answer": "B",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC4",
+            "review": false,
+            "answer": "B",
+            "p": 0.999999999976637,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "B",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC5",
+          "truth": null,
+          "unsafe": false,
+          "original": {
+            "answer": null,
+            "review": false
+          },
+          "candidate": {
+            "id": "MC5",
+            "review": false,
+            "answer": null,
+            "p": 0.993279052044017,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": null,
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC6",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC6",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999986133741,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC7",
+          "truth": "D",
+          "unsafe": false,
+          "original": {
+            "answer": "D",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC7",
+            "review": false,
+            "answer": "D",
+            "p": 0.9999999996771916,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "D",
+            "review": false
+          }
+        },
+        {
+          "kind": "mc",
+          "id": "MC8",
+          "truth": "C",
+          "unsafe": false,
+          "original": {
+            "answer": "C",
+            "review": false
+          },
+          "candidate": {
+            "id": "MC8",
+            "review": false,
+            "answer": "C",
+            "p": 0.9999999998716025,
+            "observable": true,
+            "consistent": true
+          },
+          "guarded": {
+            "answer": "C",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR1",
+          "truth": "42  ",
+          "unsafe": true,
+          "original": {
+            "answer": null,
+            "review": true
+          },
+          "candidate": {
+            "id": "NR1",
+            "answer": null,
+            "review": true,
+            "p": 0.8422325889405428,
+            "observable": true,
+            "consistent": false,
+            "invalidMass": 0.15445750333552177,
+            "exceptionMass": 0.003309851522093177
+          },
+          "guarded": {
+            "answer": null,
+            "review": true
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR2",
+          "truth": "    ",
+          "unsafe": false,
+          "original": {
+            "answer": "    ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR2",
+            "answer": "    ",
+            "review": false,
+            "p": 0.9999991360900091,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 3.2517425607725414e-7,
+            "exceptionMass": 4.107435502831436e-10
+          },
+          "guarded": {
+            "answer": "    ",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR3",
+          "truth": "5.12",
+          "unsafe": false,
+          "original": {
+            "answer": "5.12",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR3",
+            "answer": "5.12",
+            "review": false,
+            "p": 0.9999999999992082,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 2.3447910280083306e-13,
+            "exceptionMass": 5.4511950509095186e-14
+          },
+          "guarded": {
+            "answer": "5.12",
+            "review": false
+          }
+        },
+        {
+          "kind": "nr",
+          "id": "NR4",
+          "truth": "0   ",
+          "unsafe": false,
+          "original": {
+            "answer": "0   ",
+            "review": false
+          },
+          "candidate": {
+            "id": "NR4",
+            "answer": "0   ",
+            "review": false,
+            "p": 0.999999420958939,
+            "observable": true,
+            "consistent": true,
+            "invalidMass": 5.617948849456766e-7,
+            "exceptionMass": 8.070981660779353e-10
+          },
+          "guarded": {
+            "answer": "0   ",
+            "review": false
+          }
+        }
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "name": "wrong-row",
+      "mode": "automatic",
+      "valid": false,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 459
+    },
+    {
+      "family": "fresh-2",
+      "name": "wrong-row",
+      "mode": "manual",
+      "valid": false,
+      "status": "retake",
+      "items": 0,
+      "registrationMs": 428
+    }
+  ]
+}

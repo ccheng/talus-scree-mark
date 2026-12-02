@@ -1,0 +1,3962 @@
+{
+  "source": {
+    "run": 46814923471,
+    "job": 143234065871,
+    "commit": "77ea29f345b709d72a64ae43a183a5ccdc4e24f9",
+    "conclusion": "success"
+  },
+  "summary": {
+    "pin": "6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913",
+    "enginePin": "1cb98649710a15045bab9fbaa6d82ca85bea131c",
+    "trainingPriors": {
+      "mc": [
+        0.21608040201005024,
+        0.7085427135678392,
+        0.07537688442211055
+      ],
+      "nr": [
+        0.38974358974358975,
+        0.5897435897435898,
+        0.020512820512820513
+      ]
+    },
+    "distinctCaptures": 33,
+    "evaluations": 66,
+    "discoveryResults": [
+      {
+        "family": "fresh-1",
+        "id": "numeric-1",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-1",
+        "id": "numeric-2",
+        "glyphs": 42,
+        "status": "provisional",
+        "reason": null,
+        "matched": 37,
+        "headerVerified": false,
+        "decimalSupported": true,
+        "rms": 0.31020920095865023
+      },
+      {
+        "family": "fresh-1",
+        "id": "numeric-3",
+        "glyphs": 42,
+        "status": "provisional",
+        "reason": null,
+        "matched": 36,
+        "headerVerified": true,
+        "decimalSupported": true,
+        "rms": 0.4540359311002741
+      },
+      {
+        "family": "fresh-1",
+        "id": "numeric-4",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-2",
+        "id": "numeric-1",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-2",
+        "id": "numeric-2",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-2",
+        "id": "numeric-3",
+        "glyphs": 42,
+        "status": "provisional",
+        "reason": null,
+        "matched": 35,
+        "headerVerified": true,
+        "decimalSupported": true,
+        "rms": 0.3835835898859757
+      },
+      {
+        "family": "fresh-2",
+        "id": "numeric-4",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-3",
+        "id": "numeric-1",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-3",
+        "id": "numeric-2",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      },
+      {
+        "family": "fresh-3",
+        "id": "numeric-3",
+        "glyphs": 42,
+        "status": "provisional",
+        "reason": null,
+        "matched": 37,
+        "headerVerified": false,
+        "decimalSupported": true,
+        "rms": 0.5481764969324533
+      },
+      {
+        "family": "fresh-3",
+        "id": "numeric-4",
+        "glyphs": 42,
+        "status": "unresolved",
+        "reason": "insufficient-consistent-sequences",
+        "matched": 0,
+        "headerVerified": false,
+        "decimalSupported": false,
+        "rms": null
+      }
+    ],
+    "ablationInfo": {
+      "mc": {
+        "G_scalar": {
+          "prior": [
+            0.21608040201005024,
+            0.7085427135678392,
+            0.07537688442211055
+          ],
+          "tc": 1.4,
+          "ts": 0.5,
+          "d": [
+            7,
+            4
+          ]
+        },
+        "L_scalar": {
+          "prior": [
+            0.21608040201005024,
+            0.7085427135678392,
+            0.07537688442211055
+          ],
+          "tc": 0.5,
+          "ts": 0.5
+        },
+        "G_rich": {
+          "prior": [
+            0.21608040201005024,
+            0.7085427135678392,
+            0.07537688442211055
+          ],
+          "tc": 3,
+          "ts": 0.5,
+          "d": [
+            82,
+            49
+          ]
+        },
+        "L_rich": {
+          "prior": [
+            0.21608040201005024,
+            0.7085427135678392,
+            0.07537688442211055
+          ],
+          "tc": 1,
+          "ts": 0.5
+        }
+      },
+      "nr": {
+        "G_scalar": {
+          "prior": [
+            0.38974358974358975,
+            0.5897435897435898,
+            0.020512820512820513
+          ],
+          "tc": 0.5,
+          "ts": 0.5,
+          "d": [
+            7,
+            4
+          ]
+        },
+        "L_scalar": {
+          "prior": [
+            0.38974358974358975,
+            0.5897435897435898,
+            0.020512820512820513
+          ],
+          "tc": 0.5,
+          "ts": 0.5
+        },
+        "G_rich": {
+          "prior": [
+            0.38974358974358975,
+            0.5897435897435898,
+            0.020512820512820513
+          ],
+          "tc": 0.5,
+          "ts": 0.5,
+          "d": [
+            172,
+            103
+          ]
+        },
+        "L_rich": {
+          "prior": [
+            0.38974358974358975,
+            0.5897435897435898,
+            0.020512820512820513
+          ],
+          "tc": 0.5,
+          "ts": 0.5
+        }
+      }
+    },
+    "all": {
+      "NR_fixed": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 18,
+        "wholeEligible": 42,
+        "wholeExact": 24,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 168,
+          "wrong": 0,
+          "review": 18,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_EM": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 18,
+        "wholeEligible": 42,
+        "wholeExact": 25,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 169,
+          "wrong": 0,
+          "review": 17,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "Hybrid_B": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 18,
+        "wholeEligible": 42,
+        "wholeExact": 30,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 147,
+          "wrong": 19,
+          "review": 20,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "Hybrid_logistic": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 18,
+        "wholeEligible": 42,
+        "wholeExact": 30,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 140,
+          "wrong": 24,
+          "review": 22,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_lines": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 6,
+        "wholeEligible": 42,
+        "wholeExact": 24,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 168,
+          "wrong": 0,
+          "review": 18,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_glyphs": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 12,
+        "wholeEligible": 42,
+        "wholeExact": 24,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 168,
+          "wrong": 0,
+          "review": 18,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_structure": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 0,
+        "wholeEligible": 42,
+        "wholeExact": 24,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 168,
+          "wrong": 0,
+          "review": 18,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_handVeto": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 18,
+        "wholeEligible": 42,
+        "wholeExact": 18,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 137,
+          "wrong": 0,
+          "review": 49,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_handCorroborated": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 18,
+        "wholeEligible": 42,
+        "wholeExact": 20,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 139,
+          "wrong": 0,
+          "review": 47,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      },
+      "NR_all": {
+        "validScans": 48,
+        "validAdmitted": 48,
+        "invalidScans": 18,
+        "invalidAdmitted": 0,
+        "wholeEligible": 42,
+        "wholeExact": 20,
+        "mc": {
+          "correct": 384,
+          "wrong": 0,
+          "review": 0,
+          "notAdmitted": 0,
+          "unsafeWithheld": 0,
+          "unsafeAccepted": 0
+        },
+        "nr": {
+          "correct": 139,
+          "wrong": 0,
+          "review": 47,
+          "notAdmitted": 0,
+          "unsafeWithheld": 6,
+          "unsafeAccepted": 0
+        }
+      }
+    },
+    "families": {
+      "fresh-1": {
+        "NR_fixed": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 50,
+            "wrong": 0,
+            "review": 12,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 50,
+            "wrong": 0,
+            "review": 12,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 46,
+            "wrong": 6,
+            "review": 10,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 46,
+            "wrong": 8,
+            "review": 8,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 2,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 50,
+            "wrong": 0,
+            "review": 12,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 4,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 50,
+            "wrong": 0,
+            "review": 12,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 50,
+            "wrong": 0,
+            "review": 12,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 39,
+            "wrong": 0,
+            "review": 23,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 41,
+            "wrong": 0,
+            "review": 21,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 14,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 41,
+            "wrong": 0,
+            "review": 21,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "fresh-2": {
+        "NR_fixed": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 12,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 60,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 13,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 61,
+            "wrong": 0,
+            "review": 1,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 50,
+            "wrong": 6,
+            "review": 6,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 46,
+            "wrong": 8,
+            "review": 8,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 2,
+          "wholeEligible": 14,
+          "wholeExact": 12,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 60,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 4,
+          "wholeEligible": 14,
+          "wholeExact": 12,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 60,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 14,
+          "wholeExact": 12,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 60,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 52,
+            "wrong": 0,
+            "review": 10,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 52,
+            "wrong": 0,
+            "review": 10,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 52,
+            "wrong": 0,
+            "review": 10,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "fresh-3": {
+        "NR_fixed": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 58,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 58,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 51,
+            "wrong": 7,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 48,
+            "wrong": 8,
+            "review": 6,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 2,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 58,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 4,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 58,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 14,
+          "wholeExact": 10,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 58,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 8,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 46,
+            "wrong": 0,
+            "review": 16,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 14,
+          "wholeExact": 8,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 46,
+            "wrong": 0,
+            "review": 16,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 16,
+          "validAdmitted": 16,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 14,
+          "wholeExact": 8,
+          "mc": {
+            "correct": 128,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 46,
+            "wrong": 0,
+            "review": 16,
+            "notAdmitted": 0,
+            "unsafeWithheld": 2,
+            "unsafeAccepted": 0
+          }
+        }
+      }
+    },
+    "conditions": {
+      "blank-writing": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "match-dark": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "match-pale": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 9,
+            "wrong": 0,
+            "review": 15,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 2,
+            "wrong": 0,
+            "review": 22,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "match-very-pale": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 19,
+            "review": 5,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 24,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "conflict-writing": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 9,
+            "wrong": 0,
+            "review": 15,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 9,
+            "wrong": 0,
+            "review": 15,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 9,
+            "wrong": 0,
+            "review": 15,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "malformed-writing": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 4,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 22,
+            "wrong": 0,
+            "review": 2,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "multiple-with-writing": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 18,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 6,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "writing-only": {
+        "NR_fixed": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 3,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 21,
+            "wrong": 0,
+            "review": 3,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 6,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 24,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 2,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 20,
+            "wrong": 0,
+            "review": 4,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 2,
+            "wrong": 0,
+            "review": 22,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 2,
+            "wrong": 0,
+            "review": 22,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 6,
+          "validAdmitted": 6,
+          "invalidScans": 0,
+          "invalidAdmitted": 0,
+          "wholeEligible": 6,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 48,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 2,
+            "wrong": 0,
+            "review": 22,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "missing-header": {
+        "NR_fixed": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "shifted-header": {
+        "NR_fixed": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      },
+      "swapped-glyph-row": {
+        "NR_fixed": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_EM": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_B": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "Hybrid_logistic": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_lines": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_glyphs": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_structure": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handVeto": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_handCorroborated": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 6,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        },
+        "NR_all": {
+          "validScans": 0,
+          "validAdmitted": 0,
+          "invalidScans": 6,
+          "invalidAdmitted": 0,
+          "wholeEligible": 0,
+          "wholeExact": 0,
+          "mc": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          },
+          "nr": {
+            "correct": 0,
+            "wrong": 0,
+            "review": 0,
+            "notAdmitted": 0,
+            "unsafeWithheld": 0,
+            "unsafeAccepted": 0
+          }
+        }
+      }
+    }
+  },
+  "handwriting": {
+    "blank-writing": {
+      "n": 24,
+      "conflicts": 0,
+      "agree": 0,
+      "rescued": 0,
+      "handFullCorrect": 20,
+      "handKnown": 92,
+      "handWrong": 0
+    },
+    "match-dark": {
+      "n": 24,
+      "conflicts": 0,
+      "agree": 11,
+      "rescued": 0,
+      "handFullCorrect": 11,
+      "handKnown": 79,
+      "handWrong": 0
+    },
+    "match-pale": {
+      "n": 24,
+      "conflicts": 0,
+      "agree": 10,
+      "rescued": 2,
+      "handFullCorrect": 10,
+      "handKnown": 75,
+      "handWrong": 0
+    },
+    "match-very-pale": {
+      "n": 24,
+      "conflicts": 0,
+      "agree": 4,
+      "rescued": 0,
+      "handFullCorrect": 4,
+      "handKnown": 70,
+      "handWrong": 0
+    },
+    "conflict-writing": {
+      "n": 24,
+      "conflicts": 15,
+      "agree": 0,
+      "rescued": 0,
+      "handFullCorrect": 10,
+      "handKnown": 78,
+      "handWrong": 0
+    },
+    "malformed-writing": {
+      "n": 24,
+      "conflicts": 0,
+      "agree": 0,
+      "rescued": 0,
+      "handFullCorrect": 0,
+      "handKnown": 64,
+      "handWrong": 0
+    },
+    "multiple-with-writing": {
+      "n": 24,
+      "conflicts": 6,
+      "agree": 6,
+      "rescued": 0,
+      "handFullCorrect": 8,
+      "handKnown": 75,
+      "handWrong": 0
+    },
+    "writing-only": {
+      "n": 24,
+      "conflicts": 22,
+      "agree": 0,
+      "rescued": 0,
+      "handFullCorrect": 10,
+      "handKnown": 76,
+      "handWrong": 0
+    }
+  }
+}

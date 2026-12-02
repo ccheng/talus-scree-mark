@@ -1,0 +1,15 @@
+// RRE-23a/b: trace actual executed SRE candidate paths without altering statistical or authorization decisions.
+function traceRegistration(src){
+ const replace=(a,b)=>{if(src.split(a).length!==2)throw Error("Pinned SRE trace contract mismatch: "+a);src=src.replace(a,b)};
+ const providers=["guidedObservations","guidedGlobalFit","guidedBlockFits","applyGuidedTransform","deformableAffineFit","deformableBlockFits","deformableMcFits","regionalNrFits","proposeContentPoses","fitDocumentTextPose","corroborateDocumentPose","checkPrintedLandmarks","fitPrintedPose","inspectDocumentIdentity","inspectSemanticIdentity","refineMcBlock","refineNrBlockAdvisory","observeOutlines","outlinePoseProposals"];
+ const local=["inspectPose","refineCornerPose","recoverPrintedPose","measureHypotheses","edgePose","bubblePose","registerMarkerlessAttempt","inspectFailedNrRows"];
+ for(const p of providers){
+  const re=new RegExp("\\b"+p+"\\b");const lines=src.split("\n");let found=0;for(let i=0;i<lines.length;i++)if(lines[i].startsWith("import ")&&re.test(lines[i])){lines[i]=lines[i].replace(re,p+" as __sre_"+p);found++}if(found!==1)throw Error("Provider import drift: "+p);src=lines.join("\n");
+ }
+ for(const p of local)replace("function "+p+"(","function __sre_"+p+"(");
+ const names=[...providers,...local];
+ const pre=`\nlet __sreTrace=null;\nconst __sreStack=[];\nfunction __sreSummary(name,v){\n if(v==null||typeof v!=='object')return v??null;\n if(Array.isArray(v))return name==='guidedObservations'||name==='observeOutlines'?{count:v.length}:v.map(q=>__sreSummary(name,q));\n const out={};for(const k of ['status','reason','reasons','authorization','strategy','mirrored','inFrame','score','matrix','transform','pageToSource','sourceToPage','geometry','witnesses','fit','heldOut','meanBefore','meanAfter','parameters','dx','dy','id','virtual','coverage','conflicts','agreement','blocks','regions','enrolled','matched','supported','verified','count','cornerPath','orientationMargin','diagnostics'])if(k in v)out[k]=v[k];\n if(v.refined)out.refined=v.refined.map(q=>({id:q.id,matrix:q.matrix,transform:q.transform,witnesses:q.witnesses}));\n if(v.refinedBlocks)out.refinedBlocks=v.refinedBlocks.map(q=>({id:q.id,matrix:q.matrix,transform:q.transform,witnesses:q.witnesses}));\n return out;\n}\nfunction __sreInvoke(name,fn,args){if(!__sreTrace)return fn(...args);const event={id:__sreTrace.length,parent:__sreStack.at(-1)??null,name};__sreTrace.push(event);__sreStack.push(event.id);try{const value=fn(...args);event.result=__sreSummary(name,value);return value}catch(error){event.error=String(error?.message??error);throw error}finally{__sreStack.pop()}}\n${names.map(p=>`function ${p}(...args){return __sreInvoke('${p}',__sre_${p},args)}`).join("\n")}\nexport function traceRegistration(image,profile,options={}){if(__sreTrace)throw Error('Nested trace');const events=[];__sreTrace=events;try{const result=registerMarkerless(image,profile,options);return {result,events}}finally{__sreTrace=null;__sreStack.length=0}}\n`;
+ // Appended declarations and initialized trace state; no production flow changes.
+ return src+pre;
+}
+export {traceRegistration};

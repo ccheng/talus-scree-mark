@@ -1,0 +1,36 @@
+name: RRE registered full-sheet NR comparison
+on:
+  push:
+    branches: [research/rre-unified-inference]
+    paths:
+      - '.github/workflows/rre-full-nr-comparison.yml'
+      - 'research/rre/verify-sre-full-nr-comparison.mjs'
+permissions:
+  contents: read
+jobs:
+  full-nr-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913
+          path: _sre-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow==11.3.0
+      - run: python -B _sre-baseline/tests/acceptance/m4/numerical-photos.py
+      - run: node research/rre/verify-sre-full-nr-comparison.mjs _sre-baseline _sre-baseline/tests/acceptance/m4/fixtures "$RUNNER_TEMP/rre-full-nr.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rre-full-nr-comparison
+          path: ${{ runner.temp }}/rre-full-nr.json
+          retention-days: 7

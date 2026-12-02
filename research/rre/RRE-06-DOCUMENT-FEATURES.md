@@ -1,0 +1,3 @@
+# RRE document-specific correspondence extensions
+
+Compare local OCR word bounding-box centers (unique high-confidence strings) and visual word-like connected-component sequence descriptors alongside SIFT, AKAZE, ORB. OCR runs in the synthetic-only research runner; no assessment photographs, text or user data are inputs. These are independent algorithm comparisons, not the app's Tesseract implementation. Hold-out now uses spatial cells to reduce correlation between nearly duplicate keypoints. In the current harness matching words do not authorize reading a sheet. Need compare by held-out residual, spatial coverage, runtime and downstream recognition; word matching alone may be sparse and require a geometric prior. OCR or word shapes are not mandatory gates.

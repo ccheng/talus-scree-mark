@@ -1,0 +1,38 @@
+{
+  "candidate": "9156b8cda7d0a020240741fd0e68caa78ae56cf2",
+  "engineBlob": "112ba75cf66c585b7d056cabd78497b1e140b629",
+  "symbolic": {
+    "priorRun": 46814923471,
+    "priorJob": 143234065871,
+    "priorMethod": "NR_structure",
+    "current": {
+      "run": 46840676351,
+      "job": 143320184530,
+      "commit": "d3104bdefc789f9bf0c61808697300fea222d16b"
+    },
+    "priorScans": 66,
+    "currentScans": 66,
+    "admissionsMatched": 66,
+    "decisionsCompared": 576,
+    "decisionsExactlyMatched": 576,
+    "maxAbsoluteConfidenceDelta": 0,
+    "differences": []
+  },
+  "historical": {
+    "priorRun": 46812922851,
+    "priorJob": 143227383963,
+    "priorMethod": "NR_fixed",
+    "current": {
+      "run": 46842017554,
+      "job": 143324749489,
+      "commit": "9156b8cda7d0a020240741fd0e68caa78ae56cf2"
+    },
+    "priorScans": 150,
+    "currentScans": 150,
+    "admissionsMatched": 150,
+    "decisionsCompared": 1188,
+    "decisionsExactlyMatched": 1188,
+    "maxAbsoluteConfidenceDelta": 0,
+    "differences": []
+  }
+}

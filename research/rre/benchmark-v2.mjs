@@ -1,0 +1,2 @@
+import {infer,inferV2,fixture,evaluate,exactOracle} from './engine.mjs';
+for(const [seed,level] of [[832,.5],[837,1],[842,1.5],[991,.8],[1417,1.2],[8321,1.5]]){const f=fixture(seed,level),row={seed,level};for(const mode of ['signed','mix2','raw2'])row[mode]=evaluate(inferV2(f.reference,f.photo,f.groups,{mode}),f.truth);row.oracle=evaluate(inferV2(f.reference,f.photo,f.groups,{oracle:exactOracle(f)}),f.truth);console.log(JSON.stringify(row));}

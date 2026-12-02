@@ -1,0 +1,718 @@
+{
+  "threshold": 0.95,
+  "weights": [
+    0.6,
+    0.2,
+    0.2
+  ],
+  "seed": 109131,
+  "results": [
+    {
+      "case": {
+        "family": 56,
+        "condition": "ordinary",
+        "shift": [
+          0.6,
+          -1.1
+        ],
+        "spec": {
+          "N1": "6.25",
+          "N2": "8   "
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B",
+          "legacyConsensus": "B",
+          "agreement": "B",
+          "complement": "B"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B",
+          "legacyConsensus": "B",
+          "agreement": "B",
+          "complement": "B"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " ",
+          "legacyConsensus": " ",
+          "agreement": " ",
+          "complement": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "6.25",
+          "valid": true,
+          "legacy": null,
+          "slot": "6.25",
+          "joint": "6.25",
+          "best": "6.25",
+          "bestP": 0.9997935999125513,
+          "legalMass": 0.9997936487310636,
+          "invalidFormatMass": 0.000009123380247055835,
+          "exceptionMass": 0.00019722788868936636,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": "6.25"
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "8   ",
+          "valid": true,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "8   ",
+          "bestP": 0.800881798376594,
+          "legalMass": 0.90135441459394,
+          "invalidFormatMass": 0.09294377477918503,
+          "exceptionMass": 0.005701810626875026,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 57,
+        "condition": "ordinary",
+        "shift": [
+          -1.4,
+          0.4
+        ],
+        "spec": {
+          "N1": "0.04",
+          "N2": "    "
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B",
+          "legacyConsensus": "B",
+          "agreement": "B",
+          "complement": "B"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " ",
+          "legacyConsensus": " ",
+          "agreement": " ",
+          "complement": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "0.04",
+          "valid": true,
+          "legacy": null,
+          "slot": "0.04",
+          "joint": "0.04",
+          "best": "0.04",
+          "bestP": 0.9998849071724203,
+          "legalMass": 0.999894646581659,
+          "invalidFormatMass": 0.0000029075404373024583,
+          "exceptionMass": 0.00010244587790364523,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": "0.04"
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "    ",
+          "valid": true,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "    ",
+          "bestP": 0.8065799252884738,
+          "legalMass": 0.8239444249622534,
+          "invalidFormatMass": 0.17361232684858718,
+          "exceptionMass": 0.0024432481891594193,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 58,
+        "condition": "shadow",
+        "shift": [
+          0.7,
+          1.3
+        ],
+        "spec": {
+          "N1": "99.9",
+          "N2": "42  "
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B",
+          "legacyConsensus": "B",
+          "agreement": "B",
+          "complement": "B"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D",
+          "legacyConsensus": "D",
+          "agreement": "D",
+          "complement": "D"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " ",
+          "legacyConsensus": " ",
+          "agreement": " ",
+          "complement": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "99.9",
+          "valid": true,
+          "legacy": null,
+          "slot": "99.9",
+          "joint": "99.9",
+          "best": "99.9",
+          "bestP": 0.9972233803595062,
+          "legalMass": 0.997223380359745,
+          "invalidFormatMass": 0.000035856137213685635,
+          "exceptionMass": 0.0027407635030413102,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": "99.9"
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "42  ",
+          "valid": true,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "42  ",
+          "bestP": 0.8826194906534539,
+          "legalMass": 0.9729763757959158,
+          "invalidFormatMass": 0.018334396986728452,
+          "exceptionMass": 0.008689227217355766,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 59,
+        "condition": "combined",
+        "shift": [
+          -1.1,
+          0.6
+        ],
+        "spec": {
+          "N1": "0   ",
+          "N2": "1.23"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "D",
+          "legacy": "D",
+          "slot": "D",
+          "joint": "D",
+          "legacyConsensus": "D",
+          "agreement": "D",
+          "complement": "D"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B",
+          "legacyConsensus": "B",
+          "agreement": "B",
+          "complement": "B"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "E",
+          "legacy": "E",
+          "slot": "E",
+          "joint": "E",
+          "legacyConsensus": "E",
+          "agreement": "E",
+          "complement": "E"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " ",
+          "legacyConsensus": " ",
+          "agreement": " ",
+          "complement": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "0   ",
+          "valid": true,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "0   ",
+          "bestP": 0.36602525961431526,
+          "legalMass": 0.3660574928928753,
+          "invalidFormatMass": 0.6309223691864954,
+          "exceptionMass": 0.0030201379206292733,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": null
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "1.23",
+          "valid": true,
+          "legacy": "1.23",
+          "slot": "1.23",
+          "joint": "1.23",
+          "best": "1.23",
+          "bestP": 0.9991451559303456,
+          "legalMass": 0.9993187728291527,
+          "invalidFormatMass": 0.000050502749164960115,
+          "exceptionMass": 0.0006307244216823271,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": "1.23"
+        }
+      ]
+    },
+    {
+      "case": {
+        "family": 60,
+        "condition": "ordinary",
+        "shift": [
+          1.2,
+          -0.5
+        ],
+        "spec": {
+          "N1": "00  ",
+          "N2": "1*23"
+        }
+      },
+      "items": [
+        {
+          "id": "M1",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M2",
+          "kind": "mc",
+          "truth": "B",
+          "legacy": "B",
+          "slot": "B",
+          "joint": "B",
+          "legacyConsensus": "B",
+          "agreement": "B",
+          "complement": "B"
+        },
+        {
+          "id": "M3",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M4",
+          "kind": "mc",
+          "truth": "C",
+          "legacy": "C",
+          "slot": "C",
+          "joint": "C",
+          "legacyConsensus": "C",
+          "agreement": "C",
+          "complement": "C"
+        },
+        {
+          "id": "M5",
+          "kind": "mc",
+          "truth": "A",
+          "legacy": "A",
+          "slot": "A",
+          "joint": "A",
+          "legacyConsensus": "A",
+          "agreement": "A",
+          "complement": "A"
+        },
+        {
+          "id": "M6",
+          "kind": "mc",
+          "truth": " ",
+          "legacy": " ",
+          "slot": " ",
+          "joint": " ",
+          "legacyConsensus": " ",
+          "agreement": " ",
+          "complement": " "
+        },
+        {
+          "id": "N1",
+          "kind": "nr",
+          "truth": "00  ",
+          "valid": false,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "0   ",
+          "bestP": 0.0000012513645389271651,
+          "legalMass": 0.0000012513689282332286,
+          "invalidFormatMass": 0.9937128234131579,
+          "exceptionMass": 0.006285925217913824,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": null
+        },
+        {
+          "id": "N2",
+          "kind": "nr",
+          "truth": "1*23",
+          "valid": false,
+          "legacy": null,
+          "slot": null,
+          "joint": null,
+          "best": "1123",
+          "bestP": 0.006443609179265358,
+          "legalMass": 0.0064436092111453454,
+          "invalidFormatMass": 0.000005576407417375202,
+          "exceptionMass": 0.9935508143814373,
+          "legacyConsensus": null,
+          "agreement": null,
+          "complement": null
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "legacy": {
+      "mc": {
+        "correct": 30,
+        "wrong": 0,
+        "review": 0
+      },
+      "nr": {
+        "correct": 1,
+        "wrong": 0,
+        "review": 9
+      },
+      "validNR": {
+        "correct": 1,
+        "wrong": 0,
+        "review": 7
+      },
+      "invalidNR": {
+        "withheld": 2,
+        "accepted": 0
+      },
+      "wholeClean": {
+        "exact": 0,
+        "total": 4
+      }
+    },
+    "legacyConsensus": {
+      "mc": {
+        "correct": 30,
+        "wrong": 0,
+        "review": 0
+      },
+      "nr": {
+        "correct": 0,
+        "wrong": 0,
+        "review": 10
+      },
+      "validNR": {
+        "correct": 0,
+        "wrong": 0,
+        "review": 8
+      },
+      "invalidNR": {
+        "withheld": 2,
+        "accepted": 0
+      },
+      "wholeClean": {
+        "exact": 0,
+        "total": 4
+      }
+    },
+    "joint": {
+      "mc": {
+        "correct": 30,
+        "wrong": 0,
+        "review": 0
+      },
+      "nr": {
+        "correct": 4,
+        "wrong": 0,
+        "review": 6
+      },
+      "validNR": {
+        "correct": 4,
+        "wrong": 0,
+        "review": 4
+      },
+      "invalidNR": {
+        "withheld": 2,
+        "accepted": 0
+      },
+      "wholeClean": {
+        "exact": 0,
+        "total": 4
+      }
+    },
+    "agreement": {
+      "mc": {
+        "correct": 30,
+        "wrong": 0,
+        "review": 0
+      },
+      "nr": {
+        "correct": 0,
+        "wrong": 0,
+        "review": 10
+      },
+      "validNR": {
+        "correct": 0,
+        "wrong": 0,
+        "review": 8
+      },
+      "invalidNR": {
+        "withheld": 2,
+        "accepted": 0
+      },
+      "wholeClean": {
+        "exact": 0,
+        "total": 4
+      }
+    },
+    "complement": {
+      "mc": {
+        "correct": 30,
+        "wrong": 0,
+        "review": 0
+      },
+      "nr": {
+        "correct": 4,
+        "wrong": 0,
+        "review": 6
+      },
+      "validNR": {
+        "correct": 4,
+        "wrong": 0,
+        "review": 4
+      },
+      "invalidNR": {
+        "withheld": 2,
+        "accepted": 0
+      },
+      "wholeClean": {
+        "exact": 0,
+        "total": 4
+      }
+    }
+  }
+}

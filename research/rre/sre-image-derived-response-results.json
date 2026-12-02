@@ -1,0 +1,186 @@
+{
+  "results": [
+    {
+      "family": 20,
+      "ids": [
+        "M4",
+        "N1S0"
+      ],
+      "r": {
+        "family": 20,
+        "condition": "ordinary",
+        "threshold": 0.95,
+        "order": "lazy-first",
+        "nodes": 169,
+        "groups": 2,
+        "fullGroups": 338,
+        "lazyGroups": 37,
+        "fullBubbles": 2366,
+        "lazyBubbles": 268,
+        "fullMs": 19189,
+        "lazyMs": 2152,
+        "fullSetupMs": 99,
+        "lazySetupMs": 102,
+        "decisions": [
+          {
+            "id": "M4",
+            "mode": "normal",
+            "expected": 4,
+            "decision": 4,
+            "evaluated": 17,
+            "maxProbability": 0.9998996803673981,
+            "outcome": "correct"
+          },
+          {
+            "id": "N1S0",
+            "mode": "weak",
+            "expected": 8,
+            "decision": 0,
+            "evaluated": 20,
+            "maxProbability": 0.9780970694486676,
+            "outcome": "wrong"
+          }
+        ]
+      },
+      "nominal": [
+        {
+          "id": "M4",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N1S0",
+          "decision": 0,
+          "outcome": "wrong"
+        }
+      ],
+      "mean": [
+        {
+          "id": "M4",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N1S0",
+          "decision": 0,
+          "outcome": "wrong"
+        }
+      ],
+      "map": [
+        {
+          "id": "M4",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N1S0",
+          "decision": 0,
+          "outcome": "wrong"
+        }
+      ],
+      "oracle": [
+        {
+          "id": "M4",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N1S0",
+          "decision": 0,
+          "outcome": "wrong"
+        }
+      ]
+    },
+    {
+      "family": 21,
+      "ids": [
+        "M1",
+        "N2S1"
+      ],
+      "r": {
+        "family": 21,
+        "condition": "combined",
+        "threshold": 0.95,
+        "order": "lazy-first",
+        "nodes": 169,
+        "groups": 2,
+        "fullGroups": 338,
+        "lazyGroups": 20,
+        "fullBubbles": 2704,
+        "lazyBubbles": 106,
+        "fullMs": 22589,
+        "lazyMs": 931,
+        "fullSetupMs": 105,
+        "lazySetupMs": 106,
+        "decisions": [
+          {
+            "id": "M1",
+            "mode": "normal",
+            "expected": 4,
+            "decision": 4,
+            "evaluated": 19,
+            "maxProbability": 0.9997866566023913,
+            "outcome": "correct"
+          },
+          {
+            "id": "N2S1",
+            "mode": "weak",
+            "expected": 11,
+            "decision": -1,
+            "evaluated": 1,
+            "maxProbability": 0.5367185086367169,
+            "outcome": "review"
+          }
+        ]
+      },
+      "nominal": [
+        {
+          "id": "M1",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N2S1",
+          "decision": -1,
+          "outcome": "review"
+        }
+      ],
+      "mean": [
+        {
+          "id": "M1",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N2S1",
+          "decision": -1,
+          "outcome": "review"
+        }
+      ],
+      "map": [
+        {
+          "id": "M1",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N2S1",
+          "decision": -1,
+          "outcome": "review"
+        }
+      ],
+      "oracle": [
+        {
+          "id": "M1",
+          "decision": 4,
+          "outcome": "correct"
+        },
+        {
+          "id": "N2S1",
+          "decision": -1,
+          "outcome": "review"
+        }
+      ]
+    }
+  ]
+}
