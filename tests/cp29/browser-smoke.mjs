@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {openServer,projectPath} from '../acceptance/m1/server.mjs';
+const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright');
+const name=process.env.CP29_BROWSER||'chromium';
+const folder=resolve('tests/acceptance/m4/fixtures');
+const manifests=JSON.parse(await readFile(resolve(folder,'cp27b-registration-manifests.json'),'utf8'));
+const fixture=manifests.find(m=>m.family==='fresh-2');
+const valid=fixture.cases.find(c=>c.name==='match-dark'),invalid=fixture.cases.find(c=>c.name==='missing-header');
+const file=async f=>({...f,base64:(await readFile(resolve(folder,f.file))).toString('base64')});
+const input={blank:await file(fixture.blank),valid:await file(valid),invalid:await file(invalid),components:fixture.components};
+const server=await openServer(resolve('app'));
+const browser=await PW[name].launch({headless:true});
+try{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const target=server.origin+projectPath+'?classroom=1&cp29=preview';
+ await page.goto(target);
+ await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
+ const profile=await page.evaluate(async ({blank,components})=>{
+  const {createMarkerlessProfile}=await import('./src/profile-authoring.js');
+  const {pageTransform}=await import('./src/markerless-registration.js');
+  const {requestCandidate,putEnrollment}=await import('./src/cp29/local.js');
+  const {saveProfile}=await import('./src/profile-store.js');
+  const writingBoxes=Object.fromEntries(components.filter(b=>b.kind==='nr').flatMap(b=>b.items[0].slots.map((s,j)=>{const q=b.writingBoxes[j];return [s.id,{x:q.x+.35,y:q.y+.35,width:q.width-.7,height:q.height-.7}];})));
+  const profile=createMarkerlessProfile({id:'cp29-smoke',revision:1,name:'CP29 synthetic smoke',page:{width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},components,writingBoxes});
+  const bitmap=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+blank.base64)).blob());const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();const image={id:blank.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+  const envelope=await requestCandidate('enroll-profile',{profile,reference:{image,corners:blank.corners,matrix:pageTransform(profile.page,blank.corners)}});
+  const saved=await saveProfile(profile);await putEnrollment(saved,envelope);
+  return saved;
+ },input);
+ console.log('CP29_BROWSER_ENROLLED '+name);
+ await context.setOffline(true);
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
+ const result=await page.evaluate(async ({profile,valid,invalid})=>{
+  const {getEnrollment,requestCandidate}=await import('./src/cp29/local.js');
+  const {createRecognitionView}=await import('./src/recognition-view.js');
+  const {gradeScan,templateSnapshot}=await import('./src/grading.js');
+  const envelope=await getEnrollment(profile);if(!envelope)throw Error('Missing enrollment after reload');
+  const img=async f=>{const bitmap=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+f.base64)).blob());const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();return {id:f.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height)};};
+  const good=await img(valid),bad=await img(invalid),batch={profileId:profile.id,revision:profile.revision};
+  const payload={profile,envelope,image:{...good,pixels:good.pixels.data},options:{batch,corners:valid.corners}};
+  const missing=await requestCandidate('read-profile',{...payload,envelope:null});
+  const mismatch=await requestCandidate('read-profile',{...payload,options:{batch:{...batch,revision:2}}});
+  const wrong=await requestCandidate('read-profile',{...payload,image:{...bad,pixels:bad.pixels.data},options:{batch,corners:invalid.corners}});
+  const byId=id=>document.getElementById(id);let observed;
+  const view=createRecognitionView({button:byId('read-bubbles'),status:byId('recognition-status'),results:byId('recognition-results'),table:byId('recognition-items'),overlay:byId('recognition-overlay'),diagnostics:byId('scan-diagnostics'),selectedProfile:()=>profile,onRead:r=>{observed=r;},onRegistration:()=>{}});
+  view.setAvailable(true);await view.read(good,{profile,options:{batch,corners:valid.corners}});
+  const stop=performance.now()+30000;while(!observed&&performance.now()<stop){if(['error','retake'].includes(byId('recognition-status').dataset.status))throw Error(byId('recognition-status').textContent);await new Promise(r=>setTimeout(r,50));}
+  if(!observed)throw Error('Recognition view did not return');
+  return {status:observed.status,strategy:observed.registration.strategy,items:observed.items.map(i=>({id:i.id,rawText:i.rawText,review:i.review,status:i.status})),missing:missing.registration.reasons,mismatch:mismatch.registration.reasons,wrong:wrong.status,wrongReason:wrong.registration.reasons,display:byId('recognition-status').textContent};
+ },{profile,valid:input.valid,invalid:input.invalid});
+ assert.equal(result.status,'read');assert.equal(result.strategy,'cp29');assert.equal(result.items.length,12);
+ assert.deepEqual(result.missing,['cp29-reference-required']);assert.deepEqual(result.mismatch,['batch-not-confirmed']);
+ assert.equal(result.wrong,'retake',JSON.stringify(result));assert.ok(result.items.some(i=>!i.review));
+ for(const i of result.items)if(!i.review)assert.equal(i.rawText,valid.truth[i.id]??null,i.id);
+ assert.match(result.display,/CP29 candidate/);assert.deepEqual(errors,[]);
+ console.log('CP29_BROWSER_SMOKE '+JSON.stringify({browser:name,offline:true,...result}));
+}finally{await browser.close();await server.close();}
