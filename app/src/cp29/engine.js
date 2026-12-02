@@ -194,7 +194,7 @@ function mapsFor(components,geometry,m){
  // Native full-page discovery, using the same pinned engines and asset
  // verification as the existing PSA Structured workers. All output is review-only.
  let discoveryModels;
- async function discoverPage(image,corners=null){
+ async function discoverPage(image,corners=null,{matrix=null}={}){
   corners=corners??proposePageCorners(image);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',automaticAcceptance:false};
   if(!discoveryModels){
@@ -205,7 +205,7 @@ function mapsFor(components,geometry,m){
    if(meta.sha256!==nrSha||meta.count!==3129||meta.dimension!==324||meta.gamma!==0.2624178494652779||JSON.stringify(meta.classes)!=='[0,1,2,3,4,5,6,7,8,9]'||JSON.stringify(meta.nSupport)!=='[303,324,263,380,274,302,331,217,366,369]')throw Error('CP29 NR metadata mismatch');
    discoveryModels={mc:nativeMC,nr:nativeNR,mcBank,nrModel:loadSVM(meta,await asset('psa-nr/svm.f64',nrSha)),rectifiedRegion,pageScale};
   }
-  const d=discoveryModels,{pixels,width,height}=d.rectifiedRegion(image,pageTransform(page,corners),{x:0,y:0,...page},d.pageScale);
+  const d=discoveryModels,{pixels,width,height}=d.rectifiedRegion(image,matrix??pageTransform(page,corners),{x:0,y:0,...page},d.pageScale);
   const nr=d.nr(pixels,width,height,d.nrModel,{referenceWidth:Math.min(width,height)});
   if(nr.status!=='ok')return {status:'review',reason:'nr-search-incomplete',nr,automaticAcceptance:false};
   const mc=d.mc(pixels,width,height,d.mcBank,nr.proposals),regions=[];

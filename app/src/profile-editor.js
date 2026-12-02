@@ -1,5 +1,6 @@
 import {proposedWritingBoxes} from './completed-handwriting.js';
 import {candidateMode} from './cp29/adapter.js';
+import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
 import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
@@ -592,6 +593,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function findLayout(useExistingCorners = false, usePsa = false) {
     if (state.discoveryWorker || state.cornerEdit) return;
+    if(candidateMode())usePsa=true;
     if(state.cornerRecheckPending){useExistingCorners=true;usePsa=true;}
     if(!state.cornerRecheckPending&&state.semanticLocks.some(l=>!l.reviewed&&!l.omitted))return say('Resolve the printed-digit warnings before rediscovering the page.');
     if (state.grid || state.editing || state.rowTarget || state.mappingBlock || state.renumberBlock || state.exclusionEdit !== undefined) {
@@ -622,10 +624,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         if (pose) {
           discoveryMessage('processing', 'Searching for structured MC and NR blocks…');
           try {
-            psaSearch = startStructuredDiscovery(state.image, pose, frame, state.scope === 'mc-only');
+            psaSearch = candidateMode()?startCandidateDiscovery(state.image,pose,frame,result.corners,state.scope==='mc-only'):startStructuredDiscovery(state.image, pose, frame, state.scope === 'mc-only');
             const proposals = await psaSearch.result;
             if (state !== original || state.discoveryWorker !== job) return;
             result = reconcileStructured(result, proposals, exclusions, frame);
+            if(candidateMode())result=reconcileCandidateRegions(result,proposals,frame,exclusions,blocked=>{state.semanticLocks=mergeSemanticLock(state.semanticLocks,blocked);state.semanticLockPose={pose,corners:result.corners};});
             discoveryMessage('processing','Checking printed headings and question labels locally…');
             psaSearch=startDocumentOcr(state.image,pose,frame);const tokens=await psaSearch.result;
             if(state!==original||state.discoveryWorker!==job)return;
@@ -653,10 +656,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             };
             structuredFinished=true;
             const { added, reviewCount, mcAdded, mcRefined } = result.psa;
-            psaSummary = ` PSA Structured added ${mcAdded} MC rows, corroborated ${mcRefined}, and proposed ${added} NR grids${reviewCount ? ` (${reviewCount} to review)` : ''}.${result.psa.semanticAdded ? ` Recovered ${result.psa.semanticAdded} NR grids from printed digits.` : ''}`;
+            psaSummary = ` ${candidateMode()?'CP29':'PSA Structured'} added ${mcAdded} MC rows, corroborated ${mcRefined}, and proposed ${added} NR grids${reviewCount ? ` (${reviewCount} to review)` : ''}.${result.psa.semanticAdded ? ` Recovered ${result.psa.semanticAdded} NR grids from printed digits.` : ''}`;
           } catch {
             if (state !== original || state.discoveryWorker !== job) return;
-            psaSummary = ' PSA could not finish. Showing Established results. Try a bounded PSA search for individual NR blocks.';
+            psaSummary = candidateMode()?' CP29 discovery could not finish. Showing provisional Established layout proposals; verify manually or retry CP29 before saving.':' PSA could not finish. Showing Established results. Try a bounded PSA search for individual NR blocks.';
           }
         }
       }

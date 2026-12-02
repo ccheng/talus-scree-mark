@@ -26,6 +26,8 @@ try{
   const writingBoxes=Object.fromEntries(components.filter(b=>b.kind==='nr').flatMap(b=>b.items[0].slots.map((s,j)=>{const q=b.writingBoxes[j];return [s.id,{x:q.x+.35,y:q.y+.35,width:q.width-.7,height:q.height-.7}];})));
   const profile=createMarkerlessProfile({id:'cp29-smoke',revision:1,name:'CP29 synthetic smoke',page:{width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},components,writingBoxes});
   const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(blank.base64),c=>c.charCodeAt(0))],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();const image={id:blank.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+  const discovered=await requestCandidate('discover',{image,corners:blank.corners});
+  if(discovered.status!=='review'||discovered.automaticAcceptance!==false||discovered.mc?.rows?.length!==8||discovered.nr?.proposals?.length!==4)throw Error('CP29 browser discovery mismatch');
   const envelope=await requestCandidate('enroll-profile',{profile,reference:{image,corners:blank.corners,matrix:pageTransform(profile.page,blank.corners)}});
   const saved=await saveProfile(profile);await putEnrollment(saved,envelope);
   return saved;
