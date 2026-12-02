@@ -14,7 +14,7 @@ const server=await openServer(resolve('app'));
 const browser=await PW[name].launch({headless:true});
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
- const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ let page=await context.newPage();const errors=[];const watch=p=>p.on('pageerror',e=>errors.push(e.message));watch(page);
  const target=server.origin+projectPath+'?classroom=1&cp29=preview';
  await page.goto(target);
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
@@ -33,8 +33,37 @@ try{
   return saved;
  },input);
  console.log('CP29_BROWSER_ENROLLED '+name);
- await context.setOffline(true);
+ // Verify photographed-key UI separately before the offline navigation gate.
  await page.reload({waitUntil:'domcontentloaded'});
+ await page.waitForFunction(id=>[...document.querySelector('#profile-selector').options].some(o=>o.value===id+'@1'),profile.id);
+ await page.locator('#classroom-mark').click();
+ await page.locator('#profile-selector').selectOption(profile.id+'@1');
+ await page.locator('#classroom-mark-key').click();
+ await page.locator('#grading-key-panel').waitFor();
+ const keyCount=()=>page.evaluate(async id=>(await (await import('./src/grading-store.js')).loadGrading()).keys.filter(k=>k.template.id===id).length,profile.id);
+ assert.equal(await keyCount(),0);
+ const first=page.locator('#grading-key-inputs [name=MC1]');
+ await first.selectOption('B');
+ await page.locator('#classroom-key-photo').setInputFiles(resolve(folder,invalid.file));
+ await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('Key not registered'),null,{timeout:75000});
+ assert.equal(await first.inputValue(),'B');
+ for(const field of await page.locator('#grading-key-inputs [name]').all())if(await field.getAttribute('name')!=='MC1')assert.equal(await field.inputValue(),'');
+ assert.equal(await keyCount(),0);
+ await page.locator('#classroom-key-photo').setInputFiles(resolve(folder,valid.file));
+ await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('CP29 —')&&document.querySelector('#grading-status').textContent.includes('suggested answers'),null,{timeout:75000});
+ for(const [id,answer] of Object.entries(valid.truth))if(answer&&answer.trim())assert.equal(await page.locator('#grading-key-inputs [name="'+id+'"]').inputValue(),answer.trimEnd(),id);
+ assert.equal(await keyCount(),0,'Photo suggestions cannot save a key automatically');
+ await page.locator('#grading-key-panel button[type=submit]').click();
+ await page.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).keys.some(k=>k.template.id===id),profile.id);
+ console.log('CP29_KEY_SMOKE '+JSON.stringify({browser:name,wrongDocumentRejected:true,correctSuggestions:12,teacherConfirmationRequired:true}));
+ // Use the existing M1 cold-reopen test pattern, rather than an offline browser reload.
+ // Reload may bypass the SW in WebKit. No network emulation is relaxed.
+ await context.setOffline(true);
+ const beforeCold=server.requests.length;
+ await page.close();
+ page=await context.newPage();watch(page);
+ try{await page.goto(target,{waitUntil:'domcontentloaded'});}catch(error){console.log('CP29_OFFLINE_NAVIGATION_FAILED '+JSON.stringify({browser:name,url:target,requests:server.requests.slice(beforeCold),error:String(error)}));throw error;}
+ console.log('CP29_OFFLINE_COLD_REOPEN '+name);
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
  const result=await page.evaluate(async ({profile,valid,invalid})=>{
   const {getEnrollment,requestCandidate}=await import('./src/cp29/local.js');
@@ -62,5 +91,6 @@ try{
  for(const i of result.items)if(!i.review)assert.equal(i.rawText,valid.truth[i.id]??null,i.id);
  assert.ok(result.grade.denominator>0);assert.equal(result.grade.score+result.grade.pending,result.grade.denominator);
  assert.match(result.display,/CP29 candidate/);assert.deepEqual(errors,[]);
+ assert.equal(server.requests.length,beforeCold,'Offline reopen and recognition must not access the server');
  console.log('CP29_BROWSER_SMOKE '+JSON.stringify({browser:name,offline:true,...result}));
 }finally{await browser.close();await server.close();}
