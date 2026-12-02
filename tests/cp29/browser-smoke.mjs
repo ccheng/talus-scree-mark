@@ -4,6 +4,8 @@ import {resolve} from 'node:path';
 import {openServer,projectPath} from '../acceptance/m1/server.mjs';
 const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright');
 const name=process.env.CP29_BROWSER||'chromium';
+const offlineMode=process.env.CP29_OFFLINE_MODE||'emulated';
+assert.ok(['emulated','server-stopped'].includes(offlineMode));
 const folder=resolve('tests/acceptance/m4/fixtures');
 const manifests=JSON.parse(await readFile(resolve(folder,'cp27b-registration-manifests.json'),'utf8'));
 const fixture=manifests.find(m=>m.family==='fresh-2');
@@ -12,6 +14,7 @@ const file=async f=>({...f,base64:(await readFile(resolve(folder,f.file))).toStr
 const input={blank:await file(fixture.blank),valid:await file(valid),invalid:await file(invalid),components:fixture.components};
 const server=await openServer(resolve('app'));
 const browser=await PW[name].launch({headless:true});
+let serverStopped=false;
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
  let page=await context.newPage();const errors=[];const watch=p=>p.on('pageerror',e=>errors.push(e.message));watch(page);
@@ -58,13 +61,24 @@ try{
  console.log('CP29_KEY_SMOKE '+JSON.stringify({browser:name,wrongDocumentRejected:true,correctSuggestions:12,teacherConfirmationRequired:true}));
  // Use the existing M1 cold-reopen test pattern, rather than an offline browser reload.
  // Reload may bypass the SW in WebKit. No network emulation is relaxed.
- await context.setOffline(true);
  const beforeCold=server.requests.length;
+ if(offlineMode==='emulated') await context.setOffline(true);
+ else {await server.close();serverStopped=true;}
+ const checkpoint=label=>console.log('CP29_OFFLINE_TRACE '+JSON.stringify({browser:name,offlineMode,label,requests:server.requests.slice(beforeCold)}));
+ checkpoint('offline-established');
  await page.close();
+ checkpoint('old-page-closed');
  page=await context.newPage();watch(page);
- try{await page.goto(target,{waitUntil:'domcontentloaded'});}catch(error){console.log('CP29_OFFLINE_NAVIGATION_FAILED '+JSON.stringify({browser:name,url:target,requests:server.requests.slice(beforeCold),error:String(error)}));throw error;}
- console.log('CP29_OFFLINE_COLD_REOPEN '+name);
+ checkpoint('new-page-created');
+ try{await page.goto(target,{waitUntil:'domcontentloaded'});}catch(error){console.log('CP29_OFFLINE_NAVIGATION_FAILED '+JSON.stringify({browser:name,offlineMode,url:target,requests:server.requests.slice(beforeCold),error:String(error)}));throw error;}
+ console.log('CP29_OFFLINE_COLD_REOPEN '+name+' '+offlineMode);
+ checkpoint('navigation-complete');
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
+ checkpoint('offline-ready');
+ if(serverStopped){
+  const unreachable=await page.evaluate(async()=>{try{await fetch('./cp29-network-probe-'+crypto.randomUUID(),{cache:'no-store'});return false;}catch{return true;}});
+  assert.equal(unreachable,true,'Stopped server must be unreachable for an uncached request');
+ }
  const result=await page.evaluate(async ({profile,valid,invalid})=>{
   const {getEnrollment,requestCandidate,closeCandidateWorker}=await import('./src/cp29/local.js');
   const {createRecognitionView}=await import('./src/recognition-view.js');
@@ -96,6 +110,8 @@ try{
  for(const i of result.items)if(!i.review)assert.equal(i.rawText,valid.truth[i.id]??null,i.id);
  assert.ok(result.grade.denominator>0);assert.equal(result.grade.score+result.grade.pending,result.grade.denominator);
  assert.match(result.display,/CP29 candidate/);assert.deepEqual(errors,[]);
- assert.equal(server.requests.length,beforeCold,'Offline reopen and recognition must not access the server');
- console.log('CP29_BROWSER_SMOKE '+JSON.stringify({browser:name,offline:true,...result}));
-}finally{await browser.close();await server.close();}
+ console.log('CP29_RECOGNITION_MEASURED '+JSON.stringify({browser:name,offlineMode,...result}));
+ checkpoint('recognition-complete');
+ assert.equal(server.requests.length,beforeCold,'Offline reopen and recognition must not access the server: '+JSON.stringify(server.requests.slice(beforeCold)));
+ console.log('CP29_BROWSER_SMOKE '+JSON.stringify({browser:name,offlineMode,offline:true,...result}));
+}finally{await browser.close();if(!serverStopped)await server.close();}

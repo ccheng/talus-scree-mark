@@ -13,6 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        offline_mode: [emulated, server-stopped]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,4 +37,5 @@ jobs:
         env:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: ${{ matrix.offline_mode }}
         run: node tests/cp29/browser-smoke.mjs
