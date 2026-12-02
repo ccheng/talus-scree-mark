@@ -17,7 +17,7 @@ export const pin='6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913',enginePin='1cb986497
 export async function createBrowserEngine({load=browserAsset}={}){
  const api=await loadSymbolic(load);
  const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},S=2.5,W=1530,H=1980;
-function rectify(photo,m){const g=toGrayImage(photo),pixels=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=project(m,x/S,y/S),v=q?grayAt(g,q.x,q.y):NaN;pixels[y*W+x]=Number.isFinite(v)?v/255:1;}return {width:W,height:H,pixels};}
+function rectify(photo,m,g=toGrayImage(photo)){const pixels=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=project(m,x/S,y/S),v=q?grayAt(g,q.x,q.y):NaN;pixels[y*W+x]=Number.isFinite(v)?v/255:1;}return {width:W,height:H,pixels};}
 const id=(b,i)=>b.id+':'+i;
 function groups(components){return components.flatMap(b=>b.items.flatMap(i=>i.kind==='mc'?[{id:i.id,choices:i.choices.map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S}))}]:i.slots.map(s=>({id:s.id,choices:s.choices.map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S}))}))));}
 const rms=a=>a.length?Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length):null;
@@ -149,8 +149,8 @@ function mapsFor(components,geometry,m){
  // is implicitly promoted, and alternate print evidence is optional.
  function enroll({reference,corners,components,referenceMatrix=null,alternate=null,alternateCorners=null}){
   if(!Array.isArray(corners)||corners.length!==4||!Array.isArray(components)||!components.length)throw Error('confirmed geometry required');
-  const rm=referenceMatrix??pageTransform(page,corners);if(!Array.isArray(rm)||rm.length!==9||!rm.every(Number.isFinite))throw Error('Invalid blank transform');const ref=rectify(reference,rm),tiles=printTiles(ref,components),altTiles=alternate?printTiles(rectify(alternate,pageTransform(page,alternateCorners)),components):[];
-  const calibrated=measureNumericalBlankInk(toGrayImage(reference),rm,components);
+  const rm=referenceMatrix??pageTransform(page,corners);if(!Array.isArray(rm)||rm.length!==9||!rm.every(Number.isFinite))throw Error('Invalid blank transform');const gray=toGrayImage(reference),ref=rectify(reference,rm,gray),tiles=printTiles(ref,components),altTiles=alternate?printTiles(rectify(alternate,pageTransform(page,alternateCorners)),components):[];
+  const calibrated=measureNumericalBlankInk(gray,rm,components);
   const nrBlocks=components.filter(b=>b.kind==='nr'),rasterRef=raster(ref),symbolic=new Map(nrBlocks.map(b=>[b.id,enrollSymbolic(ref,b,S,E,api,rasterRef)]));
   return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs:groupDefs(components)};
  }
@@ -158,7 +158,7 @@ function mapsFor(components,geometry,m){
   const {ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs}=enrollment;
   corners=corners??proposePageCorners(photo);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',items:[]};
-  const m=pageTransform(page,corners),p=rectify(photo,m),geo=components.map(b=>regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
+  const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
   const geometry=geo.map(({predict,models,...g})=>g),provenance={identity,geometry,expected,other};
   if(identity.state!=='consistent')return {status:'retake',reason:identity.reason,provenance,items:[]};
   const symbolicAPI=handwriting?api:{...api,hand:()=>null};
@@ -166,7 +166,7 @@ function mapsFor(components,geometry,m){
   const symbolChecks=[...sym.values()].map(({hand,...s})=>s);
   provenance.symbolic=symbolChecks;
   if(symbolChecks.some(s=>s.contradictLine||s.contradictGlyph))return {status:'retake',reason:'structural-symbolic-contradiction',provenance,items:[]};
-  const maps=mapsFor(components,geo,m),gphoto=toGrayImage(photo);
+  const maps=mapsFor(components,geo,m);
   const items=calibrated.flatMap(b=>b.items.map(i=>({id:i.id,kind:i.kind,groups:(i.kind==='mc'?[i]:i.slots).map(g=>({id:g.id,choices:g.choices,frames:maps.map(map=>{
    const obs=g.choices.map(c=>observeBubble(gphoto,map[i.id](c),c));
    return {observable:obs.every(q=>Boolean(q.research)&&q.quality.contrast>=28&&q.quality.outlineSupport>=.5),rawScores:obs.map(q=>q.research?.rawScore??0)};

@@ -1,5 +1,5 @@
 import {candidateMode} from './cp29/adapter.js';
-import {getEnrollment,requestCandidate,serializeImage} from './cp29/local.js';
+import {requestCandidate,serializeImage} from './cp29/local.js';
 import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import {compareQuestionIds} from './discovery-numbering.js';
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
@@ -604,7 +604,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const textSeed=corners??keyAutoCorners;
       const documentEvidence=!useCandidate&&profile.documentReferences?.length>=6&&textSeed?.length===4?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
       signal.throwIfAborted();if(!current())return;
-      const observation = useCandidate?await requestCandidate('read-profile',{profile,envelope:await getEnrollment(profile),image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},...(corners?{corners}:{})}},signal):await new Promise((resolve, reject) => {
+      const observation = useCandidate?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},...(corners?{corners}:{})}},signal):await new Promise((resolve, reject) => {
         signal.throwIfAborted();
         const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
         function finish(error, result) {

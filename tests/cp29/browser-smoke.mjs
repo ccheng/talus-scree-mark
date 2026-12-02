@@ -66,7 +66,7 @@ try{
  console.log('CP29_OFFLINE_COLD_REOPEN '+name);
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
  const result=await page.evaluate(async ({profile,valid,invalid})=>{
-  const {getEnrollment,requestCandidate}=await import('./src/cp29/local.js');
+  const {getEnrollment,requestCandidate,closeCandidateWorker}=await import('./src/cp29/local.js');
   const {createRecognitionView}=await import('./src/recognition-view.js');
   const {gradeScan,templateSnapshot}=await import('./src/grading.js');
   const envelope=await getEnrollment(profile);if(!envelope)throw Error('Missing enrollment after reload');
@@ -76,6 +76,11 @@ try{
   const missing=await requestCandidate('read-profile',{...payload,envelope:null});
   const mismatch=await requestCandidate('read-profile',{...payload,options:{batch:{...batch,revision:2}}});
   const wrong=await requestCandidate('read-profile',{...payload,image:{...bad,pixels:bad.pixels.data},options:{batch,corners:invalid.corners}});
+  closeCandidateWorker();
+  const localPayload={profile,image:payload.image,options:payload.options};
+  const beforeCold=performance.now(),cold=await requestCandidate('read-profile-local',localPayload),coldMs=performance.now()-beforeCold;
+  const beforeWarm=performance.now(),warm=await requestCandidate('read-profile-local',localPayload),warmMs=performance.now()-beforeWarm;
+  if(JSON.stringify(cold)!==JSON.stringify(warm)||cold.status!=='read')throw Error('Warm worker changed recognition decisions');
   const byId=id=>document.getElementById(id);let observed;
   const view=createRecognitionView({button:byId('read-bubbles'),status:byId('recognition-status'),results:byId('recognition-results'),table:byId('recognition-items'),overlay:byId('recognition-overlay'),diagnostics:byId('scan-diagnostics'),selectedProfile:()=>profile,onRead:r=>{observed=r;},onRegistration:()=>{}});
   view.setAvailable(true);await view.read(good,{profile,options:{batch,corners:valid.corners}});
@@ -83,7 +88,7 @@ try{
   if(!observed)throw Error('Recognition view did not return');
   const template=templateSnapshot(profile),answers=Object.fromEntries(Object.entries(valid.truth).filter(([,v])=>typeof v==='string'&&v.trim()!=='').map(([k,v])=>[k,v.trimEnd()]));
   const grade=gradeScan({template,observation:observed,history:[]},{template,answers});
-  return {grade:{score:grade.score,denominator:grade.denominator,pending:grade.pending},status:observed.status,strategy:observed.registration.strategy,items:observed.items.map(i=>({id:i.id,rawText:i.rawText,review:i.review,status:i.status})),missing:missing.registration.reasons,mismatch:mismatch.registration.reasons,wrong:wrong.status,wrongReason:wrong.registration.reasons,display:byId('recognition-status').textContent};
+  return {timing:{coldMs,warmMs},grade:{score:grade.score,denominator:grade.denominator,pending:grade.pending},status:observed.status,strategy:observed.registration.strategy,items:observed.items.map(i=>({id:i.id,rawText:i.rawText,review:i.review,status:i.status})),missing:missing.registration.reasons,mismatch:mismatch.registration.reasons,wrong:wrong.status,wrongReason:wrong.registration.reasons,display:byId('recognition-status').textContent};
  },{profile,valid:input.valid,invalid:input.invalid});
  assert.equal(result.status,'read');assert.equal(result.strategy,'cp29');assert.equal(result.items.length,12);
  assert.deepEqual(result.missing,['cp29-reference-required']);assert.deepEqual(result.mismatch,['batch-not-confirmed']);

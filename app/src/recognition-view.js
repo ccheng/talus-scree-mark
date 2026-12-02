@@ -1,5 +1,5 @@
 import {candidateMode} from './cp29/adapter.js';
-import {getEnrollment} from './cp29/local.js';
+import {requestCandidate} from './cp29/local.js';
 import {confirmPartialStudentReview} from './profile-omr.js';
 import {documentSourceEvidence} from './document-ocr.js';
 import {pageTransform,proposePageCorners} from './markerless-registration.js';
@@ -358,7 +358,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
   scanDownload.onclick=()=>{if(scanDiagnostic)downloadRegistrationDiagnostics(scanDiagnostic);};
   function reset() {
     scanDiagnostic=undefined;scanDownload.hidden=true;partialButton.hidden=true;partialButton.onclick=null;
-    active?.controller?.abort();active?.worker.terminate();
+    active?.controller?.abort();active?.worker?.terminate();
     active = undefined;
     setStatus('idle');
     cancelComparison();
@@ -457,7 +457,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     const useCandidate=Boolean(request&&candidateMode());
     let worker;
     try {
-      worker = new Worker(useCandidate?new URL('./cp29/worker.js',import.meta.url):new URL('./omr-worker.js', import.meta.url), { type: 'module' });
+      if(!useCandidate)worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
     } catch {
       setStatus('error', 'Recognition could not start. Reopen the app or reconnect to restore its offline files.');
       return;
@@ -469,7 +469,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     function complete(response) {
       if (active !== job) return;
       if (response && response.jobId !== job.id) return;
-      worker.terminate();
+      worker?.terminate();
       active = undefined;
       const result = response?.result;
       if (!result || result.captureId !== image.id) {
@@ -517,14 +517,13 @@ export function createRecognitionView({ button, status, results, table, overlay,
       onRead?.(result, request?.profile, image);
       if(!useCandidate)compare(image, request, result);
     }
-    worker.addEventListener('message', ({ data }) => complete(useCandidate?{jobId:data.id,result:data.ok?data.result:undefined}:data));
-    worker.addEventListener('error', () => complete());
-    worker.addEventListener('messageerror', () => complete());
+    worker?.addEventListener('message', ({ data }) => complete(data));
+    worker?.addEventListener('error', () => complete());
+    worker?.addEventListener('messageerror', () => complete());
     try {
       if(useCandidate){
-        const envelope=await getEnrollment(request.profile);
-        if(active!==job)return;
-        worker.postMessage({type:'read-profile',id:job.id,profile:request.profile,envelope,image:serialize(image),options:request.options});return;
+        const result=await requestCandidate('read-profile-local',{profile:request.profile,image:serialize(image),options:request.options},job.controller.signal);
+        complete({jobId:job.id,result});return;
       }
       let evidence=[];if(request?.profile?.documentReferences?.length>=6){
         const corners=request.options?.corners??proposePageCorners(image);

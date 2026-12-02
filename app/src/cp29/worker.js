@@ -1,5 +1,6 @@
 import {createBrowserEngine} from './engine.js';
-import {createEnrollment,readCandidate} from './adapter.js';
+import {createEnrollment,readCandidate,storageKey} from './adapter.js';
+import {blankReference} from '../cpas-recognition/reference-store.js';
 let pending, enrollment=null;
 const engine=()=>pending??=createBrowserEngine().catch(error=>{pending=null;throw error;});
 let queue=Promise.resolve();
@@ -10,6 +11,7 @@ async function dispatch(m){
   const e=await engine();let result;
   if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
   else if(type==='read-profile')result=readCandidate(e,m.profile,m.envelope,m.image,m.options);
+  else if(type==='read-profile-local')result=readCandidate(e,m.profile,await blankReference(storageKey(m.profile),'get'),m.image,m.options);
   else if(type==='discover')result=await e.discoverPage(m.image,m.corners,m.options);
   else if(type==='enroll'){enrollment=null;enrollment=e.enroll(m.reference);result={status:'enrolled'};}
   else if(type==='recognize'){if(!enrollment)throw Error('Confirm and enroll a blank first');result=e.recognize(enrollment,m.image,m.options);}
