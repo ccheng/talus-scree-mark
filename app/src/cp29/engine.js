@@ -8,9 +8,9 @@ import {observeBubble,measureNumericalBlankInk} from './observations.js';
 import {observe as causalObserve,fitSheet as causalFit} from './causal.js';
 import {evidence as nrEvidence,fitPrior as nrFitPrior,decode as nrDecode,decision as nrDecision} from './structured-nr.js';
 import {loadSymbolic,enrollSymbolic,inspectSymbolic,handPolicy,raster} from './symbolic.js';
-import {loadBank,discoverNative as mc} from '../psa-mc/raster.js';
+import {loadBank,discoverNative as nativeMC} from '../psa-mc/raster.js';
 import {loadSVM} from '../psa-nr/svm.js';
-import {discoverNative as nr} from '../psa-nr/verifier.js';
+import {discoverNative as nativeNR} from '../psa-nr/verifier.js';
 import {rectifiedRegion,pageScale} from '../psa-nr-discovery.js';
 import {browserAsset,verifiedAsset,json} from './assets.js';
 export const pin='6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913',enginePin='1cb98649710a15045bab9fbaa6d82ca85bea131c';
@@ -202,7 +202,7 @@ function mapsFor(components,geometry,m){
    const mcBank=loadBank(mcMeta,await asset('psa-mc/glyph-bank.f32','7d41987761e78fd7f5ac597d2b80537630b4afe7ff9d3ed8dcc02ba82c83cf8b'));
    const nrSha='d70778fe1dbea80e1219ff559dd4a5171c884655e80ab44c1b7cbb56e41149c3',meta=json(await load('psa-nr/svm-meta.json'));
    if(meta.sha256!==nrSha||meta.count!==3129||meta.dimension!==324||meta.gamma!==0.2624178494652779||JSON.stringify(meta.classes)!=='[0,1,2,3,4,5,6,7,8,9]'||JSON.stringify(meta.nSupport)!=='[303,324,263,380,274,302,331,217,366,369]')throw Error('CP29 NR metadata mismatch');
-   discoveryModels={mc,nr,mcBank,nrModel:loadSVM(meta,await asset('psa-nr/svm.f64',nrSha)),rectifiedRegion,pageScale};
+   discoveryModels={mc:nativeMC,nr:nativeNR,mcBank,nrModel:loadSVM(meta,await asset('psa-nr/svm.f64',nrSha)),rectifiedRegion,pageScale};
   }
   const d=discoveryModels,{pixels,width,height}=d.rectifiedRegion(image,pageTransform(page,corners),{x:0,y:0,...page},d.pageScale);
   const nr=d.nr(pixels,width,height,d.nrModel,{referenceWidth:Math.min(width,height)});

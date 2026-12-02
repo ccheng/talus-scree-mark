@@ -1,7 +1,8 @@
 import {createBrowserEngine} from './engine.js';
 let pending, enrollment=null;
 const engine=()=>pending??=createBrowserEngine().catch(error=>{pending=null;throw error;});
-self.addEventListener('message',async ({data:m})=>{
+let queue=Promise.resolve();
+async function dispatch(m){
  const {id,type}=m??{};
  try{
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
@@ -12,4 +13,5 @@ self.addEventListener('message',async ({data:m})=>{
   else throw Error('Unknown CP29 operation');
   self.postMessage({id,ok:true,result});
  }catch(error){self.postMessage({id,ok:false,error:String(error?.message??error)});}
-});
+}
+self.addEventListener('message',({data})=>{queue=queue.then(()=>dispatch(data));});
