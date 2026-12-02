@@ -8,7 +8,8 @@ const [root,folder,output]=process.argv.slice(2).map(x=>resolve(x)),engine=await
 function image(f){const b=execFileSync('python3',['-c',"from PIL import Image; import sys; sys.stdout.buffer.write(Image.open(sys.argv[1]).convert('RGBA').tobytes())",resolve(folder,f.file)],{maxBuffer:2600**2*4});assert.equal(b.length,f.width*f.height*4);return {id:f.file,width:f.width,height:f.height,pixels:new Uint8ClampedArray(b)};}
 const manifests=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'))),rows=[],pageRows=[];
 for(const {family,blank,alternate,components,cases} of manifests){
- const reference=image(blank),pageDiscovery=await engine.discoverPage(reference,blank.corners);
+ const reference=image(blank);let pageDiscovery;
+ try{pageDiscovery=await engine.discoverPage(reference,blank.corners);}catch(e){pageDiscovery={status:'error',reason:String(e.message??e),automaticAcceptance:false};}
  assert.equal(pageDiscovery.automaticAcceptance,false);
  const actualMC=components.filter(b=>b.kind==='mc').flatMap(b=>b.items),actualNR=components.filter(b=>b.kind==='nr');
  const mcRows=pageDiscovery.mc?.rows??[],nrProposals=pageDiscovery.nr?.proposals??[],scale=pageDiscovery.pixelScale??2.4;
@@ -24,7 +25,13 @@ for(const {family,blank,alternate,components,cases} of manifests){
  }
  for(const f of cases){const photo=image(f);for(const mode of ['automatic','manual']){
   const start=performance.now(),q=engine.recognize(enrollment,photo,{corners:mode==='manual'?f.corners:null,handwriting:true});
-  const ms=Math.round(performance.now()-start),admitted=q.status==='research-read',byId=new Map(q.items.map(i=>[i.id,i]));
+  const ms=Math.round(performance.now()-start);
+  if(f.name==='match-dark'&&mode==='automatic'){
+   const without=engine.recognize(enrollment,photo,{handwriting:false}),decision=v=>v.items.map(({id,answer,review,p})=>({id,answer,review,p}));
+   assert.equal(q.status,without.status);assert.deepEqual(decision(q),decision(without));assert.ok(without.items.every(i=>i.handwriting===null));
+   console.log('CP28_HAND_INVARIANT '+JSON.stringify({family,items:q.items.length,pass:true}));
+  }
+  const admitted=q.status==='research-read',byId=new Map(q.items.map(i=>[i.id,i]));
   // No label or case metadata is passed to recognize().
   const items=components.flatMap(b=>b.items.map(i=>{const v=byId.get(i.id);return {id:i.id,kind:i.kind,truth:f.truth?.[i.id]??null,unsafe:Boolean(f.review?.[i.id]),answer:v?.answer??null,review:v?.review??true,p:v?.p??null,handwriting:v?.handwriting??null};}));
   const row={family,condition:f.name,mode,valid:f.valid,admitted,reason:q.reason??null,ms,items};
@@ -38,3 +45,4 @@ for(const kind of ['mc','nr']){
  summary[kind]=z;
 }
 writeFileSync(output,JSON.stringify({summary,pageRows,rows},null,2)+'\n');console.log('CP28_SUMMARY '+JSON.stringify(summary));
+assert.ok(pageRows.every(r=>r.status!=='error'),'whole-page discovery execution error');
