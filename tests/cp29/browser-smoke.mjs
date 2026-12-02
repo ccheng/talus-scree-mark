@@ -12,7 +12,7 @@ const fixture=manifests.find(m=>m.family==='fresh-2');
 const valid=fixture.cases.find(c=>c.name==='match-dark'),invalid=fixture.cases.find(c=>c.name==='missing-header');
 const file=async f=>({...f,base64:(await readFile(resolve(folder,f.file))).toString('base64')});
 const input={blank:await file(fixture.blank),valid:await file(valid),invalid:await file(invalid),components:fixture.components};
-const server=await openServer(resolve('app'));
+const server=await openServer(resolve(process.argv[2]||'app'));
 const browser=await PW[name].launch({headless:true});
 let serverStopped=false;
 try{

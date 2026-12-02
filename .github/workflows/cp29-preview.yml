@@ -39,6 +39,12 @@ jobs:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
         run: node tests/cp29/preview-isolation.mjs "$RUNNER_TEMP/cp29-preview"
+      - name: Full offline enrollment, key, recognition and grading against the exact built preview
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/cp29-preview"
       - uses: actions/upload-artifact@v4
         with:
           name: cp29-preview-${{ matrix.browser }}
