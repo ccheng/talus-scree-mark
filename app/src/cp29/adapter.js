@@ -31,7 +31,7 @@ export function createEnrollment(engine,profile,reference){
  return {version,binding:binding(profile),model};
 }
 function failure(image,p,reason){
- return {captureId:image.id,profile:{id:p.id,revision:p.revision},algorithmVersion:'cp29-reference-1',thresholdVersion:'cp28-fixed-0.95',registrationThresholdVersion:'cp28-geometry',status:'retake',registration:{status:'retake',strategy:'cp29',reasons:[reason]},items:[]};
+ return {captureId:image.id,profile:{id:p.id,revision:p.revision},algorithmVersion:'cp29-reference-1',thresholdVersion:'cp28-fixed-0.95',registrationThresholdVersion:'cp28-geometry',status:'retake',registration:{status:'retake',strategy:'cp29',reasons:[reason],canSetCorners:!['batch-not-confirmed','cp29-reference-required','cp29-mapping-error'].includes(reason)},items:[]};
 }
 export function readCandidate(engine,profile,envelope,image,options={}){
  if(options.batch?.profileId!==profile.id||options.batch?.revision!==profile.revision)return failure(image,profile,'batch-not-confirmed');

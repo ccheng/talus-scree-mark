@@ -1,6 +1,15 @@
 import {compareQuestionIds} from './discovery-numbering.js';
 // Key import uses the same fail-closed reader as completed sheets.
 const reasonText={
+ 'cp29-reference-required':'CP29 needs the enrolled blank for this exact revision. Revise the template using the blank.',
+ 'cp29-engine-error':'CP29 could not safely read this photograph.',
+ 'cp29-mapping-error':'The response mapping does not match the confirmed template.',
+ 'displaced-row':'A printed row does not align with the blank.',
+ 'unobserved-geometry':'Required response outlines could not be verified.',
+ 'printed-content':'Printed content differs from the confirmed blank.',
+ 'missing-print':'Required printed content is missing or unclear.',
+ 'structural-symbolic-contradiction':'Printed NR structure or digit labels contradict the blank.',
+ 'insufficient-enrollment':'Insufficient distinct blank evidence.',
  'invalid-profile':'The saved assessment template is invalid. Reopen its setup.',
  'batch-not-confirmed':'The selected assessment does not match this read request.',
  'page-corners':'The four page corners could not be located reliably.',

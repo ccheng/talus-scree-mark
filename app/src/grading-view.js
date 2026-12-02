@@ -1,3 +1,5 @@
+import {candidateMode} from './cp29/adapter.js';
+import {getEnrollment,requestCandidate,serializeImage} from './cp29/local.js';
 import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import {compareQuestionIds} from './discovery-numbering.js';
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
@@ -598,10 +600,11 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       signal.throwIfAborted();if(!image||!current())return;
       keyCapture={image,template};
       if(file){keyAutoCorners=proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
+      const useCandidate=candidateMode();
       const textSeed=corners??keyAutoCorners;
-      const documentEvidence=profile.documentReferences?.length>=6&&textSeed?.length===4?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
+      const documentEvidence=!useCandidate&&profile.documentReferences?.length>=6&&textSeed?.length===4?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
       signal.throwIfAborted();if(!current())return;
-      const observation = await new Promise((resolve, reject) => {
+      const observation = useCandidate?await requestCandidate('read-profile',{profile,envelope:await getEnrollment(profile),image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},...(corners?{corners}:{})}},signal):await new Promise((resolve, reject) => {
         signal.throwIfAborted();
         const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
         function finish(error, result) {
@@ -660,7 +663,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
       apply();
       const missing = template.items.length - count;
-      say(`${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
+      say(`${useCandidate?'CP29 — ':''}${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);

@@ -25,7 +25,7 @@ try{
   const {saveProfile}=await import('./src/profile-store.js');
   const writingBoxes=Object.fromEntries(components.filter(b=>b.kind==='nr').flatMap(b=>b.items[0].slots.map((s,j)=>{const q=b.writingBoxes[j];return [s.id,{x:q.x+.35,y:q.y+.35,width:q.width-.7,height:q.height-.7}];})));
   const profile=createMarkerlessProfile({id:'cp29-smoke',revision:1,name:'CP29 synthetic smoke',page:{width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},components,writingBoxes});
-  const bitmap=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+blank.base64)).blob());const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();const image={id:blank.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+  const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(blank.base64),c=>c.charCodeAt(0))],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();const image={id:blank.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
   const envelope=await requestCandidate('enroll-profile',{profile,reference:{image,corners:blank.corners,matrix:pageTransform(profile.page,blank.corners)}});
   const saved=await saveProfile(profile);await putEnrollment(saved,envelope);
   return saved;
@@ -39,7 +39,7 @@ try{
   const {createRecognitionView}=await import('./src/recognition-view.js');
   const {gradeScan,templateSnapshot}=await import('./src/grading.js');
   const envelope=await getEnrollment(profile);if(!envelope)throw Error('Missing enrollment after reload');
-  const img=async f=>{const bitmap=await createImageBitmap(await (await fetch('data:image/jpeg;base64,'+f.base64)).blob());const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();return {id:f.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height)};};
+  const img=async f=>{const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(f.base64),c=>c.charCodeAt(0))],{type:'image/jpeg'}));const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();return {id:f.file,width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height)};};
   const good=await img(valid),bad=await img(invalid),batch={profileId:profile.id,revision:profile.revision};
   const payload={profile,envelope,image:{...good,pixels:good.pixels.data},options:{batch,corners:valid.corners}};
   const missing=await requestCandidate('read-profile',{...payload,envelope:null});
@@ -50,12 +50,15 @@ try{
   view.setAvailable(true);await view.read(good,{profile,options:{batch,corners:valid.corners}});
   const stop=performance.now()+30000;while(!observed&&performance.now()<stop){if(['error','retake'].includes(byId('recognition-status').dataset.status))throw Error(byId('recognition-status').textContent);await new Promise(r=>setTimeout(r,50));}
   if(!observed)throw Error('Recognition view did not return');
-  return {status:observed.status,strategy:observed.registration.strategy,items:observed.items.map(i=>({id:i.id,rawText:i.rawText,review:i.review,status:i.status})),missing:missing.registration.reasons,mismatch:mismatch.registration.reasons,wrong:wrong.status,wrongReason:wrong.registration.reasons,display:byId('recognition-status').textContent};
+  const template=templateSnapshot(profile),answers=Object.fromEntries(Object.entries(valid.truth).filter(([,v])=>typeof v==='string'&&v.trim()!=='').map(([k,v])=>[k,v.trimEnd()]));
+  const grade=gradeScan({template,observation:observed,history:[]},{template,answers});
+  return {grade:{score:grade.score,denominator:grade.denominator,pending:grade.pending},status:observed.status,strategy:observed.registration.strategy,items:observed.items.map(i=>({id:i.id,rawText:i.rawText,review:i.review,status:i.status})),missing:missing.registration.reasons,mismatch:mismatch.registration.reasons,wrong:wrong.status,wrongReason:wrong.registration.reasons,display:byId('recognition-status').textContent};
  },{profile,valid:input.valid,invalid:input.invalid});
  assert.equal(result.status,'read');assert.equal(result.strategy,'cp29');assert.equal(result.items.length,12);
  assert.deepEqual(result.missing,['cp29-reference-required']);assert.deepEqual(result.mismatch,['batch-not-confirmed']);
  assert.equal(result.wrong,'retake',JSON.stringify(result));assert.ok(result.items.some(i=>!i.review));
  for(const i of result.items)if(!i.review)assert.equal(i.rawText,valid.truth[i.id]??null,i.id);
+ assert.ok(result.grade.denominator>0);assert.equal(result.grade.score+result.grade.pending,result.grade.denominator);
  assert.match(result.display,/CP29 candidate/);assert.deepEqual(errors,[]);
  console.log('CP29_BROWSER_SMOKE '+JSON.stringify({browser:name,offline:true,...result}));
 }finally{await browser.close();await server.close();}
