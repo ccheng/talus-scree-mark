@@ -32,7 +32,7 @@ function nearNumber(t,item){
  const p=center(t.bounds),pitch=item.choices.length>1?Math.hypot(item.choices[1].x-first.x,item.choices[1].y-first.y):12;
  return p.x<first.x-first.radius&&p.x>first.x-Math.max(36,2.8*pitch)&&Math.abs(p.y-first.y)<Math.max(3,first.radius*1.5);
 }
-export function reconcileDocumentSemantics(result,tokens){
+export function reconcileDocumentSemantics(result,tokens,{nrSearchHints=[]}={}){
  const headings=tokens.filter(t=>t.key.startsWith('heading-')||t.key==='choices-header'),numbers=tokens.filter(t=>t.key.startsWith('number:'));
  const removed=[],headingConflicts=[],suggestions=[],components=[];
  for(const b of result.components){
@@ -67,13 +67,17 @@ export function reconcileDocumentSemantics(result,tokens){
  // An explicit NR label without a nearby block is a search hint, not a mapping.
  for(const t of labels){
   const p=center(t.bounds);
-  const peers=components.filter(b=>b.kind==='nr');
-  if(!peers.length||[...peers,...conflicts].some(b=>p.x>=b.bounds.x-20&&p.x<=b.bounds.x+b.bounds.width+20&&p.y>=b.bounds.y-65&&p.y<=b.bounds.y+b.bounds.height))continue;
+  // An independently localized blocked NR grid provides a search-size
+  // prior, not a trusted answer mapping. It can seed label-based recovery
+  // even when zero NR grids were admitted.
+  const peers=[...components.filter(b=>b.kind==='nr'),...nrSearchHints.filter(box).map(bounds=>({bounds}))];
+  if(!peers.length||labels.filter(q=>q.key===t.key).length!==1||
+    [...peers,...conflicts].some(b=>Math.abs(p.x-center(b.bounds).x)<=b.bounds.width*.48&&p.y>=b.bounds.y-65&&p.y<=b.bounds.y+b.bounds.height))continue;
   const q=[...peers].sort((a,b)=>Math.abs(a.bounds.y-p.y)-Math.abs(b.bounds.y-p.y))[0];
   if(Math.abs(q.bounds.y-p.y)>65)continue;
   const bounds={x:p.x-q.bounds.width/2,y:q.bounds.y,width:q.bounds.width,height:q.bounds.height};
   const frame=result.page;
-  if(!frame||bounds.x<0||bounds.y<0||bounds.x+bounds.width>frame.width||bounds.y+bounds.height>frame.height||[...components,...conflicts].some(b=>overlap(b.bounds,bounds)))continue;
+  if(!frame||bounds.x<0||bounds.y<0||bounds.x+bounds.width>frame.width||bounds.y+bounds.height>frame.height||[...components,...conflicts,...nrSearchHints.filter(box).map(bounds=>({bounds}))].some(b=>overlap(b.bounds,bounds)))continue;
   conflicts.push({bounds,requiresResolution:true,recovery:'nr',reason:'Printed NR label suggests an unmapped response. Search and verify the actual grid.',documentLabel:t.key});
  }
  return {...result,components,diagnostics,conflictRegions:conflicts,status:removed.length||headingConflicts.length?'review':result.status,documentSummary:{headings:headings.length,numberSuggestions:suggestions.length,withheldHeadingRows:removed.length,numberConflicts:suggestions.filter(s=>s.agreement===false).length}};
