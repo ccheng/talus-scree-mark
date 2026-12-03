@@ -43,6 +43,13 @@ jobs:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
         run: node tests/cp29/preview-isolation.mjs "$RUNNER_TEMP/cp29-preview"
+      - name: Printed-digit review in advanced and classroom interfaces
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+        run: |
+          node --test tests/document-semantics.test.mjs
+          node tests/cp29/advanced-review.mjs "$RUNNER_TEMP/cp29-preview"
       - name: Classroom GUI journey and picker lifecycle regression
         env:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs

@@ -16,7 +16,7 @@ import { inspectBoundedAlberta } from './alberta-nr-detection.js';
 import { validateAlbertaMapping } from './alberta-nr-grid.js';
 import { discoverBoxedAlberta } from './layout-discovery.js';
 import { measureNumericalBlankInk } from './marks.js';
-import { pageScale, startPsaDiscovery } from './psa-nr-discovery.js';
+import { pageScale, rectifiedRegion, startPsaDiscovery } from './psa-nr-discovery.js';
 import { reconcileStructured, startStructuredDiscovery } from './psa-structured.js';
 import { startSemanticPageRecovery, semanticRecoveryRegion } from './semantic-page-recovery.js';
 import { mergeSemanticLock,semanticLockAt,semanticSaveBlocker,verifyPrintedSites,verifiedStructuralRecovery,omitSemanticLock } from './semantic-review.js';
@@ -28,6 +28,11 @@ const value = (id) => byId(id).value;
 const number = (id) => byId(id).valueAsNumber;
 const write = (id, next) => { byId(id).value = Number.isFinite(next) ? Number(next.toFixed(2)) : next; };
 const coordinates = (x, y) => ({ x, y });
+// The advanced interface uses a plain fieldset, not a <details> wrapper.
+function openResponseTools(open=true){
+  const tools=byId('profile-block-options').closest('details');
+  if(tools)tools.open=open;
+}
 const idFor = (prefix) => prefix + '-' + crypto.randomUUID().slice(0, 8);
 const cornerLabels = ['Top left', 'Top right', 'Bottom right', 'Bottom left'];
 const placementColors = { observed: '#287651', inferred: '#c05224', manual: '#245c8e' };
@@ -242,6 +247,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if(coverage.expected!==null&&(coverage.unexpected.length||coverage.duplicates.length||coverage.missing.length&&!(state.scope&&value('mc-completeness')==='partial')))return 'Question identity mismatch: '+coverageText(coverage)+'. Correct the question identifiers.';
     const nr=identityCoverage()[1];
     if(nr.invalid)return 'Enter a whole expected NR question count from 0 to 1536.';
+    if(candidateMode()&&!state.scope&&nr.expected===null)return 'Enter how many NR questions are on the blank (0 if there are none). Check every intended question before saving.';
     if(nr.expected!==null&&(nr.missing.length||nr.unexpected.length||nr.duplicates.length))return 'NR coverage mismatch: '+coverageText(nr)+'. Complete the intended mapping or correct the expected count.';
     if(identityExceptions().length&&state.identityAcknowledged!==identitySignature())return 'Review numbering gaps or nonstandard identifiers before saving.';
     if (state.blocks.some(block => state.numberingReview.has(block.id))) {
@@ -327,7 +333,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       ? `${coverage.mapped} MC questions mapped.`
       : `${coverage.mapped} of ${coverage.expected} expected MC questions mapped.`;
     const identity=identityCoverage();
-    const unresolvedNr=state.conflictRegions.filter(c=>c.recovery==='nr'&&c.requiresResolution).length;
+    const unresolvedNr=state.conflictRegions.filter(c=>c.recovery==='nr'&&c.requiresResolution).length+state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted).length;
     byId('nr-expected-count').disabled=Boolean(state.scope);
     byId('layout-identity-summary').textContent=identity.map((c,i)=>(i===0?'MC: ':'NR: ')+c.mapped+(c.expected===null?'':'/'+c.expected)+' mapped'+(coverageText(c)?' — '+coverageText(c):'')+(i===1&&!state.scope?(unresolvedNr?' — '+unresolvedNr+' unresolved NR region(s)':'')+(c.expected===null?' — completeness not established':''):'')).join('. ');
     const pending=[...state.numberingReview.values()].flat();
@@ -341,7 +347,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     correction.hidden=!suggestion;
     correction.disabled=Boolean(state.discoveryWorker||state.cornerEdit||state.grid||state.editing);
     if(suggestion)correction.textContent='Check '+suggestion.from+' → '+suggestion.to;
-    byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):unresolvedNr?'NR regions still require review; numbering completeness is not established.':'No outstanding checks among mapped question numbers.';
+    byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):unresolvedNr?'NR regions still require review; numbering completeness is not established.':candidateMode()&&!state.scope&&identity[1].expected===null?'Enter the expected NR count to establish completeness.':identity.some(c=>c.missing.length||c.unexpected.length)?'Question coverage is incomplete. Check the missing or unexpected question numbers above.':'No outstanding checks among mapped question numbers.';
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
     byId('template-save-status').textContent = blocked || state.enrollmentError || (state.scope
@@ -633,7 +639,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             psaSearch=startDocumentOcr(state.image,pose,frame);const tokens=await psaSearch.result;
             if(state!==original||state.discoveryWorker!==job)return;
             state.documentMap={matrix:[...pose],tokens};
-            if(tokens.length)result=reconcileDocumentSemantics({...result,page:frame},tokens);
+            if(tokens.length)result=reconcileDocumentSemantics({...result,page:frame},tokens,candidateMode()?{nrSearchHints:state.semanticLocks.filter(l=>!l.omitted).map(l=>l.bounds)}:{});
             if (!state.scope) {
               discoveryMessage('processing', 'Recovering numerical-response grids from printed digits…');
               psaSearch = startSemanticPageRecovery(state.image, pose, frame, result, exclusions, {
@@ -986,7 +992,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     requireIdleRowEdit();
     if (state.scope || !state.matrix || state.discoveryWorker) return;
     const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
-    byId('profile-block-options').closest('details').open=true;
+    openResponseTools();
     const cached = candidate.semanticRecovery;
     const safe = cached && !obstacles.some(b=>intersects(b,cached.region)) ? cached.region : semanticRecoveryRegion(candidate.bounds,page(),obstacles);
     if (!safe) throw new Error('Narrow the box to one numerical-response question without crossing another block or exclusion.');
@@ -996,7 +1002,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const ids = new Set(state.blocks.flatMap(({ items }) => items.map(({ id }) => id)));
     let next = 1;
     while (ids.has('NR' + next)) next++;
-    write('item-start',documentNrLabel(region)??cached?.mapping?.numberSuggestion??next);
+    write('item-start',documentNrLabel(region)??cached?.mapping?.numberSuggestion??(/^nr:\d+$/.test(candidate.documentLabel??'')?Number(candidate.documentLabel.slice(3)):next));
     state.recoveringNr = candidate;
     show('Looking for the bubbles in this question…');
     canvas.scrollIntoView({ block: 'nearest' });
@@ -1299,7 +1305,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('cell-selector').replaceChildren();
     lists();
     show(`Confirmed ${items.length} ${kind.toUpperCase()} item${items.length === 1 ? '' : 's'}. Draw the next block or save the profile.`);
-    if (classroom&&(finishingGuidedNr||kind==='nr')) byId('profile-block-options').closest('details').open = false;
+    if (classroom&&(finishingGuidedNr||kind==='nr')) openResponseTools(false);
   }
 
   function restoreExisting(block) {
@@ -1594,19 +1600,25 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     conflictsList.replaceChildren();
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
       let reviewPanel;
-      const inspect=()=>{requireIdleRowEdit();if(!state.matrix)throw new Error('Confirm page corners before inspecting printed digits.');setRegion(lock.semanticBlocked.structuralDraft?.region??lock.bounds);byId('profile-block-options').closest('details').open=true;canvas.scrollIntoView({block:'nearest'});show('Inspect the enlarged crop and verify the printed grid. No individual digit entry is needed.');};
       const label=documentNrLabel(lock.semanticBlocked.structuralDraft?.region??lock.bounds);
       listEntry(conflictsList,(label?'NR'+label+' — ':'')+'Printed NR digits require review', [['Review printed digits',()=>{
-        inspect();
-        if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'nearest'});}
+        // Inspection is read-only. Never route through the geometry editor
+        // or hide the crop because another edit is open.
+        if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'start'});reviewPanel.querySelector('button')?.focus({preventScroll:true});}
       }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
       reviewPanel=document.createElement('section');reviewPanel.hidden=true;reviewPanel.className='printed-nr-review';
-      const region=lock.semanticBlocked.structuralDraft?.region??lock.bounds;
-      const crop=document.createElement('canvas'),sx=background.width/page().width,sy=background.height/page().height;
-      crop.width=Math.max(1,Math.round(region.width*sx));crop.height=Math.max(1,Math.round(region.height*sy));
-      crop.style.width='100%';crop.style.maxWidth='380px';crop.style.height='auto';
-      crop.getContext('2d').drawImage(background,region.x*sx,region.y*sy,region.width*sx,region.height*sy,0,0,crop.width,crop.height);
-      const cropContext=crop.getContext('2d');cropContext.strokeStyle='#b3261e';cropContext.lineWidth=Math.max(2,sx*1.5);for(const site of lock.semanticBlocked.sites){const x=(site.x-region.x)*sx,y=(site.y-region.y)*sy;cropContext.strokeRect(x-7*sx,y-7*sy,14*sx,14*sy);}
+      // Use the original capture rather than enlarging the low-resolution
+      // page overview. Keep the review crop tight around the digit grid.
+      const region=lock.bounds;
+      const sx=3,sy=3,{pixels,width,height}=rectifiedRegion(state.image,state.matrix,region,sx);
+      const crop=document.createElement('canvas');crop.width=width;crop.height=height;
+      crop.style.width='100%';crop.style.maxWidth='480px';crop.style.height='auto';
+      crop.setAttribute('aria-label','Enlarged printed NR grid with uncertain digit locations outlined');
+      const cropContext=crop.getContext('2d'),raster=cropContext.createImageData(width,height);
+      for(let i=0;i<pixels.length;i++){raster.data[4*i]=raster.data[4*i+1]=raster.data[4*i+2]=pixels[i];raster.data[4*i+3]=255;}
+      cropContext.putImageData(raster,0,0);
+      cropContext.strokeStyle='#b3261e';cropContext.lineWidth=2;for(const site of lock.semanticBlocked.sites){const x=(site.x-region.x)*sx,y=(site.y-region.y)*sy;cropContext.strokeRect(x-5*sx,y-5*sy,10*sx,10*sy);}
+      const inlineStatus=document.createElement('p');inlineStatus.setAttribute('role','status');
       const caption=document.createElement('p');caption.textContent='Inspect the red boxes in this enlarged crop. Check the printed question number, four columns in 0–9 order and two middle decimal bubbles. Uncertain positions: '+lock.semanticBlocked.sites.map(s=>'column '+(s.column+1)+', expected '+s.expected).join('; ')+'.';
       const accept=document.createElement('button');accept.type='button';accept.textContent='Printed grid matches 0–9';
       const reject=document.createElement('button');reject.type='button';reject.textContent='Does not match / cancel';reject.onclick=()=>{reviewPanel.hidden=true;show('Printed grid not verified. The warning remains.');};
@@ -1629,14 +1641,17 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             return;
           }
         }else if(retained)state.conflictRegions.push(retained);
-        lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits explicitly checked. Refit the question and review its mapping.');
-      }catch(error){say(error.message);}};
-      reviewPanel.append(caption,crop,accept,reject);const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(lock.bounds.x);entry.dataset.regionWidth=String(lock.bounds.width);if(label)entry.dataset.documentNr=String(label);entry.append(reviewPanel);
+        else if(!state.blocks.some(b=>intersects(b.bounds,reviewed.bounds))&&!state.conflictRegions.some(c=>c.recovery==='nr'&&intersects(c.bounds,reviewed.bounds))){
+          state.conflictRegions.push({bounds:reviewed.bounds,requiresResolution:true,recovery:'nr',reason:'Printed digits checked; locate and confirm this NR grid.'});
+        }
+        lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits checked. Use Finish NR grid for this question.');
+      }catch(error){inlineStatus.textContent=error.message;say(error.message);}};
+      reviewPanel.append(caption,crop,accept,reject,inlineStatus);const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(lock.bounds.x);entry.dataset.regionWidth=String(lock.bounds.width);if(label)entry.dataset.documentNr=String(label);entry.append(reviewPanel);
     }
     state.conflictRegions.forEach((candidate, index) => {
       const { bounds, reason, requiresResolution, recovery } = candidate;
       const overlaps = state.blocks.filter(block => intersects(block.bounds, bounds));
-      const offerRecovery = classroom && recovery === 'nr' && !state.scope && !overlaps.length;
+      const offerRecovery = (classroom||candidateMode()) && recovery === 'nr' && !state.scope && !overlaps.length;
       const inspect = () => {
         requireIdleRowEdit();
         state.recoveringNr = null;
@@ -1660,7 +1675,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
         }]);
       }
-      const printedLabel=recovery==='nr'?documentNrLabel(candidate.semanticRecovery?.region??bounds):null;
+      const printedLabel=recovery==='nr'?(documentNrLabel(candidate.semanticRecovery?.region??bounds)??(/^nr:\d+$/.test(candidate.documentLabel??'')?Number(candidate.documentLabel.slice(3)):null)):null;
       listEntry(conflictsList, (printedLabel?'NR'+printedLabel+' — ':'')+(offerRecovery ? (candidate.semanticRecovery ? (candidate.semanticRecovery.mapping.structural ? 'NR grid automatically recovered — review all printed positions.' : 'NR digit grid recovered — check the remaining printed positions.') : 'Numerical-response question needs a grid.') : reason), actions);
       const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(bounds.x);entry.dataset.regionWidth=String(bounds.width);if(printedLabel)entry.dataset.documentNr=String(printedLabel);
     });
@@ -1716,7 +1731,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           requireIdleRowEdit();
           if(semanticLockAt(state.semanticLocks,block.bounds))throw new Error('Review the printed digits before confirming this grid.');
           // Use the same atomic confirmation path for provisional discovered NR.
-          if(classroom){chooseDraft(block);byId('profile-block-options').closest('details').open=true;if(state.editing===block.id)confirmBlock();return;}
+          if(classroom){chooseDraft(block);openResponseTools();if(state.editing===block.id)confirmBlock();return;}
            for (const item of block.items) validateAlbertaMapping(item.slots, item.bounds);
           state.provisionalNr.delete(block.id);
           for (const entry of state.discoveryDiagnostics) {
@@ -2024,7 +2039,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (state.psaJob) stopDiscovery();
     clearBlockEdit();
     show('Block edit canceled. The confirmed mappings were preserved.');
-    if (cancelingGuidedNr) byId('profile-block-options').closest('details').open = false;
+    if (cancelingGuidedNr) openResponseTools(false);
   });
   byId('profile-name').oninput = renderSaveStatus;
   byId('mc-expected-count').oninput = () => {
@@ -2080,7 +2095,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const block=state.blocks.find(b=>b.kind==='nr'&&(state.enrollmentFailed??[]).includes(b.id));
     if(!block)return;
     chooseDraft(block);
-    byId('profile-block-options').closest('details').open=true;
+    openResponseTools();
     const bounds=block.bounds,pad=Math.max(2,bounds.height*.035);
     const region={x:Math.max(0,bounds.x-pad),y:Math.max(0,bounds.y-pad),width:0,height:0};
     region.width=Math.min(page().width,bounds.x+bounds.width+pad)-region.x;

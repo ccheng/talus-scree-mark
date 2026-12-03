@@ -27,3 +27,16 @@ test('R3 text correspondences use independent held-out labels and reject duplica
 
 import {nrDocumentLabel} from '../app/src/document-semantics.js';
 test('R3 NR identity follows the local printed label, not review order',()=>{const labels=[{key:'nr:2',bounds:{x:390,y:108,width:20,height:10}},{key:'nr:1',bounds:{x:322,y:108,width:20,height:10}}];assert.equal(nrDocumentLabel(labels,{x:315,y:145,width:54,height:135}),1);assert.equal(nrDocumentLabel(labels,{x:383,y:145,width:54,height:135}),2);assert.equal(nrDocumentLabel(labels,{x:450,y:145,width:54,height:135}),null);});
+
+test('CP29 zero admitted NR grids: localized blocked grid seeds only labelled search regions',()=>{
+ const page={width:612,height:792},labels=[1,2,3,4].map((n,i)=>({key:'nr:'+n,bounds:{x:315+68*i,y:108,width:20,height:10},confidence:95}));
+ const initial={page,components:[],diagnostics:[],conflictRegions:[],status:'proposed'};
+ const hints=[{x:434,y:140,width:56,height:120}];
+ assert.equal(reconcileDocumentSemantics(initial,labels).conflictRegions.length,0);
+ const found=reconcileDocumentSemantics(initial,labels,{nrSearchHints:hints});
+ assert.equal(found.components.length,0);
+ assert.deepEqual(found.conflictRegions.map(c=>c.documentLabel),['nr:1','nr:2','nr:4']);
+ assert(found.conflictRegions.every(c=>c.requiresResolution&&c.recovery==='nr'));
+ const duplicate=reconcileDocumentSemantics(initial,[...labels,labels[0]],{nrSearchHints:hints});
+ assert(!duplicate.conflictRegions.some(c=>c.documentLabel==='nr:1'));
+});
