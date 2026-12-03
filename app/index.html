@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="0aed9c55138e1fe78a038e59">
+  <meta name="scree-release" content="606e40972fbcd5a84ea46be6">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -185,6 +185,7 @@
           <button id="clear-discovery" type="button" hidden>Clear proposed blocks</button>
           <button id="review-discovery" type="button" hidden>Keep found blocks and check gaps</button>
         </div>
+        <p id="missing-nr-prompt" role="status" hidden></p>
         <p id="nr-tap-prompt" role="status" hidden></p>
         <div class="profile-viewport"><canvas id="profile-canvas" width="1" height="1" aria-label="Blank reference image and layout marks"></canvas></div>
         <div id="profile-grid-controls" hidden>
@@ -295,6 +296,7 @@
           </fieldset>
           <h4>Review response blocks</h4>
           <p id="layout-identity-summary" role="status"></p>
+          <div id="missing-nr-actions" hidden></div>
           <p id="layout-number-review"></p>
           <button id="suggest-question-number" type="button" hidden>Check suggested question number</button>
           <button id="review-all-numbers" type="button" hidden>Verify proposed question numbers</button>

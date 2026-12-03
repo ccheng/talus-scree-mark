@@ -39,6 +39,26 @@ try{
    await row.getByRole('button',{name:'Review printed digits',exact:true}).click();
    await panel.getByRole('button',{name:'Printed grid matches 0–9',exact:true}).click();
    await panel.waitFor({state:'hidden'});
+   // Deliberately expect one more question than the fixture contains:
+   // the UI must provide a recovery entry without fabricating a mapping.
+   await page.locator('#nr-expected-count').fill('5');
+   const locate=page.getByRole('button',{name:'Locate NR5',exact:true});
+   await locate.waitFor({state:'visible'});await locate.click();
+   assert.equal(await page.locator('#item-start').inputValue(),'5');
+   assert.equal(await page.locator('#block-kind').inputValue(),'nr');
+   assert.equal(await page.locator('#missing-nr-prompt').isVisible(),true);
+   assert.equal(await page.locator('#enroll-profile').isEnabled(),false);
+   await page.locator('#cancel-block-edit').click();
+   assert.equal(await page.locator('#missing-nr-prompt').isVisible(),false);
+   assert.equal(await locate.isEnabled(),true);
+   // An unfinished edit may not be overwritten by a different block action.
+   const mc=page.locator('#profile-blocks [data-block-kind=mc]').first();
+   if(mode==='classroom')await mc.locator(':scope > details > summary').click();
+   await mc.getByRole('button',{name:'Edit block',exact:true}).click();
+   await mc.getByRole('button',{name:'Edit numbering and symbols',exact:true}).click();
+   assert.equal(await page.locator('#block-mapping').isVisible(),false);
+   assert.match(await mc.innerText(),/Finish or cancel the current edit first/);
+   await page.locator('#cancel-block-edit').click();
    assert.deepEqual(errors,[]);
    console.log('CP29_PRINTED_REVIEW '+JSON.stringify({browser:name,mode,crop:size,opened:true,cancelPreservedLock:true,confirmed:true}));
   }finally{await context.close();}
