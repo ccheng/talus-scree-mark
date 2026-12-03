@@ -36,8 +36,45 @@ try{
   return saved;
  },input);
  console.log('CP29_BROWSER_ENROLLED '+name);
+ // Advanced-mode key management regression, using the same independently
+ // enrolled fixture. The key is deliberately not saved in this subtest.
+ await page.goto(server.origin+projectPath+'?cp29=preview');
+ await page.waitForFunction(id=>[...document.querySelector('#profile-selector').options].some(o=>o.value===id+'@1'),profile.id);
+ await page.locator('#profile-selector').selectOption(profile.id+'@1');
+ assert.equal(await page.locator('#scan-completed').isEnabled(),false,'CP29 advanced mode must not begin marking without a key');
+ await page.locator('#grading-edit-key').click();
+ await page.locator('#classroom-key-import').waitFor({state:'visible'});
+ const advancedFirst=page.locator('#grading-key-inputs [name=MC1]');
+ const advancedSecond=page.locator('#grading-key-inputs [name=MC2]');
+ await advancedFirst.selectOption('A');
+ const payload={name:'conflicting-key.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({MC1:'B',MC2:valid.truth.MC2}))};
+ // Dismiss a specific conflicting overwrite request; leave other dialogs
+ // unaccepted. The non-conflicting answer can still be imported.
+ const conflict=page.waitForEvent('dialog');
+ const setFile=page.locator('#classroom-key-file').setInputFiles(payload);
+ const prompt=await conflict;
+ assert.match(prompt.message(),/Replace 1 existing answer/);
+ await prompt.dismiss();await setFile;
+ await page.waitForFunction(()=>document.querySelector('#key-draft-status').textContent.includes('conflicting existing answers preserved'));
+ assert.equal(await advancedFirst.inputValue(),'A');
+ assert.equal(await advancedSecond.inputValue(),valid.truth.MC2);
+ // Inject a delayed File.text at the file-reader boundary, not app state.
+ // A canceled file read must not populate the next key draft.
+ await page.evaluate(()=>{const read=File.prototype.text;File.prototype.text=function(){const file=this;return new Promise(resolve=>{window.finishKeyJson=()=>resolve(read.call(file));});};});
+ await page.locator('#classroom-key-file').setInputFiles({name:'delayed-key.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({MC1:'B'}))});
+ await page.waitForFunction(()=>typeof window.finishKeyJson==='function');
+ assert.equal(await page.locator('#grading-key-panel button[type=submit]').isEnabled(),false);
+ await page.locator('#grading-key-cancel').click();
+ await page.locator('#grading-edit-key').click();
+ await page.evaluate(()=>window.finishKeyJson());
+ await page.waitForFunction(()=>!document.querySelector('#grading-key-panel button[type=submit]').disabled);
+ assert.equal(await advancedFirst.inputValue(),'');
+ assert.equal(await advancedSecond.inputValue(),'');
+ assert.equal(await page.locator('#scan-completed').isEnabled(),false);
+ assert.equal(await page.evaluate(async()=> (await (await import('./src/grading-store.js')).loadGrading()).keys.length),0);
+ console.log('CP29_ADVANCED_KEY '+JSON.stringify({browser:name,missingKeyBlocked:true,conflictPreserved:true,staleImportCanceled:true,noImplicitSave:true}));
  // Verify photographed-key UI separately before the offline navigation gate.
- await page.reload({waitUntil:'domcontentloaded'});
+ await page.goto(target,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(id=>[...document.querySelector('#profile-selector').options].some(o=>o.value===id+'@1'),profile.id);
  await page.locator('#classroom-mark').click();
  await page.locator('#profile-selector').selectOption(profile.id+'@1');
