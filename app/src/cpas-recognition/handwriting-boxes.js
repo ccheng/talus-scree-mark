@@ -8,7 +8,7 @@ function peaks(samples){
   const flush=()=>{if(!cluster.length)return;const best=Math.max(...cluster.map(q=>q.score));const ties=cluster.filter(q=>q.score>=best-.015);out.push({at:ties.reduce((n,q)=>n+q.at,0)/ties.length,score:best});cluster=[]};
   for(const q of samples){if(q.score>=.72)cluster.push(q);else flush()}flush();return out;
 }
-export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=false}={}){
+export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=false,extendedFrame=false}={}){
  if(registration?.status!=='registered')return {status:'unavailable',items:[]};
  const allBubbles=profile.components.flatMap(b=>b.items.flatMap(i=>i.choices??i.slots.flatMap(s=>s.choices)));
  const results=[];
@@ -27,12 +27,15 @@ export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=fals
   };
   const support=(cx,y,half)=>{let hits=0,n=0;for(let dx=-half;dx<=half+.001;dx+=.5){n++;hits+=Number(strength(cx+dx,y,true))}return hits/n};
   const rows=[];
-  for(let y=Math.max(1,first-43);y<=first-1;y+=step)rows.push({at:y,score:Math.min(...centers.map(x=>support(x,y,pitch*.25)))});
+  // CP29 requires complete writing-region exclusion. Search the full
+  // geometry range supported by the profile validator, not just the older
+  // optional handwriting advisory's compact boxes.
+  for(let y=Math.max(1,first-(extendedFrame?58:43));y<=first-1;y+=step)rows.push({at:y,score:Math.min(...centers.map(x=>support(x,y,pitch*.25)))});
   const horizontal=peaks(rows);
   if(horizontal.length>10){results.push(unavailable('too-many-lines'));continue}
   const possibilities=[];
   for(const top of horizontal)for(const bottom of horizontal){
-   const height=bottom.at-top.at;if(height<6||height>26)continue;
+   const height=bottom.at-top.at;if(height<6||height>(extendedFrame?32:26))continue;
    const boxes=[];let failed=false;
    for(const [i,cx] of centers.entries()){
     function vertical(side){

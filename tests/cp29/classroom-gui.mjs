@@ -117,6 +117,11 @@ try{
  await l('profile-editor').waitFor({state:'hidden',timeout:120000}).catch(async e=>{throw Error('GUI enrollment failed: '+await l('template-save-status').textContent(),{cause:e});});
  const {profiles}=await snapshot();assert.equal(profiles.length,1);
  const p=profiles[0];const expected=Object.keys(valid.truth).sort();
+ // Writing areas are registration exclusions, not recognition answers.
+ const expectedBoxes=fixture.components.filter(b=>b.kind==='nr').flatMap(b=>b.items[0].slots.map((s,j)=>({id:s.id,box:b.writingBoxes[j]})));
+ assert.equal(Object.keys(p.writingBoxes??{}).length,expectedBoxes.length);
+ for(const {id,box} of expectedBoxes){const actual=p.writingBoxes[id];assert(actual,id+' missing writing box');for(const axis of ['x','y','width','height'])assert(Math.abs(actual[axis]-box[axis])<=3,id+' '+axis+' geometry differs from printed fixture');}
+ console.log('CP29_GUI_WRITING_BOXES '+JSON.stringify({browser:name,verified:expectedBoxes.length}));
  assert.deepEqual(p.components.flatMap(b=>b.items.map(i=>i.id)).sort(),expected);
  assert.equal(await page.evaluate(async p=>Boolean(await (await import('./src/cp29/local.js')).getEnrollment(p)),p),true);
  await l('grading-key-panel').waitFor({state:'visible'});

@@ -2119,7 +2119,16 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       }
       const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
       const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
-      const writingBoxes=proposedWritingBoxes(blankGray,{page:page(),components},{status:'registered',pageToSource:state.matrix});
+      const writingProfile={page:page(),components};
+      const writingRegistration={status:'registered',pageToSource:state.matrix};
+      const writingBoxes=proposedWritingBoxes(blankGray,writingProfile,writingRegistration,{extendedFrame:candidateMode()});
+      if(candidateMode()){
+        const missing=components.filter(b=>b.kind==='nr').flatMap(b=>b.items.filter(i=>i.slots.some(s=>!writingBoxes?.[s.id])));
+        if(missing.length){
+          const diagnostics=proposeHandwritingBoxes(blankGray,writingProfile,writingRegistration,{extendedFrame:true});
+          throw Error('CP29 could not verify all four printed writing boxes for '+missing.map(i=>i.id+' ('+(diagnostics.items.find(d=>d.id===i.id)?.reason??'geometry validation failed')+')').join(', ')+'. Check the blank, page corners and NR alignment. No template saved.');
+        }
+      }
       const documentReferences=state.documentMap?.matrix.every((v,i)=>Math.abs(v-state.matrix[i])<1e-8)?enrollDocumentReferences(state.documentMap.tokens,page(),components):[];
       const profile = createMarkerlessProfile({
         printedLandmarks, semanticReferences, writingBoxes, documentReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
