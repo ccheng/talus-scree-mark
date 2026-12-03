@@ -20,8 +20,17 @@ try{
  const page=await context.newPage();const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(60000);
- // Fixture truth, not production data. Accept only explicit teacher confirmations.
- page.on('dialog',async d=>{if(/^Compare each displayed question number/.test(d.message()))await d.accept();else await d.dismiss();});
+ // Only accept the exact NR confirmation for the fixture question currently
+ // being reviewed. Unexpected dialogs remain failures, not blanket acceptance.
+ let expectedNr=null;
+ const acceptedNr=[],unexpectedDialogs=[];
+ page.on('dialog',async d=>{
+  const message=d.message();
+  const expected=expectedNr&&message.startsWith('Confirm '+expectedNr+': the printed question number, 0–9 row order, two decimals and writing boxes match.')&&message.includes('Bubble geometry passed the blank-sheet check.');
+  console.log('CP29_GUI_DIALOG '+JSON.stringify({browser:name,expectedNr,message,accepted:Boolean(expected)}));
+  if(expected){acceptedNr.push(expectedNr);await d.accept();}
+  else{unexpectedDialogs.push(message);await d.dismiss();}
+ });
  const l=id=>page.locator('#'+id);
  const snapshot=()=>page.evaluate(async()=>{
   const {listProfiles}=await import('./src/profile-store.js');
@@ -72,16 +81,36 @@ try{
  assert.notEqual(await l('discovery-status').getAttribute('data-status'),'needs-corners','Fixture must be authorable via automatic corners');
  await l('mc-expected-count').fill('8');
  await l('nr-expected-count').fill('4');
- // Confirm only the expected fixture question identities using the real controls.
+ // The list is rebuilt after every confirmation. Reacquire by the printed
+ // question identity, not a shifting nth() locator. No geometry checks skipped.
  const rows=l('profile-blocks').locator('[data-block-kind]');
  assert(await rows.count()>0,'Discovery must produce response blocks');
- for(const button of await l('profile-blocks').getByRole('button',{name:'Confirm NR grid',exact:true}).all()){
-  if(await button.isVisible())await button.click();
+ for(const id of ['NR1','NR2','NR3','NR4']){
+  const row=rows.filter({has:page.locator('strong').filter({hasText:new RegExp('^Provisional · '+id+' ·')})});
+  assert.equal(await row.count(),1,'Expected one provisional grid for '+id);
+  expectedNr=id;
+  await row.getByRole('button',{name:'Confirm NR grid',exact:true}).click();
+  expectedNr=null;
+  const confirmed=rows.filter({has:page.locator('strong').filter({hasText:new RegExp('^'+id+' ·')})});
+  assert.equal(await confirmed.count(),1,id+' not confirmed: '+await l('editor-status').textContent()+' / '+await l('block-confirm-status').textContent());
+  assert.equal(await confirmed.getAttribute('data-provisional-nr'),'false');
+  assert.equal(acceptedNr.at(-1),id,'Geometry and identity confirmation must occur for '+id);
  }
- for(const button of await l('profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true}).all()){
-  if(await button.isVisible())await button.click();
+ assert.deepEqual(acceptedNr,['NR1','NR2','NR3','NR4']);
+ const numberButtons=l('profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});
+ for(let i=0;await numberButtons.count();i++){
+  assert(i<8,'Number review did not converge');
+  await numberButtons.first().click();
  }
  if(await l('review-discovery').isVisible())await l('review-discovery').click();
+ // The known fixture has all 12 questions. Resolve competing proposals only
+ // via the UI's "Use confirmed mapping" action; never omit a region.
+ const keepMapping=l('profile-discovery-conflicts').getByRole('button',{name:'Use confirmed mapping',exact:true});
+ for(let i=0;await keepMapping.count();i++){
+  assert(i<12,'Conflict resolution did not converge: '+await l('editor-status').textContent());
+  await keepMapping.first().click();
+ }
+ assert.deepEqual(unexpectedDialogs,[],'Unexpected confirmation requests');
  console.log('CP29_GUI_BEFORE_SAVE '+JSON.stringify({browser:name,blocks:await l('profile-blocks').innerText(),saveStatus:await l('template-save-status').textContent()}));
  assert.equal(await l('enroll-profile').isEnabled(),true,'GUI authoring blocked: '+await l('template-save-status').textContent());
  await l('enroll-profile').click();
