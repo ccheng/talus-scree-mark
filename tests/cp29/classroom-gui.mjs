@@ -1,0 +1,109 @@
+// CP29 physical-workflow regression. No programmatic enrollment, key save,
+// batch creation, corner injection or recognition invocation is allowed.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {openServer,projectPath} from '../acceptance/m1/server.mjs';
+const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright');
+const name=process.env.CP29_BROWSER||'chromium';
+const folder=resolve('tests/acceptance/m4/fixtures');
+const manifest=JSON.parse(await readFile(resolve(folder,'cp27b-registration-manifests.json'),'utf8'));
+const fixture=manifest.find(m=>m.family==='fresh-2');
+const blank=resolve(folder,fixture.blank.file);
+const valid=fixture.cases.find(c=>c.name==='match-dark');
+const filled=resolve(folder,valid.file);
+const server=await openServer(resolve(process.argv[2]||'app'));
+const browser=await PW[name].launch({headless:true});
+let stopped=false;
+try{
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
+ const page=await context.newPage();const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(60000);
+ // Fixture truth, not production data. Accept only explicit teacher confirmations.
+ page.on('dialog',async d=>{if(/^Compare each displayed question number/.test(d.message()))await d.accept();else await d.dismiss();});
+ const l=id=>page.locator('#'+id);
+ const snapshot=()=>page.evaluate(async()=>{
+  const {listProfiles}=await import('./src/profile-store.js');
+  const {loadGrading}=await import('./src/grading-store.js');
+  const {keys,scans}=await loadGrading();return {profiles:await listProfiles(),keys,scans};
+ });
+ const pick=async(button,id)=>{
+  const event=page.waitForEvent('filechooser');
+  await l(button).click();const chooser=await event;
+  assert.equal(await chooser.element().getAttribute('id'),id);
+  return chooser;
+ };
+ const noLegacy=async()=>{
+  assert.equal(await l('recognition-status').getAttribute('data-status'),'idle');
+  assert.equal(await l('read-bubbles').isEnabled(),false);
+  assert.equal((await snapshot()).scans.length,0);
+ };
+ await page.goto(server.origin+projectPath);
+ await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status')?.textContent.trim()??''),null,{timeout:90000});
+ assert.equal((await snapshot()).profiles.length,0);
+ await l('classroom-prepare').click();
+ // A canceled native selection must not open the editor or become a scan.
+ await pick('setup-profile','blank-image-picker');
+ await l('blank-image-picker').dispatchEvent('cancel');
+ await l('profile-editor').waitFor({state:'hidden'});
+ await noLegacy();
+ // Late event from a canceled picker is ignored.
+ await l('blank-image-picker').setInputFiles(blank);
+ await l('profile-editor').waitFor({state:'hidden'});
+ await noLegacy();
+ // Open fresh blank selection and simulate focus/visibility churn while it is pending.
+ const chooser=await pick('setup-profile','blank-image-picker');
+ await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'));});
+ // A stale completed-scan input cannot steal the pending blank operation.
+ await l('image-picker').setInputFiles(filled);
+ await noLegacy();
+ await chooser.setFiles(blank);
+ await l('profile-editor').waitFor({state:'visible'});
+ await l('profile-name').fill('CP29 GUI synthetic assessment');
+ await page.waitForFunction(()=>['proposed','review','needs-corners','manual-review'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000});
+ const discovery=await l('discovery-status').textContent();
+ console.log('CP29_GUI_DISCOVERY '+JSON.stringify({browser:name,status:discovery,blocks:await l('profile-blocks').innerText(),saveStatus:await l('template-save-status').textContent()}));
+ await noLegacy();
+ assert.notEqual(await l('discovery-status').getAttribute('data-status'),'needs-corners','Fixture must be authorable via automatic corners');
+ await l('mc-expected-count').fill('8');
+ await l('nr-expected-count').fill('4');
+ // Confirm only the expected fixture question identities using the real controls.
+ const rows=l('profile-blocks').locator('[data-block-kind]');
+ assert(await rows.count()>0,'Discovery must produce response blocks');
+ for(const button of await l('profile-blocks').getByRole('button',{name:'Confirm NR grid',exact:true}).all()){
+  if(await button.isVisible())await button.click();
+ }
+ for(const button of await l('profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true}).all()){
+  if(await button.isVisible())await button.click();
+ }
+ if(await l('review-discovery').isVisible())await l('review-discovery').click();
+ console.log('CP29_GUI_BEFORE_SAVE '+JSON.stringify({browser:name,blocks:await l('profile-blocks').innerText(),saveStatus:await l('template-save-status').textContent()}));
+ assert.equal(await l('enroll-profile').isEnabled(),true,'GUI authoring blocked: '+await l('template-save-status').textContent());
+ await l('enroll-profile').click();
+ await l('profile-editor').waitFor({state:'hidden',timeout:120000}).catch(async e=>{throw Error('GUI enrollment failed: '+await l('template-save-status').textContent(),{cause:e});});
+ const {profiles}=await snapshot();assert.equal(profiles.length,1);
+ const p=profiles[0];const expected=Object.keys(valid.truth).sort();
+ assert.deepEqual(p.components.flatMap(b=>b.items.map(i=>i.id)).sort(),expected);
+ assert.equal(await page.evaluate(async p=>Boolean(await (await import('./src/cp29/local.js')).getEnrollment(p)),p),true);
+ await l('grading-key-panel').waitFor({state:'visible'});
+ await l('classroom-key-photo').setInputFiles(filled);
+ await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('CP29 —')&&document.querySelector('#grading-status').textContent.includes('suggested answers'),null,{timeout:90000});
+ for(const [id,answer] of Object.entries(valid.truth))if(answer?.trim())assert.equal(await page.locator('#grading-key-inputs [name="'+id+'"]').inputValue(),answer.trimEnd(),id);
+ assert.equal((await snapshot()).keys.length,0);
+ await l('grading-key-panel').locator('button[type=submit]').click();
+ await l('scan-completed').waitFor({state:'visible'});
+ await l('scan-completed').click();
+ // A genuine server outage, not Playwright emulation.
+ await server.close();stopped=true;await assert.rejects(fetch(server.origin+projectPath+'uncached'));
+ const scan=await pick('choose-image','image-picker');
+ await scan.setFiles(filled);
+ await l('recognition-status').filter({hasText:/CP29 candidate/}).waitFor({timeout:90000});
+ assert.equal(await l('recognition-status').getAttribute('data-status'),'read');
+ await page.waitForFunction(async()=>{const {scans}=await (await import('./src/grading-store.js')).loadGrading();return scans.length===1&&Boolean(scans[0].grade);},null,{timeout:60000});
+ const result=await snapshot();assert.equal(result.scans.length,1);const record=result.scans[0];
+ assert.equal(record.observation.registration.strategy,'cp29');
+ assert.equal(record.grade.score,12);assert.equal(record.grade.denominator,12);assert.equal(record.grade.pending,0);
+ assert.deepEqual(errors,[]);
+ console.log('CP29_GUI_JOURNEY '+JSON.stringify({browser:name,blankPicker:true,cancelAndLateEvent:true,focusVisibility:true,staleScanEvent:true,guiEnrollment:true,teacherConfirmedKey:true,offlineGuiScan:true,score:record.grade.score,denominator:record.grade.denominator}));
+}finally{await browser.close();if(!stopped)await server.close();}
