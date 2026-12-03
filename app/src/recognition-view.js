@@ -349,7 +349,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     status.dataset.status = state;
     status.textContent = message;
     results.dataset.status = state;
-    button.disabled = active !== undefined;
+    button.disabled = !available || active !== undefined;
   }
 
   const scanDownload=document.getElementById('download-scan-registration');
@@ -544,6 +544,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
   function setAvailable(value, visible = true) {
     available = value;
     button.hidden = !value || !visible;
+    button.disabled = !available || active !== undefined;
   }
 
   return { read, reset, setAvailable, refreshReference };

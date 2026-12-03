@@ -36,7 +36,11 @@ try{
  };
  const noLegacy=async()=>{
   assert.equal(await l('recognition-status').getAttribute('data-status'),'idle');
-  assert.equal(await l('read-bubbles').isEnabled(),false);
+  assert.equal(await l('read-bubbles').isEnabled(),false,'Recognition must be disabled without an active marking operation');
+  assert.equal(await l('read-bubbles').isVisible(),false);
+  // Even synthetic activation of the hidden control must not dispatch recognition.
+  await l('read-bubbles').dispatchEvent('click');
+  assert.equal(await l('recognition-status').getAttribute('data-status'),'idle');
   assert.equal((await snapshot()).scans.length,0);
  };
  await page.goto(server.origin+projectPath);
