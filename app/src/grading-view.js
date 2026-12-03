@@ -36,7 +36,7 @@ function photoOf(image) {
 
 export function createGradingView({ scope, recover, classroom = false, onUpdate, onKeySaved }) {
   const status = byId('grading-status');
-  const say = (message) => { status.textContent = message; };
+  const say = (message) => { status.textContent = message; if(!byId('grading-key-panel').hidden)byId('key-draft-status').textContent=message; };
   const keyPanel = byId('grading-key-panel');
   const result = byId('grading-result');
   const picker = byId('grading-saved');
@@ -59,6 +59,8 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   let keyTemplate;
   let selectedProfile;
   let keyRead;
+  let keyJson, keySaving=false, keyGeneration=0;
+  const guidedKey=classroom||candidateMode();
   let keyCapture, keyCorners = [], keyFailure, keyManual = false, keyDiagnostic;
   let keyAutoCorners, keyDrag=-1, keyUndo=[], keyDragOriginal;
   const keyDownload=byId('download-key-registration');
@@ -122,7 +124,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     if (queued && !prior) rescan = undefined;
     showRescan();
     const key = source ? keyOf(source.scan.keyId) : context.keyId ? keyOf(context.keyId) : latest(template);
-    if (classroom && (!key || !sameTemplate(template, key.template) || (!context.keyId && !source))) {
+    if (guidedKey && (!key || !sameTemplate(template, key.template) || (!context.keyId && !source))) {
       throw new Error('End this session and start marking with a confirmed answer key.');
     }
     const entry = {
@@ -315,7 +317,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       batchId = batchContext?.id ?? uuid();
       if (!batchContext) sequence = 0;
     }
-    if (!sameTemplate(next, selected)) { keyRead?.abort(); clearKeyCapture(); }
+    if (!sameTemplate(next, selected)) { invalidateKeyDraft(); clearKeyCapture(); }
     selected = next;
     selectedProfile = profile;
     byId('grading-edit-key').disabled = !selected;
@@ -445,8 +447,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   }
 
   function showKey(template) {
-    if (!template) return;
-    keyRead?.abort(); clearKeyCapture();
+    if (!template||keySaving) return;
+    if(!keyPanel.hidden&&guidedKey){keyPanel.scrollIntoView({block:'start'});return;}
+    invalidateKeyDraft(); clearKeyCapture();
     keyTemplate = template;
     const key = latest(template);
     byId('grading-key-title').textContent = `Answer key · ${template.name}, revision ${template.revision}`;
@@ -472,14 +475,37 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     byId('grading-categories').open = Boolean(key?.categories);
     categoryMessage('');
     keyPanel.hidden = false;
+    byId('key-draft-status').textContent='';
+    syncKeyControls();
   }
 
   const keyFile = byId('classroom-key-file');
   const keyPhoto = byId('classroom-key-photo');
 
+  function syncKeyControls(){
+    const reading=Boolean(keyRead||keyJson||keySaving||keyLocalJob);
+    keyPanel.querySelector('button[type=submit]').disabled=reading;
+    byId('grading-key-cancel').disabled=keySaving;
+    keyPhoto.disabled=keySaving;keyFile.disabled=keySaving;
+  }
+  function invalidateKeyDraft(){
+    keyGeneration++;keyRead?.abort();keyRead=undefined;keyJson=undefined;
+    syncKeyControls();
+  }
   function fillKeyDraft(answers) {
     for (const input of byId('grading-key-inputs').querySelectorAll('input, select')) input.value = answers[input.name] ?? '';
   }
+  // Imported suggestions are not permission to overwrite the teacher's draft.
+  // Ask explicitly for conflicting values; never clear an unanswered field.
+  function mergeKeyDraft(answers,{replace=false}={}){
+    const inputs=[...byId('grading-key-inputs').querySelectorAll('input, select')];
+    const conflicts=inputs.filter(i=>Object.hasOwn(answers,i.name)&&i.value&&i.value!==answers[i.name]);
+    const overwrite=replace&&conflicts.length&&confirm('Replace '+conflicts.length+' existing answer(s) with imported values? '+conflicts.map(i=>i.name+': '+i.value+' → '+answers[i.name]).join('; ')+'. Cancel keeps your existing answers.');
+    let filled=0;
+    for(const input of inputs)if(Object.hasOwn(answers,input.name)&&(!input.value||input.value===answers[input.name]||overwrite)){input.value=answers[input.name];filled++;}
+    return {filled,preserved:overwrite?0:conflicts.length};
+  }
+  if(guidedKey)byId('classroom-key-import').hidden=false;
 
   const keyRecovery=byId('classroom-key-recovery'),keyCanvas=byId('classroom-key-canvas');
   const keyBackground=document.createElement('canvas');
@@ -510,7 +536,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         const left=Math.max(0,Math.floor(Math.min(...points.map(p=>p.x))*sx)-12),top=Math.max(0,Math.floor(Math.min(...points.map(p=>p.y))*sy)-12),right=Math.min(keyBackground.width,Math.ceil(Math.max(...points.map(p=>p.x))*sx)+12),bottom=Math.min(keyBackground.height,Math.ceil(Math.max(...points.map(p=>p.y))*sy)+12);
         if(right>left&&bottom>top){const c=node('canvas');c.width=right-left;c.height=bottom-top;c.setAttribute('aria-label','Approximate photo crop for '+b.items.map(i=>i.id).join(', '));c.getContext('2d').drawImage(keyBackground,left,top,c.width,c.height,0,0,c.width,c.height);card.append(c);localCrop={canvas:c,left,top,sx,sy};}
       }
-      if(b.kind==='nr'&&localCrop&&observation.registration?.reasons?.every(r=>r==='response-geometry')){
+      if(!candidateMode()&&b.kind==='nr'&&localCrop&&observation.registration?.reasons?.length&&observation.registration.reasons.every(r=>r==='response-geometry')){
         const retry=node('button','Adjust '+b.items[0].id+' alignment');retry.type='button';const prompt=node('p');
         retry.onclick=()=>{if(keyRead||keyLocalJob||!keyCapture)return;const {canvas:c,left,top,sx,sy}=localCrop;const taps=[];const labels=['left 0','right 0','right 9','left 9'];retry.disabled=true;c.classList.add('nr-local-tap');prompt.textContent='Tap the center of the '+labels[0]+' bubble in this crop.';
           c.onclick=event=>{if(!keyCapture||keyRead)return;const rect=c.getBoundingClientRect(),x=(left+(event.clientX-rect.left)/rect.width*c.width)/sx,y=(top+(event.clientY-rect.top)/rect.height*c.height)/sy;taps.push({x,y});
@@ -581,15 +607,17 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   keyCanvas.onpointercancel=()=>{if(keyDrag<0)return;keyCorners=keyDragOriginal;keyDrag=-1;paintKeyCapture();};
   keyRetry.onclick=()=>{if(keyCapture&&!keyRead&&validKeyCorners(keyCorners,keyCapture.image.width,keyCapture.image.height))readKeyPhoto(null,keyCorners.map(p=>({...p})));};
   async function readKeyPhoto(file,corners){
+    if(keySaving)return;
     if (!sameTemplate(keyTemplate, selected) || !selectedProfile) {
       say('Select the corresponding assessment before reading its marked answer key.');
       return;
     }
-    keyRead?.abort();
+    invalidateKeyDraft();
     if(file)clearKeyCapture();
     keySubmittedCorners=corners?copyCorners(corners):undefined;keyProvisionalPending=false;keyLocalJob?.terminate();keyLocalJob=undefined;
     const controller = new AbortController();
     keyRead = controller;
+    syncKeyControls();
     const { signal } = controller;
     const timeout = setTimeout(() => controller.abort(new DOMException('Key read timed out.', 'TimeoutError')), 75_000);
     const template = keyTemplate, profile = selectedProfile;
@@ -652,58 +680,63 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       if (!count&&!writingReview.length&&!partialKey) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
       const provisional=observation.registration.authorization==='key-provisional-review';
-      const apply=()=>{let filled=0;for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&((!partialKey&&file)||!input.value)){input.value=answers[input.name];filled++;}return filled;};
+      const apply=()=>guidedKey?mergeKeyDraft(answers,{replace:Boolean(!partialKey&&file)}):(()=>{let filled=0;for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&((!partialKey&&file)||!input.value)){input.value=answers[input.name];filled++;}return {filled,preserved:0};})();
       if(provisional){
         keyProvisionalPending=true;
         const panel=node('section');panel.className='classroom-review-card';
         panel.append(node('strong',count+' provisional answer suggestions available'),node('p','Check that this photograph is the selected assessment. The printed labels and response geometry support these suggestions, but some alignment evidence is unresolved. Every answer still requires your review.'));
-        const accept=node('button','This is the correct key — show suggestions');accept.type='button';accept.onclick=()=>{if(keyRead||!keyCapture)return;const filled=apply();keyProvisionalPending=false;panel.remove();say(filled+' provisional answers inserted. Review all answers and complete the unresolved questions.');};
+        const accept=node('button','This is the correct key — show suggestions');accept.type='button';accept.onclick=()=>{if(keyRead||!keyCapture)return;const {filled,preserved}=apply();keyProvisionalPending=false;panel.remove();say(filled+' provisional answers inserted. '+(preserved?preserved+' existing answers preserved. ':'')+'Review all answers and complete the unresolved questions.');};
         panel.append(accept);keyRegionReview.prepend(panel);
         say('Partial key: '+count+' suggestions available after you confirm the photographed assessment. No answers imported yet.');return;
       }
-      apply();
+      const {preserved}=apply();
       const missing = template.items.length - count;
-      say(`${useCandidate?'CP29 — ':''}${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
+      say(`${useCandidate?'CP29 — ':''}${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}${preserved?preserved+' conflicting existing answers preserved. ':''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);
       }
     } finally {
       clearTimeout(timeout);
-      if (keyRead === controller){keyRead = undefined;if(keyCapture&&!keyRecovery.hidden)paintKeyCapture();}
+      if (keyRead === controller){keyRead = undefined;if(keyCapture&&!keyRecovery.hidden)paintKeyCapture();syncKeyControls();}
     }
   }
-  if(classroom)keyPhoto.onchange=()=>{const file=keyPhoto.files[0];keyPhoto.value='';if(file)readKeyPhoto(file);};
+  if(guidedKey)keyPhoto.onchange=()=>{const file=keyPhoto.files[0];keyPhoto.value='';if(file)readKeyPhoto(file);};
 
-  if (classroom) keyFile.onchange = async () => {
+  if (guidedKey) keyFile.onchange = async () => {
     const file = keyFile.files[0];
     keyFile.value = '';
-    if (!file) return;
-    keyRead?.abort(); clearKeyCapture();
-    const template = keyTemplate;
+    if (!file||keySaving||keyPanel.hidden) return;
+    invalidateKeyDraft(); clearKeyCapture();
+    const template = keyTemplate, generation=keyGeneration, operation={};
+    keyJson=operation;syncKeyControls();say('Checking imported answer key…');
+    const current=()=>!keyPanel.hidden&&template===keyTemplate&&generation===keyGeneration&&keyJson===operation;
     try {
       if (file.size > 128 * 1024) throw new Error('Use a JSON answer list smaller than 128 KiB.');
-      const answers = validateKey(template, JSON.parse(await file.text()));
-      if (keyPanel.hidden || template !== keyTemplate) return;
+      const raw=await file.text();
+      if(!current())return;
+      const answers = validateKey(template, JSON.parse(raw));
       if (!Object.keys(answers).length) throw new Error('The file has no answers for this assessment.');
-      fillKeyDraft(answers);
-      say(`${Object.keys(answers).length} answers loaded. Review the answers before confirming.`);
-    } catch (error) { say(error.message); }
+      const {filled,preserved}=mergeKeyDraft(answers,{replace:true});
+      say(filled+' answers loaded. '+(preserved?preserved+' conflicting existing answers preserved. ':'')+'Review the answers before confirming.');
+    } catch (error) { if(current())say(error.message); }
+    finally {if(keyJson===operation){keyJson=undefined;syncKeyControls();}}
   };
 
   byId('grading-edit-key').onclick = () => showKey(selected);
   byId('grading-edit-saved-key').onclick = () => showKey(current()?.template);
-  byId('grading-key-cancel').onclick = () => { keyRead?.abort(); clearKeyCapture(); keyPanel.hidden = true; };
+  byId('grading-key-cancel').onclick = () => { if(keySaving)return;invalidateKeyDraft(); clearKeyCapture(); keyPanel.hidden = true; };
   keyPanel.onsubmit = (event) => {
     event.preventDefault();
+    if(keySaving||keyJson||busy){say('Finish the current key operation before saving.');return;}
     if(keyLocalJob){say('Finish the local alignment retry before saving.');return;}
     if(keyProvisionalPending){say('Confirm the photographed assessment before saving the provisional key, or cancel.');return;}
     if (keyRead && !keyRead.signal.aborted) { say('Wait for the photographed key to finish reading.'); return; }
     act(async () => {
       const answers = Object.fromEntries([...new FormData(keyPanel)].filter(([, value]) => value !== ''));
-      if (classroom && !Object.keys(answers).length) throw new Error('Enter at least one answer before confirming the key.');
-      if(classroom&&keyCapture&&keyFailure&&Object.keys(answers).length<keyTemplate.items.length)throw Error('Complete the unresolved key responses before saving, or cancel and enter a new key directly.');
-      if (classroom && Object.keys(answers).length < keyTemplate.items.length &&
+      if (guidedKey && !Object.keys(answers).length) throw new Error('Enter at least one answer before confirming the key.');
+      if(guidedKey&&keyCapture&&keyFailure&&Object.keys(answers).length<keyTemplate.items.length)throw Error('Complete the unresolved key responses before saving, or cancel and enter a new key directly.');
+      if (guidedKey && Object.keys(answers).length < keyTemplate.items.length &&
           !confirm('Some questions have no answer. Leave them unscored?')) return;
       const dimensions = categoryFields();
       const configured = dimensions.some(({ name, values }) => name || values.length);
@@ -713,11 +746,14 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const categories = configured ? validateCategories(keyTemplate, { dimensions, assignments: assignments() }) : undefined;
       const key = { id: uuid(), template: keyTemplate, answers: validateKey(keyTemplate, answers), createdAt: now(),
         ...(categories ? { categories } : {}) };
-      await saveKey(key);
-      stored.keys.push(key);
-      clearKeyCapture(); keyPanel.hidden = true;
-      say('Answer key saved locally as a new revision.');
-      onKeySaved?.();
+      keySaving=true;syncKeyControls();
+      try{
+        await saveKey(key);
+        stored.keys.push(key);
+        clearKeyCapture(); keyPanel.hidden = true;
+        say('Answer key saved locally as a new revision.');
+        onKeySaved?.();
+      }finally{keySaving=false;syncKeyControls();}
     });
   };
 
@@ -861,7 +897,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     render();
   });
   ready.catch((error) => say(`Saved results unavailable. ${error.message}`));
-  return { select, observe, ready, stageCapture, setBatch,
+  return { select, observe, ready, stageCapture, setBatch, openKey(){showKey(selected);}, get keySaving(){return keySaving;},
     focusResult(id) { if (id && id !== active) { active = id; render(); } },
     keyFor(profile) { return profile ? latest(templateSnapshot(profile)) : undefined; },
     canAdvance(id) {

@@ -52,6 +52,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
         : `${active.name}, revision ${active.revision}, selected.`
       : (classroom||candidateMode()) ? 'Import a blank answer sheet to prepare a new assessment.' : 'Coded reference sheet selected.';
     scanCompleted.hidden = !active || Boolean(activeBatch);
+    if(candidateMode())scanCompleted.disabled=!active||!canStart(active)||editor.active;
     scanNext.hidden = !activeBatch || !image();
     byId('profile-advanced').hidden = !active;
 
@@ -66,6 +67,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   function actions() {
     const enabled = Boolean(image() && activeBatch && selected() && !editor.active);
     scanNext.hidden = !enabled;
+    if(candidateMode())scanNext.disabled=!enabled||!canAdvance(image()?.id);
     byId('scan-registration').hidden = !enabled;
     manual.hidden = !enabled;
   }
@@ -357,7 +359,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   window.addEventListener('focus', () => refresh());
   refresh();
   return {
-    acceptImage, scanOptions, resetCapture, reset,
+    acceptImage, scanOptions, resetCapture, reset, refreshControls(){label();actions();},
     restoreCorners(corners) { activeCorners = corners; },
     get activeBatch() { return activeBatch; },
     get selectedProfile() { return selected(); },

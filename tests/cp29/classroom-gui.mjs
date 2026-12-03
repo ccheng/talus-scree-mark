@@ -132,6 +132,19 @@ try{
  console.log('CP29_GUI_MC_CHOICES '+JSON.stringify({browser:name,verified:40}));
  assert.equal(await page.evaluate(async p=>Boolean(await (await import('./src/cp29/local.js')).getEnrollment(p)),p),true);
  await l('grading-key-panel').waitFor({state:'visible'});
+ // A malformed JSON import must leave existing manually entered answers intact.
+ const firstKey=page.locator('#grading-key-inputs [name=MC1]');
+ await firstKey.selectOption(valid.truth.MC1);
+ await l('classroom-key-file').setInputFiles({name:'invalid-key.json',mimeType:'application/json',buffer:Buffer.from('{invalid')});
+ await page.waitForFunction(()=>!document.querySelector('#grading-key-panel button[type=submit]').disabled&&document.querySelector('#key-draft-status').textContent.length>0);
+ assert.equal(await firstKey.inputValue(),valid.truth.MC1);
+ assert.equal((await snapshot()).keys.length,0);
+ // A sparse JSON import must preserve fields it does not contain.
+ await l('classroom-key-file').setInputFiles({name:'partial-key.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({MC2:valid.truth.MC2}))});
+ await page.waitForFunction(()=>document.querySelector('#key-draft-status').textContent.includes('answers loaded'));
+ assert.equal(await firstKey.inputValue(),valid.truth.MC1);
+ assert.equal(await page.locator('#grading-key-inputs [name=MC2]').inputValue(),valid.truth.MC2);
+ assert.equal((await snapshot()).keys.length,0);
  await l('classroom-key-photo').setInputFiles(filled);
  await page.waitForFunction(()=>document.querySelector('#grading-status').textContent.includes('CP29 —')&&document.querySelector('#grading-status').textContent.includes('suggested answers'),null,{timeout:90000});
  for(const [id,answer] of Object.entries(valid.truth))if(answer?.trim())assert.equal(await page.locator('#grading-key-inputs [name="'+id+'"]').inputValue(),answer.trimEnd(),id);
