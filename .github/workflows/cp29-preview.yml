@@ -39,6 +39,11 @@ jobs:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
         run: node tests/cp29/preview-isolation.mjs "$RUNNER_TEMP/cp29-preview"
+      - name: Classroom GUI journey and picker lifecycle regression
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+        run: node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/cp29-preview"
       - name: Full offline enrollment, key, recognition and grading against the exact built preview
         env:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
@@ -74,8 +79,8 @@ jobs:
         run: |
           set -euo pipefail
           diff -qr "$RUNNER_TEMP/cp29-chromium" "$RUNNER_TEMP/cp29-webkit"
-          test ! -e cp29-preview
           base=$(git rev-parse HEAD)
+          rm -rf -- cp29-preview
           cp -a "$RUNNER_TEMP/cp29-chromium" cp29-preview
           git add -- cp29-preview
           git diff --cached --name-only | awk '$0 !~ /^cp29-preview\// {bad=1} END {exit bad}'

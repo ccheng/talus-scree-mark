@@ -454,6 +454,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
   async function read(image, request) {
     if (!available || active || !image) return;
     reset();
+    if(candidateMode()&&!request){status.textContent='Prepare an assessment and start marking before reading completed sheets.';status.dataset.status='error';return;}
     const useCandidate=Boolean(request&&candidateMode());
     let worker;
     try {
