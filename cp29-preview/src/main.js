@@ -1,4 +1,5 @@
 import { classroomEnabled, createClassroom } from './classroom.js';
+import { candidateMode } from './cp29/adapter.js';
 import { createGradingView } from './grading-view.js';
 import { createCamera } from './camera.js';
 import { importWorkingImage, readWorkingImage, ImageInputError } from './image.js';
@@ -12,6 +13,7 @@ const shutter = byId('shutter');
 const cancel = byId('cancel-camera');
 const choose = byId('choose-image');
 const picker = byId('image-picker');
+const blankPicker = byId('blank-image-picker');
 const clear = byId('clear-image');
 const status = byId('capture-status');
 const retryCheckpoint = byId('retry-checkpoint');
@@ -21,7 +23,7 @@ const canvas = byId('sheet-canvas');
 const caption = byId('preview-caption');
 let workingImage;
 let importOperation;
-let pickerPending = false;
+let pickerPending; // immutable intent, tied to one specific input
 const read = byId('read-bubbles');
 const scope = new URL('.', location.href).pathname;
 let captureOperation;
@@ -92,7 +94,7 @@ const workspace = createProfileWorkspace({
     updatePreview();
     if (saved) classroom?.key();
   },
-  requestBlank: () => choose.click(),
+  requestBlank: prior => openPicker(blankPicker, 'blank', prior),
   onCaptureRequested({ next = false } = {}) {
     const continueCamera = classroomEnabled && next && workingImage?.source === 'camera';
     cancelImport();
@@ -130,7 +132,7 @@ function updatePreview() {
   classroom?.update();
 }
 
-function showWorkingImage(image) {
+function showWorkingImage(image, intent) {
   retryCheckpoint.hidden = true;
   recognition.reset();
   workingImage = image;
@@ -138,7 +140,7 @@ function showWorkingImage(image) {
   canvas.height = image.height;
   canvas.getContext('2d').putImageData(image.pixels, 0, 0);
   caption.textContent = `${image.width} × ${image.height} pixels`;
-  workspace.acceptImage(image);
+  workspace.acceptImage(image, intent);
   updatePreview();
 }
 
@@ -161,8 +163,9 @@ const camera = createCamera(byId('camera-video'), cameraState);
 function cancelImport() {
   importOperation?.abort();
   importOperation = undefined;
-  pickerPending = false;
+  pickerPending = undefined;
   picker.value = '';
+  blankPicker.value = '';
 }
 
 start.addEventListener('click', () => {
@@ -184,57 +187,67 @@ shutter.addEventListener('click', () => {
   }
 });
 
-choose.addEventListener('click', () => {
+function openPicker(input, purpose, prior) {
   cancelImport();
   camera.close();
   showStatus('');
-  pickerPending = true;
+  pickerPending = Object.freeze({ input, purpose, prior });
   updatePreview();
-  picker.click();
+  input.click();
+}
+choose.addEventListener('click', () => {
+  if (classroomEnabled && !workspace.activeBatch) return showStatus('Select an assessment and start marking first.');
+  openPicker(picker, 'scan');
 });
-picker.addEventListener('cancel', () => {
-  pickerPending = false;
-  workspace.cancelBlank();
-  updatePreview();
-});
-picker.addEventListener('change', async () => {
-  if (!pickerPending) return;
-  const file = picker.files[0];
-  cancelImport();
-  updatePreview();
-  if (!file) return;
-
-  recognition.reset();
-  workspace.resetCapture();
-  const operation = new AbortController();
-  importOperation = operation;
-  updatePreview();
-  showStatus('Reading the selected image…');
-  let loaded = false;
-  try {
-    const imported = await importWorkingImage(file, operation.signal);
-    if (importOperation !== operation) return;
-    showWorkingImage(imported);
-    loaded = true;
-    showStatus('Image ready to review.');
-  } catch (error) {
-    if (importOperation === operation) {
-      showStatus(error instanceof ImageInputError ? error.message : 'Could not read the image. Choose another JPEG or PNG.');
+for (const input of [blankPicker, picker]) {
+  input.addEventListener('cancel', () => {
+    if (pickerPending?.input !== input) return;
+    cancelImport();
+    showStatus(input === blankPicker ? 'Blank import canceled. Choose Import blank answer sheet to try again.' : 'Image selection canceled.');
+    updatePreview();
+  });
+  input.addEventListener('change', async () => {
+    const intent = pickerPending;
+    // A delayed or unsolicited change from either picker must never change the
+    // purpose of a newer selection or fall through into legacy recognition.
+    if (!intent || intent.input !== input) { input.value = ''; return; }
+    const file = input.files[0];
+    cancelImport();
+    updatePreview();
+    if (!file) return;
+    recognition.reset();
+    workspace.resetCapture();
+    const operation = new AbortController();
+    importOperation = operation;
+    updatePreview();
+    showStatus(intent.purpose === 'blank' ? 'Opening blank answer sheet…' : 'Reading the selected image…');
+    let loaded = false;
+    try {
+      const imported = await importWorkingImage(file, operation.signal);
+      if (importOperation !== operation) return;
+      showWorkingImage(imported, intent);
+      loaded = true;
+      showStatus(intent.purpose === 'blank' ? 'Blank ready. Check the answer-sheet layout.' : 'Image ready to review.');
+    } catch (error) {
+      if (importOperation === operation) {
+        showStatus(error instanceof ImageInputError ? error.message : 'Could not read the image. Choose another JPEG or PNG.');
+      }
+    } finally {
+      if (importOperation === operation) {
+        importOperation = undefined;
+        updatePreview();
+        if (loaded && intent.purpose === 'scan' && workspace.autoRead) runRecognition();
+      }
     }
-  } finally {
-    if (importOperation === operation) {
-      importOperation = undefined;
-      updatePreview();
-      if (loaded && workspace.autoRead) runRecognition();
-    }
-  }
-});
+  });
+}
 
 async function runRecognition() {
-  if (workspace.editing || !workspace.canRead || !workingImage) return;
+  if (workspace.editing || pickerPending || importOperation || !workspace.canRead || !workingImage) return;
   const image = workingImage;
   const request = workspace.scanOptions();
   if (!request) {
+    if (classroomEnabled || candidateMode()) return showStatus('Prepare an assessment and start marking before reading completed sheets.');
     recognition.read(image);
     return;
   }

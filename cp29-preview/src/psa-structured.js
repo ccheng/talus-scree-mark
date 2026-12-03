@@ -46,7 +46,11 @@ function validBlocks(page, components) {
   return true;
 }
 
-export function reconcileStructured(result, { mc, nr }, exclusions, page) {
+// CP29 only: repair an incomplete Established row when a unique, complete,
+// observed native numbered proposal covers every prior observed center.
+// The old row was provisional; its position-derived labels may be wrong.
+// Keep question identity, but take choice mapping from the native proposal.
+export function reconcileStructured(result, { mc, nr }, exclusions, page, {repairPartialMc=false}={}) {
   const numerical = reconcilePsaPage(result, pagePsaProposals(nr, page), exclusions);
   const issues = new Set(numerical.issues);
   let blocks = [...numerical.components];
@@ -102,6 +106,29 @@ export function reconcileStructured(result, { mc, nr }, exclusions, page) {
       refined++;
       diagnostics.push({ id: target.id, row: prior.id, number: row.number, decision: row.decision, reasons: row.reasons });
       continue;
+    }
+    if(repairPartialMc&&target&&row.number!==undefined&&item.choices.every(c=>c.provenance==='observed')){
+      const covered=(small,big)=>small.choices.length<big.choices.length&&small.choices.every(c=>
+        big.choices.filter(d=>Math.hypot(c.x-d.x,c.y-d.y)<=Math.min(c.radius,d.radius)).length===1);
+      const partial=target.items.filter(other=>intersects(other.bounds,item.bounds)&&covered(other,item));
+      // Require two other fully observed rows on the same native column,
+      // matching all choice positions. Do not extrapolate absent rings.
+      const aligned=(a,b)=>a.choices.length===b.choices.length&&a.choices.every((c,i)=>
+        c.symbol===b.choices[i].symbol&&Math.abs(c.x-b.choices[i].x)<=Math.min(c.radius,b.choices[i].radius));
+      const neighbours=rows.filter(q=>q!==row&&!q.arbitration&&q.number!==undefined&&q.number!==row.number&&
+        q.item.choices.every(c=>c.provenance==='observed')&&aligned(item,q.item));
+      const competitors=rows.filter(q=>q!==row&&intersects(q.item.bounds,item.bounds)&&!sameRow(q.item,item));
+      if(partial.length===1&&new Set(neighbours.map(q=>q.number)).size>=2&&!competitors.length&&
+        !conflictRegions.some(q=>q.requiresResolution&&intersects(q.bounds,item.bounds))){
+        const old=partial[0],replacement={...item,id:old.id};
+        const proposal={...target,bounds:union(target.bounds,item.bounds),items:target.items.map(q=>q===old?replacement:q)};
+        const next=blocks.map(b=>b===target?proposal:b);
+        if(validBlocks(page,next)){
+          blocks=next;refined++;issues.add('psa-mc-review');
+          diagnostics.push({id:target.id,row:old.id,number:row.number,decision:'review',reasons:['partial-choice-row-recovered'],psaReview:true});
+          continue;
+        }
+      }
     }
     if ((overlaps.length && !target) || target?.items.some((other) => intersects(other.bounds, item.bounds))) {
       recordConflict(target?.bounds ?? item.bounds, 'The PSA MC row overlaps an existing response');

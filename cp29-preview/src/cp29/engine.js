@@ -14,6 +14,21 @@ import {discoverNative as nativeNR} from '../psa-nr/verifier.js';
 import {rectifiedRegion,pageScale} from '../psa-nr-discovery.js';
 import {browserAsset,verifiedAsset,json} from './assets.js';
 export const pin='6b2d9ed6432a4eb92594ce0fd9b7729f06a3a913',enginePin='1cb98649710a15045bab9fbaa6d82ca85bea131c';
+// Hold out entire physical rows; discovered centers need not share exact y.
+// Preserve each measured site. Reject geometrically incoherent mappings.
+export function registrationRows(block,S=2.5){
+ const bubble=c=>({x:c.x*S,y:c.y*S,r:c.radius*S});
+ const raw=block.kind==='mc'
+   ?block.items.map(i=>i.choices.map(bubble))
+   :[...new Set(block.items.flatMap(i=>i.slots.flatMap(s=>s.choices.map(c=>c.symbol))))].map(symbol=>
+     block.items.flatMap(i=>i.slots.flatMap(s=>s.choices.filter(c=>c.symbol===symbol).map(bubble))));
+ if(raw.some(r=>!r.length))return null;
+ const level=r=>r.every(c=>c.y===r[0].y)?r[0].y:r.reduce((sum,c)=>sum+c.y,0)/r.length;
+ const rows=raw.sort((a,b)=>level(a)-level(b)),levels=rows.map(level);
+ const bounds=rows.map(r=>({min:Math.min(...r.map(c=>c.y)),max:Math.max(...r.map(c=>c.y)),radius:Math.min(...r.map(c=>c.r))}));
+ if(bounds.some((b,i)=>b.max-b.min>b.radius||i>0&&b.min<=bounds[i-1].max))return null;
+ return {rows,levels};
+}
 export async function createBrowserEngine({load=browserAsset}={}){
  const api=await loadSymbolic(load);
  const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},S=2.5,W=1530,H=1980;
@@ -39,9 +54,9 @@ const median=a=>{const x=[...a].sort((u,v)=>u-v);return x.length?x[Math.floor(x.
 // All rows, including NR decimal rows, are expected observations. The ring
 // model is fit without the evaluated row; missing witnesses remain in denominator.
 function regionEvidence(ref,photo,block){
- const choices=block.items.flatMap(i=>i.kind==='mc'?i.choices:i.slots.flatMap(s=>s.choices)).map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S}));
- const levels=[...new Set(choices.map(c=>c.y))].sort((a,b)=>a-b);
- const rows=levels.map(y=>choices.filter(c=>Math.abs(c.y-y)<.001));
+ const grouped=registrationRows(block,S);
+ if(!grouped)return {id:block.id,kind:block.kind,sites:0,strong:0,degree:1,candidates:[],rows:[],displaced:[],unobserved:[0],available:false,predict:null,models:[null,null],reason:'ambiguous-physical-rows'};
+ const {rows,levels}=grouped;
  const sites=rows.flatMap((r,row)=>r.map(b=>{const sig=E.exteriorSignature(ref,b),w=E.findRingWitness(photo,b,sig,{dx:0,dy:0});return {...w,b,sig,row};}));
  const strong=sites.filter(s=>s.score>.38);
  const candidates=[1,2].map(degree=>{

@@ -32,7 +32,6 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   let selectedKey = referenceKey;
   let profiles = [];
   let latest = new Map();
-  let pendingBlank = false;
   let manageAction = null;
   let activeCorners;
   let estimatedCorners;
@@ -96,7 +95,6 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
 
   function reset({ end = false } = {}) {
     if (end) clearBatch();
-    pendingBlank = false;
     editor.close();
     resetCapture();
   }
@@ -179,18 +177,15 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     closeManagement();
     resetCapture();
     onChanged({ clearImage: true });
-    pendingBlank = { prior };
-    requestBlank();
+    requestBlank(prior);
     profileStatus.textContent = 'Choose a blank JPEG or PNG to set up this profile.';
   }
 
-  function acceptImage(next) {
+  function acceptImage(next, intent) {
     editor.close();
     resetCapture();
-    if (!pendingBlank) return;
-    const { prior } = pendingBlank;
-    pendingBlank = false;
-    editor.open(next, prior);
+    if (intent?.purpose !== 'blank') return;
+    editor.open(next, intent.prior);
     onChanged();
     actions();
   }
@@ -218,7 +213,6 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   selector.addEventListener('change', () => {
     editor.close();
     closeManagement();
-    pendingBlank = false;
     selectedKey = selector.value;
     clearBatch();
     resetCapture();
@@ -368,10 +362,9 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       const points = registration?.diagnostics?.pagePose?.corners;
       if (points?.length === 4 && !activeCorners) estimatedCorners = points;
     },
-    cancelBlank() { pendingBlank = false; },
     get editing() { return editor.active; },
-    get canRead() { return selectedKey === referenceKey || Boolean(activeBatch); },
+    get canRead() { return Boolean(activeBatch && selected()) || (!classroom && !candidateMode() && selectedKey === referenceKey); },
     get autoRead() { return Boolean(activeBatch); },
-    get captureVisible() { return selectedKey === referenceKey || Boolean(activeBatch); },
+    get captureVisible() { return Boolean(activeBatch && selected()) || (!classroom && !candidateMode() && selectedKey === referenceKey); },
   };
 }
