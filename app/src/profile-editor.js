@@ -627,7 +627,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             psaSearch = candidateMode()?startCandidateDiscovery(state.image,pose,frame,result.corners,state.scope==='mc-only'):startStructuredDiscovery(state.image, pose, frame, state.scope === 'mc-only');
             const proposals = await psaSearch.result;
             if (state !== original || state.discoveryWorker !== job) return;
-            result = reconcileStructured(result, proposals, exclusions, frame);
+            result = reconcileStructured(result, proposals, exclusions, frame, {repairPartialMc:candidateMode()});
             if(candidateMode())result=reconcileCandidateRegions(result,proposals,frame,exclusions,blocked=>{state.semanticLocks=mergeSemanticLock(state.semanticLocks,blocked);state.semanticLockPose={pose,corners:result.corners};});
             discoveryMessage('processing','Checking printed headings and question labels locally…');
             psaSearch=startDocumentOcr(state.image,pose,frame);const tokens=await psaSearch.result;

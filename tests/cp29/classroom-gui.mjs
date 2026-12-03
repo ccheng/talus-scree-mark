@@ -123,6 +123,13 @@ try{
  for(const {id,box} of expectedBoxes){const actual=p.writingBoxes[id];assert(actual,id+' missing writing box');for(const axis of ['x','y','width','height'])assert(Math.abs(actual[axis]-box[axis])<=3,id+' '+axis+' geometry differs from printed fixture');}
  console.log('CP29_GUI_WRITING_BOXES '+JSON.stringify({browser:name,verified:expectedBoxes.length}));
  assert.deepEqual(p.components.flatMap(b=>b.items.map(i=>i.id)).sort(),expected);
+ for(const item of p.components.filter(b=>b.kind==='mc').flatMap(b=>b.items)){
+  const printed=fixture.components.filter(b=>b.kind==='mc').flatMap(b=>b.items).find(i=>i.id===item.id);
+  assert(printed,item.id);
+  assert.deepEqual(item.choices.map(c=>c.symbol),printed.choices.map(c=>c.symbol),item.id+' complete printed choice mapping');
+  for(const [j,c] of item.choices.entries())assert(Math.hypot(c.x-printed.choices[j].x,c.y-printed.choices[j].y)<=3,item.id+' '+c.symbol+' location');
+ }
+ console.log('CP29_GUI_MC_CHOICES '+JSON.stringify({browser:name,verified:40}));
  assert.equal(await page.evaluate(async p=>Boolean(await (await import('./src/cp29/local.js')).getEnrollment(p)),p),true);
  await l('grading-key-panel').waitFor({state:'visible'});
  await l('classroom-key-photo').setInputFiles(filled);

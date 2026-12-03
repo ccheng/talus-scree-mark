@@ -71,7 +71,7 @@ for(const fixture of manifests.filter(f=>/^fresh-[123]$/.test(f.family))){
  assert.equal(initial.corners.length,4);
  const matrix=initial.poseDiagnostics?.transform??pageTransform(page,initial.corners);
  const proposals=await engine.discoverPage(im,initial.corners,{matrix});
- const reconciled=reconcileCandidateRegions(reconcileStructured(initial,proposals,[],page),proposals,page,[],()=>{});
+ const reconciled=reconcileCandidateRegions(reconcileStructured(initial,proposals,[],page,{repairPartialMc:true}),proposals,page,[],()=>{});
  for(const [label,components] of [['discovered',reconciled.components],['refined',refineEnrollment(im,matrix,reconciled.components)]]){
   evaluate(fixture.family+'/'+label,im,components,matrix,{corners:initial.corners,truthCorners:fixture.blank.corners});
  }
@@ -79,11 +79,21 @@ for(const fixture of manifests.filter(f=>/^fresh-[123]$/.test(f.family))){
  // spatial correspondence. The full GUI test independently verifies authoring.
  const measured=refineEnrollment(im,matrix,reconciled.components);
  const rawMC=measured.filter(b=>b.kind==='mc').flatMap(b=>b.items).sort((a,b)=>a.choices[0].y-b.choices[0].y);
+ console.log('CP29_MC_DISCOVERY_DETAIL '+JSON.stringify({native:proposals.mc.rows.map(r=>({number:r.number,points:r.points,observed:r.observed,decision:r.decision,arbitration:r.arbitration,reasons:r.review_reasons})),established:initial.components.filter(b=>b.kind==='mc').map(b=>b.items.map(i=>({id:i.id,choices:i.choices}))),reconciled:rawMC.map(i=>({id:i.id,choices:i.choices}))}));
  const originalMC=fixture.components.find(b=>b.kind==='mc');
  assert.equal(rawMC.length,8);
  const merge=(a,b)=>{const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,width:Math.max(a.x+a.width,b.x+b.width)-x,height:Math.max(a.y+a.height,b.y+b.height)-y};};
  const mcItems=rawMC.map((i,j)=>({...i,id:originalMC.items[j].id}));
- const mc={id:'measured-mc',kind:'mc',items:mcItems,bounds:mcItems.map(i=>i.bounds).reduce(merge)};
+ // The expected fixture has five choices per question; do not qualify a
+ // partial mapping simply because its detected sites were observable.
+ for(const [j,i] of mcItems.entries()){
+  const expected=originalMC.items[j];
+  assert.deepEqual(i.choices.map(c=>c.symbol),expected.choices.map(c=>c.symbol),i.id+' complete choice mapping');
+  for(const [k,c] of i.choices.entries())assert(Math.hypot(c.x-expected.choices[k].x,c.y-expected.choices[k].y)<=3,i.id+' '+c.symbol+' coordinate');
+ }
+ // Reproduce the actual authoring fragmentation instead of consolidating
+ // everything in the test, which previously concealed the small-block bug.
+ const mc=[mcItems.slice(0,2),mcItems.slice(2,3),mcItems.slice(3,6),mcItems.slice(6)].map((items,j)=>({id:'measured-mc-'+j,kind:'mc',items,bounds:items.map(i=>i.bounds).reduce(merge)}));
  const nr=measured.filter(b=>b.kind==='nr').map((b,j)=>{
   const item=b.items[0],cx=item.slots[0].choices[0].x,cy=item.slots[0].choices[0].y;
   const originals=fixture.components.filter(q=>q.kind==='nr').map(q=>q.items[0]);
@@ -91,7 +101,7 @@ for(const fixture of manifests.filter(f=>/^fresh-[123]$/.test(f.family))){
   originals.sort((a,b)=>distance(a)-distance(b));const original=originals[0];
   return {...b,id:'measured-nr-'+j,items:[{...item,id:original.id,slots:item.slots.map((s,k)=>({...s,id:original.slots[k].id}))}]};
  });
- const components=[mc,...nr],writingBoxes=proposedWritingBoxes(toGrayImage(im),{page,components},{status:'registered',pageToSource:matrix},{extendedFrame:true});
+ const components=[...mc,...nr],writingBoxes=proposedWritingBoxes(toGrayImage(im),{page,components},{status:'registered',pageToSource:matrix},{extendedFrame:true});
  const profile=createMarkerlessProfile({id:'measured-enrollment',revision:1,name:'Measured enrollment',page,components,writingBoxes});
  const prepared=prepareComponents(profile);
  for(const b of prepared){

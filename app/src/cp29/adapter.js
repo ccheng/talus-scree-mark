@@ -17,8 +17,13 @@ function mcRegistrationBlocks(p){
  const union=(a,b)=>{const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,width:Math.max(a.x+a.width,b.x+b.width)-x,height:Math.max(a.y+a.height,b.y+b.height)-y};};
  const number=i=>/^MC([1-9][0-9]*)$/.exec(i.id)?.[1];
  const compatible=(a,b)=>{
-  if(a.choices.length!==b.choices.length)return false;
-  return a.choices.every((c,i)=>{const d=b.choices[i];return c.symbol===d.symbol&&Math.abs(c.x-d.x)<=Math.min(c.radius,d.radius)&&Math.max(c.radius,d.radius)<=1.6*Math.min(c.radius,d.radius);});
+  // Mixed-choice rows may share a physical column, but only when the
+  // shorter row's entire symbol mapping is corroborated by the longer row.
+  const [short,long]=a.choices.length<=b.choices.length?[a,b]:[b,a];
+  return short.choices.length>=2&&short.choices.every(c=>{
+   const d=long.choices.find(q=>q.symbol===c.symbol);
+   return d&&Math.abs(c.x-d.x)<=Math.min(c.radius,d.radius)&&Math.max(c.radius,d.radius)<=1.6*Math.min(c.radius,d.radius);
+  });
  };
  const pitch=b=>{const rows=sorted(b);return rows.slice(1).map((r,i)=>y(r)-y(rows[i]));};
  const mc=blocks.filter(b=>b.kind==='mc');
@@ -38,8 +43,11 @@ function mcRegistrationBlocks(p){
  };
  const edges=new Map(mc.map(b=>[b,new Set()]));
  for(const a of mc)for(const b of mc)if(a!==b&&adjacent(a,b)){edges.get(a).add(b);edges.get(b).add(a);}
+ // The frozen model needs eight independent supporting sites after
+ // holding out ANY whole row, not merely two nominal questions.
+ const enough=rows=>rows.length>=2&&rows.reduce((n,r)=>n+r.choices.length,0)-Math.max(...rows.map(r=>r.choices.length))>=8;
  const consumed=new Set(),replacements=new Map();
- for(const seed of mc.filter(b=>b.items.length===1)){
+ for(const seed of mc.filter(b=>!enough(b.items))){
   if(consumed.has(seed))continue;
   const group=new Set([seed]),queue=[seed];
   while(queue.length){for(const b of edges.get(queue.shift()))if(!group.has(b)){group.add(b);queue.push(b);}}
@@ -49,10 +57,10 @@ function mcRegistrationBlocks(p){
   // Reject ambiguous branching, gaps in identity, intervening/excluded
   // content, or insufficient neighbours. The engine still validates the
   // resulting geometry against the actual blank and each captured sheet.
-  if(rows.length<3||rows.length>64||members.some((b,i)=>i>0&&!adjacent(members[i-1],b))||
+  if(!enough(rows)||rows.length>64||members.some((b,i)=>i>0&&!adjacent(members[i-1],b))||
      rows.some((r,i)=>i>0&&(!compatible(rows[i-1],r)||!number(r)||Number(number(r))!==Number(number(rows[i-1]))+1))||
      blocks.some(b=>!group.has(b)&&intersects(b.bounds,bounds))||(p.exclusions??[]).some(b=>intersects(b,bounds)))
-   throw Error('CP29 cannot corroborate the isolated MC row '+seed.items[0].id+' with nearby aligned questions. Check its mapping or combine the physical rows.');
+   throw Error('CP29 cannot corroborate the isolated MC row or undersized MC block '+seed.items.map(i=>i.id).join(', ')+' with nearby aligned questions. Check its mapping or combine the physical rows.');
   const first=members[0];
   replacements.set(first,{...first,bounds,items:rows});
   for(const b of members)consumed.add(b);

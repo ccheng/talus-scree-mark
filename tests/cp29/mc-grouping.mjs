@@ -22,4 +22,12 @@ assert(gap.height>0);
 assert.throws(()=>prepareComponents({...base,components:[pieces[0],single],writingBoxes:{},exclusions:[gap]}),/isolated MC row/);
 const moved={...single,items:single.items.map(i=>({...i,bounds:{...i.bounds,x:i.bounds.x+100},choices:i.choices.map(c=>({...c,x:c.x+100}))})),bounds:{...single.bounds,x:single.bounds.x+100}};
 assert.throws(()=>prepareComponents({...base,components:[pieces[0],moved],writingBoxes:{}}),/isolated MC row/);
+// Genuine mixed-choice format: three-choice rows are valid only if the
+// geometry model has corroborating neighbours; never add answer symbols.
+const short=fragment(mc.items.slice(6).map(i=>({...i,choices:i.choices.slice(0,3)})),'short-tail');
+const mixed=createMarkerlessProfile({...base,components:[fragment(mc.items.slice(0,6),'head'),short],writingBoxes:{}});
+const mixedResult=prepareComponents(mixed);
+assert.equal(mixedResult.length,1);
+assert.deepEqual(mixedResult[0].items,mixed.components.flatMap(b=>b.items));
+assert.throws(()=>prepareComponents({...base,components:[short],writingBoxes:{}}),/undersized MC block/);
 console.log('CP29_MC_GROUPING '+JSON.stringify({fragments:4,rows:8,groups:1,geometryUnchanged:true,existingGroupUnchanged:true,isolatedRejected:true,exclusionRejected:true,misalignedRejected:true}));
