@@ -50,7 +50,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       ? activeBatch
         ? `Batch active for ${active.name}, revision ${active.revision}.`
         : `${active.name}, revision ${active.revision}, selected.`
-      : classroom ? 'Import a blank answer sheet to prepare a new assessment.' : 'Coded reference sheet selected.';
+      : (classroom||candidateMode()) ? 'Import a blank answer sheet to prepare a new assessment.' : 'Coded reference sheet selected.';
     scanCompleted.hidden = !active || Boolean(activeBatch);
     scanNext.hidden = !activeBatch || !image();
     byId('profile-advanced').hidden = !active;
@@ -108,7 +108,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
       latest = new Map();
       for (const profile of profiles) latest.set(profile.id, Math.max(latest.get(profile.id) ?? 0, profile.revision));
       const previous = selectedKey;
-      selector.replaceChildren(new Option(classroom ? 'Select an assessment' : 'Coded reference sheet (M2)', referenceKey), ...profiles.map((profile) =>
+      selector.replaceChildren(new Option((classroom||candidateMode()) ? 'Select an assessment' : 'Coded reference sheet (M2)', referenceKey), ...profiles.map((profile) =>
         new Option(`${profile.name} (revision ${profile.revision})`, key(profile))));
       const resume = resumeInitial ? readActiveBatch(localStorage, scope) : undefined;
       resumeInitial = false;
@@ -172,6 +172,8 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   });
 
   function beginBlank(prior) {
+    if(editor.saving)return;
+    if(editor.active&&!confirm('Discard the current unsaved layout and import another blank?'))return;
     clearBatch();
     editor.close();
     closeManagement();
@@ -211,6 +213,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   }
 
   selector.addEventListener('change', () => {
+    if(editor.saving||editor.active&&!confirm('Discard the current unsaved layout and change assessment?')){selector.value=selectedKey;return;}
     editor.close();
     closeManagement();
     selectedKey = selector.value;
