@@ -147,6 +147,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
 
   for (const target of ['home', 'prepare', 'mark', 'results']) {
     byId('classroom-' + target).onclick = () => {
+      if(state().keySaving)return;
       if (state().editing && target !== 'prepare') {
         byId('editor-status').textContent = 'Save or cancel the open layout before changing tasks.';
         editor.scrollIntoView({ block: 'start' });
