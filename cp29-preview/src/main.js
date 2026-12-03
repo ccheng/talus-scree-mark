@@ -28,8 +28,8 @@ const read = byId('read-bubbles');
 const scope = new URL('.', location.href).pathname;
 let captureOperation;
 let classroom;
-const grading = createGradingView({ scope, classroom: classroomEnabled, onUpdate: () => classroom?.update(),
-  onKeySaved: () => classroom?.saved(), async recover(entry) {
+const grading = createGradingView({ scope, classroom: classroomEnabled, onUpdate: () => {classroom?.update();if(candidateMode()&&!classroomEnabled)workspace.refreshControls();},
+  onKeySaved: () => {classroom?.saved();workspace.refreshControls();}, async recover(entry) {
   if (workspace.activeBatch?.profileId !== entry.profileId || workspace.activeBatch?.revision !== entry.revision) {
     throw new Error('Start a batch with the original template revision before reopening this capture.');
   }
@@ -67,9 +67,9 @@ const workspace = createProfileWorkspace({
   image: () => workingImage,
   scope,
   classroom: classroomEnabled,
-  canStart: profile => !classroomEnabled || Boolean(grading.keyFor(profile)),
-  canAdvance: id => !classroomEnabled || grading.canAdvance(id),
-  sessionKey: profile => classroomEnabled ? grading.keyFor(profile)?.id : undefined,
+  canStart: profile => !(classroomEnabled||candidateMode()) || Boolean(grading.keyFor(profile)),
+  canAdvance: id => !(classroomEnabled||candidateMode()) || grading.canAdvance(id),
+  sessionKey: profile => (classroomEnabled||candidateMode()) ? grading.keyFor(profile)?.id : undefined,
   onBatchChanged: grading.setBatch,
   onChanged({ clearImage = false } = {}) {
     grading.select(workspace.selectedProfile, clearImage);
@@ -92,7 +92,7 @@ const workspace = createProfileWorkspace({
       workspace.resetCapture();
     }
     updatePreview();
-    if (saved) classroom?.key();
+    if (saved) {if(classroom)classroom.key();else if(candidateMode())grading.openKey();}
   },
   requestBlank: prior => openPicker(blankPicker, 'blank', prior),
   onCaptureRequested({ next = false } = {}) {
@@ -314,7 +314,7 @@ window.addEventListener('pageshow', (event) => {
 if (classroomEnabled) classroom = createClassroom({
   state: () => ({ profile: workspace.selectedProfile, batch: workspace.activeBatch, image: workingImage,
     canAdvance: grading.canAdvance(workingImage?.id), hasKey: grading.keyFor(workspace.selectedProfile),
-    editing: workspace.editing, captureFailed: !retryCheckpoint.hidden }),
+    editing: workspace.editing, keySaving:grading.keySaving, captureFailed: !retryCheckpoint.hidden }),
   closeCamera: () => { if (camera.state !== 'closed') camera.close(); },
   focusResult: grading.focusResult,
 });
