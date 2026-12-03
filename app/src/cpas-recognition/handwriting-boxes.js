@@ -36,7 +36,7 @@ export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=fals
   const possibilities=[];
   for(const top of horizontal)for(const bottom of horizontal){
    const height=bottom.at-top.at;if(height<6||height>(extendedFrame?32:26))continue;
-   const boxes=[];let failed=false;
+   const candidates=[];let failed=false;
    for(const [i,cx] of centers.entries()){
     function vertical(side){
       const samples=[];
@@ -45,22 +45,53 @@ export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=fals
         for(let y=top.at+height*.2;y<=bottom.at-height*.2;y+=.5){n++;hits+=Number(strength(x,y,false))}
         samples.push({at:x,score:hits/n});
       }
-      const lines=peaks(samples);return lines.length===1?lines[0]:null;
+      const lines=peaks(samples);return lines;
     }
-    const l=vertical(-1),r=vertical(1);
-    if(!l||!r||r.at-l.at<5||Math.abs((r.at+l.at)/2-cx)>pitch*.13){failed=true;break}
-    const box={id:item.slots[i].id,x:l.at,y:top.at,width:r.at-l.at,height};
-    if(box.x<0||box.y<0||box.x+box.width>profile.page.width||box.y+box.height>profile.page.height||
-       allBubbles.some(b=>Math.hypot(b.x-Math.max(box.x,Math.min(b.x,box.x+box.width)),b.y-Math.max(box.y,Math.min(b.y,box.y+box.height)))<=b.radius)){
-      failed=true;break;
+    const left=vertical(-1),right=vertical(1);
+    // The legacy optional advisory keeps its exact singleton-edge rule.
+    // CP29 may resolve an ambiguous *internal* side only with a matching
+    // independently detected side of the adjacent writing box.
+    if(!left.length||!right.length||left.length>8||right.length>8||
+       (!extendedFrame&&(left.length!==1||right.length!==1))||
+       (i===0&&left.length!==1)||(i===3&&right.length!==1)){failed=true;break}
+    const options=[];
+    for(const l of left)for(const r of right){
+      if(r.at-l.at<5||Math.abs((r.at+l.at)/2-cx)>pitch*.13)continue;
+      const box={id:item.slots[i].id,x:l.at,y:top.at,width:r.at-l.at,height};
+      if(box.x<0||box.y<0||box.x+box.width>profile.page.width||box.y+box.height>profile.page.height||
+         allBubbles.some(b=>Math.hypot(b.x-Math.max(box.x,Math.min(b.x,box.x+box.width)),b.y-Math.max(box.y,Math.min(b.y,box.y+box.height)))<=b.radius))continue;
+      // Retain the original blank-interior test for every candidate.
+      const inner=[];for(let a=1;a<=5;a++)for(let b=1;b<=5;b++)inner.push(sample(box.x+box.width*a/6,box.y+height*b/6));
+      if(inner.some(v=>!Number.isFinite(v))||(!allowInk&&inner.filter(v=>v<med(inner)-40).length>3))continue;
+      options.push({box,ambiguousLeft:left.length>1,ambiguousRight:right.length>1});
     }
-    // Closed frames in a teacher-confirmed blank should have mostly clear interiors.
-    const inner=[];for(let a=1;a<=5;a++)for(let b=1;b<=5;b++)inner.push(sample(box.x+box.width*a/6,box.y+height*b/6));
-    if(inner.some(v=>!Number.isFinite(v))||(!allowInk&&inner.filter(v=>v<med(inner)-40).length>3)){failed=true;break}
-    boxes.push(box);
+    if(!options.length){failed=true;break}
+    candidates.push(options);
    }
-   if(failed||boxes.some((b,i)=>i>0&&boxes[i-1].x+boxes[i-1].width>b.x+.6))continue;
-   possibilities.push(boxes);
+   if(failed)continue;
+   // A matching shared edge is evidence, not a guessed midpoint. Leave
+   // unambiguous separate boxes supported. Reject any competing complete
+   // configurations, with bounded work even on noisy or adversarial images.
+   const complete=[];let visits=0,overflow=false;
+   function search(chosen){
+     if(overflow||complete.length>1)return;
+     if(++visits>4096){overflow=true;return}
+     if(chosen.length===4){complete.push(chosen.map(q=>q.box));return}
+     for(const next of candidates[chosen.length]){
+       const prior=chosen.at(-1);
+       if(prior){
+         const gap=next.box.x-(prior.box.x+prior.box.width);
+         if(gap<-.6)continue;
+         if((prior.ambiguousRight||next.ambiguousLeft)&&Math.abs(gap)>.6)continue;
+       }
+       search([...chosen,next]);
+       if(overflow||complete.length>1)return;
+     }
+   }
+   search([]);
+   // More than one complete configuration anywhere is a hard ambiguity.
+   if(overflow||complete.length>1){possibilities.push(null,null);break;}
+   possibilities.push(...complete);
   }
   if(possibilities.length!==1){results.push(unavailable(possibilities.length?'competing-box-rows':'no-complete-frame'));continue}
   results.push({id:item.id,status:'proposed',boxes:possibilities[0],teacherConfirmationRequired:true});

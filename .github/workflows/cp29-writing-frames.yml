@@ -2,7 +2,7 @@ name: CP29 focused writing-frame diagnostics
 on:
   push:
     branches: [development/cp29-browser-integration]
-    paths: ['tests/diagnostics/cp29-writing-frames.mjs','.github/workflows/cp29-writing-frames.yml']
+    paths: ['app/src/cpas-recognition/handwriting-boxes.js','tests/diagnostics/cp29-writing-frames.mjs','.github/workflows/cp29-writing-frames.yml']
   workflow_dispatch:
 permissions:
   contents: read

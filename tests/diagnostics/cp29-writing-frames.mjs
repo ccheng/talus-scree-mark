@@ -25,12 +25,10 @@ inject('{allowInk=false,extendedFrame=false}={})','{allowInk=false,extendedFrame
 inject("  const unavailable=reason=>","  const record={id:item.id,attempts:[]};trace.push(record);\n  const unavailable=reason=>");
 inject("  if(pitch<9","  Object.assign(record,{centers,pitch,columnDeviation:item.slots.map((s,i)=>Math.max(...s.choices.map(c=>Math.abs(c.x-centers[i]))))});\n  if(pitch<9");
 inject("  const horizontal=peaks(rows);","  const horizontal=peaks(rows);\n  Object.assign(record,{first,search:[rows[0]?.at,rows.at(-1)?.at],horizontal,maxHorizontal:Math.max(...rows.map(q=>q.score)),nearHorizontal:rows.filter(q=>q.score>=.5),columnSupport:centers.map(x=>rows.map(q=>({at:q.at,score:support(x,q.at,pitch*.25)})).sort((a,b)=>b.score-a.score).slice(0,8))});");
-inject("   const boxes=[];let failed=false;","   const attempt={top:top.at,bottom:bottom.at,height,vertical:[]};record.attempts.push(attempt);\n   const boxes=[];let failed=false;");
-inject("      const lines=peaks(samples);return","      const lines=peaks(samples);attempt.vertical.push({column:i,side,lines,max:Math.max(...samples.map(q=>q.score)),best:samples.sort((a,b)=>b.score-a.score).slice(0,5)});return");
-inject("){failed=true;break}\n    const box=","){attempt.failure='side count, width or alignment';failed=true;break}\n    const box=");
-inject("      failed=true;break;","      attempt.failure='page or bubble overlap';failed=true;break;");
-inject("length>3)){failed=true;break}","length>3)){attempt.failure='interior';failed=true;break}");
-inject("   if(failed||boxes.some((b,i)=>i>0&&boxes[i-1].x+boxes[i-1].width>b.x+.6))continue;","   if(failed||boxes.some((b,i)=>i>0&&boxes[i-1].x+boxes[i-1].width>b.x+.6)){attempt.failure??='adjacent box overlap';continue;}\n   attempt.boxes=boxes;");
+inject("   const candidates=[];let failed=false;","   const attempt={top:top.at,bottom:bottom.at,height,vertical:[]};record.attempts.push(attempt);\n   const candidates=[];let failed=false;");
+inject("      const lines=peaks(samples);return","      const lines=peaks(samples);attempt.vertical.push({column:i,side,lines,max:Math.max(...samples.map(q=>q.score)),best:[...samples].sort((a,b)=>b.score-a.score).slice(0,5)});return");
+inject("   if(failed)continue;","   attempt.candidates=candidates.map(c=>c.map(q=>q.box));if(failed){attempt.failure='no valid side pair';continue;}");
+inject("   search([]);","   search([]);attempt.complete=complete;attempt.overflow=overflow;if(overflow||complete.length!==1)attempt.failure='no unique complete configuration';");
 const {proposeHandwritingBoxes:instrumented}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 const load=async path=>new Uint8Array(readFileSync(resolve('app/assets',path)));
 const engine=await createBrowserEngine({load});
@@ -77,5 +75,45 @@ for(const fixture of manifests.filter(f=>/^fresh-[123]$/.test(f.family))){
  }
 }
 assert(results.some(r=>r.label==='fresh-2/refined'),'Missing focused reproduction');
+// Enforce all eight positive controls (four groups each), including the
+// originally failing fresh-2 and fresh-3 geometries. Check actual positions
+// against the frozen renderer rather than trusting proposal status alone.
+for(const r of results.filter(r=>!r.label.includes('missing-header'))){
+ const fixture=manifests.find(f=>r.label.startsWith(f.family+'/'));
+ assert.equal(r.items.length,4,r.label);
+ assert.equal(r.savedIds.length,16,r.label+' incomplete saved geometry');
+ const expected=fixture.components.filter(b=>b.kind==='nr').flatMap(b=>b.writingBoxes);
+ const observed=r.items.flatMap(i=>i.boxes).sort((a,b)=>a.y-b.y||a.x-b.x);
+ // NR2 and NR1 can have slightly different y positions under auto pose:
+ // match the closest independent printed rectangle instead of sort order.
+ const remaining=[...expected];
+ for(const b of observed){
+  const distance=q=>Math.hypot(q.x-b.x,q.y-b.y);
+  remaining.sort((a,c)=>distance(a)-distance(c));
+  const q=remaining.shift();assert(q,r.label);
+  for(const axis of ['x','y','width','height'])assert(Math.abs(b[axis]-q[axis])<=3,r.label+' '+b.id+' '+axis);
+ }
+ assert.equal(remaining.length,0);
+}
+
+// A fabricated grid with two equally supported, physically plausible shared
+// borders must stay unresolved. Use exact pixel geometry and no OCR.
+const syntheticPage={width:612,height:792};
+const syntheticComponents=[{id:'synthetic-nr',kind:'nr',items:[{id:'NR1',kind:'nr',slots:[40,60,80,100].map((x,i)=>({id:'NR1.'+(i+1),choices:Array.from({length:10},(_,j)=>({x,y:85+12*j,radius:3,symbol:String(j)}))}))}]}];
+function synthetic(extra){
+ const width=1224,height=1584,values=new Uint8Array(width*height).fill(245);
+ const line=(x1,y1,x2,y2)=>{for(let y=y1*2;y<=y2*2;y++)for(let x=x1*2;x<=x2*2;x++)values[y*width+x]=20;};
+ line(30,30,110,30);line(30,56,110,56);
+ for(const x of [30,50,...(extra?[69,71]:[70]),90,110])line(x,30,x,56);
+ return {width,height,values};
+}
+const syntheticRegistration={status:'registered',pageToSource:[2,0,0,0,2,0,0,0,1]};
+const syntheticProfile={page:syntheticPage,components:syntheticComponents};
+const clear=proposeHandwritingBoxes(synthetic(false),syntheticProfile,syntheticRegistration,{extendedFrame:true});
+assert.equal(clear.items[0].status,'proposed','Clean fabricated control');
+const ambiguous=proposeHandwritingBoxes(synthetic(true),syntheticProfile,syntheticRegistration,{extendedFrame:true});
+assert.equal(ambiguous.items[0].status,'unavailable','Competing complete configurations must remain unresolved');
+assert.equal(ambiguous.items[0].reason,'competing-box-rows');
+console.log('CP29_FRAME_AMBIGUITY '+JSON.stringify({clean:clear.items[0].status,ambiguous:ambiguous.items[0].reason}));
 writeFileSync(process.env.CP29_FRAME_REPORT||'cp29-writing-frames.json',JSON.stringify(results,null,2));
 console.log('CP29_FRAME_DIAGNOSTIC_COMPLETE '+JSON.stringify({cases:results.length,productionParity:true,missingHeaderRejected:true}));
