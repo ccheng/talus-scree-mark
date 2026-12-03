@@ -81,7 +81,15 @@ export function createEnrollment(engine,profile,reference){
  const model=engine.enroll({reference:reference.image,corners:reference.corners,referenceMatrix:reference.matrix,components});
  if(model.tiles.length<6||new Set(model.tiles.map(t=>t.band)).size<2)throw Error('CP29 needs more distinct printed content outside the response bubbles.');
  const check=engine.recognize(model,reference.image,{corners:reference.corners,handwriting:false});
- if(check.status!=='research-read')throw Error('CP29 blank validation failed: '+check.reason+'. Check the template and its corners.');
+ if(check.status!=='research-read'){
+  const failures=(check.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{
+   const block=components.find(b=>b.id===g.id);
+   const label=block?.items.map(i=>i.id).join(', ')??g.id;
+   const rows=[...new Set([...g.unobserved,...g.displaced])].map(i=>{const r=g.rows[i];return r?String(i+1)+' ('+r.strong+'/'+r.expected+' observed, '+(r.baseSupported??0)+' cross-validated)':String(i+1);});
+   return label+': '+(g.reason??'rows '+rows.join(', '));
+  });
+  throw Error('CP29 blank validation failed: '+check.reason+(failures.length?' — '+failures.join('; '):'')+'. Check the template and its corners.');
+ }
  return {version,binding:binding(profile),model};
 }
 function failure(image,p,reason){

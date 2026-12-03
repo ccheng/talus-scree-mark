@@ -12,9 +12,11 @@ import {proposedWritingBoxes} from '../../app/src/completed-handwriting.js';
 import {pageTransform,proposePageCorners} from '../../app/src/markerless-registration.js';
 import {discoverBlankLayout} from '../../app/src/layout-discovery.js';
 import {refineEnrollment} from '../../app/src/nr-metrology.js';
-import {createBrowserEngine} from '../../app/src/cp29/engine.js';
+import {createBrowserEngine,registrationRows} from '../../app/src/cp29/engine.js';
 import {reconcileStructured} from '../../app/src/psa-structured.js';
 import {reconcileCandidateRegions} from '../../app/src/cp29/discovery.js';
+import {createMarkerlessProfile} from '../../app/src/profile-authoring.js';
+import {createEnrollment,prepareComponents} from '../../app/src/cp29/adapter.js';
 const folder=resolve('tests/acceptance/m4/fixtures');
 const manifests=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'),'utf8'));
 const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
@@ -73,6 +75,38 @@ for(const fixture of manifests.filter(f=>/^fresh-[123]$/.test(f.family))){
  for(const [label,components] of [['discovered',reconciled.components],['refined',refineEnrollment(im,matrix,reconciled.components)]]){
   evaluate(fixture.family+'/'+label,im,components,matrix,{corners:initial.corners,truthCorners:fixture.blank.corners});
  }
+ // Component-only enrollment with measured coordinates; assign fixture IDs by
+ // spatial correspondence. The full GUI test independently verifies authoring.
+ const measured=refineEnrollment(im,matrix,reconciled.components);
+ const rawMC=measured.filter(b=>b.kind==='mc').flatMap(b=>b.items).sort((a,b)=>a.choices[0].y-b.choices[0].y);
+ const originalMC=fixture.components.find(b=>b.kind==='mc');
+ assert.equal(rawMC.length,8);
+ const merge=(a,b)=>{const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y);return {x,y,width:Math.max(a.x+a.width,b.x+b.width)-x,height:Math.max(a.y+a.height,b.y+b.height)-y};};
+ const mcItems=rawMC.map((i,j)=>({...i,id:originalMC.items[j].id}));
+ const mc={id:'measured-mc',kind:'mc',items:mcItems,bounds:mcItems.map(i=>i.bounds).reduce(merge)};
+ const nr=measured.filter(b=>b.kind==='nr').map((b,j)=>{
+  const item=b.items[0],cx=item.slots[0].choices[0].x,cy=item.slots[0].choices[0].y;
+  const originals=fixture.components.filter(q=>q.kind==='nr').map(q=>q.items[0]);
+  const distance=i=>Math.hypot(cx-i.slots[0].choices[0].x,cy-i.slots[0].choices[0].y);
+  originals.sort((a,b)=>distance(a)-distance(b));const original=originals[0];
+  return {...b,id:'measured-nr-'+j,items:[{...item,id:original.id,slots:item.slots.map((s,k)=>({...s,id:original.slots[k].id}))}]};
+ });
+ const components=[mc,...nr],writingBoxes=proposedWritingBoxes(toGrayImage(im),{page,components},{status:'registered',pageToSource:matrix},{extendedFrame:true});
+ const profile=createMarkerlessProfile({id:'measured-enrollment',revision:1,name:'Measured enrollment',page,components,writingBoxes});
+ const prepared=prepareComponents(profile);
+ for(const b of prepared){
+  const grouped=registrationRows(b);assert(grouped,b.id+' ambiguous measured rows');
+  assert.equal(grouped.rows.length,b.kind==='mc'?8:11,b.id+' physical row count');
+  assert.equal(grouped.rows.flat().length,b.items.flatMap(i=>i.choices??i.slots.flatMap(s=>s.choices)).length,b.id+' no omitted sites');
+ }
+ const malformed=structuredClone(prepared[0]);malformed.items[0].choices[0].y+=15;
+ assert.equal(registrationRows(malformed),null,'Displaced mapping must not be silently normalized');
+ const model=engine.enroll({reference:im,corners:initial.corners,referenceMatrix:matrix,components:prepared});
+ const check=engine.recognize(model,im,{corners:initial.corners,handwriting:false});
+ console.log('CP29_MEASURED_ENROLLMENT '+JSON.stringify({status:check.status,reason:check.reason,geometry:check.provenance?.geometry.map(g=>({id:g.id,sites:g.sites,strong:g.strong,rows:g.rows.map(r=>({expected:r.expected,strong:r.strong,baseSupported:r.baseSupported,missing:r.missing})),unobserved:g.unobserved,displaced:g.displaced,available:g.available}))}));
+ assert.equal(check.status,'research-read','Measured geometry must pass full engine self-validation');
+ assert(createEnrollment(engine,profile,{image:im,corners:initial.corners,matrix}).model);
+
 }
 assert(results.some(r=>r.label==='fresh-2/refined'),'Missing focused reproduction');
 // Enforce all eight positive controls (four groups each), including the
