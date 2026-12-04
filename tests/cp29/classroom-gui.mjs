@@ -111,7 +111,10 @@ try{
  await chooser.setFiles(blank);
  await l('profile-editor').waitFor({state:'visible'});
  await l('profile-name').fill('CP29 GUI synthetic assessment');
- await page.waitForFunction(()=>['proposed','review','needs-corners','manual-review'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000});
+ await page.waitForFunction(()=>['proposed','review','needs-corners','manual-review'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000}).catch(async error=>{
+  throw Error('Classroom discovery failed: '+await l('discovery-status').textContent()+'; page errors: '+JSON.stringify(errors),{cause:error});
+ });
+ assert.deepEqual(errors,[],'No exceptions during classroom discovery');
  const discovery=await l('discovery-status').textContent();
  console.log('CP29_GUI_DISCOVERY '+JSON.stringify({browser:name,status:discovery,blocks:await l('profile-blocks').innerText(),saveStatus:await l('template-save-status').textContent()}));
  await noLegacy();

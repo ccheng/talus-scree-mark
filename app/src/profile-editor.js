@@ -138,7 +138,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const conflictStatus = byId('numbering-conflicts');
   const saveTemplate = byId('enroll-profile');
   const say = (msg) => { status.textContent = msg; };
-  const guided=()=>classroom&&candidateMode();
+  const guidedReviewEnabled=()=>classroom&&candidateMode();
   // Original local photo. Show printed labels and writing boxes, not just digits.
   function reviewCrop(bounds,choices=[],sites=[],nr=false){
     const frame=page(),digits=choices.filter(c=>c.symbol!=='.'),ys=digits.map(c=>c.y);
@@ -371,8 +371,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       confirmBlock.textContent = visible ? 'Confirm NR question' : 'Confirm this block';
       confirmBlock.disabled = !state.grid || searching || tapping || (visible && missing > 0);
       confirmBlock.hidden = !state.grid || (visible && (tapping || searching || missing > 0));
-      if(visible)byId('accept-nr-fit').textContent=guided()?'Check recovered NR positions':'Confirm NR question';
-      if(guided()&&visible){
+      if(visible)byId('accept-nr-fit').textContent=guidedReviewEnabled()?'Check recovered NR positions':'Confirm NR question';
+      if(guidedReviewEnabled()&&visible){
         confirmBlock.textContent='Check this NR question';
         if(state.nrReviewPending){confirmBlock.hidden=true;byId('accept-nr-fit').hidden=true;}
       }
@@ -396,7 +396,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function renderSaveStatus() {
     if (!state) return;
-    if(guided()){
+    if(guidedReviewEnabled()){
       const panel=byId('guided-nr-review');
       if(state.nrReviewPending&&state.nrReviewPending.fingerprint!==nrReviewFingerprint())state.nrReviewPending=null;
       if(panel)panel.hidden=!state.nrReviewPending;
@@ -427,7 +427,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('layout-number-review').textContent=pending.length?pending.map(p=>p.id+(p.reason==='contextual'?' (inferred from adjacent rows)':p.reason==='conflict'?' (conflicting evidence)':' (check print)')).join(', '):unresolvedNr?'NR regions still require review; numbering completeness is not established.':candidateMode()&&!state.scope&&identity[1].expected===null?'Enter the expected NR count to establish completeness.':identity.some(c=>c.missing.length||c.unexpected.length)?'Question coverage is incomplete. Check the missing or unexpected question numbers above.':'No outstanding checks among mapped question numbers.';
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
-    if(guided()&&byId('guided-layout-next')){
+    if(guidedReviewEnabled()&&byId('guided-layout-next')){
       byId('guided-layout-next').textContent=blocked||state.enrollmentError||'All required layout checks are complete. Confirm the layout to set up the answer key.';
       byId('layout-number-review').hidden=!pending.length;
     }
@@ -521,7 +521,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('fit-mc-grid').hidden = Boolean(state.rowTarget);
     byId('fit-mc-row').hidden = byId('place-mc-row').hidden = !state.rowTarget;
     byId('review-discovery').textContent = state.scope
-      ? 'Acknowledge warning and review mapping' : guided()?'Keep these mappings and check remaining gaps':'Keep found blocks and check gaps';
+      ? 'Acknowledge warning and review mapping' : guidedReviewEnabled()?'Keep these mappings and check remaining gaps':'Keep found blocks and check gaps';
     byId('rediscover-layout').hidden = !state.matrix || finding ||
       !(state.scope || state.exclusions.length || state.blocks.length || state.prior);
     byId('add-exclusion').disabled = finding;
@@ -1264,7 +1264,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
 
   function nrConfirmationBounds(bounds){
-    if(!guided()||!state.grid?.alberta||value('block-kind')!=='nr')return bounds;
+    if(!guidedReviewEnabled()||!state.grid?.alberta||value('block-kind')!=='nr')return bounds;
     const cells=state.grid.cells.filter(c=>!c.omit);
     if(!cells.length||cells.some(c=>![c.x,c.y,c.radius].every(Number.isFinite)))return bounds;
     if(cells.every(c=>c.x-c.radius>=bounds.x&&c.y-c.radius>=bounds.y&&c.x+c.radius<=bounds.x+bounds.width&&c.y+c.radius<=bounds.y+bounds.height))return bounds;
@@ -1390,10 +1390,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         for(const cell of state.grid.cells){const choice=candidate.items[0].slots[cell.column]?.choices.find(c=>c.symbol===cell.symbol);if(choice)Object.assign(cell,choice);}
         paint();
       }
-      if(state.grid.alberta&&!guided()&&(classroom||candidateMode()||state.grid.structural)&&!confirm(`Confirm ${prefix}${start}: the printed question number, 0–9 row order, two decimals and writing boxes match. Bubble geometry passed the blank-sheet check. Confirm the recovered mapping?`))throw Error('NR verification canceled; the proposal is still open.');
+      if(state.grid.alberta&&!guidedReviewEnabled()&&(classroom||candidateMode()||state.grid.structural)&&!confirm(`Confirm ${prefix}${start}: the printed question number, 0–9 row order, two decimals and writing boxes match. Bubble geometry passed the blank-sheet check. Confirm the recovered mapping?`))throw Error('NR verification canceled; the proposal is still open.');
       next[next.indexOf(block)]=candidate;
       block=candidate;
-      if(state.grid.alberta&&guided()){showNrConfirmation(candidate,finishConfirmation);return;}
+      if(state.grid.alberta&&guidedReviewEnabled()){showNrConfirmation(candidate,finishConfirmation);return;}
     }
     finishConfirmation();
     function finishConfirmation(){
@@ -1786,14 +1786,14 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           state.conflictRegions.push({bounds:reviewed.bounds,requiresResolution:true,recovery:'nr',reason:'Printed digits checked; locate and confirm this NR grid.'});
         }
         lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits checked. Use Finish NR grid for this question.');
-        if(guided()&&retained&&!replacing){
+        if(guidedReviewEnabled()&&retained&&!replacing){
           recoverNr(retained);
           if(state.grid&&!state.grid.cells.some(c=>c.missing&&!c.omit))confirmBlock();
           else if(state.grid&&!state.grid.cells.some(c=>c.needsDecimal))byId('accept-nr-fit').click();
         }
       }catch(error){inlineStatus.textContent=error.message;say(error.message);}};
       const reviewImage=candidateMode()?reviewCrop(region,[],lock.semanticBlocked.sites,true):crop;
-      if(guided())caption.textContent='Check the highlighted printed digits against the expected values: '+lock.semanticBlocked.sites.map(s=>s.expected).join(', ')+'. Confirm only if they match. The app will then check the remaining mapping.';
+      if(guidedReviewEnabled())caption.textContent='Check the highlighted printed digits against the expected values: '+lock.semanticBlocked.sites.map(s=>s.expected).join(', ')+'. Confirm only if they match. The app will then check the remaining mapping.';
       reviewPanel.append(caption,reviewImage,accept,reject,inlineStatus);const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(lock.bounds.x);entry.dataset.regionWidth=String(lock.bounds.width);if(label)entry.dataset.documentNr=String(label);entry.append(reviewPanel);
     }
     state.conflictRegions.forEach((candidate, index) => {
@@ -1875,7 +1875,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           say(releasing ? `${itemLabel(block)} stays on the sheet. The next discovery may replace or remove it.` :
             `${itemLabel(block)} will be preserved during discovery.`);
         }, 'keep-block'],
-        ...(provisionalNr ? [[guided()?'Review NR grid':'Confirm NR grid', () => {
+        ...(provisionalNr ? [[guidedReviewEnabled()?'Review NR grid':'Confirm NR grid', () => {
           requireIdleRowEdit();
           if(semanticLockAt(state.semanticLocks,block.bounds))throw new Error('Review the printed digits before confirming this grid.');
           // Use the same atomic confirmation path for provisional discovered NR.
@@ -1890,8 +1890,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           lists();
           show('NR grid and symbol order confirmed.');
         }]] : []),
-        ...(pendingNumbers.length && !disputed && !(guided()&&provisionalNr) ? [[guided()?'Review printed numbers':'Confirm displayed numbers', () => {
-          if(guided()){reviewPrintedNumbers(block,row,pendingNumbers);return;}
+        ...(pendingNumbers.length && !disputed && !(guidedReviewEnabled()&&provisionalNr) ? [[guidedReviewEnabled()?'Review printed numbers':'Confirm displayed numbers', () => {
+          if(guidedReviewEnabled()){reviewPrintedNumbers(block,row,pendingNumbers);return;}
           requireIdleRowEdit();
           state.numberingReview.delete(block.id);
           state.kept.add(block.id);

@@ -25,7 +25,11 @@ try{
    await page.goto(server.origin+projectPath+(mode==='advanced'?'?classroom=0&cp29=preview':'?classroom=1&cp29=preview'));
    if(mode==='classroom')await page.locator('#classroom-prepare').click();
    const pending=page.waitForEvent('filechooser');await page.locator('#setup-profile').click();await (await pending).setFiles(resolve(folder,fixture.blank.file));
-   await page.waitForFunction(()=>['proposed','review','manual-review','needs-corners'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000});
+   await page.waitForFunction(()=>['proposed','review','manual-review','needs-corners'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000}).catch(async error=>{
+    const status=await page.locator('#discovery-status').textContent();
+    throw Error('Printed-review discovery failed in '+mode+': '+status+'; page errors: '+JSON.stringify(errors),{cause:error});
+   });
+   assert.deepEqual(errors,[],'No exceptions during '+mode+' discovery');
    const row=page.locator('#profile-discovery-conflicts li').filter({hasText:'Printed NR digits require review'}).first();
    await row.waitFor({state:'visible'});
    assert.equal(await page.locator('#enroll-profile').isEnabled(),false);
