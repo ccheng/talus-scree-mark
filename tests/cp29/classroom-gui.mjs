@@ -164,4 +164,75 @@ try{
  assert.equal(record.grade.score,12);assert.equal(record.grade.denominator,12);assert.equal(record.grade.pending,0);
  assert.deepEqual(errors,[]);
  console.log('CP29_GUI_JOURNEY '+JSON.stringify({browser:name,blankPicker:true,cancelAndLateEvent:true,focusVisibility:true,staleScanEvent:true,guiEnrollment:true,teacherConfirmedKey:true,offlineGuiScan:true,score:record.grade.score,denominator:record.grade.denominator}));
+ // Separate, explicitly synthetic failure-state fixtures derived from the
+ // real saved observation. Do not call this recognition qualification.
+ // Actual UI must preserve per-question drafts and isolate different results.
+ const ids=await page.evaluate(async recordId=>{
+   const store=await import('./src/grading-store.js'),{gradeScan}=await import('./src/grading.js');
+   const {keys,scans}=await store.loadGrading(),source=scans.find(s=>s.id===recordId),key=keys.find(k=>k.id===source.keyId);
+   const scope=new URL('.',location.href).pathname;
+   const entry={id:'cp29-recovery-probe',scope,sessionId:source.batchId,batchId:source.batchId,profileId:source.template.id,revision:source.template.revision,templateName:source.template.name,label:'Synthetic pending recovery',capturedAt:new Date().toISOString(),keyId:key.id,rescanOf:null,history:[],reusedCorrections:false,photo:source.photo};
+   await store.savePendingCapture(entry);
+   const corners=[{x:10,y:10},{x:100,y:10},{x:100,y:150},{x:10,y:150}];
+   const changed=await store.updatePendingCorners(entry,corners);
+   if(JSON.stringify(changed.corners)!==JSON.stringify(corners)||changed.keyId!==key.id||changed.photo.size!==source.photo.size)throw Error('Pending corner update lost evidence');
+   await store.updatePendingCorners(changed,undefined);
+   let rejected=false;try{await store.restoreGrading({keys:[{...key,id:'cp29-restore-atomic-probe'}],scans:[{...source,id:entry.id}]});}
+   catch(error){rejected=String(error.message).includes('pending capture');}
+   if(!rejected)throw Error('Backup was not blocked by pending capture');
+   if(!(await store.loadPendingCaptures(scope)).some(p=>p.id===entry.id)|| (await store.loadGrading()).keys.some(k=>k.id==='cp29-restore-atomic-probe'))throw Error('Backup rejection was not atomic');
+   const reviewIds=['cp29-review-a','cp29-review-b'];
+   for(const [index,id] of reviewIds.entries()){
+     const observation=structuredClone(source.observation);observation.captureId=id;
+     for(const item of observation.items)if(['MC1','MC2'].includes(item.id)){item.review=true;item.status='multiple';}
+     const next={...source,id,label:'Synthetic review '+(index+1),observation,history:[],createdAt:new Date(Date.now()+1000*(index+1)).toISOString(),updatedAt:crypto.randomUUID()};
+     next.grade=gradeScan(next,key);
+     if(next.grade.pending!==2)throw Error('Incorrect injected review stimulus');
+     await store.saveScan(next,{create:true});
+   }
+   return {pending:entry.id,reviewIds,keyId:key.id,batchId:source.batchId};
+ },record.id);
+ const reopened=await context.newPage();reopened.on('pageerror',e=>errors.push(e.message));
+ reopened.setDefaultTimeout(60000);
+ reopened.on('dialog',async dialog=>{
+   const message=dialog.message();
+   if(message.startsWith('Resume Synthetic pending recovery in its original assessment session and saved answer key?'))await dialog.accept();
+   else{unexpectedDialogs.push(message);await dialog.dismiss();}
+ });
+ const r=id=>reopened.locator('#'+id);
+ const saved=()=>reopened.evaluate(async()=> (await (await import('./src/grading-store.js')).loadGrading()).scans);
+ await reopened.goto(server.origin+projectPath,{waitUntil:'domcontentloaded'});
+ await reopened.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
+ await r('classroom-session').waitFor({state:'visible'});
+ // The latest saved unresolved result is available directly on resumed Mark.
+ await reopened.waitForFunction(id=>document.querySelector('#grading-result').dataset.scanId===id,ids.reviewIds[1]);
+ await r('grading-result').waitFor({state:'visible'});
+ await r('classroom-results').click();
+ await r('grading-saved').selectOption(ids.reviewIds[0]);
+ const card=id=>r('classroom-review').locator('[data-review-question="'+id+'"]');
+ await card('MC1').locator('input').fill(valid.truth.MC1);
+ await card('MC2').locator('input').fill(valid.truth.MC2);
+ await card('MC1').getByRole('button',{name:'Save correction',exact:true}).click();
+ await reopened.waitForFunction(()=>document.querySelector('#grading-result-status').textContent.includes('MC1 review updated'));
+ assert.equal(await card('MC2').locator('input').inputValue(),valid.truth.MC2);
+ await r('grading-saved').selectOption(ids.reviewIds[1]);
+ assert.equal(await card('MC2').locator('input').inputValue(),'');
+ await r('grading-saved').selectOption(ids.reviewIds[0]);
+ assert.equal(await card('MC2').locator('input').inputValue(),valid.truth.MC2);
+ const after=await saved();
+ assert.equal(after.find(s=>s.id===ids.reviewIds[0]).grade.pending,1);
+ assert.equal(after.find(s=>s.id===ids.reviewIds[1]).grade.pending,2);
+ // End the active batch, then recover the actual pending photo directly
+ // from Results; no manual template or answer-key re-selection is needed.
+ await r('classroom-mark').click();
+ await r('classroom-switch-assessment').click();
+ await r('classroom-results').click();
+ await r('grading-pending-picker').selectOption(ids.pending);
+ await r('grading-pending-open').click();
+ await reopened.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).scans.some(s=>s.id===id),ids.pending,{timeout:90000});
+ const recovered=(await saved()).find(s=>s.id===ids.pending);
+ assert.equal(recovered.keyId,ids.keyId);assert.equal(recovered.batchId,ids.batchId);
+ assert.equal(recovered.grade.score,12);assert.equal(recovered.grade.pending,0);
+ assert.deepEqual(errors,[]);assert.deepEqual(unexpectedDialogs,[]);
+ console.log('CP29_REVIEW_RECOVERY '+JSON.stringify({browser:name,reviewDraftPreserved:true,otherResultUnaffected:true,resumedReview:true,pendingCornersPersisted:true,backupConflictAtomic:true,originalSessionRecovered:true,score:recovered.grade.score}));
 }finally{await browser.close();if(!stopped)await server.close();}
