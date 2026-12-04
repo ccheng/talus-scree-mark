@@ -234,6 +234,7 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 .classroom[data-classroom-screen="mark"] #recognition-results { display: none; }
 .classroom[data-classroom-screen="mark"] #grading-result .classroom-advanced-grade { margin-top: .8rem; }
 .classroom #scan-next { margin: .6rem 0; }
+.result-quick-actions { margin-block: .65rem; }
 .classroom-review-card { padding: .8rem; margin: .6rem 0; background: #fff1e4; border: 1px solid var(--line); border-radius: .65rem; }
 .classroom-review-card canvas { max-height: 10rem; }
 .classroom-review-card label { display: block; margin: .5rem 0; }

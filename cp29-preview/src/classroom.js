@@ -95,7 +95,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   let resume = true;
 
   function update() {
-    const { profile, batch, image, canAdvance, hasKey, editing, captureFailed } = state();
+    const { profile, batch, image, canAdvance, hasKey, editing, captureFailed, selectedResult,rescanPending } = state();
     if (resume && screen === 'home' && batch) {
       resume = false;
       go('mark', false);
@@ -103,18 +103,23 @@ export function createClassroom({ state, closeCamera, focusResult }) {
     const marking = screen === 'mark';
     const preparing = screen === 'prepare';
     const recognizing = byId('recognition-status').dataset.status;
-    const review = marking && Boolean(image && ['processing', 'read'].includes(recognizing));
+    // Never show another sheet's grade while the current capture is reading
+    // or waiting for its journal write. A resumed unresolved saved result is
+    // accessible even when no working photo exists after a reload.
+    const currentRead=Boolean(image&&['read','partial'].includes(recognizing)&&selectedResult?.id===image.id);
+    const resumedReview=Boolean(!image&&!rescanPending&&batch&&selectedResult?.batchId===batch.id&&(selectedResult.pending||selectedResult.draft));
+    const review=marking&&Boolean(image&&['processing','read','partial'].includes(recognizing)||resumedReview);
     assessment.toggleAttribute('data-classroom-hidden', preparing && editing || marking && Boolean(batch));
     byId('marked-capture-controls').toggleAttribute('data-classroom-hidden', preparing || review ||
       marking && (!profile || !batch));
     byId('image-preview').toggleAttribute('data-classroom-hidden', preparing || review);
     byId('scan-registration').toggleAttribute('data-classroom-hidden', marking && recognizing !== 'retake');
-    byId('grading-result').toggleAttribute('data-classroom-hidden', marking && recognizing !== 'read');
+    byId('grading-result').toggleAttribute('data-classroom-hidden',marking&&!currentRead&&!resumedReview);
     byId('grading-pending-panel').toggleAttribute('data-classroom-hidden', review);
     byId('classroom-retry-read').hidden = !(marking && image && recognizing === 'error');
     next.disabled = !canAdvance;
     next.toggleAttribute('data-classroom-hidden', !marking || !batch || !image || captureFailed ||
-      recognizing !== 'read');
+      !currentRead);
     byId('scan-completed').disabled = !profile || !hasKey;
     byId('classroom-mark-key').hidden = !(marking && profile && !hasKey && !batch);
     byId('classroom-session').hidden = !(marking && batch && profile);
@@ -128,7 +133,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
     const previous = screen;
     screen = nextScreen;
     if (previous !== screen) closeCamera();
-    if (previous === 'results' && screen === 'mark') focusResult(state().image?.id);
+    if(screen==='mark'&&previous!==screen)focusResult(state().image?.id);
     app.dataset.classroomScreen = screen;
     home.hidden = screen !== 'home';
     heading.hidden = screen === 'home';
@@ -147,7 +152,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
 
   for (const target of ['home', 'prepare', 'mark', 'results']) {
     byId('classroom-' + target).onclick = () => {
-      if(state().keySaving)return;
+      if(state().keySaving||state().resultBusy)return;
       if (state().editing && target !== 'prepare') {
         byId('editor-status').textContent = 'Save or cancel the open layout before changing tasks.';
         editor.scrollIntoView({ block: 'start' });

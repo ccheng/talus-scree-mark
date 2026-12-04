@@ -12,7 +12,7 @@ const byId = (id) => document.getElementById(id);
 const referenceKey = 'reference';
 const key = ({ id, revision }) => `${id}@${revision}`;
 
-export function createProfileWorkspace({ image, onChanged, requestBlank, read, onEditorClosed, onCaptureRequested, onBatchChanged, scope, classroom = false, canStart = () => true, canAdvance = () => true, sessionKey = () => undefined }) {
+export function createProfileWorkspace({ image, onChanged, requestBlank, read, onEditorClosed, onCaptureRequested, onBatchChanged, scope, classroom = false, canStart = () => true, canAdvance = () => true, sessionKey = () => undefined, canResume = () => true }) {
   const selector = byId('profile-selector');
   const profileStatus = byId('profile-status');
   const management = byId('profile-management');
@@ -360,6 +360,21 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   refresh();
   return {
     acceptImage, scanOptions, resetCapture, reset, refreshControls(){label();actions();},
+    requestRescan(){if(!activeBatch||editor.active)return false;resetCapture();onCaptureRequested();return true;},
+    async resumeCapture(entry){
+      if(editor.active||editor.saving)throw Error('Finish or cancel the open layout before resuming a capture.');
+      const profile=profiles.find(p=>p.id===entry.profileId&&p.revision===entry.revision);
+      if(!profile)throw Error('The original assessment revision is unavailable. Restore that template before resuming.');
+      if(!canResume(profile,entry.keyId))throw Error('The original confirmed answer key is unavailable. Restore it before resuming.');
+      if(activeBatch?.profileId===entry.profileId&&activeBatch?.revision===entry.revision&&activeBatch?.id===entry.sessionId)return true;
+      if(!confirm('Resume '+entry.label+' in its original assessment session and saved answer key? '+(activeBatch?'This switches away from the current session. Saved work is retained.':'')))return false;
+      const next=Object.freeze({id:entry.sessionId,profileId:entry.profileId,revision:entry.revision,keyId:entry.keyId});
+      writeActiveBatch(localStorage,scope,next);
+      selectedKey=key(profile);selector.value=selectedKey;activeBatch=next;
+      onBatchChanged(next);label();resetCapture();onChanged({clearImage:true});
+      profileStatus.textContent='Resumed original session for '+entry.label+'.';
+      return true;
+    },
     restoreCorners(corners) { activeCorners = corners; },
     get activeBatch() { return activeBatch; },
     get selectedProfile() { return selected(); },
