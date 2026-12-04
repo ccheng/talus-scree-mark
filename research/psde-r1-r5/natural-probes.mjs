@@ -17,6 +17,7 @@ import {proposeHandwritingBoxes} from '../../app/src/cpas-recognition/handwritin
 import {validatedWritingBoxes} from '../../app/src/completed-handwriting.js';
 import {fitJoint} from './joint-ring-fit.mjs';
 import {proposeNrReview} from './nr-convergence.mjs';
+import {mergeSemanticLock} from '../../app/src/semantic-review.js';
 const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
 const folder=resolve('tests/acceptance/m4/fixtures');
 const fixtures=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'),'utf8')).filter(f=>/^fresh-[123]$/.test(f.family));
@@ -166,9 +167,13 @@ for(const f of fixtures){
   }
  }
  const base=merged.components;
- const registration={status:'registered',pageToSource:matrix},options={blankDraft:true,semanticLocks:locks,bank};
+ const registration={status:'registered',pageToSource:matrix};
+ // The callback returns semantic evidence, not the editor's normalized lock.
+ const normalizedLocks=locks.reduce((a,l)=>mergeSemanticLock(a,l),[]);
+ const options={blankDraft:true,semanticLocks:normalizedLocks,bank};
  const run=(components,opt=options,g=gray,reg=registration)=>{
-  const before=JSON.stringify(components),start=performance.now(),q=proposeNrReview(g,page,components,reg,opt);
+  const before=JSON.stringify(components),beforeLocks=JSON.stringify(opt.semanticLocks),start=performance.now(),q=proposeNrReview(g,page,components,reg,opt);
+  assert.equal(JSON.stringify(opt.semanticLocks),beforeLocks,'semantic lock mutation');
   assert.equal(JSON.stringify(components),before,'input mutation');assert.equal(q.automaticAcceptance,false);
   assert.deepEqual(q.components.filter(b=>b.kind==='mc'),components.filter(b=>b.kind==='mc'));
   const flatten=c=>c.flatMap(b=>b.items.flatMap(all));
@@ -180,24 +185,33 @@ for(const f of fixtures){
  const ones=c=>nrItems(c).flatMap(i=>i.slots.map(s=>s.choices.find(q=>q.symbol==='1')));
  assert.equal(run(base,{semanticLocks:locks}).status,'unavailable');
  assert.equal(run(base,{blankDraft:true}).status,'unavailable');
- const clean=run(base);assert.deepEqual(clean.components,base,'good native geometry changed');
+ assert.equal(run(base,{...options,semanticLocks:[{reviewed:false}]}).status,'unavailable','unlocalized lock must block');
+ const clean=run(base);assert.equal(clean.status,'review-only');assert.deepEqual(clean.components,base,'good native geometry changed');
  const displaced=structuredClone(base);for(const c of ones(displaced)){c.x+=4.5;c.radius*=.6;c.provenance='observed';}
- const corrected=run(displaced);
+ const corrected=run(displaced);assert.equal(corrected.status,'review-only');
+ const activeLocks=normalizedLocks.filter(l=>!l.reviewed);
+ const isLocked=i=>activeLocks.some(l=>l.bounds.x<i.bounds.x+i.bounds.width&&i.bounds.x<l.bounds.x+l.bounds.width&&l.bounds.y<i.bounds.y+i.bounds.height&&i.bounds.y<l.bounds.y+l.bounds.height);
+ for(const i of nrItems(displaced).filter(isLocked)){
+  assert.deepEqual(nrItems(corrected.components).find(q=>q.id===i.id),i,'real semantic lock must preserve geometry');
+  assert(i.slots.every(s=>!Object.hasOwn(corrected.frames,s.id)),'real semantic lock must withhold frames');
+ }
  const manual=structuredClone(displaced);for(const c of ones(manual))c.provenance='manual';
  assert.deepEqual(run(manual).components,manual,'manual geometry changed');
  const corrupt=structuredClone(displaced);for(const i of nrItems(corrupt))for(const s of i.slots)for(const c of s.choices)if(['2','3','4','5'].includes(c.symbol))c.x+=4.5;
  assert.deepEqual(run(corrupt).components,corrupt,'corrupt peers triggered repair');
  const locked=run(displaced,{...options,semanticLocks:nrItems(displaced).map(i=>({bounds:i.bounds,reviewed:false}))});
  assert.deepEqual(locked.components,displaced);assert.equal(Object.keys(locked.frames).length,0);assert.equal(locked.repairs.length,0);
- const far=structuredClone(base);for(const c of ones(far))c.x+=7;
+ const far=structuredClone(base);for(const c of ones(far)){c.x+=7;c.provenance='manual';}
+ // Independently exercise frame fallback: keep all mispositioned manual rings.
  const fallback=run(far,{...options,bank:null});
+ assert.deepEqual(fallback.components,far,'frame fallback must not move manual bubbles');
  const missingCase=f.cases.find(c=>c.name==='missing-header');let missingRejected=null;
  if(missingCase){
   const target=nrItems(f.components)[0].slots.map(s=>s.id);
   const r=run(f.components,{...options,semanticLocks:[],bank:null},toGrayImage(image(missingCase)),{status:'registered',pageToSource:pageTransform(page,missingCase.corners)});
   missingRejected=target.every(id=>!Object.hasOwn(r.frames,id));assert(missingRejected,'missing header admitted');
  }
- convergence.push({family:f.family,sites:ones(displaced).length,repairs:corrected.repairs.filter(r=>r.status==='repair-proposal').length,cleanFrames:Object.keys(clean.frames).length/4,farFrames:Object.keys(fallback.frames).length/4,missingRejected,ms:corrected.ms,repairStatuses:corrected.repairs.map(r=>r.status),frameDiagnostics:fallback.frameDiagnostics,mappingDiagnostics:corrected.mappingDiagnostics});
+ convergence.push({family:f.family,sites:ones(displaced).length,lockedItems:nrItems(displaced).filter(isLocked).length,normalizedLocks:normalizedLocks.length,repairs:corrected.repairs.filter(r=>r.status==='repair-proposal').length,cleanFrames:Object.keys(clean.frames).length/4,farFrames:Object.keys(fallback.frames).length/4,robustFrameGroups:fallback.frameDiagnostics.filter(d=>d.path==='robust-axis').length,missingRejected,ms:corrected.ms,repairStatuses:corrected.repairs.map(r=>r.status),frameDiagnostics:fallback.frameDiagnostics,mappingDiagnostics:corrected.mappingDiagnostics});
  for(const shift of [0,2,4,7]){
   const comps=structuredClone(base);
   for(const b of comps.filter(b=>b.kind==='nr'))for(const i of b.items)for(const s of i.slots){const c=s.choices.find(c=>c.symbol==='1');if(c)c.x+=shift;}
@@ -236,5 +250,6 @@ console.log('R3_NATURAL '+JSON.stringify(frames.map(f=>({...f,meanIoU:mean(f.iou
 console.log('R4_NATIVE '+JSON.stringify(counts.map(({alternatives,...q})=>({...q,alternatives:alternatives?.map(({items,...x})=>x)}))));
 console.log('R123_CONVERGENCE '+JSON.stringify(convergence));
 assert(convergence.reduce((s,r)=>s+r.repairs,0)>0,'native candidate did not exercise any repairs');
+assert(convergence.reduce((s,r)=>s+r.robustFrameGroups,0)>0,'native candidate did not exercise frame fallback');
 assert(sites.length>0,'No native NR sites evaluated');
 assert(frames.every(f=>f.candidate===0||f.ious.length===4*f.candidate),'Every recovered frame requires four independent geometry comparisons');
