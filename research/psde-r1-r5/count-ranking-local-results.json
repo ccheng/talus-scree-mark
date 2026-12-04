@@ -1,0 +1,354 @@
+[
+  {
+    "name": "no-count",
+    "count": null,
+    "result": {
+      "status": "review-only",
+      "excluded": [
+        "fake",
+        "wrong-symbol"
+      ],
+      "alternatives": [
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 2,
+          "score": 3.12,
+          "imageEvidence": 3.12,
+          "missing": null
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "m3"
+          ],
+          "mc": 3,
+          "nr": 1,
+          "score": 3.06,
+          "imageEvidence": 3.06,
+          "missing": null
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 3,
+          "imageEvidence": 3,
+          "missing": null
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 2.12,
+          "imageEvidence": 2.12,
+          "missing": null
+        },
+        {
+          "ids": [
+            "m1",
+            "n1",
+            "n2"
+          ],
+          "mc": 1,
+          "nr": 2,
+          "score": 2.12,
+          "imageEvidence": 2.12,
+          "missing": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "true-count",
+    "count": {
+      "mc": 3,
+      "nr": 1
+    },
+    "result": {
+      "status": "review-only",
+      "excluded": [
+        "fake",
+        "wrong-symbol"
+      ],
+      "alternatives": [
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "m3"
+          ],
+          "mc": 3,
+          "nr": 1,
+          "score": 3.06,
+          "imageEvidence": 3.06,
+          "missing": {
+            "mc": 0,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 2.82,
+          "imageEvidence": 3,
+          "missing": {
+            "mc": 1,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 2,
+          "score": 2.7600000000000002,
+          "imageEvidence": 3.12,
+          "missing": {
+            "mc": 1,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 1.9400000000000002,
+          "imageEvidence": 2.12,
+          "missing": {
+            "mc": 1,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "m3"
+          ],
+          "mc": 3,
+          "nr": 0,
+          "score": 1.8800000000000001,
+          "imageEvidence": 2.06,
+          "missing": {
+            "mc": 0,
+            "nr": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "wrong-overcount",
+    "count": {
+      "mc": 6,
+      "nr": 4
+    },
+    "result": {
+      "status": "review-only",
+      "excluded": [
+        "fake",
+        "wrong-symbol"
+      ],
+      "alternatives": [
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 2,
+          "score": 2.04,
+          "imageEvidence": 3.12,
+          "missing": {
+            "mc": 4,
+            "nr": 2
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "m3"
+          ],
+          "mc": 3,
+          "nr": 1,
+          "score": 1.98,
+          "imageEvidence": 3.06,
+          "missing": {
+            "mc": 3,
+            "nr": 3
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 1.74,
+          "imageEvidence": 3,
+          "missing": {
+            "mc": 4,
+            "nr": 3
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 0.8600000000000001,
+          "imageEvidence": 2.12,
+          "missing": {
+            "mc": 4,
+            "nr": 3
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "n1",
+            "n2"
+          ],
+          "mc": 1,
+          "nr": 2,
+          "score": 0.8600000000000001,
+          "imageEvidence": 2.12,
+          "missing": {
+            "mc": 5,
+            "nr": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "wrong-undercount",
+    "count": {
+      "mc": 1,
+      "nr": 0
+    },
+    "result": {
+      "status": "review-only",
+      "excluded": [
+        "fake",
+        "wrong-symbol"
+      ],
+      "alternatives": [
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1"
+          ],
+          "mc": 2,
+          "nr": 1,
+          "score": 2.64,
+          "imageEvidence": 3,
+          "missing": {
+            "mc": 0,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "n2"
+          ],
+          "mc": 2,
+          "nr": 2,
+          "score": 2.58,
+          "imageEvidence": 3.12,
+          "missing": {
+            "mc": 0,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2",
+            "n1",
+            "m3"
+          ],
+          "mc": 3,
+          "nr": 1,
+          "score": 2.52,
+          "imageEvidence": 3.06,
+          "missing": {
+            "mc": 0,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "m2"
+          ],
+          "mc": 2,
+          "nr": 0,
+          "score": 1.82,
+          "imageEvidence": 2,
+          "missing": {
+            "mc": 0,
+            "nr": 0
+          }
+        },
+        {
+          "ids": [
+            "m1",
+            "n1"
+          ],
+          "mc": 1,
+          "nr": 1,
+          "score": 1.82,
+          "imageEvidence": 2,
+          "missing": {
+            "mc": 0,
+            "nr": 0
+          }
+        }
+      ]
+    }
+  }
+]

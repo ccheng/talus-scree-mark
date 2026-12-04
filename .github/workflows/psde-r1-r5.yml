@@ -1,0 +1,29 @@
+name: PSDE R1-R4 controlled research probes
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r1-r5/**','.github/workflows/psde-r1-r5.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mechanism-probes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production source remains unmodified
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+      - name: Controlled R1-R4 experiments
+        run: node research/psde-r1-r5/mechanism-probes.mjs "$RUNNER_TEMP/r1-r4-probe.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r1-r4-probe
+          path: ${{ runner.temp }}/r1-r4-probe.json
+          retention-days: 14
