@@ -95,7 +95,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   let resume = true;
 
   function update() {
-    const { profile, batch, image, canAdvance, hasKey, editing, captureFailed, selectedResult } = state();
+    const { profile, batch, image, canAdvance, hasKey, editing, captureFailed, selectedResult,rescanPending } = state();
     if (resume && screen === 'home' && batch) {
       resume = false;
       go('mark', false);
@@ -107,7 +107,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
     // or waiting for its journal write. A resumed unresolved saved result is
     // accessible even when no working photo exists after a reload.
     const currentRead=Boolean(image&&['read','partial'].includes(recognizing)&&selectedResult?.id===image.id);
-    const resumedReview=Boolean(!image&&batch&&selectedResult?.batchId===batch.id&&(selectedResult.pending||selectedResult.draft));
+    const resumedReview=Boolean(!image&&!rescanPending&&batch&&selectedResult?.batchId===batch.id&&(selectedResult.pending||selectedResult.draft));
     const review=marking&&Boolean(image&&['processing','read','partial'].includes(recognizing)||resumedReview);
     assessment.toggleAttribute('data-classroom-hidden', preparing && editing || marking && Boolean(batch));
     byId('marked-capture-controls').toggleAttribute('data-classroom-hidden', preparing || review ||

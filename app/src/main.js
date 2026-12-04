@@ -323,7 +323,7 @@ if (classroomEnabled) classroom = createClassroom({
   state: () => ({ profile: workspace.selectedProfile, batch: workspace.activeBatch, image: workingImage,
     canAdvance: grading.canAdvance(workingImage?.id), hasKey: grading.keyFor(workspace.selectedProfile),
     editing: workspace.editing, keySaving:grading.keySaving, captureFailed: !retryCheckpoint.hidden,
-    selectedResult:grading.selectedResult, resultBusy:grading.resultBusy }),
+    selectedResult:grading.selectedResult, resultBusy:grading.resultBusy,rescanPending:grading.rescanPending }),
   closeCamera: () => { if (camera.state !== 'closed') camera.close(); },
   focusResult: grading.focusResult,
 });

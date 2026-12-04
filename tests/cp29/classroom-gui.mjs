@@ -196,7 +196,7 @@ try{
  reopened.setDefaultTimeout(60000);
  reopened.on('dialog',async dialog=>{
    const message=dialog.message();
-   if(message.startsWith('Resume Synthetic pending recovery in its original assessment session and saved answer key?')||message==='Confirm the next scan is the same physical sheet as Synthetic pending recovery.')await dialog.accept();
+   if(message.startsWith('Resume Synthetic pending recovery in its original assessment session and saved answer key?')||message==='Confirm the next scan is the same physical sheet as Synthetic review 2.')await dialog.accept();
    else{unexpectedDialogs.push(message);await dialog.dismiss();}
  });
  const r=id=>reopened.locator('#'+id);
@@ -236,7 +236,7 @@ try{
  // Exercise rescan UI and a one-shot storage failure at the browser's
  // database-open boundary. The original saved result is never modified.
  await r('classroom-results').click();
- await r('grading-saved').selectOption(ids.pending);
+ await r('grading-saved').selectOption(ids.reviewIds[1]);
  const actions=r('grading-repeat').locator('xpath=..');
  if(!await r('grading-repeat').isVisible())await actions.locator('summary').click();
  await r('grading-repeat').click();
@@ -254,12 +254,13 @@ try{
  const chooserEvent=reopened.waitForEvent('filechooser');await r('choose-image').click();await (await chooserEvent).setFiles(filled);
  await r('retry-checkpoint').waitFor({state:'visible',timeout:60000});
  assert.match(await r('capture-status').textContent(),/Local storage is full/);
- assert.match(await r('grading-rescan-note').textContent(),/Synthetic pending recovery/);
+ assert.match(await r('grading-rescan-note').textContent(),/Synthetic review 2/);
  await r('retry-checkpoint').click();
- await reopened.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).scans.some(s=>s.rescanOf===id),ids.pending,{timeout:90000});
- const rescan=(await saved()).find(s=>s.rescanOf===ids.pending);
+ await reopened.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).scans.some(s=>s.rescanOf===id),ids.reviewIds[1],{timeout:90000});
+ const rescan=(await saved()).find(s=>s.rescanOf===ids.reviewIds[1]);
  assert.equal(rescan.keyId,ids.keyId);assert.equal(rescan.grade.score,12);
- assert.equal((await saved()).find(s=>s.id===ids.pending).history.length,0);
+ assert.equal((await saved()).find(s=>s.id===ids.reviewIds[1]).history.length,0);
+ assert.equal((await saved()).find(s=>s.id===ids.reviewIds[1]).grade.pending,2);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpectedDialogs,[]);
  console.log('CP29_REVIEW_RECOVERY '+JSON.stringify({browser:name,reviewDraftPreserved:true,otherResultUnaffected:true,resumedReview:true,pendingCornersPersisted:true,backupConflictAtomic:true,originalSessionRecovered:true,rescanAfterCheckpointFailure:true,score:recovered.grade.score}));
 }finally{await browser.close();if(!stopped)await server.close();}

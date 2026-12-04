@@ -869,7 +869,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     // force the teacher to resolve every ambiguity just to expose the camera.
     if(candidateMode()&&onRescanRequested?.()===false){rescan=undefined;showRescan();}
   };
-  byId('grading-cancel-rescan').onclick = () => { rescan = undefined; showRescan(); };
+  byId('grading-cancel-rescan').onclick = () => { rescan = undefined; showRescan();onUpdate?.(); };
   byId('grading-delete-photo').onclick = () => act(async () => {
     const scan = current();
     if (scan && !isDraft(scan) && confirm('Delete the retained photograph from this device?')) {
@@ -953,6 +953,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     hasCompatibleKey(profile,id){return Boolean(id&&profile&&sameTemplate(keyOf(id)?.template,templateSnapshot(profile)));},
     get selectedResult(){const scan=current();return scan?{id:scan.id,batchId:scan.batchId,pending:scan.grade.pending,draft:isDraft(scan)}:null;},
     get resultBusy(){return busy||photoJournalBusy;},
+    get rescanPending(){return Boolean(rescan);},
     keyFor(profile) { return profile ? latest(templateSnapshot(profile)) : undefined; },
     canAdvance(id) {
       const scan = stored.scans.find(scan => scan.id === id);
