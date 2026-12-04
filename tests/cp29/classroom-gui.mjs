@@ -13,7 +13,7 @@ const blank=resolve(folder,fixture.blank.file);
 const valid=fixture.cases.find(c=>c.name==='match-dark');
 const filled=resolve(folder,valid.file);
 const live=process.env.CP29_LIVE==='1';
-const liveTarget='https://ccheng.github.io/talus-scree-mark/cp29-preview/';
+const liveTarget='https://ccheng.github.io/talus-scree-mark/r123-preview/';
 const expectedRelease=process.env.CP29_LIVE_RELEASE;
 if(live)assert.match(expectedRelease??'',/^[0-9a-f]{24}$/,'Pin the published release before live testing');
 const server=live?null:await openServer(resolve(process.argv[2]||'app'));

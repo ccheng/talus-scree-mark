@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 const root=process.argv[2];
 assert(root,'Provide the pinned deployment preview directory');
-const target='https://ccheng.github.io/talus-scree-mark/cp29-preview/';
+const target='https://ccheng.github.io/talus-scree-mark/r123-preview/';
 const release=process.env.CP29_LIVE_RELEASE;
 assert.match(release??'',/^[0-9a-f]{24}$/);
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');

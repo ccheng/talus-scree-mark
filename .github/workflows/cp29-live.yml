@@ -1,18 +1,18 @@
-name: CP29 live deployment qualification
+name: R1-R3 live deployment qualification
 on:
   push:
-    branches: [development/cp29-browser-integration]
+    branches: [development/cp29-r123-preview]
     paths: ['.github/workflows/cp29-live.yml','tests/cp29/live-bytes.mjs']
   workflow_dispatch:
     inputs:
       deployment_sha:
         description: 'Exact published gh-pages commit SHA'
         required: true
-        default: '63087f6e380f473b0d4b8ef4d1683f311ee5f171'
+        default: 'af67b43f9975ed1579b271fecd091e3b9c8e96cf'
       release:
         description: 'Full 24-character preview release identifier'
         required: true
-        default: '1f2bd71ab53b2e333b77aa0b'
+        default: '605a7855984a28734d02d56d'
 permissions:
   contents: read
 jobs:
@@ -24,8 +24,8 @@ jobs:
       matrix:
         browser: [chromium, webkit]
     env:
-      CP29_DEPLOYMENT_SHA: ${{ inputs.deployment_sha || '63087f6e380f473b0d4b8ef4d1683f311ee5f171' }}
-      CP29_LIVE_RELEASE: ${{ inputs.release || '1f2bd71ab53b2e333b77aa0b' }}
+      CP29_DEPLOYMENT_SHA: ${{ inputs.deployment_sha || 'af67b43f9975ed1579b271fecd091e3b9c8e96cf' }}
+      CP29_LIVE_RELEASE: ${{ inputs.release || '605a7855984a28734d02d56d' }}
       CP29_LIVE: '1'
       CP29_BROWSER: ${{ matrix.browser }}
     steps:
@@ -49,14 +49,14 @@ jobs:
           # and browser qualification below remain mandatory.
           ready=0
           for attempt in $(seq 1 30); do
-            if curl -fsS --max-time 15 -o "$RUNNER_TEMP/cp29-ready.html" "https://ccheng.github.io/talus-scree-mark/cp29-preview/index.html?qualification-release=$CP29_LIVE_RELEASE&attempt=$attempt" && grep -Fq "content=\"$CP29_LIVE_RELEASE\"" "$RUNNER_TEMP/cp29-ready.html"; then
+            if curl -fsS --max-time 15 -o "$RUNNER_TEMP/cp29-ready.html" "https://ccheng.github.io/talus-scree-mark/r123-preview/index.html?qualification-release=$CP29_LIVE_RELEASE&attempt=$attempt" && grep -Fq "content=\"$CP29_LIVE_RELEASE\"" "$RUNNER_TEMP/cp29-ready.html"; then
               ready=1
               break
             fi
             sleep 10
           done
           test "$ready" = 1
-          node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/cp29-preview"
+          node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/r123-preview"
       - name: Prepare frozen synthetic fixtures only
         run: |
           python -m pip install Pillow==11.3.0
@@ -75,4 +75,4 @@ jobs:
         run: |
           git fetch --depth=1 origin gh-pages
           test "$(git rev-parse FETCH_HEAD)" = "$CP29_DEPLOYMENT_SHA"
-          node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/cp29-preview"
+          node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/r123-preview"
