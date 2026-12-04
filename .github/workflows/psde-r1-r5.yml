@@ -9,7 +9,7 @@ permissions:
 jobs:
   mechanism-probes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +32,8 @@ jobs:
           python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
       - name: R1-R3 on rasterized fixtures
         run: node research/psde-r1-r5/raster-probes.mjs "$RUNNER_TEMP/raster-probes.json"
+      - name: Natural discovery, glyph ablation and count ranking
+        run: node research/psde-r1-r5/natural-probes.mjs "$RUNNER_TEMP/natural-probe.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -39,4 +41,5 @@ jobs:
           path: |
             ${{ runner.temp }}/r1-r4-probe.json
             ${{ runner.temp }}/raster-probes.json
+            ${{ runner.temp }}/natural-probe.json
           retention-days: 14

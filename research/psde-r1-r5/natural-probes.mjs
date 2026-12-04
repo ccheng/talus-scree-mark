@@ -1,0 +1,186 @@
+// R1-R4 research continuation. Production files are unchanged.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
+import {performance} from 'node:perf_hooks';
+import {toGrayImage,grayAt} from '../../app/src/omr-image.js';
+import {project} from '../../app/src/projective.js';
+import {pageTransform,proposePageCorners} from '../../app/src/markerless-registration.js';
+import {discoverBlankLayout} from '../../app/src/layout-discovery.js';
+import {createBrowserEngine} from '../../app/src/cp29/engine.js';
+import {reconcileStructured} from '../../app/src/psa-structured.js';
+import {reconcileCandidateRegions} from '../../app/src/cp29/discovery.js';
+import {refineRingSet} from '../../app/src/nr-metrology.js';
+import {loadBank,classifyIsolatedDigit} from '../../app/src/psa-mc/raster.js';
+import {proposeHandwritingBoxes} from '../../app/src/cpas-recognition/handwriting-boxes.js';
+import {validatedWritingBoxes} from '../../app/src/completed-handwriting.js';
+import {fitJoint} from './joint-ring-fit.mjs';
+const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
+const folder=resolve('tests/acceptance/m4/fixtures');
+const fixtures=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'),'utf8')).filter(f=>/^fresh-[123]$/.test(f.family));
+const engine=await createBrowserEngine({load:async p=>new Uint8Array(readFileSync(resolve('app/assets',p)))});
+const bank=loadBank(JSON.parse(readFileSync('app/assets/psa-mc/glyph-bank.json','utf8')),new Uint8Array(readFileSync('app/assets/psa-mc/glyph-bank.f32')));
+const med=a=>{const b=[...a].sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2;};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function image(f){return {width:f.width,height:f.height,pixels:new Uint8ClampedArray(execFileSync('python',['-c','from PIL import Image; import sys; sys.stdout.buffer.write(Image.open(sys.argv[1]).convert("RGBA").tobytes())',resolve(folder,f.file)],{maxBuffer:32*1024*1024}))};}
+const all=i=>i.choices??i.slots.flatMap((s,column)=>s.choices.map(c=>({...c,column})));
+const center=i=>({x:med(all(i).map(c=>c.x)),y:med(all(i).map(c=>c.y))});
+const ordinary=c=>/^[2-9]$/.test(c.symbol);
+const directions=Array.from({length:36},(_,i)=>[Math.cos(2*Math.PI*i/36),Math.sin(2*Math.PI*i/36)]);
+function evidence(sample,c,aspect=1){
+ const q=[0,0,0,0];let sum=0;
+ for(const [i,[u,v]] of directions.entries()){
+  const at=t=>sample(c.x+t*c.radius*u,c.y+t*c.radius*aspect*v);
+  const a=(at(.98)+at(1)+at(1.02))/3,b=(at(1.23)+at(1.35))/2;
+  if(!Number.isFinite(a+b))return {score:0,quadrants:q};
+  if(b-a>28)q[Math.floor(i/9)]++;
+  sum+=clamp(b-a,0,130);
+ }
+ return {score:sum/36,quadrants:q};
+}
+function lattice(seed,peers){
+ const stable=peers.filter(c=>c.column===seed.column&&ordinary(c));
+ if(stable.length<6)return null;
+ const slopes=[];for(const a of stable)for(const b of stable){const d=Number(b.symbol)-Number(a.symbol);if(d>=2)slopes.push({x:(b.x-a.x)/d,y:(b.y-a.y)/d});}
+ const dx=med(slopes.map(v=>v.x)),dy=med(slopes.map(v=>v.y)),pitch=Math.hypot(dx,dy),x=med(stable.map(c=>c.x-Number(c.symbol)*dx)),y=med(stable.map(c=>c.y-Number(c.symbol)*dy)),r=med(stable.map(c=>c.radius));
+ if(!Number.isFinite(x+y+dx+dy+r)||pitch<2*r||r<=0)return null;
+ const support=stable.filter(c=>Math.hypot(c.x-x-Number(c.symbol)*dx,c.y-y-Number(c.symbol)*dy)<=.12*pitch&&c.radius>=.75*r&&c.radius<=1.28*r);
+ if(support.length<6)return null;
+ return {x:x+dx,y:y+dy,pitch,r,support:support.length};
+}
+// Classifier acts on actual sampled pixels, not an oracle symbol. Mask the outer
+// ring, then use the existing native isolated-digit bank. Localized centroid
+// is only a weak position observation; absence/uncertainty never proves identity.
+function glyphObservation(sample,q){
+ const side=48,im=new Uint8Array(side*side).fill(255),coords=[];
+ const rx=q.radius*.84,ry=rx*(q.aspect??1);
+ for(let j=0;j<side;j++)for(let i=0;i<side;i++){
+  const u=(2*(i+.5)/side-1),v=(2*(j+.5)/side-1);
+  if(u*u+v*v>1)continue;
+  const x=q.x+rx*u,y=q.y+ry*v,val=sample(x,y);
+  if(!Number.isFinite(val))return null;
+  im[j*side+i]=Math.round(val);coords.push({x,y,val});
+ }
+ const ordered=coords.map(c=>c.val).sort((a,b)=>a-b),bg=ordered[Math.floor(.85*(ordered.length-1))];
+ const ink=coords.filter(c=>bg-c.val>Math.max(24,.22*bg));
+ if(ink.length<20)return null;
+ const cls=classifyIsolatedDigit(im,side,side,bank);
+ if(!cls)return null;
+ const x=(Math.min(...ink.map(c=>c.x))+Math.max(...ink.map(c=>c.x)))/2,y=(Math.min(...ink.map(c=>c.y))+Math.max(...ink.map(c=>c.y)))/2;
+ return {...cls,x,y,dx:0,dy:0};
+}
+function gated(sample,seed,peers,bounds,{glyph=false}={}){
+ if(seed.provenance==='manual')return {status:'manual-preserved',choice:seed};
+ const l=lattice(seed,peers);if(!l)return {status:'unstable-peers',choice:seed};
+ const old=evidence(sample,seed),suspect=dist(seed,l)>.18*l.pitch||seed.radius<.72*l.r||seed.radius>1.32*l.r;
+ if(!suspect)return {status:'preserved',choice:seed};
+ const candidate=fitJoint(sample,seed,peers,bounds);
+ if(candidate.status!=='review')return {status:candidate.status,choice:seed};
+ const next=evidence(sample,candidate,candidate.aspect);
+ if(Math.min(...next.quadrants)<5||next.score<old.score+8)return {status:'insufficient-gain',choice:seed};
+ const observed=glyphObservation(sample,candidate);
+ // A hard semantic disagreement must remain a review blocker, regardless of
+ // ring alignment. No existing semantic lock is released by this function.
+ if(glyph&&observed&&observed.symbol!==seed.symbol)return {status:'glyph-contradiction',choice:seed,observed};
+ const fused=glyph&&observed?fitJoint(sample,seed,peers,bounds,observed):candidate;
+ if(fused.status!=='review')return {status:fused.status,choice:seed,observed};
+ // Store a circular candidate only if original radius convention is compatible.
+ const choice={...seed,x:fused.x,y:fused.y,radius:fused.radius};
+ if(peers.some(c=>c!==seed&&dist(c,choice)<=c.radius+choice.radius))return {status:'overlap',choice:seed,observed};
+ return {status:'repair-proposal',choice,observed,oldScore:old.score,newScore:next.score};
+}
+function robustFrames(gray,components,matrix){
+ const original=JSON.stringify(components),proxy=structuredClone(components),unsupported=new Set();
+ for(const b of proxy.filter(b=>b.kind==='nr'))for(const i of b.items){
+  for(const s of i.slots){
+   const x=med(s.choices.map(c=>c.x));
+   if(s.choices.filter(c=>Math.abs(c.x-x)<=1.1).length<Math.ceil(.8*s.choices.length)){unsupported.add(i.id);break;}
+  }
+  if(!unsupported.has(i.id))for(const s of i.slots){const x=med(s.choices.map(c=>c.x));for(const c of s.choices)c.x=x;}
+ }
+ const registration={status:'registered',pageToSource:matrix};
+ const q=proposeHandwritingBoxes(gray,{page,components:proxy},registration,{extendedFrame:true});let boxes={};
+ for(const i of q.items.filter(i=>i.status==='proposed'&&!unsupported.has(i.id))){
+  const raw=Object.fromEntries(i.boxes.map(b=>[b.id,{x:b.x+.35,y:b.y+.35,width:b.width-.7,height:b.height-.7}]));
+  try{boxes=validatedWritingBoxes({...boxes,...raw},page,components);}catch{/* unchanged production geometry gate */}
+ }
+ assert.equal(JSON.stringify(components),original);
+ return boxes;
+}
+const rectIoU=(a,b)=>{const w=Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));return w*h/(a.width*a.height+b.width*b.height-w*h);};
+function countAnalysis(alternatives,expected){
+ const summary=alternatives.map(({name,result})=>{
+  const items=result.components.flatMap(b=>b.items),mc=items.filter(i=>i.kind==='mc').length,nr=items.filter(i=>i.kind==='nr').length;
+  const unresolved=(result.conflictRegions??[]).filter(c=>c.requiresResolution).length;
+  return {name,mc,nr,unresolved,items:items.map(i=>({kind:i.kind,id:i.id,center:center(i)}))};
+ });
+ // Rank whole existing hypotheses only. No fabricated probabilities or new sites.
+ // Preserve union/alternatives and all hard locks, even if counts prefer another.
+ const rank=counts=>summary.map(q=>({...q,countPenalty:Math.abs(q.mc-counts.mc)+Math.abs(q.nr-counts.nr)})).sort((a,b)=>a.countPenalty-b.countPenalty||a.unresolved-b.unresolved);
+ return {expected,alternatives:summary,correct:rank(expected).map(q=>q.name),over:rank({mc:expected.mc+3,nr:expected.nr+2}).map(q=>q.name),under:rank({mc:Math.max(0,expected.mc-3),nr:Math.max(0,expected.nr-2)}).map(q=>q.name),status:'review-only',note:'count ranks existing proposals; never suppress alternatives or release locks'};
+}
+const sites=[],frames=[],counts=[],timing=[];
+for(const f of fixtures){
+ const im=image(f.blank),gray=toGrayImage(im),truth=f.components.flatMap(b=>b.items),expected={mc:truth.filter(i=>i.kind==='mc').length,nr:truth.filter(i=>i.kind==='nr').length};
+ const initial=discoverBlankLayout(im,page,undefined,{});
+ const matrix=initial.poseDiagnostics?.transform??pageTransform(page,initial.corners);
+ if(!matrix||initial.corners?.length!==4){counts.push({family:f.family,status:'pose-failed'});continue;}
+ const start=performance.now(),native=await engine.discoverPage(im,initial.corners,{matrix});const locks=[];
+ const structured=reconcileStructured(initial,native,[],page,{repairPartialMc:true});
+ const merged=reconcileCandidateRegions(structured,native,page,[],q=>locks.push(q));
+ counts.push({family:f.family,hardLocks:locks.length,...countAnalysis([{name:'established',result:initial},{name:'native-structured',result:structured},{name:'semantic-reconciled',result:merged}],expected)});
+ timing.push({family:f.family,discoveryMs:performance.now()-start});
+ const sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
+ const exactPose=pageTransform(page,f.blank.corners);
+ const actualError=(c,t)=>{const a=project(matrix,c.x,c.y),b=project(exactPose,t.x,t.y);return a&&b?dist(a,b):null;};
+ // Native discovery yields the seeds, including missing/blocked proposals.
+ for(const block of merged.components.filter(b=>b.kind==='nr'))for(const item of block.items){
+  const ref=truth.filter(i=>i.kind==='nr').sort((a,b)=>dist(center(a),center(item))-dist(center(b),center(item)))[0];
+  if(!ref||dist(center(ref),center(item))>30||item.slots.length!==4)continue;
+  const original=all(item);
+  for(const condition of ['natural','displaced','manual','corrupt-peers']){
+   const seeds=original.map(c=>{
+    if(c.symbol==='1'&&condition!=='natural')return {...c,x:c.x+4.5,radius:c.radius*.6,provenance:condition==='manual'?'manual':'observed'};
+    if(condition==='corrupt-peers'&&['2','3','4','5'].includes(c.symbol))return {...c,x:c.x+4.5};
+    return {...c};
+   });
+   const baseline=refineRingSet(sample,seeds,item.bounds,c=>c.provenance==='inferred');
+   for(const [k,c] of seeds.entries())if(c.symbol==='1'){
+    const t=ref.slots[c.column].choices.find(v=>v.symbol==='1');if(!t)continue;
+    const time=performance.now(),a=gated(sample,c,seeds,item.bounds),b=gated(sample,c,seeds,item.bounds,{glyph:true});
+    sites.push({family:f.family,item:ref.id,column:c.column,condition,seed:actualError(c,t),baseline:actualError(baseline[k],t),geometry:actualError(a.choice,t),fusion:actualError(b.choice,t),geometryStatus:a.status,fusionStatus:b.status,glyph:b.observed?.symbol??null,ms:performance.now()-time});
+    if(condition==='manual')assert.deepEqual(b.choice,c);
+   }
+  }
+ }
+ const base=merged.components;
+ for(const shift of [0,2,4,7]){
+  const comps=structuredClone(base);
+  for(const b of comps.filter(b=>b.kind==='nr'))for(const i of b.items)for(const s of i.slots){const c=s.choices.find(c=>c.symbol==='1');if(c)c.x+=shift;}
+  const old=proposeHandwritingBoxes(gray,{page,components:comps},{status:'registered',pageToSource:matrix},{extendedFrame:true});
+  const boxes=robustFrames(gray,comps,matrix);
+  // Compare source-image rectangle bounds to independent frozen truth (pose differs).
+  const ious=[];
+  for(const [id,b] of Object.entries(boxes??{})){
+   const i=comps.flatMap(b=>b.items).find(i=>i.slots?.some(s=>s.id===id));const col=i.slots.findIndex(s=>s.id===id);
+   const ref=truth.filter(q=>q.kind==='nr').sort((a,b)=>dist(center(a),center(i))-dist(center(b),center(i)))[0];if(!ref||dist(center(ref),center(i))>30)continue;
+   const expectedBox=f.components.filter(b=>b.kind==='nr').flatMap(b=>b.writingBoxes??[]).find(q=>q.id===ref.slots[col].id);
+   if(expectedBox)ious.push(rectIoU(b,expectedBox));
+  }
+  frames.push({family:f.family,shift,baseline:old.items.filter(i=>i.status==='proposed').length,candidate:Object.keys(boxes??{}).length/4,ious});
+ }
+}
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const summary=['natural','displaced','manual','corrupt-peers'].map(condition=>{
+ const q=sites.filter(s=>s.condition===condition&&Number.isFinite(s.seed));
+ const n=q.length;
+ return {condition,n,seed:mean(q.map(s=>s.seed)),baseline:mean(q.map(s=>s.baseline)),geometry:mean(q.map(s=>s.geometry)),fusion:mean(q.map(s=>s.fusion)),geometryRepairs:q.filter(s=>s.geometryStatus==='repair-proposal').length,fusionRepairs:q.filter(s=>s.fusionStatus==='repair-proposal').length,glyphObserved:q.filter(s=>s.glyph!==null).length,glyphWrong:q.filter(s=>s.glyph!==null&&s.glyph!=='1').length,regressed:q.filter(s=>s.fusion>s.seed+1).length,meanMs:mean(q.map(s=>s.ms))};
+});
+const report={scope:'frozen synthetic photos, naturally discovered seeds and automatic pose; controlled additional perturbations; no physical or product qualification',summary,sites,frames,counts,timing};
+writeFileSync(process.argv[2]??'natural-probe.json',JSON.stringify(report,null,2));
+console.log('R1_R2_NATURAL '+JSON.stringify(summary));
+console.log('R3_NATURAL '+JSON.stringify(frames.map(f=>({...f,meanIoU:mean(f.ious)}))));
+console.log('R4_NATIVE '+JSON.stringify(counts.map(({alternatives,...q})=>({...q,alternatives:alternatives?.map(({items,...x})=>x)}))));
+assert(sites.length>0,'No native NR sites evaluated');
