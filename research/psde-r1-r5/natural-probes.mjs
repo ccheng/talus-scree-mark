@@ -17,6 +17,7 @@ import {proposeHandwritingBoxes} from '../../app/src/cpas-recognition/handwritin
 import {validatedWritingBoxes} from '../../app/src/completed-handwriting.js';
 import {fitJoint} from './joint-ring-fit.mjs';
 import {proposeNrReview} from './nr-convergence.mjs';
+import {searchCountDiscrepancy} from './count-recovery.mjs';
 import {mergeSemanticLock} from '../../app/src/semantic-review.js';
 const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
 const folder=resolve('tests/acceptance/m4/fixtures');
@@ -171,6 +172,21 @@ for(const f of fixtures){
  // The callback returns semantic evidence, not the editor's normalized lock.
  const normalizedLocks=locks.reduce((a,l)=>mergeSemanticLock(a,l),[]);
  const options={blankDraft:true,semanticLocks:normalizedLocks,bank};
+ // Counts are only search triggers. Evaluate original and proposed layouts
+ // separately; never delete an MC mapping or release a semantic lock.
+ const r4=[];
+ for(const [label,count] of [['correct',expected],['over',{mc:expected.mc+3,nr:expected.nr+2}],['under',{mc:Math.max(0,expected.mc-3),nr:Math.max(0,expected.nr-2)}]]){
+  const start=performance.now(),q=searchCountDiscrepancy({image:im,matrix,page,result:merged,locks:normalizedLocks,expected:count,engine});
+  assert(q.windows<=6);assert.equal(q.automaticAcceptance,false);
+  const comparisons=q.proposals.map(p=>{
+   const a=p.block.items[0],near=truth.filter(i=>i.kind==='nr').sort((x,y)=>dist(center(a),center(x))-dist(center(a),center(y)))[0],matched=near&&dist(center(a),center(near))<=10;
+   const actual=all(a),target=matched?all(near):[];
+   return {target:matched?near.id:null,complete:matched&&actual.length===target.length&&actual.every((c,k)=>c.symbol===target[k].symbol&&dist(c,target[k])<4),fragmentIds:p.fragmentIds};
+  });
+  r4.push({label,count,windows:q.windows,proposals:comparisons,diagnostics:q.diagnostics,newLocks:q.newLocks.length,ms:performance.now()-start});
+ }
+ console.log('R4_TARGETED '+JSON.stringify({family:f.family,r4}));
+
  const run=(components,opt=options,g=gray,reg=registration)=>{
   const before=JSON.stringify(components),beforeLocks=JSON.stringify(opt.semanticLocks),start=performance.now(),q=proposeNrReview(g,page,components,reg,opt);
   assert.equal(JSON.stringify(opt.semanticLocks),beforeLocks,'semantic lock mutation');
