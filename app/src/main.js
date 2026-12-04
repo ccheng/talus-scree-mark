@@ -30,7 +30,9 @@ let captureOperation;
 let classroom;
 const grading = createGradingView({ scope, classroom: classroomEnabled, onUpdate: () => {classroom?.update();if(candidateMode()&&!classroomEnabled)workspace.refreshControls();},
   onKeySaved: () => {classroom?.saved();workspace.refreshControls();}, async recover(entry) {
-  if (workspace.activeBatch?.profileId !== entry.profileId || workspace.activeBatch?.revision !== entry.revision) {
+  if(candidateMode()){
+    if(!await workspace.resumeCapture(entry))return;
+  }else if (workspace.activeBatch?.profileId !== entry.profileId || workspace.activeBatch?.revision !== entry.revision) {
     throw new Error('Start a batch with the original template revision before reopening this capture.');
   }
   classroom?.mark();
@@ -70,6 +72,7 @@ const workspace = createProfileWorkspace({
   canStart: profile => !(classroomEnabled||candidateMode()) || Boolean(grading.keyFor(profile)),
   canAdvance: id => !(classroomEnabled||candidateMode()) || grading.canAdvance(id),
   sessionKey: profile => (classroomEnabled||candidateMode()) ? grading.keyFor(profile)?.id : undefined,
+  canResume: (profile,id)=>grading.hasCompatibleKey(profile,id),
   onBatchChanged: grading.setBatch,
   onChanged({ clearImage = false } = {}) {
     grading.select(workspace.selectedProfile, clearImage);
@@ -314,7 +317,8 @@ window.addEventListener('pageshow', (event) => {
 if (classroomEnabled) classroom = createClassroom({
   state: () => ({ profile: workspace.selectedProfile, batch: workspace.activeBatch, image: workingImage,
     canAdvance: grading.canAdvance(workingImage?.id), hasKey: grading.keyFor(workspace.selectedProfile),
-    editing: workspace.editing, keySaving:grading.keySaving, captureFailed: !retryCheckpoint.hidden }),
+    editing: workspace.editing, keySaving:grading.keySaving, captureFailed: !retryCheckpoint.hidden,
+    selectedResult:grading.selectedResult }),
   closeCamera: () => { if (camera.state !== 'closed') camera.close(); },
   focusResult: grading.focusResult,
 });
