@@ -3,7 +3,7 @@ import {proposeNrReview} from './cp29/nr-convergence.js';
 import {isolatedDigitBank} from './psa-mc/raster.js';
 import {candidateMode} from './cp29/adapter.js';
 import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
-import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
+import { planDiscoveryIds, recoveryNrReservations, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
 import { enrollPrintedLandmarks } from './printed-landmarks.js';
 import {enrollSemanticReferences} from './semantic-registration.js';
@@ -873,7 +873,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         ids.add(id);
         return id;
       });
-      const plan = planDiscoveryIds(kept, result.components, result.psa ? result.diagnostics ?? [] : [], ids);
+      const reservedNr=candidateMode()?recoveryNrReservations(result.conflictRegions??[],[...kept,...result.components],page(),state.exclusions,state.semanticLocks):[];
+      const plan = planDiscoveryIds(kept, result.components, result.psa ? result.diagnostics ?? [] : [], ids,reservedNr);
       // Keep explicit review requirements when a draft block is preserved on rediscovery.
       state.provisionalNr = new Set([...state.provisionalNr].filter(id => state.kept.has(id)));
       state.numberingReview = new Map([...state.numberingReview].filter(([id]) => state.kept.has(id)));

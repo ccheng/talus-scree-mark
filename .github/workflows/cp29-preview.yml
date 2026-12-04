@@ -48,7 +48,7 @@ jobs:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
         run: |
-          node --test tests/document-semantics.test.mjs
+          node --test tests/document-semantics.test.mjs tests/cp29/recovery-numbering.test.mjs
           node tests/cp29/advanced-review.mjs "$RUNNER_TEMP/cp29-preview"
       - name: Classroom GUI journey and picker lifecycle regression
         env:

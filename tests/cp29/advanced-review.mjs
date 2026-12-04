@@ -99,7 +99,7 @@ try{
  server.override.set('src/cpas-recognition/handwriting-boxes.js',frame.replace('export function proposeHandwritingBoxes(','function originalPropose(')+
  `\nexport function proposeHandwritingBoxes(...args){
   const q=originalPropose(...args);
-  return globalThis.__ux5RejectFrame?{...q,items:q.items.map(i=>i.id==='NR1'?{id:i.id,status:'unavailable',reason:'unsupported-column-geometry',boxes:[]}:i)}:q;
+  return globalThis.__ux5RejectFrame?{...q,items:q.items.map(i=>i.id==='NR1'?{id:i.id,status:'unavailable',reason:'missing-horizontal-boundary',boxes:[]}:i)}:q;
  }`);
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
  try{
@@ -115,6 +115,9 @@ try{
   await page.waitForFunction(()=>['proposed','review','manual-review','needs-corners'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000});
   const recover=page.locator('#profile-discovery-conflicts').getByRole('button',{name:'Review recovered NR grid',exact:true});
   assert.equal(await recover.count(),1,'One controlled recovered grid');
+  const otherNr=page.locator('#profile-blocks [data-block-kind=nr]');
+  assert.equal(await otherNr.count(),3,'Three initially discovered NR grids');
+  assert.equal(await otherNr.filter({hasText:/\bNR1 · Numerical response/}).count(),0,'Reserved recovered identity cannot be occupied by fallback numbering');
   const review=page.locator('#guided-nr-review');
   await recover.click();await review.waitFor({state:'visible'}).catch(async error=>{
    const evidence=await page.evaluate(()=>Object.fromEntries(['block-confirm-status','profile-blocks','profile-discovery-conflicts','template-save-status','discovery-status'].map(id=>[id,document.getElementById(id)?.innerText])));

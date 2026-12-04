@@ -1,5 +1,24 @@
 // Printed identity belongs to a row, independent of the order of blocks on the page.
-export function planDiscoveryIds(kept, components, diagnostics, blockIds) {
+// Reserve only localized, noncontradictory recovery identities backed by
+// a retained grid and verified header. Reservations are not confirmations.
+export function recoveryNrReservations(conflicts,components,page,exclusions=[],locks=[]){
+ const valid=b=>b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.width>0&&b.height>0&&b.x>=0&&b.y>=0&&b.x+b.width<=page.width&&b.y+b.height<=page.height;
+ const overlap=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+ const contains=(a,b)=>a.x<=b.x&&a.y<=b.y&&a.x+a.width>=b.x+b.width&&a.y+a.height>=b.y+b.height;
+ const obstacles=[...components.map(b=>b.bounds),...exclusions,...locks.filter(l=>!l.reviewed&&!l.omitted).map(l=>l.bounds)];
+ if(obstacles.some(b=>!valid(b)))return [];
+ const candidates=[];
+ for(const c of conflicts){
+  const m=c.semanticRecovery?.mapping,r=c.semanticRecovery?.region,number=m?.numberSuggestion;
+  if(c.recovery!=='nr'||!c.requiresResolution||c.unlocalized||c.semanticBlocked||!m?.semantic||!m.headerVerified||!Number.isSafeInteger(number)||number<1||number>1536||!valid(c.bounds)||!valid(r)||!contains(r,c.bounds)||obstacles.some(b=>overlap(b,r)))continue;
+  if(c.documentLabel!==undefined&&c.documentLabel!==null&&c.documentLabel!=='nr:'+number)continue;
+  if(m.slots?.length!==4||m.slots.some((s,i)=>s.choices?.map(q=>q.symbol).join('')!==(i===1||i===2?'.0123456789':'0123456789')||s.choices.some(q=>![q.x,q.y,q.radius].every(Number.isFinite)||q.radius<=0||q.x-q.radius<r.x||q.y-q.radius<r.y||q.x+q.radius>r.x+r.width||q.y+q.radius>r.y+r.height)))continue;
+  candidates.push({number,region:r});
+ }
+ // Ambiguous competing recovery claims must remain explicit review problems.
+ return candidates.filter(a=>!candidates.some(b=>a!==b&&(a.number===b.number||overlap(a.region,b.region)))).map(a=>'NR'+a.number);
+}
+export function planDiscoveryIds(kept, components, diagnostics, blockIds, reservedNr=[]) {
   const held = new Set([...blockIds, ...kept.flatMap(block => block.items.flatMap(item =>
     [item.id, ...(item.slots ?? []).map(slot => slot.id)]))]);
   const byBlock = new Map();
@@ -30,7 +49,9 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds) {
   };
   const located=requests.filter(r=>r.kind==='mc').map(r=>({...r,pos:location(r)})).filter(r=>r.pos);
   const contextual=new Map();
-  const used = new Set([...held, ...counts.keys()]);
+  const reserved = new Set(reservedNr.filter(id=>/^NR[1-9][0-9]*$/.test(id)));
+  for(const id of [...reserved])for(let i=1;i<=4;i++)reserved.add(id+'.'+i);
+  const used = new Set([...held, ...counts.keys(), ...reserved]);
   for(const r of located.filter(r=>!r.claims.length)){
     const p=r.pos, width=p.right-p.left;
     if(width<=0)continue;
