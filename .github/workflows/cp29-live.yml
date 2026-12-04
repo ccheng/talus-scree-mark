@@ -1,0 +1,65 @@
+name: CP29 live deployment qualification
+on:
+  push:
+    branches: [development/cp29-browser-integration]
+    paths: ['.github/workflows/cp29-live.yml','tests/cp29/live-bytes.mjs']
+  workflow_dispatch:
+    inputs:
+      deployment_sha:
+        description: 'Exact published gh-pages commit SHA'
+        required: true
+        default: 'ff6109bacec2c3d4727a428bf48f6278dd1b3497'
+      release:
+        description: 'Full 24-character preview release identifier'
+        required: true
+        default: '626a0289e14606d6aee469f3'
+permissions:
+  contents: read
+jobs:
+  qualify-live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      CP29_DEPLOYMENT_SHA: ${{ inputs.deployment_sha || 'ff6109bacec2c3d4727a428bf48f6278dd1b3497' }}
+      CP29_LIVE_RELEASE: ${{ inputs.release || '626a0289e14606d6aee469f3' }}
+      CP29_LIVE: '1'
+      CP29_BROWSER: ${{ matrix.browser }}
+      TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pin deployed payload and verify live bytes
+        run: |
+          set -euo pipefail
+          [[ "$CP29_DEPLOYMENT_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$CP29_LIVE_RELEASE" =~ ^[a-f0-9]{24}$ ]]
+          git fetch --depth=1 origin gh-pages
+          test "$(git rev-parse FETCH_HEAD)" = "$CP29_DEPLOYMENT_SHA"
+          git worktree add --detach "$RUNNER_TEMP/published" FETCH_HEAD
+          node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/cp29-preview"
+      - name: Prepare frozen synthetic fixtures only
+        run: |
+          python -m pip install Pillow==11.3.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+      - name: Prepare browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/talus-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - name: Real published HTTPS teacher workflow and recovery
+        run: node tests/cp29/classroom-gui.mjs
+      - name: Recheck deployed bytes and ref after workflow
+        run: |
+          git fetch --depth=1 origin gh-pages
+          test "$(git rev-parse FETCH_HEAD)" = "$CP29_DEPLOYMENT_SHA"
+          node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/cp29-preview"

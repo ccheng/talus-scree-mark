@@ -12,7 +12,12 @@ const fixture=manifest.find(m=>m.family==='fresh-2');
 const blank=resolve(folder,fixture.blank.file);
 const valid=fixture.cases.find(c=>c.name==='match-dark');
 const filled=resolve(folder,valid.file);
-const server=await openServer(resolve(process.argv[2]||'app'));
+const live=process.env.CP29_LIVE==='1';
+const liveTarget='https://ccheng.github.io/talus-scree-mark/cp29-preview/';
+const expectedRelease=process.env.CP29_LIVE_RELEASE;
+if(live)assert.match(expectedRelease??'',/^[0-9a-f]{24}$/,'Pin the published release before live testing');
+const server=live?null:await openServer(resolve(process.argv[2]||'app'));
+const target=live?liveTarget:server.origin+projectPath;
 const browser=await PW[name].launch({headless:true});
 async function waitSaved(page,predicate,label,timeout=90000){
  const deadline=Date.now()+timeout;
@@ -28,7 +33,25 @@ async function waitSaved(page,predicate,label,timeout=90000){
 let stopped=false;
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
- const page=await context.newPage();const errors=[];
+ const page=await context.newPage();const errors=[],unexpectedRequests=[];
+ // Observe requests exposed by the browser. This is a network-boundary
+ // smoke check, not proof of all possible network behaviour.
+ if(live)context.on('request',request=>{
+   const url=new URL(request.url());
+   if(!['https:','http:'].includes(url.protocol))return;
+   if(url.origin!==new URL(liveTarget).origin||!url.pathname.startsWith(new URL(liveTarget).pathname)||!['GET','HEAD'].includes(request.method()))
+     unexpectedRequests.push({method:request.method(),origin:url.origin,path:url.pathname});
+ });
+ async function verifyLiveIdentity(p){
+   if(!live)return;
+   assert.equal(new URL(p.url()).origin,new URL(liveTarget).origin);
+   assert.equal(new URL(p.url()).pathname,new URL(liveTarget).pathname);
+   assert.equal(await p.locator('meta[name="scree-release"]').getAttribute('content'),expectedRelease);
+   const registration=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration(location.href);return {scope:r?.scope,worker:navigator.serviceWorker.controller?.scriptURL};});
+   assert.equal(registration.scope,liveTarget);
+   assert.equal(registration.worker,liveTarget+'sw.js');
+   assert.equal(await p.locator('#build-id').textContent(),'Build '+expectedRelease.slice(0,8));
+ }
  page.on('pageerror',e=>errors.push(e.message));
  page.setDefaultTimeout(60000);
  // Only accept the exact NR confirmation for the fixture question currently
@@ -63,9 +86,12 @@ try{
   assert.equal(await l('recognition-status').getAttribute('data-status'),'idle');
   assert.equal((await snapshot()).scans.length,0);
  };
- await page.goto(server.origin+projectPath);
+ await page.goto(target);
  await page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status')?.textContent.trim()??''),null,{timeout:90000});
+ await verifyLiveIdentity(page);
  assert.equal((await snapshot()).profiles.length,0);
+ assert.equal((await snapshot()).keys.length,0);
+ assert.equal((await snapshot()).scans.length,0);
  await l('classroom-prepare').click();
  // A canceled native selection must not open the editor or become a scan.
  await pick('setup-profile','blank-image-picker');
@@ -163,8 +189,9 @@ try{
  await l('grading-key-panel').locator('button[type=submit]').click();
  await l('scan-completed').waitFor({state:'visible'});
  await l('scan-completed').click();
- // A genuine server outage, not Playwright emulation.
- await server.close();stopped=true;await assert.rejects(fetch(server.origin+projectPath+'uncached'));
+ // The local qualification still uses a genuine server outage. A public
+ // deployment cannot be stopped by the test runner: live mode is online.
+ if(!live){await server.close();stopped=true;await assert.rejects(fetch(server.origin+projectPath+'uncached'));}
  const scan=await pick('choose-image','image-picker');
  await scan.setFiles(filled);
  await l('recognition-status').filter({hasText:/CP29 candidate/}).waitFor({timeout:90000});
@@ -174,7 +201,7 @@ try{
  assert.equal(record.observation.registration.strategy,'cp29');
  assert.equal(record.grade.score,12);assert.equal(record.grade.denominator,12);assert.equal(record.grade.pending,0);
  assert.deepEqual(errors,[]);
- console.log('CP29_GUI_JOURNEY '+JSON.stringify({browser:name,blankPicker:true,cancelAndLateEvent:true,focusVisibility:true,staleScanEvent:true,guiEnrollment:true,teacherConfirmedKey:true,offlineGuiScan:true,score:record.grade.score,denominator:record.grade.denominator}));
+ console.log('CP29_GUI_JOURNEY '+JSON.stringify({browser:name,blankPicker:true,cancelAndLateEvent:true,focusVisibility:true,staleScanEvent:true,guiEnrollment:true,teacherConfirmedKey:true,offlineGuiScan:!live,liveGuiScan:live,score:record.grade.score,denominator:record.grade.denominator}));
  // Separate, explicitly synthetic failure-state fixtures derived from the
  // real saved observation. Do not call this recognition qualification.
  // Actual UI must preserve per-question drafts and isolate different results.
@@ -212,8 +239,9 @@ try{
  });
  const r=id=>reopened.locator('#'+id);
  const saved=()=>reopened.evaluate(async()=> (await (await import('./src/grading-store.js')).loadGrading()).scans);
- await reopened.goto(server.origin+projectPath,{waitUntil:'domcontentloaded'});
+ await reopened.goto(target,{waitUntil:'domcontentloaded'});
  await reopened.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status').textContent.trim()),null,{timeout:90000});
+ await verifyLiveIdentity(reopened);
  await r('classroom-session').waitFor({state:'visible'});
  // The latest saved unresolved result is available directly on resumed Mark.
  await reopened.waitForFunction(id=>document.querySelector('#grading-result').dataset.scanId===id,ids.reviewIds[1]);
@@ -275,4 +303,9 @@ try{
  assert.equal((await saved()).find(s=>s.id===ids.reviewIds[1]).grade.pending,2);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpectedDialogs,[]);
  console.log('CP29_REVIEW_RECOVERY '+JSON.stringify({browser:name,reviewDraftPreserved:true,otherResultUnaffected:true,resumedReview:true,pendingCornersPersisted:true,backupConflictAtomic:true,originalSessionRecovered:true,rescanAfterCheckpointFailure:true,score:recovered.grade.score}));
-}finally{await browser.close();if(!stopped)await server.close();}
+ if(live){
+   await verifyLiveIdentity(reopened);
+   assert.deepEqual(unexpectedRequests,[],'Unexpected observed network requests');
+   console.log('CP29_LIVE_GUI '+JSON.stringify({browser:name,release:expectedRelease,exactBuild:true,isolatedFreshContext:true,workerScopeVerified:true,onlineGuiJourney:true,recoveryPassed:true,observedUnexpectedRequests:unexpectedRequests.length,physicalDevice:false,offlineOutageTest:false}));
+ }
+}finally{await browser.close();if(server&&!stopped)await server.close();}

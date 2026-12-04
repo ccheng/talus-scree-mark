@@ -95,6 +95,10 @@ jobs:
           cp -a "$RUNNER_TEMP/cp29-chromium" cp29-preview
           git add -- cp29-preview
           git diff --cached --name-only | awk '$0 !~ /^cp29-preview\// {bad=1} END {exit bad}'
+          if git diff --cached --quiet; then
+            echo "CP29_STAGE identical payload already on gh-pages; no deployment commit required"
+            exit 0
+          fi
           git -c user.name='Talus CP29 qualification' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage qualified CP29 isolated preview ${GITHUB_SHA}"
           test "$(git rev-parse HEAD^)" = "$base"
           git push origin "HEAD:refs/heads/deployment/cp29-preview-${GITHUB_SHA}"
