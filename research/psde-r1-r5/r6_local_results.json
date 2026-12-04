@@ -1,0 +1,235 @@
+{
+  "protocol": "simulated detections; no missing coordinate predictions",
+  "seeds": [
+    6101,
+    6102,
+    6103
+  ],
+  "sizes": [
+    240,
+    100,
+    100
+  ],
+  "hashes": {
+    "train": "77c2630fc3a9c4be0cda65ae84cb8cf7ac10dbce06bd3cd06dacc36720429583",
+    "test": "42b55e212ab6ee87eea6f8c0aca82b5d010c351172b7ec2df9bfaed0315c2a07",
+    "ood": "ceca968e132ff62f7a8a0ce26ea70767127a044edfe9222b1460727f5d03cb66"
+  },
+  "missing": {
+    "train": 1770,
+    "test": 700,
+    "ood": 1578
+  },
+  "models": {
+    "mlp": {
+      "parameters": 2811,
+      "train_seconds": 0.17413555899975108,
+      "splits": {
+        "test": {
+          "correct_counts": {
+            "tokens": 9427,
+            "correct": 9126,
+            "junk": 1217,
+            "false_admitted": 45,
+            "real": 8210,
+            "real_rejected": 48,
+            "wrong_type": 208,
+            "exact_pages": 13,
+            "pages": 100
+          },
+          "cpu_ms_page": 0.023653680000279564,
+          "permutation_changed": 0,
+          "permutation_max_logit_delta": 0
+        },
+        "ood": {
+          "correct_counts": {
+            "tokens": 9179,
+            "correct": 6568,
+            "junk": 1647,
+            "false_admitted": 25,
+            "real": 7532,
+            "real_rejected": 1070,
+            "wrong_type": 1516,
+            "exact_pages": 0,
+            "pages": 100
+          },
+          "cpu_ms_page": 0.024363249999623804,
+          "permutation_changed": 0,
+          "permutation_max_logit_delta": 0
+        }
+      }
+    },
+    "attention": {
+      "parameters": 5307,
+      "train_seconds": 1.001792574999854,
+      "splits": {
+        "test": {
+          "correct_counts": {
+            "tokens": 9427,
+            "correct": 9329,
+            "junk": 1217,
+            "false_admitted": 22,
+            "real": 8210,
+            "real_rejected": 1,
+            "wrong_type": 75,
+            "exact_pages": 49,
+            "pages": 100
+          },
+          "cpu_ms_page": 0.3534148600010667,
+          "permutation_changed": 0,
+          "permutation_max_logit_delta": 0.000004887580871582031
+        },
+        "ood": {
+          "correct_counts": {
+            "tokens": 9179,
+            "correct": 6705,
+            "junk": 1647,
+            "false_admitted": 45,
+            "real": 7532,
+            "real_rejected": 142,
+            "wrong_type": 2287,
+            "exact_pages": 0,
+            "pages": 100
+          },
+          "cpu_ms_page": 0.31563531999836414,
+          "permutation_changed": 0,
+          "permutation_max_logit_delta": 0.0000064373016357421875
+        }
+      }
+    },
+    "attention_counts": {
+      "parameters": 5379,
+      "train_seconds": 1.0046343280000656,
+      "splits": {
+        "test": {
+          "correct_counts": {
+            "tokens": 9427,
+            "correct": 9253,
+            "junk": 1217,
+            "false_admitted": 22,
+            "real": 8210,
+            "real_rejected": 1,
+            "wrong_type": 151,
+            "exact_pages": 36,
+            "pages": 100
+          },
+          "cpu_ms_page": 0.29476085000169405,
+          "absent": {
+            "tokens": 9427,
+            "correct": 9220,
+            "junk": 1217,
+            "false_admitted": 20,
+            "real": 8210,
+            "real_rejected": 2,
+            "wrong_type": 185,
+            "exact_pages": 33,
+            "pages": 100,
+            "changed_tokens": 57
+          },
+          "undercount": {
+            "tokens": 9427,
+            "correct": 9251,
+            "junk": 1217,
+            "false_admitted": 22,
+            "real": 8210,
+            "real_rejected": 2,
+            "wrong_type": 152,
+            "exact_pages": 35,
+            "pages": 100,
+            "changed_tokens": 69
+          },
+          "overcount": {
+            "tokens": 9427,
+            "correct": 9146,
+            "junk": 1217,
+            "false_admitted": 51,
+            "real": 8210,
+            "real_rejected": 0,
+            "wrong_type": 230,
+            "exact_pages": 21,
+            "pages": 100,
+            "changed_tokens": 129
+          },
+          "permutation_changed": 0,
+          "permutation_max_logit_delta": 0.000003814697265625
+        },
+        "ood": {
+          "correct_counts": {
+            "tokens": 9179,
+            "correct": 7628,
+            "junk": 1647,
+            "false_admitted": 20,
+            "real": 7532,
+            "real_rejected": 437,
+            "wrong_type": 1094,
+            "exact_pages": 0,
+            "pages": 100
+          },
+          "cpu_ms_page": 0.3061037099996611,
+          "absent": {
+            "tokens": 9179,
+            "correct": 7511,
+            "junk": 1647,
+            "false_admitted": 18,
+            "real": 7532,
+            "real_rejected": 525,
+            "wrong_type": 1125,
+            "exact_pages": 0,
+            "pages": 100,
+            "changed_tokens": 310
+          },
+          "undercount": {
+            "tokens": 9179,
+            "correct": 7298,
+            "junk": 1647,
+            "false_admitted": 18,
+            "real": 7532,
+            "real_rejected": 623,
+            "wrong_type": 1240,
+            "exact_pages": 0,
+            "pages": 100,
+            "changed_tokens": 508
+          },
+          "overcount": {
+            "tokens": 9179,
+            "correct": 7854,
+            "junk": 1647,
+            "false_admitted": 47,
+            "real": 7532,
+            "real_rejected": 162,
+            "wrong_type": 1116,
+            "exact_pages": 0,
+            "pages": 100,
+            "changed_tokens": 618
+          },
+          "permutation_changed": 0,
+          "permutation_max_logit_delta": 0.000003814697265625
+        }
+      }
+    }
+  },
+  "rule": {
+    "test": {
+      "tokens": 9427,
+      "correct": 8313,
+      "junk": 1217,
+      "false_admitted": 227,
+      "real": 8210,
+      "real_rejected": 0,
+      "wrong_type": 887,
+      "exact_pages": 0,
+      "pages": 100
+    },
+    "ood": {
+      "tokens": 9179,
+      "correct": 5977,
+      "junk": 1647,
+      "false_admitted": 198,
+      "real": 7532,
+      "real_rejected": 0,
+      "wrong_type": 3004,
+      "exact_pages": 0,
+      "pages": 100
+    }
+  }
+}
