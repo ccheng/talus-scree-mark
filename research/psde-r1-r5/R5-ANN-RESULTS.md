@@ -1,0 +1,9 @@
+# R5a–c — feedforward ANN comparison, first fixed run
+Completed local CPU experiments. Reproduce: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python research/psde-r1-r5/r5_ann.py /tmp/ann-results.json. All four frozen R5 dataset fingerprints exactly reproduced before training. One fixed seed, 30 epochs, AdamW, three dense hidden layers (128/96/64), no test-based selection. Raw and HOG models use valid-only training like the SVM; joint raw+HOG model additionally trains on the frozen negatives and estimates center/radii and validity. Calibration uses original per-font >=99% accepted correctness/minimum 30 samples; joint requires <=5% nonempty negative acceptance by category too. Different coverage and loss make this not a matched-parameter or matched-risk architecture proof; class-margin sweeps supplied separately.
+| Model | parameters | held-out correct /1332 | renderer correct /1332 | accepted test (wrong) | accepted renderer (wrong) |
+|---|---:|---:|---:|---:|---:|
+| HOG linear SVM | 12025 | 1243 | 1100 | 993 (6) | 948 (64) |
+| Raw MLP | 152197 | 974 | 632 | 196 (3) | 354 (93) |
+| HOG MLP | 62597 | 1126 | 757 | 340 (1) | 321 (61) |
+| Joint MLP | 193994 | 1134 | 754 | 0 | 0 |
+Joint MLP no feasible calibration threshold, hence abstains everywhere; zero admitted negatives is not evidence of reliable rejection. Center mean 1.128px and radius-component MAE .775px on held-out fonts; renderer 1.716px and .848px. All classification accuracies inferior to frozen linear SVM. Raw MLP marked negative admission 132/180 on held-out fonts; HOG 48/180. CPU batch timing excludes feature extraction and is not phone latency. No model weights or fonts committed. Preserve this negative result; avoid unconstrained hyperparameter search. Compact ViT and a common CNN control next, then structural transformer and local VLM. Fresh independent test required before model selection; no product changes.
