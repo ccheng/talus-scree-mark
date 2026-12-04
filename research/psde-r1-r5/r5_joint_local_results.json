@@ -1,0 +1,137 @@
+{
+  "train": 3552,
+  "cal": 740,
+  "test": 1332,
+  "negatives": 360,
+  "parameters": 62905,
+  "fonts": {
+    "DejaVu Sans": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+    "DejaVu Serif": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7",
+    "Liberation Sans": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3",
+    "Liberation Serif": "9caef765d2e891c10dd73658894f01e660fe0c1c83e0bda7d6edf561d8f623d4",
+    "Noto Sans": "89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d",
+    "Noto Serif": "9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f",
+    "Carlito": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595",
+    "Charis SIL": "5082098fdf2abe90e80253d649eb2b52aa84c1849f8c59db23abf2121cfa784e",
+    "Lato": "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780",
+    "Cantarell": "2b77edbd4fef6bb2683dd25dba4c7ba285ad07d6566291623a4225af789a3aaf",
+    "Go": "dd02d2f04dbc9f6329f3777b999fd3985f70b8f69b7c8aa522db3ec1fef9ceb2",
+    "Andika": "694d12d0f3fb2be696dbbde93eee3ccbdee766751d836eb1fbe8aab2d439d38a",
+    "Bitstream Charter": "8ac5bad34cad9b59b087eebfaf9087c16901b0761f7f9cc538f2f65567fc3959"
+  },
+  "svm": {
+    "threshold": 0.4126073577745799,
+    "all": {
+      "n": 1332,
+      "correct": 1226,
+      "accepted": 959,
+      "wrong_accepted": 3
+    },
+    "digits": {
+      "n": 360,
+      "correct": 329,
+      "accepted": 242,
+      "wrong_accepted": 1
+    },
+    "letters": {
+      "n": 936,
+      "correct": 861,
+      "accepted": 686,
+      "wrong_accepted": 2
+    },
+    "by_font": {
+      "Go": {
+        "n": 444,
+        "correct": 413,
+        "accepted": 341,
+        "wrong_accepted": 1
+      },
+      "Andika": {
+        "n": 444,
+        "correct": 404,
+        "accepted": 325,
+        "wrong_accepted": 1
+      },
+      "Bitstream Charter": {
+        "n": 444,
+        "correct": 409,
+        "accepted": 293,
+        "wrong_accepted": 1
+      }
+    },
+    "negative_nonempty_accepted": {
+      "broken": [
+        71,
+        120
+      ],
+      "marked": [
+        50,
+        120
+      ],
+      "unknown": [
+        12,
+        120
+      ]
+    }
+  },
+  "cnn": {
+    "threshold": null,
+    "all": {
+      "n": 1332,
+      "correct": 712,
+      "accepted": 0,
+      "wrong_accepted": 0
+    },
+    "digits": {
+      "n": 360,
+      "correct": 169,
+      "accepted": 0,
+      "wrong_accepted": 0
+    },
+    "letters": {
+      "n": 936,
+      "correct": 507,
+      "accepted": 0,
+      "wrong_accepted": 0
+    },
+    "by_font": {
+      "Go": {
+        "n": 444,
+        "correct": 229,
+        "accepted": 0,
+        "wrong_accepted": 0
+      },
+      "Andika": {
+        "n": 444,
+        "correct": 239,
+        "accepted": 0,
+        "wrong_accepted": 0
+      },
+      "Bitstream Charter": {
+        "n": 444,
+        "correct": 244,
+        "accepted": 0,
+        "wrong_accepted": 0
+      }
+    },
+    "negative_nonempty_accepted": {
+      "broken": [
+        0,
+        120
+      ],
+      "marked": [
+        0,
+        120
+      ],
+      "unknown": [
+        0,
+        120
+      ]
+    },
+    "geometry": {
+      "center_mae_px": 0.9114775061607361,
+      "center_p95_px": 1.9095485210418701,
+      "radius_mae_px": 1.0555062294006348
+    }
+  }
+}
