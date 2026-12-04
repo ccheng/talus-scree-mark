@@ -1,0 +1,2 @@
+# Initial provisioning and harness correction
+Run 47446346452 verified 279,195,630 bytes of pinned Florence-2 q8 assets; hashes recorded in initial-provision.json. Browser test was not reached: npm ONNX Runtime Node transitive installation attempted to download optional CUDA binary which returned 404. Browser WASM requires no CUDA. Apply documented --onnxruntime-node-install-cuda=skip; no model or evaluation changes. Corrected run required before claiming inference.

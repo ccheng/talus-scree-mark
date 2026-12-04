@@ -30,7 +30,7 @@ jobs:
       - name: Bundle local browser runtime and install Chromium
         run: |
           mkdir -p "$RUNNER_TEMP/r7-deps" "$RUNNER_TEMP/r7-site/runtime"
-          npm install --prefix "$RUNNER_TEMP/r7-deps" --save-exact @huggingface/transformers@3.8.1 esbuild@0.25.12 playwright@1.58.2
+          npm install --prefix "$RUNNER_TEMP/r7-deps" --save-exact --onnxruntime-node-install-cuda=skip @huggingface/transformers@3.8.1 esbuild@0.25.12 playwright@1.58.2
           cp research/psde-r7/client.mjs "$RUNNER_TEMP/r7-deps/client.mjs"
           "$RUNNER_TEMP/r7-deps/node_modules/.bin/esbuild" "$RUNNER_TEMP/r7-deps/client.mjs" --bundle --platform=browser --format=esm --outfile="$RUNNER_TEMP/r7-site/client.js"
           cp "$RUNNER_TEMP/r7-deps/node_modules/onnxruntime-web/dist/"*.wasm "$RUNNER_TEMP/r7-site/runtime/"
