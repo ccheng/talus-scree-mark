@@ -33,10 +33,10 @@ try{
    if(/\bindexedDB\s*\.\s*open\s*\(/.test(s))assert(stores.some(([file])=>file==='src/'+path),'Unreviewed database: '+path);
  }
  await replace('src/cp29/adapter.js',"export const candidateMode=()=>new URLSearchParams(globalThis.location?.search??'').get('cp29')==='preview';","export const candidateMode=()=>true; // Dedicated CP29 development preview");
- await replace('src/classroom.js',"export const classroomEnabled = new URLSearchParams(location.search).get('classroom') === '1';","export const classroomEnabled = !location.search || new URLSearchParams(location.search).get('classroom') === '1';");
+ await replace('src/classroom.js',"export const classroomEnabled = new URLSearchParams(location.search).get('classroom') === '1';","export const classroomEnabled = new URLSearchParams(location.search).get('classroom') !== '0';");
  await replace('index.html','<title>Talus Scree Mark</title>','<title>Talus Scree Mark — CP29 Preview</title>');
  await replace('index.html','</header>','<p role="note"><strong>CP29 experimental preview — mock sheets only.</strong> Separate local storage; offline simulation and independent classroom qualification remain outstanding. Letter portrait, multi-row MC and complete Alberta-style NR writing geometry only.</p>\n    </header>');
- await replace('index.html','href="?cpas=preview"','href="?cp29=preview"');
+ await replace('index.html','href="?cpas=preview"','href="?classroom=0&cp29=preview"');
  const mf=join(app,'manifest.webmanifest'),m=JSON.parse(await readFile(mf,'utf8'));
  Object.assign(m,{id:'./',name:'Talus Scree Mark CP29 Preview',short_name:'CP29 Preview',start_url:'./?classroom=1&cp29=preview',scope:'./'});
  await writeFile(mf,JSON.stringify(m,null,2)+'\n');

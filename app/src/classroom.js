@@ -1,3 +1,4 @@
+import {candidateMode} from './cp29/adapter.js';
 const byId = id => document.getElementById(id);
 
 export const classroomEnabled = new URLSearchParams(location.search).get('classroom') === '1';
@@ -64,6 +65,25 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   advanced.append(advancedTitle, region, ...block.querySelectorAll(':scope > details'));
   geometry.append(geometryTitle, block, advanced);
   block.querySelector('legend').textContent = 'Response question setup';
+  if(candidateMode()){
+    const queue=document.createElement('section');
+    queue.id='guided-layout-review';
+    const title=document.createElement('h4');title.textContent='Check your answer sheet';
+    const next=document.createElement('p');next.id='guided-layout-next';next.setAttribute('role','status');
+    geometry.before(queue);
+    queue.append(title,byId('layout-identity-summary'),next,byId('profile-discovery-conflicts'),
+      byId('missing-nr-actions'),byId('layout-number-review'),byId('profile-blocks'),
+      byId('suggest-question-number'),byId('acknowledge-custom-numbering'),byId('numbering-conflicts'),byId('review-discovery'));
+    const oldHeading=[...byId('profile-grid-controls').querySelectorAll('h4')].find(h=>h.textContent==='Review response blocks');
+    if(oldHeading)oldHeading.hidden=true;
+    const optional=document.createElement('details'),label=document.createElement('summary');
+    label.textContent='Advanced discovery and numbering tools';
+    optional.append(label,byId('discover-psa-page'),byId('clear-discovery'),byId('review-all-numbers'));
+    queue.after(optional);
+    byId('discover-psa-page').textContent='Find all responses again';
+    byId('clear-discovery').textContent='Clear unconfirmed suggestions';
+    byId('enroll-profile').textContent='Confirm layout & continue to answer key';
+  }
   byId('block-kind').labels[0].firstChild.textContent = 'Question type ';
   byId('grid-rows').labels[0].firstChild.textContent = 'Number of questions ';
   byId('grid-columns').labels[0].firstChild.textContent = 'Choices per question ';

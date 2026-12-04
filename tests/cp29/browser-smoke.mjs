@@ -38,7 +38,7 @@ try{
  console.log('CP29_BROWSER_ENROLLED '+name);
  // Advanced-mode key management regression, using the same independently
  // enrolled fixture. The key is deliberately not saved in this subtest.
- await page.goto(server.origin+projectPath+'?cp29=preview');
+ await page.goto(server.origin+projectPath+'?classroom=0&cp29=preview');
  await page.waitForFunction(id=>[...document.querySelector('#profile-selector').options].some(o=>o.value===id+'@1'),profile.id);
  await page.locator('#profile-selector').selectOption(profile.id+'@1');
  assert.equal(await page.locator('#scan-completed').isEnabled(),false,'CP29 advanced mode must not begin marking without a key');

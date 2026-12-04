@@ -22,7 +22,7 @@ try{
   try{
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    page.setDefaultTimeout(60000);
-   await page.goto(server.origin+projectPath+(mode==='advanced'?'?cp29=preview':'?classroom=1&cp29=preview'));
+   await page.goto(server.origin+projectPath+(mode==='advanced'?'?classroom=0&cp29=preview':'?classroom=1&cp29=preview'));
    if(mode==='classroom')await page.locator('#classroom-prepare').click();
    const pending=page.waitForEvent('filechooser');await page.locator('#setup-profile').click();await (await pending).setFiles(resolve(folder,fixture.blank.file));
    await page.waitForFunction(()=>['proposed','review','manual-review','needs-corners'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000});

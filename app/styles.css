@@ -256,3 +256,13 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 /* R5: enlarge the NR crop sufficiently for four labelled center taps. */
 #classroom-key-region-review .classroom-review-card canvas { width: auto; height: auto; max-height: 24rem; max-width: 100%; }
 #classroom-key-region-review .classroom-review-card canvas.nr-local-tap { height: 24rem; max-height: 65vh; touch-action: manipulation; cursor: crosshair; }
+
+/* CP29: outstanding review tasks precede optional geometry tools. */
+#guided-layout-review { margin:1rem 0; padding:.75rem; border:1px solid var(--line); border-radius:.7rem; }
+#guided-layout-review > h4 { margin-top:0; }
+#guided-layout-review ol { padding-left:1.3rem; }
+#guided-layout-review li { padding:.45rem 0; }
+#guided-layout-next { font-weight:600; }
+#guided-nr-review,.guided-number-review { padding:.8rem; margin:.7rem 0; background:#fffdf8; border:1px solid var(--line); border-radius:.7rem; }
+#guided-nr-review button,.guided-number-review button { display:block; width:100%; margin:.45rem 0; }
+.guided-layout-crop { display:block; width:100%; height:auto; max-width:480px; margin:.5rem auto; }

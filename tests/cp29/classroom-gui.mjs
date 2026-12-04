@@ -126,7 +126,19 @@ try{
   const row=rows.filter({has:page.locator('strong').filter({hasText:new RegExp('^Provisional · '+id+' ·')})});
   assert.equal(await row.count(),1,'Expected one provisional grid for '+id);
   expectedNr=id;
-  await row.getByRole('button',{name:'Confirm NR grid',exact:true}).click();
+  const review=row.getByRole('button',{name:'Review NR grid',exact:true});
+  if(await review.count()){
+   await review.click();
+   const inline=l('guided-nr-review');
+   await inline.waitFor({state:'visible'});
+   assert(await inline.locator('canvas').isVisible());
+   assert.equal(await l('enroll-profile').isEnabled(),false,'Review is not yet confirmed');
+   assert.equal(await l('confirm-block').isVisible(),false,'No competing confirmation');
+   assert.equal(await l('accept-nr-fit').isVisible(),false,'No competing confirmation');
+   await inline.getByRole('button',{name:'Looks correct — confirm '+id,exact:true}).click();
+   assert.equal(await inline.isVisible(),false,id+' inline confirmation did not complete');
+   acceptedNr.push(id);
+  }else await row.getByRole('button',{name:'Confirm NR grid',exact:true}).click();
   expectedNr=null;
   const confirmed=rows.filter({has:page.locator('strong').filter({hasText:new RegExp('^'+id+' ·')})});
   assert.equal(await confirmed.count(),1,id+' not confirmed: '+await l('editor-status').textContent()+' / '+await l('block-confirm-status').textContent());
@@ -134,6 +146,14 @@ try{
   assert.equal(acceptedNr.at(-1),id,'Geometry and identity confirmation must occur for '+id);
  }
  assert.deepEqual(acceptedNr,['NR1','NR2','NR3','NR4']);
+ const numberReviews=l('profile-blocks').getByRole('button',{name:'Review printed numbers',exact:true});
+ for(let i=0;await numberReviews.count();i++){
+  assert(i<8,'Printed number review did not converge');
+  await numberReviews.first().click();
+  const review=page.locator('.guided-number-review');
+  assert(await review.locator('canvas').isVisible());
+  await review.getByRole('button',{name:'Confirm displayed numbers',exact:true}).click();
+ }
  const numberButtons=l('profile-blocks').getByRole('button',{name:'Confirm displayed numbers',exact:true});
  for(let i=0;await numberButtons.count();i++){
   assert(i<8,'Number review did not converge');
