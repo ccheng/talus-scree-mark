@@ -66,12 +66,25 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   geometry.append(geometryTitle, block, advanced);
   block.querySelector('legend').textContent = 'Response question setup';
   if(candidateMode()){
+    const counts=byId('mc-expected-count').closest('div');
+    counts.id='guided-question-counts';
+    const countsTitle=document.createElement('h4');countsTitle.textContent='1. How many questions are on this sheet?';
+    const countsNote=document.createElement('p');
+    countsNote.textContent='Enter the totals printed on the whole sheet, not the number already found. Enter 0 for a question type that is absent. These totals check that no question is missed.';
+    counts.prepend(countsTitle,countsNote);
+    byId('mc-expected-count').min='0';
+    byId('mc-expected-count').labels[0].firstChild.textContent='Multiple-choice questions (required) ';
+    byId('nr-expected-count').labels[0].firstChild.textContent='Numerical-response questions (required) ';
+    const start=document.createElement('button');start.id='guided-find-responses';start.type='button';start.className='primary';
+    start.textContent='Find the answers on this sheet';counts.append(start);
+    const countStatus=document.createElement('p');countStatus.id='guided-count-status';countStatus.setAttribute('role','status');counts.append(countStatus);
     const queue=document.createElement('section');
     queue.id='guided-layout-review';
-    const title=document.createElement('h4');title.textContent='Check your answer sheet';
+    const title=document.createElement('h4');title.textContent='2. Check your answer sheet';
     const next=document.createElement('p');next.id='guided-layout-next';next.setAttribute('role','status');
     geometry.before(queue);
-    queue.append(title,byId('layout-identity-summary'),next,byId('profile-discovery-conflicts'),
+    const review=document.createElement('section');review.id='guided-nr-review';review.hidden=true;
+    queue.append(title,byId('layout-identity-summary'),next,review,byId('profile-discovery-conflicts'),
       byId('missing-nr-actions'),byId('layout-number-review'),byId('profile-blocks'),
       byId('suggest-question-number'),byId('acknowledge-custom-numbering'),byId('numbering-conflicts'),byId('review-discovery'));
     const oldHeading=[...byId('profile-grid-controls').querySelectorAll('h4')].find(h=>h.textContent==='Review response blocks');

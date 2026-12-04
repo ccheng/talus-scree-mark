@@ -266,3 +266,8 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 #guided-nr-review,.guided-number-review { padding:.8rem; margin:.7rem 0; background:#fffdf8; border:1px solid var(--line); border-radius:.7rem; }
 #guided-nr-review button,.guided-number-review button { display:block; width:100%; margin:.45rem 0; }
 .guided-layout-crop { display:block; width:100%; height:auto; max-width:480px; margin:.5rem auto; }
+
+#guided-question-counts { margin:.8rem 0; padding:.75rem; border:1px solid var(--line); border-radius:.7rem; }
+#guided-question-counts h4 { margin-top:0; }
+#guided-find-responses { width:100%; }
+#guided-nr-review[data-frame-verified="false"] { border-color:#b3261e; }
