@@ -1,0 +1,540 @@
+{
+  "protocol": "R5 common benchmark v1; test/renderer not used for threshold selection; same generator except independent OpenCV stroke-font renderer",
+  "font_files": {
+    "DejaVu Sans": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+    "DejaVu Serif": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7",
+    "Liberation Sans": "bade59d822652f76e6941aa87b40a87c13d1cc70db98ededb5011127efafd1d3",
+    "Noto Sans": "89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d",
+    "Carlito": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595",
+    "Charis SIL": "5082098fdf2abe90e80253d649eb2b52aa84c1849f8c59db23abf2121cfa784e",
+    "Lato": "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780",
+    "Cantarell": "2b77edbd4fef6bb2683dd25dba4c7ba285ad07d6566291623a4225af789a3aaf",
+    "Go": "dd02d2f04dbc9f6329f3777b999fd3985f70b8f69b7c8aa522db3ec1fef9ceb2",
+    "Andika": "694d12d0f3fb2be696dbbde93eee3ccbdee766751d836eb1fbe8aab2d439d38a",
+    "Bitstream Charter": "8ac5bad34cad9b59b087eebfaf9087c16901b0761f7f9cc538f2f65567fc3959"
+  },
+  "seeds": {
+    "train": 20261204041,
+    "cal": 20261204042,
+    "test": 20261204043,
+    "renderer": 20261204044
+  },
+  "splits": {
+    "train": {
+      "samples": 4632,
+      "valid": 3552,
+      "sha256": "b8bf20ecf98a9ef572e6d02402e2c020357d2273e83edb658a862989ec8e33ff"
+    },
+    "cal": {
+      "samples": 1248,
+      "valid": 888,
+      "sha256": "73af91be04d333534f63b454c2174e339dd4fc66ed477d464534e59bb84750af"
+    },
+    "test": {
+      "samples": 1872,
+      "valid": 1332,
+      "sha256": "694b9777c6748e3f5e8eb1687f68023f537968b5cd096bf235c053c81c9c82ef"
+    },
+    "renderer": {
+      "samples": 1872,
+      "valid": 1332,
+      "sha256": "8e729d7ce643b7a1edd559be5c5dd353d9341215afff365bf71efb02297dbd5e"
+    }
+  },
+  "threshold": 0.3867158834384513,
+  "svm_parameter_count": 12025,
+  "results": {
+    "cal": {
+      "frozen": {
+        "valid": 888,
+        "correct": 820,
+        "accepted": 683,
+        "wrong_accepted": 5,
+        "negative_nonempty_accepted": {
+          "unknown": [
+            5,
+            120
+          ],
+          "marked": [
+            73,
+            120
+          ],
+          "broken": [
+            83,
+            120
+          ]
+        }
+      },
+      "risk_coverage": [
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 888,
+          "wrong_accepted": 68,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              79,
+              120
+            ],
+            "marked": [
+              120,
+              120
+            ],
+            "broken": [
+              120,
+              120
+            ]
+          }
+        },
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 749,
+          "wrong_accepted": 11,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              11,
+              120
+            ],
+            "marked": [
+              90,
+              120
+            ],
+            "broken": [
+              95,
+              120
+            ]
+          }
+        },
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 627,
+          "wrong_accepted": 2,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              4,
+              120
+            ],
+            "marked": [
+              60,
+              120
+            ],
+            "broken": [
+              73,
+              120
+            ]
+          }
+        },
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 476,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              120
+            ],
+            "marked": [
+              39,
+              120
+            ],
+            "broken": [
+              59,
+              120
+            ]
+          }
+        },
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 336,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              120
+            ],
+            "marked": [
+              25,
+              120
+            ],
+            "broken": [
+              34,
+              120
+            ]
+          }
+        },
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 122,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              120
+            ],
+            "marked": [
+              5,
+              120
+            ],
+            "broken": [
+              16,
+              120
+            ]
+          }
+        },
+        {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 31,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              120
+            ],
+            "marked": [
+              1,
+              120
+            ],
+            "broken": [
+              3,
+              120
+            ]
+          }
+        }
+      ]
+    },
+    "test": {
+      "frozen": {
+        "valid": 1332,
+        "correct": 1243,
+        "accepted": 993,
+        "wrong_accepted": 6,
+        "negative_nonempty_accepted": {
+          "unknown": [
+            42,
+            180
+          ],
+          "marked": [
+            102,
+            180
+          ],
+          "broken": [
+            116,
+            180
+          ]
+        }
+      },
+      "risk_coverage": [
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 1332,
+          "wrong_accepted": 89,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              160,
+              180
+            ],
+            "marked": [
+              180,
+              180
+            ],
+            "broken": [
+              180,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 1122,
+          "wrong_accepted": 17,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              64,
+              180
+            ],
+            "marked": [
+              127,
+              180
+            ],
+            "broken": [
+              133,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 904,
+          "wrong_accepted": 2,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              26,
+              180
+            ],
+            "marked": [
+              84,
+              180
+            ],
+            "broken": [
+              103,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 657,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              5,
+              180
+            ],
+            "marked": [
+              47,
+              180
+            ],
+            "broken": [
+              70,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 431,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              180
+            ],
+            "marked": [
+              27,
+              180
+            ],
+            "broken": [
+              38,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 164,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              180
+            ],
+            "marked": [
+              6,
+              180
+            ],
+            "broken": [
+              11,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 33,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              180
+            ],
+            "marked": [
+              1,
+              180
+            ],
+            "broken": [
+              2,
+              180
+            ]
+          }
+        }
+      ]
+    },
+    "renderer": {
+      "frozen": {
+        "valid": 1332,
+        "correct": 1100,
+        "accepted": 948,
+        "wrong_accepted": 64,
+        "negative_nonempty_accepted": {
+          "unknown": [
+            58,
+            180
+          ],
+          "marked": [
+            92,
+            180
+          ],
+          "broken": [
+            110,
+            180
+          ]
+        }
+      },
+      "risk_coverage": [
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 1332,
+          "wrong_accepted": 232,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              129,
+              180
+            ],
+            "marked": [
+              180,
+              180
+            ],
+            "broken": [
+              180,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 1067,
+          "wrong_accepted": 101,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              74,
+              180
+            ],
+            "marked": [
+              119,
+              180
+            ],
+            "broken": [
+              134,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 846,
+          "wrong_accepted": 45,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              49,
+              180
+            ],
+            "marked": [
+              76,
+              180
+            ],
+            "broken": [
+              96,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 645,
+          "wrong_accepted": 16,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              37,
+              180
+            ],
+            "marked": [
+              45,
+              180
+            ],
+            "broken": [
+              71,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 480,
+          "wrong_accepted": 3,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              26,
+              180
+            ],
+            "marked": [
+              25,
+              180
+            ],
+            "broken": [
+              50,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 249,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              17,
+              180
+            ],
+            "marked": [
+              9,
+              180
+            ],
+            "broken": [
+              16,
+              180
+            ]
+          }
+        },
+        {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 82,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              7,
+              180
+            ],
+            "marked": [
+              4,
+              180
+            ],
+            "broken": [
+              4,
+              180
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
