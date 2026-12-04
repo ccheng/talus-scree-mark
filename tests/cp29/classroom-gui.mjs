@@ -248,8 +248,10 @@ try{
  // database-open boundary. The original saved result is never modified.
  await r('classroom-results').click();
  await r('grading-saved').selectOption(ids.reviewIds[1]);
- const actions=r('grading-repeat').locator('xpath=..');
- if(!await r('grading-repeat').isVisible())await actions.locator('summary').click();
+ // Rescan is an immediate result action, not buried below a potentially
+ // long review list. Use a genuine pointer click (never force or dispatch).
+ await r('grading-repeat').waitFor({state:'visible'});
+ assert.equal(await r('grading-repeat').isEnabled(),true);
  await r('grading-repeat').click();
  await r('choose-image').waitFor({state:'visible'});
  await reopened.evaluate(()=>{

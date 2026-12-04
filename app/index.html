@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="67b49bd1219bf18515d7977d">
+  <meta name="scree-release" content="32d5939c56a0b564ef95ff19">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark</title>
@@ -441,6 +441,9 @@
             <tbody id="grading-subtotals"></tbody>
           </table></div>
         </details>
+        <div class="controls result-quick-actions">
+          <button id="grading-repeat" type="button">Rescan this sheet</button>
+        </div>
         <div id="classroom-review" aria-label="Responses to review" hidden></div>
         <button id="grading-save" type="button">Retry saving result</button>
         <div id="full-grade-table" class="grading-table">
@@ -466,7 +469,6 @@
         </details>
         <details>
           <summary>Result and batch actions</summary>
-          <button id="grading-repeat" type="button">Rescan this sheet</button>
           <button id="grading-edit-saved-key" type="button">Edit key for this template</button>
           <button id="grading-regrade" type="button">Regrade with latest key</button>
           <button id="grading-delete-result" type="button">Delete result</button>
