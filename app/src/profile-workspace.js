@@ -360,6 +360,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
   refresh();
   return {
     acceptImage, scanOptions, resetCapture, reset, refreshControls(){label();actions();},
+    requestRescan(){if(!activeBatch||editor.active)return false;resetCapture();onCaptureRequested();return true;},
     async resumeCapture(entry){
       if(editor.active||editor.saving)throw Error('Finish or cancel the open layout before resuming a capture.');
       const profile=profiles.find(p=>p.id===entry.profileId&&p.revision===entry.revision);

@@ -29,7 +29,12 @@ const scope = new URL('.', location.href).pathname;
 let captureOperation;
 let classroom;
 const grading = createGradingView({ scope, classroom: classroomEnabled, onUpdate: () => {classroom?.update();if(candidateMode()&&!classroomEnabled)workspace.refreshControls();},
-  onKeySaved: () => {classroom?.saved();workspace.refreshControls();}, async recover(entry) {
+  onKeySaved: () => {classroom?.saved();workspace.refreshControls();},
+  onRescanRequested(){
+    if(captureOperation||importOperation||byId('recognition-status').dataset.status==='processing'){showStatus('Finish the current capture before rescanning.');return false;}
+    return workspace.requestRescan();
+  }, async recover(entry) {
+  if(captureOperation||importOperation||byId('recognition-status').dataset.status==='processing')throw Error('Finish the current capture before reopening a pending sheet.');
   if(candidateMode()){
     if(!await workspace.resumeCapture(entry))return;
   }else if (workspace.activeBatch?.profileId !== entry.profileId || workspace.activeBatch?.revision !== entry.revision) {
@@ -318,7 +323,7 @@ if (classroomEnabled) classroom = createClassroom({
   state: () => ({ profile: workspace.selectedProfile, batch: workspace.activeBatch, image: workingImage,
     canAdvance: grading.canAdvance(workingImage?.id), hasKey: grading.keyFor(workspace.selectedProfile),
     editing: workspace.editing, keySaving:grading.keySaving, captureFailed: !retryCheckpoint.hidden,
-    selectedResult:grading.selectedResult }),
+    selectedResult:grading.selectedResult, resultBusy:grading.resultBusy }),
   closeCamera: () => { if (camera.state !== 'closed') camera.close(); },
   focusResult: grading.focusResult,
 });

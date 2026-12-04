@@ -196,7 +196,7 @@ try{
  reopened.setDefaultTimeout(60000);
  reopened.on('dialog',async dialog=>{
    const message=dialog.message();
-   if(message.startsWith('Resume Synthetic pending recovery in its original assessment session and saved answer key?'))await dialog.accept();
+   if(message.startsWith('Resume Synthetic pending recovery in its original assessment session and saved answer key?')||message==='Confirm the next scan is the same physical sheet as Synthetic pending recovery.')await dialog.accept();
    else{unexpectedDialogs.push(message);await dialog.dismiss();}
  });
  const r=id=>reopened.locator('#'+id);
@@ -233,6 +233,33 @@ try{
  const recovered=(await saved()).find(s=>s.id===ids.pending);
  assert.equal(recovered.keyId,ids.keyId);assert.equal(recovered.batchId,ids.batchId);
  assert.equal(recovered.grade.score,12);assert.equal(recovered.grade.pending,0);
+ // Exercise rescan UI and a one-shot storage failure at the browser's
+ // database-open boundary. The original saved result is never modified.
+ await r('classroom-results').click();
+ await r('grading-saved').selectOption(ids.pending);
+ const actions=r('grading-repeat').locator('xpath=..');
+ if(!await r('grading-repeat').isVisible())await actions.locator('summary').click();
+ await r('grading-repeat').click();
+ await r('choose-image').waitFor({state:'visible'});
+ await reopened.evaluate(()=>{
+   const original=IDBFactory.prototype.open;
+   IDBFactory.prototype.open=function(name,...args){
+     if(String(name).startsWith('talus-scree-mark-classroom')){
+       IDBFactory.prototype.open=original;
+       throw new DOMException('Injected checkpoint failure','QuotaExceededError');
+     }
+     return original.call(this,name,...args);
+   };
+ });
+ const chooserEvent=reopened.waitForEvent('filechooser');await r('choose-image').click();await (await chooserEvent).setFiles(filled);
+ await r('retry-checkpoint').waitFor({state:'visible',timeout:60000});
+ assert.match(await r('capture-status').textContent(),/Local storage is full/);
+ assert.match(await r('grading-rescan-note').textContent(),/Synthetic pending recovery/);
+ await r('retry-checkpoint').click();
+ await reopened.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).scans.some(s=>s.rescanOf===id),ids.pending,{timeout:90000});
+ const rescan=(await saved()).find(s=>s.rescanOf===ids.pending);
+ assert.equal(rescan.keyId,ids.keyId);assert.equal(rescan.grade.score,12);
+ assert.equal((await saved()).find(s=>s.id===ids.pending).history.length,0);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpectedDialogs,[]);
- console.log('CP29_REVIEW_RECOVERY '+JSON.stringify({browser:name,reviewDraftPreserved:true,otherResultUnaffected:true,resumedReview:true,pendingCornersPersisted:true,backupConflictAtomic:true,originalSessionRecovered:true,score:recovered.grade.score}));
+ console.log('CP29_REVIEW_RECOVERY '+JSON.stringify({browser:name,reviewDraftPreserved:true,otherResultUnaffected:true,resumedReview:true,pendingCornersPersisted:true,backupConflictAtomic:true,originalSessionRecovered:true,rescanAfterCheckpointFailure:true,score:recovered.grade.score}));
 }finally{await browser.close();if(!stopped)await server.close();}

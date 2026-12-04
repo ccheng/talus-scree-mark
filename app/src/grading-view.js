@@ -34,7 +34,7 @@ function photoOf(image) {
     }, 'image/png'));
 }
 
-export function createGradingView({ scope, recover, classroom = false, onUpdate, onKeySaved }) {
+export function createGradingView({ scope, recover, classroom = false, onUpdate, onKeySaved, onRescanRequested }) {
   const status = byId('grading-status');
   const say = (message) => { status.textContent = message; if(!byId('grading-key-panel').hidden)byId('key-draft-status').textContent=message; if(!byId('grading-result').hidden)byId('grading-result-status').textContent=message; if(!byId('grading-pending-panel').hidden)byId('grading-pending-status').textContent=message; };
   const keyPanel = byId('grading-key-panel');
@@ -222,7 +222,10 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     byId('grading-save').hidden = !isDraft(scan);
     byId('grading-save').disabled = !scan.photo || busy || writing;
     byId('grading-delete-photo').disabled = isDraft(scan) || !scan.photo || busy;
-    byId('grading-repeat').disabled = isDraft(scan) || !sameTemplate(scan.template, selected);
+    const repeat=byId('grading-repeat');
+    const needsSession=candidateMode()&&(!batchContext||!sameTemplate(scan.template,selected));
+    repeat.disabled=isDraft(scan)||busy||writing||!sameTemplate(scan.template,selected)||needsSession;
+    repeat.textContent=needsSession?'Rescan (start marking this assessment first)':'Rescan this sheet';
     byId('grading-regrade').disabled = isDraft(scan) || !latest(scan.template) || latest(scan.template).id === scan.keyId;
     const itemPicker = byId('grading-item');
     const itemId = renderedItemId;
@@ -858,10 +861,13 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
 
   byId('grading-repeat').onclick = () => {
     const scan = current();
-    if (!scan || !sameTemplate(scan.template, selected) ||
-        !confirm(`Confirm the next scan is the same physical sheet as ${scan.label}.`)) return;
-    rescan = { scan, reuse: Boolean(scan.history.length && confirm('Reuse the previous corrections and credit decisions on this rescan?')) };
+    if(!scan||busy||isDraft(scan)||!sameTemplate(scan.template,selected)||candidateMode()&&!batchContext)return;
+    if(!confirm(`Confirm the next scan is the same physical sheet as ${scan.label}.`))return;
+    rescan={scan,reuse:Boolean(scan.history.length&&confirm('Reuse the previous corrections and credit decisions on this rescan?'))};
     showRescan();
+    // A saved result with unresolved marks must still be rescan-able. Do not
+    // force the teacher to resolve every ambiguity just to expose the camera.
+    if(candidateMode()&&onRescanRequested?.()===false){rescan=undefined;showRescan();}
   };
   byId('grading-cancel-rescan').onclick = () => { rescan = undefined; showRescan(); };
   byId('grading-delete-photo').onclick = () => act(async () => {
@@ -946,6 +952,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     focusResult(id) { if (id && id !== active && records().some(r=>r.id===id)&&!busy) { active = id; render(); } },
     hasCompatibleKey(profile,id){return Boolean(id&&profile&&sameTemplate(keyOf(id)?.template,templateSnapshot(profile)));},
     get selectedResult(){const scan=current();return scan?{id:scan.id,batchId:scan.batchId,pending:scan.grade.pending,draft:isDraft(scan)}:null;},
+    get resultBusy(){return busy||photoJournalBusy;},
     keyFor(profile) { return profile ? latest(templateSnapshot(profile)) : undefined; },
     canAdvance(id) {
       const scan = stored.scans.find(scan => scan.id === id);
