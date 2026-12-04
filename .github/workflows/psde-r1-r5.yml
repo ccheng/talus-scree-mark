@@ -9,7 +9,7 @@ permissions:
 jobs:
   mechanism-probes:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,9 +21,22 @@ jobs:
           git diff --exit-code FETCH_HEAD HEAD -- app scripts
       - name: Controlled R1-R4 experiments
         run: node research/psde-r1-r5/mechanism-probes.mjs "$RUNNER_TEMP/r1-r4-probe.json"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reuse frozen photographic-style fixtures
+        run: |
+          python -m pip install Pillow==11.3.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+      - name: R1-R3 on rasterized fixtures
+        run: node research/psde-r1-r5/raster-probes.mjs "$RUNNER_TEMP/raster-probes.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r1-r4-probe
-          path: ${{ runner.temp }}/r1-r4-probe.json
+          path: |
+            ${{ runner.temp }}/r1-r4-probe.json
+            ${{ runner.temp }}/raster-probes.json
           retention-days: 14
