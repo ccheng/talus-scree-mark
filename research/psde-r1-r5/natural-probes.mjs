@@ -183,8 +183,19 @@ for(const f of fixtures){
    const actual=all(a),target=matched?all(near):[];
    return {target:matched?near.id:null,complete:matched&&actual.length===target.length&&actual.every((c,k)=>c.symbol===target[k].symbol&&dist(c,target[k])<4),fragmentIds:p.fragmentIds};
   });
-  r4.push({label,count,windows:q.windows,proposals:comparisons,diagnostics:q.diagnostics,newLocks:q.newLocks.length,ms:performance.now()-start});
+  assert(q.proposals.every(p=>q.blockedRegions.every(b=>!((b.x<p.block.bounds.x+p.block.bounds.width)&&(p.block.bounds.x<b.x+b.width)&&(b.y<p.block.bounds.y+p.block.bounds.height)&&(p.block.bounds.y<b.y+b.height)))),'blocked region leaked into alternative');
+  r4.push({label,count,windows:q.windows,original:q.original,alternate:q.alternate,remaining:q.remaining,proposals:comparisons,diagnostics:q.diagnostics,newLocks:q.newLocks.length,ms:performance.now()-start});
  }
+ // Excluding the whole page is a controlled guard test; no image search.
+ const excluded=searchCountDiscrepancy({image:im,matrix,page,result:merged,locks:normalizedLocks,expected:{mc:expected.mc+3,nr:expected.nr+2},engine,exclusions:[{x:0,y:0,width:page.width,height:page.height}]});
+ assert.equal(excluded.windows,0,'exclusion must prevent count-driven search');
+ const prior=r4.find(v=>v.label==='correct');
+ if(f.family==='fresh-3'){
+  assert(prior.proposals.some(v=>v.target==='NR1'&&v.complete),'known missing NR must be recovered');
+  assert(prior.proposals.every(v=>v.complete),'no unmatched alternative in this frozen fixture');
+  assert(prior.remaining.mc!==0,'must not fabricate count agreement');
+ }
+ assert(r4.filter(v=>v.label!=='correct').every(v=>v.proposals.every(p=>p.complete)),'wrong count produced unmatched alternative');
  console.log('R4_TARGETED '+JSON.stringify({family:f.family,r4}));
 
  const run=(components,opt=options,g=gray,reg=registration)=>{

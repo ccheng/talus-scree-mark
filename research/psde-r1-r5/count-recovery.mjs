@@ -11,12 +11,12 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const contains=(a,b)=>a.x<=b.x&&a.y<=b.y&&a.x+a.width>=b.x+b.width&&a.y+a.height>=b.y+b.height;
 const cells=i=>i.choices??i.slots.flatMap(s=>s.choices);
 const boundsOf=q=>{const x=Math.min(...q.map(c=>c.x-c.radius)),y=Math.min(...q.map(c=>c.y-c.radius));return {x,y,width:Math.max(...q.map(c=>c.x+c.radius))-x,height:Math.max(...q.map(c=>c.y+c.radius))-y};};
-export function countRecoveryWindows(components,conflicts,locks,page,expected){
+export function countRecoveryWindows(components,conflicts,locks,page,expected,exclusions=[]){
  const nr=components.filter(b=>b.kind==='nr').flatMap(b=>b.items),mc=components.filter(b=>b.kind==='mc').flatMap(b=>b.items);
  if(!expected||!['mc','nr'].every(k=>Number.isInteger(expected[k])&&expected[k]>=0))throw Error('Expected counts must be nonnegative integers');
  if(expected.nr<=nr.length||nr.length<2)return [];
  const width=median(nr.map(i=>i.bounds.width)),height=median(nr.map(i=>i.bounds.height)),w=[];
- const hard=[...locks.filter(l=>!l.reviewed).map(l=>l.bounds),...conflicts.filter(c=>c.semanticBlocked?.hard).map(c=>c.bounds)];
+ const hard=[...exclusions,...locks.filter(l=>!l.reviewed).map(l=>l.bounds),...conflicts.filter(c=>c.semanticBlocked?.hard).map(c=>c.bounds)];
  if(hard.some(b=>!b||!Number.isFinite(b.x+b.y+b.width+b.height)))return [];
  function add(x,y,source){
   const box={x:x-width/2,y:y-height/2,width,height};
@@ -45,17 +45,19 @@ export function countRecoveryWindows(components,conflicts,locks,page,expected){
  }
  return w.sort((a,b)=>Number(b.source==='localized-conflict')-Number(a.source==='localized-conflict')||b.mcOverlap.length-a.mcOverlap.length).slice(0,6);
 }
-export function searchCountDiscrepancy({image,matrix,page,result,locks,expected,engine}){
- const snapshot=JSON.stringify([result,locks]),windows=countRecoveryWindows(result.components,result.conflictRegions??[],locks,page,expected),gray=toGrayImage(image),proposals=[],diagnostics=[],newLocks=[];
+export function searchCountDiscrepancy({image,matrix,page,result,locks,expected,engine,exclusions=[]}){
+ const snapshot=JSON.stringify([result,locks,exclusions]),windows=countRecoveryWindows(result.components,result.conflictRegions??[],locks,page,expected,exclusions),gray=toGrayImage(image),proposals=[],diagnostics=[],newLocks=[],blockedRegions=[];
  const nr=result.components.filter(b=>b.kind==='nr').flatMap(b=>b.items),mc=result.components.filter(b=>b.kind==='mc').flatMap(b=>b.items);
- const protectedBounds=locks.filter(l=>!l.reviewed).map(l=>l.bounds);
+ const protectedBounds=[...exclusions,...locks.filter(l=>!l.reviewed).map(l=>l.bounds),...(result.conflictRegions??[]).filter(c=>c.semanticBlocked?.hard).map(c=>c.bounds)];
  for(const [index,window] of windows.entries()){
   const {crop}=window,r=rectifiedRegion(image,matrix,crop,3),q=engine.discoverNRRegion(r.pixels,r.width,r.height);
   const paths=[q.initial,q.recovered,q.structuralFirst].filter(Boolean),d={source:window.source,crop,semantic:q.status,mcOverlap:window.mcOverlap};
   diagnostics.push(d);
   if(q.status==='blocked'){
    for(const p of paths){const v=resolveSemanticOutput(p,crop,3);if(v?.hard)newLocks.push(v);}
-   d.status='blocked';continue;
+   // Preserve the entire blocked crop when localization is incomplete. A
+   // later contradictory crop must also invalidate an earlier proposal.
+   blockedRegions.push(crop);d.status='blocked';continue;
   }
   const mapping=paths.map(p=>resolveSemanticOutput(p,crop,3)).find(v=>v?.semantic&&!v.semanticBlocked);
   if(q.status!=='review'||!mapping){d.status='unresolved';continue;}
@@ -74,6 +76,11 @@ export function searchCountDiscrepancy({image,matrix,page,result,locks,expected,
   if(!evidence||evidence.inFrame===false||evidence.supported<30||evidence.extraRows||evidence.relocatedChoices||evidence.missingSlots){d.status='outline-evidence-failed';continue;}
   d.status='review-proposal';proposals.push({block,fragmentIds,headerVerified:!!mapping.headerVerified,structural:!!mapping.structural,teacherReviewRequired:true});
  }
- if(JSON.stringify([result,locks])!==snapshot)throw Error('R4 mutated original hypothesis or locks');
- return {status:'review-only',automaticAcceptance:false,originalPreserved:true,windows:windows.length,proposals,diagnostics,newLocks,expected};
+ const retained=proposals.filter(p=>!blockedRegions.some(b=>intersects(b,p.block.bounds)));
+ for(const p of proposals.filter(p=>!retained.includes(p)))diagnostics.push({status:'withdrawn-after-contradiction',id:p.block.id});
+ const fragmentIds=new Set(retained.flatMap(p=>p.fragmentIds));
+ const alternate={mc:mc.length-fragmentIds.size,nr:nr.length+retained.length};
+ const original={mc:mc.length,nr:nr.length};
+ if(JSON.stringify([result,locks,exclusions])!==snapshot)throw Error('R4 mutated original hypothesis, exclusions or locks');
+ return {status:'review-only',automaticAcceptance:false,originalPreserved:true,windows:windows.length,proposals:retained,diagnostics,newLocks,blockedRegions,expected,original,alternate,remaining:{mc:expected.mc-alternate.mc,nr:expected.nr-alternate.nr}};
 }
