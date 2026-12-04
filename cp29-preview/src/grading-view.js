@@ -3,7 +3,7 @@ import {requestCandidate,serializeImage} from './cp29/local.js';
 import {registrationDiagnostic,downloadRegistrationDiagnostics} from './profile-diagnostics.js';
 import {compareQuestionIds} from './discovery-numbering.js';
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
-import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan } from './grading-store.js';
+import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan, updatePendingCorners } from './grading-store.js';
 import { importWorkingImage } from './image.js';
 import {describeKeyRegistration,validKeyCorners} from './key-registration.js';
 import { nearestCorner, paintCornerMarkers, insetCorners, sourceOnCanvas } from './profile-editor.js';
@@ -36,7 +36,7 @@ function photoOf(image) {
 
 export function createGradingView({ scope, recover, classroom = false, onUpdate, onKeySaved }) {
   const status = byId('grading-status');
-  const say = (message) => { status.textContent = message; if(!byId('grading-key-panel').hidden)byId('key-draft-status').textContent=message; };
+  const say = (message) => { status.textContent = message; if(!byId('grading-key-panel').hidden)byId('key-draft-status').textContent=message; if(!byId('grading-result').hidden)byId('grading-result-status').textContent=message; if(!byId('grading-pending-panel').hidden)byId('grading-pending-status').textContent=message; };
   const keyPanel = byId('grading-key-panel');
   const result = byId('grading-result');
   const picker = byId('grading-saved');
@@ -56,6 +56,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   let renderedPhoto;
   let rescan;
   let busy = false;
+  const reviewDrafts=new Map();
+  const draftId=(scanId,itemId)=>JSON.stringify([scanId,itemId]);
+  let renderedResultId, renderedItemId;
   let keyTemplate;
   let selectedProfile;
   let keyRead;
@@ -94,8 +97,10 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   }
 
   function setBatch(context) {
+    const changed=batchContext?.id!==context?.id;
     batchContext = context;
     if (context) batchId = context.id;
+    if(changed){rescan=undefined;showRescan();if(context)active=undefined;}
     sequence = 0;
     if (context) ready.then(() => {
       if (batchContext?.id !== context.id) return;
@@ -111,7 +116,6 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   async function stageCapture(profile, image, { corners } = {}) {
     const prior = stored.scans.find((scan) => scan.id === image.id);
     if (prior && !corners) throw new Error('This sheet is already saved. Use Scan next sheet or Rescan this sheet.');
-    if (pending.has(image.id) && !prior) { say('Reading recovered capture…'); return image; }
     say('Saving the captured sheet locally…');
     const stagedImage = prior ? { ...image, id: uuid() } : image;
     const template = templateSnapshot(profile);
@@ -119,10 +123,21 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     if (!context || context.profileId !== profile.id || context.revision !== profile.revision) {
       throw new Error('Start a grading batch first.');
     }
+    const existing=pending.get(image.id);
+    if(existing&&!prior){
+      if(existing.profileId!==template.id||existing.revision!==template.revision||existing.scope!==scope)
+        throw Error('This pending capture belongs to a different assessment revision.');
+      if(guidedKey&&(!existing.keyId||!sameTemplate(keyOf(existing.keyId)?.template,template)))
+        throw Error('The original answer key for this pending capture is unavailable. Restore its key before retrying.');
+      // Persist an explicit retry's corners, including an automatic reset.
+      if(JSON.stringify(existing.corners??null)!==JSON.stringify(corners??null)){
+        pending.set(existing.id,await updatePendingCorners(existing,corners));
+      }
+      say('Reading recovered capture using its original answer key…');return image;
+    }
     const queued = rescan && sameTemplate(rescan.scan.template, template) ? rescan : undefined;
     const source = prior ? { scan: prior, reuse: false } : queued;
-    if (queued && !prior) rescan = undefined;
-    showRescan();
+    // Consume the explicit rescan intent only after durable journaling.
     const key = source ? keyOf(source.scan.keyId) : context.keyId ? keyOf(context.keyId) : latest(template);
     if (guidedKey && (!key || !sameTemplate(template, key.template) || (!context.keyId && !source))) {
       throw new Error('End this session and start marking with a confirmed answer key.');
@@ -135,7 +150,8 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     };
     await savePendingCapture(entry);
     pending.set(entry.id, entry);
-    showPending();
+    if(queued&&!prior&&rescan===queued)rescan=undefined;
+    showRescan();showPending();
     return stagedImage;
   }
 
@@ -171,6 +187,13 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     renderList();
     const scan = current();
     result.hidden = !scan;
+    result.dataset.scanId=scan?.id??'';
+    if(renderedResultId!==scan?.id){
+      byId('grading-result-status').textContent='';
+      renderedResultId=scan?.id;renderedItemId=undefined;
+      byId('grading-answer').value='';
+    }
+    picker.disabled=busy;
     setPhoto(scan);
     if (!scan) { onUpdate?.(); return; }
     const { grade } = scan;
@@ -202,10 +225,12 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     byId('grading-repeat').disabled = isDraft(scan) || !sameTemplate(scan.template, selected);
     byId('grading-regrade').disabled = isDraft(scan) || !latest(scan.template) || latest(scan.template).id === scan.keyId;
     const itemPicker = byId('grading-item');
-    const itemId = itemPicker.value;
+    const itemId = renderedItemId;
     const orderedItems=[...grade.items].sort((a,b)=>compareQuestionIds(a.id,b.id));
     itemPicker.replaceChildren(...orderedItems.map(({ id, pending }) => new Option(id + (pending ? ' · review' : ''), id)));
     if (grade.items.some(({ id }) => id === itemId)) itemPicker.value = itemId;
+    renderedItemId=itemPicker.value;
+    byId('grading-answer').value=reviewDrafts.get(draftId(scan.id,renderedItemId))??'';
     byId('grading-items').replaceChildren(...orderedItems.map((item) => {
       const tr = node('tr');
       for (const value of [item.id, item.raw ?? '—', item.effective ?? '—',
@@ -215,7 +240,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     }));
     byId('grading-history').replaceChildren(...scan.history.map(({ itemId, kind, value, at }) =>
       node('li', `${itemId} · ${kind}${kind === 'correct' ? ' ' + (value || '(blank)') : ''} · ${at}`)));
-    if (classroom) renderReview(scan, writing);
+    if (guidedKey) renderReview(scan, writing);
     onUpdate?.();
 
   }
@@ -223,10 +248,10 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   function renderReview(scan, writing) {
     reviewCards.hidden = false;
     const flags = scan.grade.items.filter(item => item.pending).sort((a,b)=>compareQuestionIds(a.id,b.id));
-    reviewCards.replaceChildren(node('h4', flags.length ? `${flags.length} answers to review` : 'Ready for the next sheet'));
+    reviewCards.replaceChildren(node('h4', flags.length ? `${flags.length} answers to review` : writing||isDraft(scan)?'Result not yet saved':'Ready for the next sheet'));
     for (const flag of flags) {
       const card = node('article');
-      card.className = 'classroom-review-card';
+      card.className = 'classroom-review-card';card.dataset.reviewQuestion=flag.id;
       const raw=scan.observation.items.find(i=>i.id===flag.id);
       card.append(node('strong', flag.id),node('p',raw?.reasons?.includes('insufficient-region-evidence')?'Alignment not verified. Check the original photograph; this crop is approximate. Enter the answer manually.':'Check the marks for this question.'));
       const crop = node('canvas');
@@ -238,6 +263,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const label = node('label', 'Corrected answer (leave empty for blank) ');
       const input = node('input');
       input.maxLength = 5;
+      const fieldKey=draftId(scan.id,flag.id);
+      input.value=reviewDrafts.get(fieldKey)??'';
+      input.oninput=()=>{reviewDrafts.set(fieldKey,input.value);if(renderedResultId===scan.id&&renderedItemId===flag.id)byId('grading-answer').value=input.value;};
       label.append(input);
       const controls = node('div');
       controls.className = 'controls';
@@ -245,7 +273,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         const button = node('button', caption);
         button.type = 'button';
         button.disabled = writing || isDraft(scan) || busy;
-        button.onclick = () => act(() => applyDecision(flag.id, kind, input.value));
+        button.onclick = () => act(() => applyDecision(scan.id,flag.id,kind,input.value));
         controls.append(button);
       }
       card.append(label, controls);
@@ -286,7 +314,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       crop.hidden = false;
     }
   }
-  if (classroom) photo.addEventListener('load', drawReviewCrops);
+  if (guidedKey) photo.addEventListener('load', drawReviewCrops);
 
   async function refresh() {
     stored = await loadGrading();
@@ -294,8 +322,11 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   }
 
   async function act(operation) {
-    if (busy) return;
+    if (busy) {say('Finish the current local operation first.');return;}
     busy = true;
+    // Do not rebuild the form here: the initiating handler may still need
+    // its input. Disable competing result selection and publish busy state.
+    picker.disabled=true;onUpdate?.();
     try {
       await operation();
     } catch (error) {
@@ -757,7 +788,15 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     });
   };
 
-  picker.onchange = () => { active = picker.value || undefined; render(); };
+  picker.onchange = () => { if(busy){picker.value=active??'';return;}active = picker.value || undefined; render(); };
+  byId('grading-item').onchange=()=>{
+    const scan=current();if(!scan)return;
+    renderedItemId=byId('grading-item').value;
+    byId('grading-answer').value=reviewDrafts.get(draftId(scan.id,renderedItemId))??'';
+  };
+  byId('grading-answer').oninput=()=>{
+    const scan=current();if(scan)reviewDrafts.set(draftId(scan.id,byId('grading-item').value),byId('grading-answer').value);
+  };
   byId('grading-save').onclick = () => act(async () => {
     const scan = current();
     if (scan && isDraft(scan)) await persist(scan);
@@ -793,17 +832,18 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     }
   }
 
-  async function applyDecision(itemId, kind, answer) {
+  async function applyDecision(scanId,itemId,kind,answer) {
     const scan = current();
-    if (!scan || isDraft(scan)) return;
+    if(!scan||scan.id!==scanId||isDraft(scan)||saving.has(scan.id))throw Error('The selected result changed or is not saved. Reopen it before editing.');
     await update(scan, addDecision(scan, itemId, kind, answer), keyOf(scan.keyId));
-    say('Review updated locally.');
+    reviewDrafts.delete(draftId(scan.id,itemId));
+    say(itemId+' review updated locally.');
   }
 
   for (const kind of ['correct', 'award', 'deny', 'undo']) {
     byId('grading-' + kind).onclick = () => act(async () => {
-      await applyDecision(byId('grading-item').value, kind, byId('grading-answer').value);
-      byId('grading-answer').value = '';
+      const scan=current();
+      await applyDecision(scan?.id,byId('grading-item').value,kind,byId('grading-answer').value);
     });
   }
 
@@ -839,10 +879,14 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   for (const [id, wholeBatch] of [['grading-delete-result', false], ['grading-delete-batch', true]]) {
     byId(id).onclick = () => act(async () => {
       const scan = current();
-      if (!scan || saving.size || !confirm(wholeBatch ? 'Delete all results and photographs in this batch?' : 'Delete this result and photograph?')) return;
-      const ids = (wholeBatch ? batch(scan) : [scan]).map((record) => record.id);
+      if(!scan||saving.size)return;
+      const targets=wholeBatch?batch(scan):[scan];
+      if(targets.some(isDraft))throw Error('Save the unfinished result before deleting results.');
+      const pendingCount=[...pending.values()].filter(p=>p.batchId===scan.batchId&&!inSession.has(p.id)).length;
+      if(!confirm(wholeBatch?'Delete '+targets.length+' saved result(s) and photographs in this batch? '+(pendingCount?pendingCount+' pending capture(s) will remain available separately.':''):'Delete '+scan.label+' and its retained photograph?'))return;
+      const ids=targets.map(record=>record.id);
       await deleteScans(ids);
-      for (const id of ids) { inSession.delete(id); pending.delete(id); }
+      for (const id of ids) { inSession.delete(id); pending.delete(id);for(const k of reviewDrafts.keys())if(JSON.parse(k)[0]===id)reviewDrafts.delete(k); }
       stored.scans = stored.scans.filter((record) => !ids.includes(record.id));
       if (rescan && ids.includes(rescan.scan.id)) { rescan = undefined; showRescan(); }
       active = undefined;
@@ -872,6 +916,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   });
   byId('grading-json').onclick = () => act(async () => {
     const scans = stored.scans;
+    if(pending.size&&!confirm('This backup contains saved results and keys only. '+pending.size+' unfinished capture(s) are not included. Export saved results anyway?'))return;
     const backup = await createBackup({ keys: stored.keys, scans },
       (done, total) => say(`Preparing backup · ${done} of ${total} results`));
     await download(backup, 'application/json', 'scree-backup.json');
@@ -884,7 +929,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     act(async () => {
       say('Checking backup…');
       const backup = await parseBackupFile(file, (done) => say(`Checking backup · ${done} results verified`));
-      if (backup.scans.some(({ id }) => inSession.has(id))) throw new Error('An in-session result already has that ID.');
+      if (backup.scans.some(({ id }) => inSession.has(id)||pending.has(id))) throw new Error('Backup conflicts with an unfinished capture. Resume or explicitly discard it before restoring.');
       say('Saving verified backup locally…');
       await restoreGrading(backup);
       await refresh();
@@ -898,7 +943,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   });
   ready.catch((error) => say(`Saved results unavailable. ${error.message}`));
   return { select, observe, ready, stageCapture, setBatch, openKey(){showKey(selected);}, get keySaving(){return keySaving;},
-    focusResult(id) { if (id && id !== active) { active = id; render(); } },
+    focusResult(id) { if (id && id !== active && records().some(r=>r.id===id)&&!busy) { active = id; render(); } },
+    hasCompatibleKey(profile,id){return Boolean(id&&profile&&sameTemplate(keyOf(id)?.template,templateSnapshot(profile)));},
+    get selectedResult(){const scan=current();return scan?{id:scan.id,batchId:scan.batchId,pending:scan.grade.pending,draft:isDraft(scan)}:null;},
     keyFor(profile) { return profile ? latest(templateSnapshot(profile)) : undefined; },
     canAdvance(id) {
       const scan = stored.scans.find(scan => scan.id === id);

@@ -129,8 +129,13 @@ export async function restoreGrading(backup) {
     function writeNext() {
       const scan = encoded[index++];
       if (!scan) return;
-      captures.delete(scan.id);
-      scans.add(scan).onsuccess = writeNext;
+      // A backup must not consume an unrelated in-progress capture.
+      // Check in the same transaction so a second tab cannot race restore.
+      const existing=captures.get(scan.id);
+      existing.onsuccess=()=>{
+        if(existing.result)return abort(new Error('Backup conflicts with a pending capture. Resume or explicitly discard that capture before restoring.'));
+        scans.add(scan).onsuccess=writeNext;
+      };
     }
     writeNext();
   }));
@@ -148,6 +153,21 @@ export async function savePendingCapture(capture) {
   return writePhotoRecords([capture],([encoded])=>transaction('readwrite', ({ captures }) => captures.add(encoded)));
 }
 
+// Preserve original capture identity, key, photo and rescan history.
+export async function updatePendingCorners(entry,corners){
+  const result=await transaction('readwrite',({captures},complete,abort)=>{
+    const request=captures.get(entry.id);
+    request.onsuccess=()=>{
+      const live=request.result;
+      if(!live||live.scope!==entry.scope||live.sessionId!==entry.sessionId||live.batchId!==entry.batchId||live.keyId!==entry.keyId||live.profileId!==entry.profileId||live.revision!==entry.revision)
+        return abort(new Error('Pending capture changed or was removed. Reopen the saved capture.'));
+      const next={...live,corners:corners?.map(p=>({...p}))};
+      captures.put(next);complete(next);
+    };
+  });
+  return decodeStoredPhoto(result);
+}
+
 export function deletePendingCapture(id) {
   return transaction('readwrite', ({ captures }) => captures.delete(id));
 }
@@ -158,7 +178,7 @@ export async function completeCapture(scan, scope) {
     request.onsuccess = () => {
       const capture = request.result;
       if (!capture || capture.scope !== scope || capture.batchId !== scan.batchId ||
-          capture.profileId !== scan.template.id || capture.revision !== scan.template.revision) {
+          capture.profileId !== scan.template.id || capture.revision !== scan.template.revision || capture.keyId !== scan.keyId) {
         abort(new Error('The captured sheet changed, was discarded, or was already graded.'));
         return;
       }
