@@ -14,6 +14,17 @@ const valid=fixture.cases.find(c=>c.name==='match-dark');
 const filled=resolve(folder,valid.file);
 const server=await openServer(resolve(process.argv[2]||'app'));
 const browser=await PW[name].launch({headless:true});
+async function waitSaved(page,predicate,label,timeout=90000){
+ const deadline=Date.now()+timeout;
+ while(Date.now()<deadline){
+   const records=await page.evaluate(async()=> (await (await import('./src/grading-store.js')).loadGrading()).scans);
+   const match=records.find(predicate);
+   if(match)return match;
+   await new Promise(resolve=>setTimeout(resolve,100));
+ }
+ const state=await page.evaluate(()=>Object.fromEntries(['capture-status','recognition-status','grading-status','grading-pending-status','grading-result-status','profile-status'].map(id=>[id,document.getElementById(id)?.textContent])));
+ throw Error(label+' did not persist: '+JSON.stringify(state));
+}
 let stopped=false;
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow'});
@@ -158,7 +169,7 @@ try{
  await scan.setFiles(filled);
  await l('recognition-status').filter({hasText:/CP29 candidate/}).waitFor({timeout:90000});
  assert.equal(await l('recognition-status').getAttribute('data-status'),'read');
- await page.waitForFunction(async()=>{const {scans}=await (await import('./src/grading-store.js')).loadGrading();return scans.length===1&&Boolean(scans[0].grade);},null,{timeout:60000});
+ await waitSaved(page,s=>Boolean(s.grade),'Initial offline scan',60000);
  const result=await snapshot();assert.equal(result.scans.length,1);const record=result.scans[0];
  assert.equal(record.observation.registration.strategy,'cp29');
  assert.equal(record.grade.score,12);assert.equal(record.grade.denominator,12);assert.equal(record.grade.pending,0);
@@ -229,8 +240,8 @@ try{
  await r('classroom-results').click();
  await r('grading-pending-picker').selectOption(ids.pending);
  await r('grading-pending-open').click();
- await reopened.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).scans.some(s=>s.id===id),ids.pending,{timeout:90000});
- const recovered=(await saved()).find(s=>s.id===ids.pending);
+ const recovered=await waitSaved(reopened,s=>s.id===ids.pending,'Original-session recovered scan');
+ console.log('CP29_RECOVERY_PERSISTED '+JSON.stringify({browser:name,id:recovered.id,keyId:recovered.keyId,batchId:recovered.batchId,score:recovered.grade.score}));
  assert.equal(recovered.keyId,ids.keyId);assert.equal(recovered.batchId,ids.batchId);
  assert.equal(recovered.grade.score,12);assert.equal(recovered.grade.pending,0);
  // Exercise rescan UI and a one-shot storage failure at the browser's
@@ -256,8 +267,7 @@ try{
  assert.match(await r('capture-status').textContent(),/Local storage is full/);
  assert.match(await r('grading-rescan-note').textContent(),/Synthetic review 2/);
  await r('retry-checkpoint').click();
- await reopened.waitForFunction(async id=>(await (await import('./src/grading-store.js')).loadGrading()).scans.some(s=>s.rescanOf===id),ids.reviewIds[1],{timeout:90000});
- const rescan=(await saved()).find(s=>s.rescanOf===ids.reviewIds[1]);
+ const rescan=await waitSaved(reopened,s=>s.rescanOf===ids.reviewIds[1],'Retried rescan');
  assert.equal(rescan.keyId,ids.keyId);assert.equal(rescan.grade.score,12);
  assert.equal((await saved()).find(s=>s.id===ids.reviewIds[1]).history.length,0);
  assert.equal((await saved()).find(s=>s.id===ids.reviewIds[1]).grade.pending,2);
