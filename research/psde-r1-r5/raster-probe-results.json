@@ -1,0 +1,266 @@
+{
+  "run": 47356872410,
+  "commit": "d7a0b61db5003a7a5210f86053d8816b0362b893",
+  "scope": "Frozen synthetic raster fixtures, known pose, ground truth neighboring geometry; not physical or independent qualification.",
+  "ring": [
+    {
+      "config": "control",
+      "n": 48,
+      "proposed": 48,
+      "baselineCenter": {
+        "n": 48,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "baselineRadius": {
+        "n": 48,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "candidateCenter": {
+        "n": 48,
+        "mean": 0.10896875000000132,
+        "p95": 0.7755000000000223,
+        "max": 0.7755000000000223
+      },
+      "candidateRadius": {
+        "n": 48,
+        "mean": 0.14281520833333342,
+        "p95": 0.39949999999999974,
+        "max": 0.47940000000000005
+      },
+      "matchedBaselineCenter": {
+        "n": 48,
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "worseCenter": 7,
+      "accurateBaseline": 48,
+      "accurateCandidate": 48
+    },
+    {
+      "config": "observed-misfit",
+      "n": 48,
+      "proposed": 48,
+      "baselineCenter": {
+        "n": 48,
+        "mean": 4.528000000000006,
+        "p95": 4.800000000000011,
+        "max": 4.800000000000011
+      },
+      "baselineRadius": {
+        "n": 48,
+        "mean": 1.7052499999999997,
+        "p95": 1.89316,
+        "max": 1.89316
+      },
+      "candidateCenter": {
+        "n": 48,
+        "mean": 0.10896875000000132,
+        "p95": 0.7755000000000223,
+        "max": 0.7755000000000223
+      },
+      "candidateRadius": {
+        "n": 48,
+        "mean": 0.14281520833333342,
+        "p95": 0.39949999999999974,
+        "max": 0.47940000000000005
+      },
+      "matchedBaselineCenter": {
+        "n": 48,
+        "mean": 4.528000000000006,
+        "p95": 4.800000000000011,
+        "max": 4.800000000000011
+      },
+      "worseCenter": 0,
+      "accurateBaseline": 0,
+      "accurateCandidate": 48
+    },
+    {
+      "config": "inferred-misfit",
+      "n": 48,
+      "proposed": 48,
+      "baselineCenter": {
+        "n": 48,
+        "mean": 0.2924927164412661,
+        "p95": 0.47729707730088744,
+        "max": 0.5939999999999941
+      },
+      "baselineRadius": {
+        "n": 48,
+        "mean": 0.18926526041666678,
+        "p95": 0.32490999999999914,
+        "max": 0.4143250000000007
+      },
+      "candidateCenter": {
+        "n": 48,
+        "mean": 0.10896875000000132,
+        "p95": 0.7755000000000223,
+        "max": 0.7755000000000223
+      },
+      "candidateRadius": {
+        "n": 48,
+        "mean": 0.14281520833333342,
+        "p95": 0.39949999999999974,
+        "max": 0.47940000000000005
+      },
+      "matchedBaselineCenter": {
+        "n": 48,
+        "mean": 0.2924927164412661,
+        "p95": 0.47729707730088744,
+        "max": 0.5939999999999941
+      },
+      "worseCenter": 0,
+      "accurateBaseline": 48,
+      "accurateCandidate": 48
+    },
+    {
+      "config": "beyond-cap",
+      "n": 48,
+      "proposed": 48,
+      "baselineCenter": {
+        "n": 48,
+        "mean": 6.509,
+        "p95": 6.899999999999977,
+        "max": 6.899999999999977
+      },
+      "baselineRadius": {
+        "n": 48,
+        "mean": 1.9296250000000008,
+        "p95": 2.1422600000000003,
+        "max": 2.1422600000000003
+      },
+      "candidateCenter": {
+        "n": 48,
+        "mean": 0.10896875000000132,
+        "p95": 0.7755000000000223,
+        "max": 0.7755000000000223
+      },
+      "candidateRadius": {
+        "n": 48,
+        "mean": 0.14281520833333342,
+        "p95": 0.39949999999999974,
+        "max": 0.47940000000000005
+      },
+      "matchedBaselineCenter": {
+        "n": 48,
+        "mean": 6.509,
+        "p95": 6.899999999999977,
+        "max": 6.899999999999977
+      },
+      "worseCenter": 0,
+      "accurateBaseline": 0,
+      "accurateCandidate": 48
+    }
+  ],
+  "frames": [
+    {
+      "family": "fresh-1",
+      "label": "truth-grid",
+      "baseline": 4,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-1",
+      "label": "digit1-x+2",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-1",
+      "label": "digit1-x+4",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-1",
+      "label": "digit1-x+7",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-1",
+      "label": "missing-header",
+      "baseline": 2,
+      "candidate": 2,
+      "missingHeaderNR1": {
+        "id": "NR1",
+        "status": "unavailable",
+        "reason": "no-complete-frame"
+      }
+    },
+    {
+      "family": "fresh-2",
+      "label": "truth-grid",
+      "baseline": 4,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-2",
+      "label": "digit1-x+2",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-2",
+      "label": "digit1-x+4",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-2",
+      "label": "digit1-x+7",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-2",
+      "label": "missing-header",
+      "baseline": 2,
+      "candidate": 2,
+      "missingHeaderNR1": {
+        "id": "NR1",
+        "status": "unavailable",
+        "reason": "no-complete-frame"
+      }
+    },
+    {
+      "family": "fresh-3",
+      "label": "truth-grid",
+      "baseline": 4,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-3",
+      "label": "digit1-x+2",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-3",
+      "label": "digit1-x+4",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-3",
+      "label": "digit1-x+7",
+      "baseline": 0,
+      "candidate": 4
+    },
+    {
+      "family": "fresh-3",
+      "label": "missing-header",
+      "baseline": 2,
+      "candidate": 2,
+      "missingHeaderNR1": {
+        "id": "NR1",
+        "status": "unavailable",
+        "reason": "no-complete-frame"
+      }
+    }
+  ]
+}
