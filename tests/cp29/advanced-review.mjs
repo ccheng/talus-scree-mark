@@ -25,6 +25,11 @@ try{
    await page.goto(server.origin+projectPath+(mode==='advanced'?'?classroom=0&cp29=preview':'?classroom=1&cp29=preview'));
    if(mode==='classroom')await page.locator('#classroom-prepare').click();
    const pending=page.waitForEvent('filechooser');await page.locator('#setup-profile').click();await (await pending).setFiles(resolve(folder,fixture.blank.file));
+   if(mode==='classroom'){
+    await page.locator('#mc-expected-count').fill('8');
+    await page.locator('#nr-expected-count').fill('4');
+    await page.locator('#guided-find-responses').click();
+   }
    await page.waitForFunction(()=>['proposed','review','manual-review','needs-corners'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000}).catch(async error=>{
     const status=await page.locator('#discovery-status').textContent();
     throw Error('Printed-review discovery failed in '+mode+': '+status+'; page errors: '+JSON.stringify(errors),{cause:error});

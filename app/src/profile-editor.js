@@ -140,7 +140,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const say = (msg) => { status.textContent = msg; };
   const guidedReviewEnabled=()=>classroom&&candidateMode();
   // Original local photo. Show printed labels and writing boxes, not just digits.
-  function reviewCrop(bounds,choices=[],sites=[],nr=false){
+  function reviewCrop(bounds,choices=[],sites=[],nr=false,writingBoxes=[]){
     const frame=page(),digits=choices.filter(c=>c.symbol!=='.'),ys=digits.map(c=>c.y);
     const pitch=ys.length?(Math.max(...ys)-Math.min(...ys))/9:bounds.height/11;
     const m=Math.max(3,Math.min(7,bounds.width*.04));
@@ -155,6 +155,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     ctx.putImageData(raster,0,0);
     for(const q of choices){ctx.strokeStyle=q.provenance==='inferred'?'#b85b14':'#18794e';ctx.lineWidth=1.4;
       ctx.beginPath();ctx.arc((q.x-x)*scale,(q.y-y)*scale,q.radius*scale,0,Math.PI*2);ctx.stroke();}
+    ctx.strokeStyle='#2563a6';ctx.lineWidth=1.5;
+    for(const q of writingBoxes)ctx.strokeRect((q.x-x)*scale,(q.y-y)*scale,q.width*scale,q.height*scale);
     ctx.strokeStyle='#b3261e';ctx.lineWidth=2;
     for(const q of sites)ctx.strokeRect((q.x-x-5)*scale,(q.y-y-5)*scale,10*scale,10*scale);
     return crop;
@@ -167,26 +169,48 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       value('item-prefix'),value('item-start'),value('block-kind'),
       ...['x','y','width','height'].map(k=>value('region-'+k))]);
   }
-  function showNrConfirmation(candidate,finish){
+  function goToRemainingChecks(){
+    if(!guidedReviewEnabled())return;
+    const target=saveBlocker()?byId('guided-layout-review'):saveTemplate;
+    target.scrollIntoView({block:'start'});
+  }
+  function writingFrameReview(gray,components,item){
+    const profile={page:page(),components},registration={status:'registered',pageToSource:state.matrix};
+    const mapped=proposedWritingBoxes(gray,profile,registration,{extendedFrame:true});
+    const boxes=item.slots.map(s=>mapped?.[s.id]);
+    if(boxes.every(Boolean))return {boxes};
+    const detail=proposeHandwritingBoxes(gray,profile,registration,{extendedFrame:true}).items.find(d=>d.id===item.id);
+    return {boxes:[],reason:detail?.reason??'geometry validation failed'};
+  }
+  function showNrConfirmation(candidate,finish,frameReview){
     let panel=byId('guided-nr-review');
     if(!panel){panel=document.createElement('section');panel.id='guided-nr-review';byId('block-confirm-status').before(panel);}
-    const owner=state,item=candidate.items[0],pending={fingerprint:nrReviewFingerprint()};
+    const owner=state,item=candidate.items[0],pending={fingerprint:nrReviewFingerprint(),frameVerified:!frameReview.reason};
     state.nrReviewPending=pending;
     const title=document.createElement('h4');title.textContent='Check '+item.id;
-    const note=document.createElement('p');note.textContent='Bubble positions passed the blank-sheet check. Verify the question number, four 0–9 columns, both decimals and four writing boxes.';
+    const note=document.createElement('p');
+    note.textContent=frameReview.reason
+      ? (frameReview.reason==='unsupported-column-geometry'
+        ? 'The bubble columns do not line up closely enough for the app to verify the writing boxes. Check the displaced rings and adjust this question, or retake the blank photo if it is distorted. The question has not been confirmed.'
+        : 'The app could not verify all four printed writing boxes. Adjust this question or retake the blank photo if the boxes are unclear. The question has not been confirmed.')
+      : 'Bubble positions and all four writing boxes passed the blank-sheet checks. Verify the question number, the 0–9 columns, both decimals and the four blue-outlined writing boxes.';
+    panel.dataset.frameVerified=String(pending.frameVerified);
     const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.textContent='Looks correct — confirm '+item.id;
     const fix=document.createElement('button');fix.type='button';fix.textContent='Adjust this question';
     const feedback=document.createElement('p');feedback.setAttribute('role','status');
     accept.onclick=()=>{
-      if(state!==owner||state.nrReviewPending!==pending)return;
+      if(state!==owner||state.nrReviewPending!==pending||!pending.frameVerified)return;
       if(state.saving||state.discoveryWorker||state.cornerEdit||pending.fingerprint!==nrReviewFingerprint()){
         state.nrReviewPending=null;renderSaveStatus();say('The draft changed. Check this question again before confirming.');return;
       }
       try{state.nrReviewPending=null;finish();}catch(error){feedback.textContent=error.message;say(error.message);}
       finally{if(state===owner)renderSaveStatus();}
     };
-    fix.onclick=()=>{if(state!==owner)return;state.nrReviewPending=null;renderSaveStatus();say('Adjust this question, then check it again.');};
-    panel.replaceChildren(title,reviewCrop(item.bounds,item.slots.flatMap(s=>s.choices),[],true),note,accept,fix,feedback);
+    fix.onclick=()=>{if(state!==owner)return;state.nrReviewPending=null;openResponseTools();renderSaveStatus();say('Adjust this question, then check it again.');byId('profile-block-options').scrollIntoView({block:'start'});};
+    const back=document.createElement('button');back.type='button';back.textContent='Return to remaining checks';
+    back.onclick=()=>{if(state!==owner)return;clearBlockEdit();openResponseTools(false);lists();show('Review canceled. Previously confirmed questions are unchanged.');goToRemainingChecks();};
+    panel.replaceChildren(title,reviewCrop(item.bounds,item.slots.flatMap(s=>s.choices),[],true,frameReview.boxes),note,...(pending.frameVerified?[accept]:[]),fix,back,feedback);
+    openResponseTools(false);
     panel.hidden=false;renderSaveStatus();panel.scrollIntoView({block:'start'});
   }
   function reviewPrintedNumbers(block,row,pending){
@@ -199,7 +223,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const feedback=document.createElement('p');feedback.setAttribute('role','status');
     accept.onclick=()=>{try{requireIdleRowEdit();
       if(!state.blocks.includes(block)||state.numberingReview.get(block.id)!==pending)throw Error('This mapping changed. Review it again.');
-      state.numberingReview.delete(block.id);state.kept.add(block.id);lists();show('Displayed question numbers confirmed.');
+      state.numberingReview.delete(block.id);state.kept.add(block.id);lists();show('Displayed question numbers confirmed.');goToRemainingChecks();
     }catch(error){feedback.textContent=error.message;}};
     fix.onclick=()=>{try{requireIdleRowEdit();editMapping(block);panel.remove();}catch(error){feedback.textContent=error.message;}};
     panel.append(reviewCrop(block.bounds,block.kind==='mc'?block.items.flatMap(i=>i.choices):block.items.flatMap(i=>i.slots.flatMap(s=>s.choices)),[],block.kind==='nr'),note,accept,fix,feedback);
@@ -293,9 +317,19 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     return JSON.stringify(identityExceptions().map(coverageSignature));
   }
 
+  function countSetupBlocker(){
+    if(!guidedReviewEnabled())return '';
+    const mc=mcCoverage(),nr=identityCoverage()[1];
+    if(mc.invalid||mc.expected===null||state.scope&&mc.expected===0)return 'Enter the total number of multiple-choice questions'+(state.scope?' (at least 1).':' (0 if none).');
+    if(!state.scope&&(nr.invalid||nr.expected===null))return 'Enter the total number of numerical-response questions (0 if none).';
+    if(!state.scope&&mc.expected===0&&nr.expected===0)return 'Enter at least one question to mark.';
+    return '';
+  }
   function saveBlocker() {
     if (state.saving) return 'Saving the template…';
     if (state.discoveryWorker) return 'Wait for discovery to finish.';
+    const countBlocker=countSetupBlocker();if(countBlocker)return countBlocker;
+    if(state.awaitingInitialDiscovery)return 'Find the answers on this sheet before confirming the layout.';
     if (!state.matrix) return 'Confirm the page corners before saving.';
     if (state.cornerRecheckPending) return 'Run structured discovery again after changing the page corners before saving.';
     const semanticBlocker=semanticSaveBlocker(state.semanticLocks,state.blocks); if(semanticBlocker)return semanticBlocker;
@@ -404,6 +438,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     updateNumericalControls();
     const blocked = saveBlocker();
     saveTemplate.disabled = Boolean(blocked);
+    if(guidedReviewEnabled()){
+      const start=byId('guided-find-responses'),counts=byId('guided-count-status');
+      if(start){start.hidden=!state.awaitingInitialDiscovery;start.disabled=Boolean(countSetupBlocker()||state.discoveryWorker||state.cornerEdit);}
+      if(counts)counts.textContent=countSetupBlocker()||(state.awaitingInitialDiscovery?'Ready to find the answer bubbles.':'Question totals entered.');
+    }
     const coverage = mcCoverage();
     byId('mc-expected-status').textContent = coverage.invalid ? 'Enter a whole question count.' : coverage.expected === null
       ? `${coverage.mapped} MC questions mapped.`
@@ -714,6 +753,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function findLayout(useExistingCorners = false, usePsa = false) {
     if (state.discoveryWorker || state.cornerEdit) return;
     if(candidateMode())usePsa=true;
+    if(guidedReviewEnabled()&&state.awaitingInitialDiscovery){
+      const missing=countSetupBlocker();if(missing)return say(missing);
+      state.awaitingInitialDiscovery=false;
+    }
     if(state.cornerRecheckPending){useExistingCorners=true;usePsa=true;}
     if(!state.cornerRecheckPending&&state.semanticLocks.some(l=>!l.reviewed&&!l.omitted))return say('Resolve the printed-digit warnings before rediscovering the page.');
     if (state.grid || state.editing || state.rowTarget || state.mappingBlock || state.renumberBlock || state.exclusionEdit !== undefined || state.endpoints || state.recoveringNr || state.manualNrTarget || state.saving) {
@@ -1051,11 +1094,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       else if (anchors) {say('The approximate taps could not be corroborated by the printed rings. Try again with the box around just this question; the previous mapping was preserved.');}
       else finishGuidedNrFit(region);
       show();
+      if((slots||!anchors)&&guidedReviewEnabled()&&(state.recoveringNr||state.manualNrTarget||state.editing)&&state.grid?.alberta)reviewRecoveredNr();
     } catch (error) {
       if (state !== original || (!completed&&state.psaJob !== job)) return;
       stopDiscovery();
       if (anchors) {show('Could not refine the approximate taps. '+error.message+'. The previous mapping was preserved.');return;}
-      if (guided) { finishGuidedNrFit(region); return; }
+      if (guided) { finishGuidedNrFit(region);if(guidedReviewEnabled()&&state.grid?.alberta)reviewRecoveredNr(); return; }
       show(`PSA search could not finish. ${error.message}. Choose Established or use four taps.`);
     }
   }
@@ -1120,10 +1164,32 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.recoveringNr = candidate;
     show('Looking for the bubbles in this question…');
     canvas.scrollIntoView({ block: 'nearest' });
-    if (cached && region === cached.region) { showAlberta(cached.mapping.slots,region,cached.mapping); show(); }
+    if (cached && region === cached.region) {
+      showAlberta(cached.mapping.slots,region,cached.mapping);show();
+      if(guidedReviewEnabled())reviewRecoveredNr();
+    }
     else void fitPsaAlberta(region, true);
   }
 
+  // A recovered mapping remains a draft until metrology, frame validation
+  // and explicit teacher confirmation have all succeeded.
+  function reviewRecoveredNr(){
+    if(!state.grid?.alberta)return;
+    if(state.grid.cells.some(c=>c.needsDecimal)){
+      openResponseTools();say('Locate the missing printed decimal before reviewing this question.');
+      byId('anchor-nr-grid').scrollIntoView({block:'center'});return;
+    }
+    const estimates=state.grid.cells.filter(c=>c.missing&&!c.omit);
+    try{
+      validateAlbertaMapping(numericalSlots(state.grid),nrConfirmationBounds(inputRegion()));
+      for(const cell of estimates)cell.missing=false;
+      confirmBlock();
+    }catch(error){
+      for(const cell of estimates)cell.missing=true;
+      openResponseTools();byId('block-confirm-status').textContent=error.message;paint();say(error.message);
+      byId('block-confirm-status').scrollIntoView({block:'center'});
+    }
+  }
   function detect() {
     const region = inputRegion();
     if (value('block-kind') === 'nr' && !state.editing && fitAlberta(region, { required: false })) return;
@@ -1393,7 +1459,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(state.grid.alberta&&!guidedReviewEnabled()&&(classroom||candidateMode()||state.grid.structural)&&!confirm(`Confirm ${prefix}${start}: the printed question number, 0–9 row order, two decimals and writing boxes match. Bubble geometry passed the blank-sheet check. Confirm the recovered mapping?`))throw Error('NR verification canceled; the proposal is still open.');
       next[next.indexOf(block)]=candidate;
       block=candidate;
-      if(state.grid.alberta&&guidedReviewEnabled()){showNrConfirmation(candidate,finishConfirmation);return;}
+      if(state.grid.alberta&&guidedReviewEnabled()){
+        const frameReview=writingFrameReview(gray,next,candidate.items[0]);
+        showNrConfirmation(candidate,finishConfirmation,frameReview);return;
+      }
     }
     finishConfirmation();
     function finishConfirmation(){
@@ -1440,6 +1509,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     lists();
     show(`Confirmed ${items.length} ${kind.toUpperCase()} item${items.length === 1 ? '' : 's'}. Draw the next block or save the profile.`);
     if (classroom&&(finishingGuidedNr||kind==='nr')) openResponseTools(false);
+    if(guidedReviewEnabled())goToRemainingChecks();
     }
   }
 
@@ -1779,6 +1849,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             const {mapping,region}=retained.semanticRecovery;
             showAlberta(mapping.slots,region,mapping);
             lists();show('Printed digits checked. Review the recovered replacement grid and confirm the question.');
+            if(guidedReviewEnabled())reviewRecoveredNr();
             return;
           }
         }else if(retained)state.conflictRegions.push(retained);
@@ -1786,11 +1857,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           state.conflictRegions.push({bounds:reviewed.bounds,requiresResolution:true,recovery:'nr',reason:'Printed digits checked; locate and confirm this NR grid.'});
         }
         lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits checked. Use Finish NR grid for this question.');
-        if(guidedReviewEnabled()&&retained&&!replacing){
-          recoverNr(retained);
-          if(state.grid&&!state.grid.cells.some(c=>c.missing&&!c.omit))confirmBlock();
-          else if(state.grid&&!state.grid.cells.some(c=>c.needsDecimal))byId('accept-nr-fit').click();
-        }
+        if(guidedReviewEnabled()&&retained&&!replacing)recoverNr(retained);
       }catch(error){inlineStatus.textContent=error.message;say(error.message);}};
       const reviewImage=candidateMode()?reviewCrop(region,[],lock.semanticBlocked.sites,true):crop;
       if(guidedReviewEnabled())caption.textContent='Check the highlighted printed digits against the expected values: '+lock.semanticBlocked.sites.map(s=>s.expected).join(', ')+'. Confirm only if they match. The app will then check the remaining mapping.';
@@ -1875,11 +1942,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           say(releasing ? `${itemLabel(block)} stays on the sheet. The next discovery may replace or remove it.` :
             `${itemLabel(block)} will be preserved during discovery.`);
         }, 'keep-block'],
-        ...(provisionalNr ? [[guidedReviewEnabled()?'Review NR grid':'Confirm NR grid', () => {
+        ...((provisionalNr||guidedReviewEnabled()&&block.kind==='nr'&&(pendingNumbers.length||(state.enrollmentFailed??[]).includes(block.id))) ? [[guidedReviewEnabled()?'Review NR grid':'Confirm NR grid', () => {
           requireIdleRowEdit();
           if(semanticLockAt(state.semanticLocks,block.bounds))throw new Error('Review the printed digits before confirming this grid.');
           // Use the same atomic confirmation path for provisional discovered NR.
-          if(classroom||candidateMode()){chooseDraft(block);openResponseTools();if(state.editing===block.id)confirmBlock();return;}
+          if(classroom||candidateMode()){
+             chooseDraft(block);openResponseTools();
+             if(state.editing===block.id){if(guidedReviewEnabled()&&state.grid?.alberta)reviewRecoveredNr();else confirmBlock();}
+             return;
+           }
            for (const item of block.items) validateAlbertaMapping(item.slots, item.bounds);
           state.provisionalNr.delete(block.id);
           for (const entry of state.discoveryDiagnostics) {
@@ -1890,7 +1961,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           lists();
           show('NR grid and symbol order confirmed.');
         }]] : []),
-        ...(pendingNumbers.length && !disputed && !(guidedReviewEnabled()&&provisionalNr) ? [[guidedReviewEnabled()?'Review printed numbers':'Confirm displayed numbers', () => {
+        ...(pendingNumbers.length && !disputed && !(guidedReviewEnabled()&&block.kind==='nr') ? [[guidedReviewEnabled()?'Review printed numbers':'Confirm displayed numbers', () => {
           if(guidedReviewEnabled()){reviewPrintedNumbers(block,row,pendingNumbers);return;}
           requireIdleRowEdit();
           state.numberingReview.delete(block.id);
@@ -1982,6 +2053,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   byId('blank-corner-target-select').onchange=()=>{if(!state?.cornerEdit)return;state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');show('Tap the selected paper corner, or drag a numbered handle.');};
   handle('cancel-blank-corners', cancelCornerEdit);
   handle('apply-blank-corners', confirmCorners);
+  if(guidedReviewEnabled())panel.addEventListener('click',event=>{
+    if(event.target.id!=='guided-find-responses'||!state||state.discoveryWorker||state.cornerEdit||state.saving)return;
+    try{findLayout(state.corners.length===4,true);}catch(error){state.awaitingInitialDiscovery=true;show(error.message);}
+  });
   handle('discover-layout', () => findLayout(state.corners.length === 4));
   handle('rediscover-layout', () => findLayout(state.corners.length === 4));
   handle('discover-psa-page', () => findLayout(state.corners.length === 4, true));
@@ -2143,6 +2218,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   handle('accept-nr-fit', () => {
     if (!state.grid?.alberta) return;
+    if(guidedReviewEnabled()){reviewRecoveredNr();return;}
     if (state.grid.cells.some(cell => cell.needsDecimal)) throw new Error('Locate the missing printed decimals first.');
     validateAlbertaMapping(numericalSlots(state.grid), nrConfirmationBounds(inputRegion()));
     for (const cell of state.grid.cells) cell.missing = false;
@@ -2196,6 +2272,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     clearBlockEdit();
     show('Block edit canceled. The confirmed mappings were preserved.');
     if (cancelingGuidedNr) openResponseTools(false);
+    if(guidedReviewEnabled())goToRemainingChecks();
   });
   byId('profile-name').oninput = renderSaveStatus;
   byId('mc-expected-count').oninput = () => {
@@ -2297,6 +2374,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const missing=components.filter(b=>b.kind==='nr').flatMap(b=>b.items.filter(i=>i.slots.some(s=>!writingBoxes?.[s.id])));
         if(missing.length){
           const diagnostics=proposeHandwritingBoxes(blankGray,writingProfile,writingRegistration,{extendedFrame:true});
+          if(guidedReviewEnabled()){
+            state.enrollmentFailed=components.filter(b=>b.kind==='nr'&&b.items.some(i=>missing.includes(i))).map(b=>b.id);
+            lists();
+            throw Error('Writing boxes still need checking for '+missing.map(i=>i.id).join(', ')+'. Open Review NR grid for these questions. No template saved.');
+          }
           throw Error('CP29 could not verify all four printed writing boxes for '+missing.map(i=>i.id+' ('+(diagnostics.items.find(d=>d.id===i.id)?.reason??'geometry validation failed')+')').join(', ')+'. Check the blank, page corners and NR alignment. No template saved.');
         }
       }
@@ -2327,7 +2409,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state) {
         state.enrollmentError=error.message;renderSaveStatus();paint();
         say(error.message);
-        byId('template-save-status').scrollIntoView({block:'center'});
+        if(guidedReviewEnabled()&&state.enrollmentFailed?.length)byId('guided-layout-review').scrollIntoView({block:'start'});
+        else byId('template-save-status').scrollIntoView({block:'center'});
       }
     }
   });
@@ -2439,6 +2522,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     stopDiscovery();
     state = {
       image, prior, matrix: null, zoom: 1, pan: false, blocks: structuredClone(prior?.components ?? []),
+      awaitingInitialDiscovery:guidedReviewEnabled()&&!prior,
       scope: prior?.scope, coverageReview: prior?.mcCompleteness === 'partial', exclusions: structuredClone(prior?.exclusions ?? []),
       kept: new Set(prior?.components.map(({ id }) => id)),
       provisionalNr: new Set(), numberingReview: new Map(),
@@ -2466,6 +2550,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       state.corners = proposePageCorners(image) ?? [];
       if (state.corners.length === 4) confirmCorners();
       else say('Place four page corners in sheet order, starting at top left.');
+    } else if(state.awaitingInitialDiscovery){
+      discoveryMessage('idle','Enter the question totals above, then find the answers.');
+      say('Enter the assessment name and question totals to start.');
     } else {
       try { findLayout(false, classroom); }
       catch { discoveryMessage('needs-corners', 'Discovery could not start. Place the page corners and set up the response regions manually.'); }

@@ -111,6 +111,18 @@ try{
  await chooser.setFiles(blank);
  await l('profile-editor').waitFor({state:'visible'});
  await l('profile-name').fill('CP29 GUI synthetic assessment');
+ const legacyLive=live&&expectedRelease==='1f2bd71ab53b2e333b77aa0b';
+ if(!legacyLive){
+  const start=l('guided-find-responses');
+  assert(await start.isVisible(),'Question counts must precede discovery');
+  assert.equal(await start.isEnabled(),false);
+  assert.equal(await l('discovery-status').getAttribute('data-status'),'idle');
+  await l('mc-expected-count').fill('8');
+  assert.equal(await start.isEnabled(),false,'NR count is required');
+  await l('nr-expected-count').fill('4');
+  assert(await start.isEnabled());
+  await start.click();
+ }
  await page.waitForFunction(()=>['proposed','review','needs-corners','manual-review'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000}).catch(async error=>{
   throw Error('Classroom discovery failed: '+await l('discovery-status').textContent()+'; page errors: '+JSON.stringify(errors),{cause:error});
  });
@@ -135,6 +147,7 @@ try{
    const inline=l('guided-nr-review');
    await inline.waitFor({state:'visible'});
    assert(await inline.locator('canvas').isVisible());
+   if(!legacyLive)assert.equal(await inline.getAttribute('data-frame-verified'),'true','All four writing boxes must pass before confirmation');
    assert.equal(await l('enroll-profile').isEnabled(),false,'Review is not yet confirmed');
    assert.equal(await l('confirm-block').isVisible(),false,'No competing confirmation');
    assert.equal(await l('accept-nr-fit').isVisible(),false,'No competing confirmation');

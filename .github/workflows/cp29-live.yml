@@ -49,7 +49,7 @@ jobs:
           # and browser qualification below remain mandatory.
           ready=0
           for attempt in $(seq 1 30); do
-            if curl -fsS --max-time 15 "https://ccheng.github.io/talus-scree-mark/cp29-preview/index.html?qualification-release=$CP29_LIVE_RELEASE&attempt=$attempt" | grep -Fq "content=\"$CP29_LIVE_RELEASE\""; then
+            if curl -fsS --max-time 15 -o "$RUNNER_TEMP/cp29-ready.html" "https://ccheng.github.io/talus-scree-mark/cp29-preview/index.html?qualification-release=$CP29_LIVE_RELEASE&attempt=$attempt" && grep -Fq "content=\"$CP29_LIVE_RELEASE\"" "$RUNNER_TEMP/cp29-ready.html"; then
               ready=1
               break
             fi
