@@ -1,0 +1,91 @@
+{
+  "train_valid": 4736,
+  "train_negative": 1920,
+  "cal_valid": 888,
+  "cal_negative": 480,
+  "test_valid": 1776,
+  "test_negative": 900,
+  "unknown_split": {
+    "train": "@#$%&",
+    "cal": "!?+-",
+    "test": "[]{}=~"
+  },
+  "models": {
+    "classification_only": {
+      "calibration_feasible": true,
+      "thresholds": [
+        0.6303171940601284,
+        0
+      ],
+      "test_correct": 1668,
+      "accepted": 1121,
+      "wrong_accepted": 1,
+      "negative_nonempty_accepted": {
+        "unknown": [
+          18,
+          300
+        ],
+        "marked": [
+          128,
+          300
+        ],
+        "broken": [
+          141,
+          300
+        ]
+      },
+      "by_font": {
+        "Go": {
+          "accepted": 410,
+          "wrong_accepted": 1
+        },
+        "Andika": {
+          "accepted": 387,
+          "wrong_accepted": 0
+        },
+        "Bitstream Charter": {
+          "accepted": 324,
+          "wrong_accepted": 0
+        }
+      }
+    },
+    "classification_plus_validity": {
+      "calibration_feasible": true,
+      "thresholds": [
+        0.3177971397295957,
+        0.73
+      ],
+      "test_correct": 1668,
+      "accepted": 1319,
+      "wrong_accepted": 10,
+      "negative_nonempty_accepted": {
+        "unknown": [
+          78,
+          300
+        ],
+        "marked": [
+          0,
+          300
+        ],
+        "broken": [
+          0,
+          300
+        ]
+      },
+      "by_font": {
+        "Go": {
+          "accepted": 471,
+          "wrong_accepted": 2
+        },
+        "Andika": {
+          "accepted": 442,
+          "wrong_accepted": 5
+        },
+        "Bitstream Charter": {
+          "accepted": 406,
+          "wrong_accepted": 3
+        }
+      }
+    }
+  }
+}
