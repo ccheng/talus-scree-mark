@@ -30,7 +30,7 @@ for(const f of fixtures)for(const kind of ['blank','alternate']){
  // Union of the raw outline detectors, not their classified blocks. Only
  // near-identical centers deduplicated; no expected counts or truth filtering.
  const raw=[];
- for(const [source,list] of [['mc-outline',mc.map(([x,y,r])=>[x,y,r,r])],['nr-ellipse',nr]]])for(const [px,py,rx,ry] of list){
+ for(const [source,list] of [['mc-outline',mc.map(([x,y,r])=>[x,y,r,r])],['nr-ellipse',nr]])for(const [px,py,rx,ry] of list){
   const x=px/pageScale,y=py/pageScale,r=(rx+ry)/(2*pageScale);
   if(r<.9||r>8.5||Math.min(rx,ry)/Math.max(rx,ry)<.65||x-r<0||y-r<0||x+r>page.width||y+r>page.height)continue;
   if(raw.some(q=>dist(q,{x,y})<.35*Math.min(q.radius,r)))continue;
