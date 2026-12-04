@@ -83,11 +83,15 @@ try{
   const job=originalStart(...args);
   return {...job,result:job.result.then(q=>{
    const candidates=q.components.filter(b=>b.kind==='nr'&&b.items.length===1);
-   const b=candidates.find(b=>q.diagnostics.some(d=>d.id===b.id&&d.numberSuggestion===1))??candidates.sort((a,b)=>a.bounds.x-b.bounds.x)[0];
-   if(!b)throw Error('UX5 fixture requires one recovered NR');
+   const target=${JSON.stringify(fixture.components.find(b=>b.kind==='nr'&&b.items[0].id==='NR1').bounds)};
+   const dist=b=>Math.hypot(b.bounds.x+b.bounds.width/2-target.x-target.width/2,b.bounds.y+b.bounds.height/2-target.y-target.height/2);
+   const b=candidates.sort((a,b)=>dist(a)-dist(b))[0];
+   if(!b||dist(b)>12)throw Error('UX5 fixture requires geometrically identified NR1');
+   const region=semanticRecoveryRegion(b.bounds,args[2],q.components.filter(c=>c!==b).map(c=>c.bounds));
+   if(!region)throw Error('UX5 fixture requires safe padded recovery crop');
    const mapping={semantic:true,structural:true,headerVerified:true,numberSuggestion:1,slots:b.items[0].slots.map(s=>({...s,choices:s.choices.map(c=>({...c,observed:false,provenance:'inferred'}))}))};
    return {...q,status:'review',components:q.components.filter(c=>c!==b),diagnostics:q.diagnostics.filter(d=>d.id!==b.id),
-    conflictRegions:[...q.conflictRegions.filter(c=>!(c.bounds.x<b.bounds.x+b.bounds.width&&c.bounds.x+c.bounds.width>b.bounds.x&&c.bounds.y<b.bounds.y+b.bounds.height&&c.bounds.y+c.bounds.height>b.bounds.y)),{bounds:b.bounds,recovery:'nr',requiresResolution:true,documentLabel:'nr:1',reason:'UX5 recovered fixture',semanticRecovery:{region:b.bounds,mapping}}]};
+    conflictRegions:[...q.conflictRegions.filter(c=>!(c.bounds.x<b.bounds.x+b.bounds.width&&c.bounds.x+c.bounds.width>b.bounds.x&&c.bounds.y<b.bounds.y+b.bounds.height&&c.bounds.y+c.bounds.height>b.bounds.y)),{bounds:b.bounds,recovery:'nr',requiresResolution:true,documentLabel:'nr:1',reason:'UX5 recovered fixture',semanticRecovery:{region,mapping}}]};
   })};
  }`);
  const frame=await readFile(resolve(app,'src/cpas-recognition/handwriting-boxes.js'),'utf8');
@@ -112,7 +116,10 @@ try{
   const recover=page.locator('#profile-discovery-conflicts').getByRole('button',{name:'Review recovered NR grid',exact:true});
   assert.equal(await recover.count(),1,'One controlled recovered grid');
   const review=page.locator('#guided-nr-review');
-  await recover.click();await review.waitFor({state:'visible'});
+  await recover.click();await review.waitFor({state:'visible'}).catch(async error=>{
+   const evidence=await page.evaluate(()=>Object.fromEntries(['block-confirm-status','profile-blocks','profile-discovery-conflicts','template-save-status','discovery-status'].map(id=>[id,document.getElementById(id)?.innerText])));
+   throw Error('Recovered NR review failed: '+JSON.stringify({evidence,errors}),{cause:error});
+  });
   assert.equal(await review.getAttribute('data-frame-verified'),'false');
   assert.match(await review.innerText(),/has not been confirmed/);
   assert.equal(await review.getByRole('button',{name:'Looks correct — confirm NR1',exact:true}).count(),0);
@@ -123,7 +130,10 @@ try{
   assert.equal(await recover.count(),1,'Canceled recovery remains unresolved');
   assert.equal(await page.locator('#enroll-profile').isEnabled(),false);
   await page.evaluate(()=>{globalThis.__ux5RejectFrame=false;});
-  await recover.click();await review.waitFor({state:'visible'});
+  await recover.click();await review.waitFor({state:'visible'}).catch(async error=>{
+   const evidence=await page.evaluate(()=>Object.fromEntries(['block-confirm-status','profile-blocks','profile-discovery-conflicts','template-save-status','discovery-status'].map(id=>[id,document.getElementById(id)?.innerText])));
+   throw Error('Recovered NR review failed: '+JSON.stringify({evidence,errors}),{cause:error});
+  });
   assert.equal(await review.getAttribute('data-frame-verified'),'true');
   await review.getByRole('button',{name:'Looks correct — confirm NR1',exact:true}).click();
   assert.equal(await review.isVisible(),false);

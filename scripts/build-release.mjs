@@ -86,6 +86,8 @@ const staticFiles = [
   'src/recognition-view.js',
   'src/reference-contract.js',
   'src/registration.js',
+  'src/cp29/nr-convergence.js',
+  'src/cp29/joint-ring-fit.js',
   'styles.css',
 ];
 const releaseTag = /(<meta name="scree-release" content=")[^"]+(")/;

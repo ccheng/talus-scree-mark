@@ -1,4 +1,6 @@
-import {proposedWritingBoxes} from './completed-handwriting.js';
+import {proposedWritingBoxes,validatedWritingBoxes} from './completed-handwriting.js';
+import {proposeNrReview} from './cp29/nr-convergence.js';
+import {isolatedDigitBank} from './psa-mc/raster.js';
 import {candidateMode} from './cp29/adapter.js';
 import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
 import { planDiscoveryIds, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
@@ -174,9 +176,26 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const target=saveBlocker()?byId('guided-layout-review'):saveTemplate;
     target.scrollIntoView({block:'start'});
   }
+  // R3 fallback is search only: freeze all actual bubble positions.
+  function reviewWritingBoxes(gray,components,registration){
+    const existing=proposedWritingBoxes(gray,{page:page(),components},registration,{extendedFrame:candidateMode()});
+    if(!candidateMode()||!components.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>!existing?.[s.id]))))return existing;
+    const fixed=components.map(b=>b.kind==='nr'?{...b,items:b.items.map(i=>({...i,slots:i.slots.map(s=>({...s,choices:s.choices.map(c=>({...c,provenance:'manual'}))}))}))}:b);
+    const trial=proposeNrReview(gray,page(),fixed,registration,{blankDraft:true,semanticLocks:state.semanticLocks});
+    let result={...existing};
+    for(const b of components.filter(b=>b.kind==='nr'))for(const i of b.items){
+      if(i.slots.every(s=>result[s.id])||semanticLockAt(state.semanticLocks,i.bounds))continue;
+      if(!trial.frameDiagnostics.some(d=>d.id===i.id&&d.status==='review-only'&&d.path==='robust-axis'))continue;
+      const boxes=i.slots.map(s=>trial.frames[s.id]);
+      if(boxes.some(v=>!v||state.exclusions.some(z=>intersects(z,v))))continue;
+      const group=Object.fromEntries(i.slots.map((s,j)=>[s.id,boxes[j]]));
+      try{result=validatedWritingBoxes({...result,...group},page(),components)??result;}catch{/* retain original verified groups */}
+    }
+    return Object.keys(result).length?result:undefined;
+  }
   function writingFrameReview(gray,components,item){
     const profile={page:page(),components},registration={status:'registered',pageToSource:state.matrix};
-    const mapped=proposedWritingBoxes(gray,profile,registration,{extendedFrame:true});
+    const mapped=reviewWritingBoxes(gray,components,registration);
     const boxes=item.slots.map(s=>mapped?.[s.id]);
     if(boxes.every(Boolean))return {boxes};
     const detail=proposeHandwritingBoxes(gray,profile,registration,{extendedFrame:true}).items.find(d=>d.id===item.id);
@@ -1419,6 +1438,21 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const refined=refineEnrollment(state.image,state.matrix,[block])[0];
       let candidate={...refined,bounds:block.bounds,items:refined.items.map((item,i)=>({...item,bounds:block.items[i].bounds}))};
       let check=checkCandidate(candidate),failure=check.blocks.find(b=>b.id===block.id);
+       // R1/R2 only propose changes to this open blank-derived draft.
+       if(candidateMode()&&state.r123Bank&&state.grid.alberta&&!semanticLockAt(state.semanticLocks,candidate.bounds)){
+         const proposed=proposeNrReview(gray,page(),[candidate],{status:'registered',pageToSource:state.matrix},{blankDraft:true,semanticLocks:state.semanticLocks,bank:state.r123Bank});
+         if(proposed.mappingDiagnostics.some(d=>d.status==='printed-symbol-review')||proposed.repairs.some(r=>r.status==='glyph-contradiction')){
+           throw Error('Printed digit evidence disagrees with the proposed digit 1 repair. Inspect or refit this question before confirming.');
+         }
+         const repaired=proposed.components[0];
+         if(repaired!==candidate){
+           try{
+             createMarkerlessProfile({id:'draft',revision:1,name:'Draft',page:page(),components:next.map(b=>b===block?repaired:b),exclusions:state.exclusions});
+             const measured=checkCandidate(repaired),after=measured.blocks.find(b=>b.id===block.id);
+             if(preferNrRepair(failure,after)){candidate=repaired;check=measured;failure=after;}
+           }catch{/* retain original; do not override existing validation */}
+         }
+       }
       if(failure&&(!failure.verified||failure.inFrame===false)){
         const fixed=refineFailedNr(state.image,state.matrix,candidate,failure);
         if(fixed!==candidate){
@@ -2369,7 +2403,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
       const writingProfile={page:page(),components};
       const writingRegistration={status:'registered',pageToSource:state.matrix};
-      const writingBoxes=proposedWritingBoxes(blankGray,writingProfile,writingRegistration,{extendedFrame:candidateMode()});
+      const writingBoxes=reviewWritingBoxes(blankGray,components,writingRegistration);
       if(candidateMode()){
         const missing=components.filter(b=>b.kind==='nr').flatMap(b=>b.items.filter(i=>i.slots.some(s=>!writingBoxes?.[s.id])));
         if(missing.length){
@@ -2528,6 +2562,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       provisionalNr: new Set(), numberingReview: new Map(),
       drafts: new Map(), discoveryIssues: [], discoveryDiagnostics: [], conflictRegions: [],semanticLocks:[],
     };
+    if(candidateMode()){
+      const owner=state;
+      void isolatedDigitBank().then(bank=>{if(state===owner)state.r123Bank=bank;});
+    }
     boxList.replaceChildren();
     boxStatus.textContent = '';
     byId('template-cpas-blank').checked = true;

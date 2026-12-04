@@ -12,11 +12,11 @@ const components=manifests.find(m=>m.family==='fresh-2').components;
 let server,browser,stopped=false;
 try{
  await cp(resolve('app'),stage,{recursive:true});
- await cp(resolve(preview),join(stage,'cp29-preview'),{recursive:true});
+ await cp(resolve(preview),join(stage,'r123-preview'),{recursive:true});
  server=await openServer(stage);
  browser=await PW[name].launch({headless:true});
  const context=await browser.newContext({serviceWorkers:'allow',viewport:{width:390,height:844},hasTouch:true,isMobile:true});
- const root=server.origin+projectPath,child=root+'cp29-preview/';
+ const root=server.origin+projectPath,child=root+'r123-preview/';
  const ready=async page=>page.waitForFunction(()=>/^Offline ready\b/i.test(document.querySelector('#offline-status')?.textContent.trim()??''),null,{timeout:90000});
  const load=async(page,url)=>{
   const response=await page.goto(url,{waitUntil:'domcontentloaded'});
@@ -33,7 +33,7 @@ try{
  assert.equal(a.scope,root);assert.equal(b.scope,child);
  assert.equal(a.controller,root+'sw.js');assert.equal(b.controller,child+'sw.js');
  assert.equal(a.candidate,false);assert.equal(b.candidate,true);assert.equal(b.classroom,true);
- assert.notEqual(a.manifest,b.manifest);assert.match(b.title,/CP29 Preview/);
+ assert.notEqual(a.manifest,b.manifest);assert.match(b.title,/R1–R3 Preview/);
  const mf=await (await context.request.get(b.manifest)).json();
  assert.equal(new URL(mf.start_url,b.manifest).href,child+'?classroom=1&cp29=preview');
  assert.equal(new URL(mf.id,b.manifest).href,child);
