@@ -16,6 +16,7 @@ import {loadBank,classifyIsolatedDigit} from '../../app/src/psa-mc/raster.js';
 import {proposeHandwritingBoxes} from '../../app/src/cpas-recognition/handwriting-boxes.js';
 import {validatedWritingBoxes} from '../../app/src/completed-handwriting.js';
 import {fitJoint} from './joint-ring-fit.mjs';
+import {proposeNrReview} from './nr-convergence.mjs';
 const page={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'};
 const folder=resolve('tests/acceptance/m4/fixtures');
 const fixtures=JSON.parse(readFileSync(resolve(folder,'cp27b-registration-manifests.json'),'utf8')).filter(f=>/^fresh-[123]$/.test(f.family));
@@ -130,7 +131,7 @@ function countAnalysis(alternatives,expected,truth){
  const rank=counts=>summary.map(q=>({...q,countPenalty:Math.abs(q.mc-counts.mc)+Math.abs(q.nr-counts.nr)})).sort((a,b)=>a.countPenalty-b.countPenalty||a.unresolved-b.unresolved);
  return {expected,alternatives:summary,correct:rank(expected).map(q=>q.name),over:rank({mc:expected.mc+3,nr:expected.nr+2}).map(q=>q.name),under:rank({mc:Math.max(0,expected.mc-3),nr:Math.max(0,expected.nr-2)}).map(q=>q.name),status:'review-only',note:'count ranks existing proposals; never suppress alternatives or release locks'};
 }
-const sites=[],frames=[],counts=[],timing=[];
+const sites=[],frames=[],counts=[],timing=[],convergence=[];
 for(const f of fixtures){
  const im=image(f.blank),gray=toGrayImage(im),truth=f.components.flatMap(b=>b.items),expected={mc:truth.filter(i=>i.kind==='mc').length,nr:truth.filter(i=>i.kind==='nr').length};
  const initial=discoverBlankLayout(im,page,undefined,{});
@@ -165,6 +166,38 @@ for(const f of fixtures){
   }
  }
  const base=merged.components;
+ const registration={status:'registered',pageToSource:matrix},options={blankDraft:true,semanticLocks:locks,bank};
+ const run=(components,opt=options,g=gray,reg=registration)=>{
+  const before=JSON.stringify(components),start=performance.now(),q=proposeNrReview(g,page,components,reg,opt);
+  assert.equal(JSON.stringify(components),before,'input mutation');assert.equal(q.automaticAcceptance,false);
+  assert.deepEqual(q.components.filter(b=>b.kind==='mc'),components.filter(b=>b.kind==='mc'));
+  const flatten=c=>c.flatMap(b=>b.items.flatMap(all));
+  assert.deepEqual(flatten(q.components).map(c=>c.symbol),flatten(components).map(c=>c.symbol));
+  assert.deepEqual(flatten(q.components).filter(c=>c.symbol!=='1'),flatten(components).filter(c=>c.symbol!=='1'));
+  return {...q,ms:performance.now()-start};
+ };
+ const nrItems=c=>c.filter(b=>b.kind==='nr').flatMap(b=>b.items);
+ const ones=c=>nrItems(c).flatMap(i=>i.slots.map(s=>s.choices.find(q=>q.symbol==='1')));
+ assert.equal(run(base,{semanticLocks:locks}).status,'unavailable');
+ assert.equal(run(base,{blankDraft:true}).status,'unavailable');
+ const clean=run(base);assert.deepEqual(clean.components,base,'good native geometry changed');
+ const displaced=structuredClone(base);for(const c of ones(displaced)){c.x+=4.5;c.radius*=.6;c.provenance='observed';}
+ const corrected=run(displaced);
+ const manual=structuredClone(displaced);for(const c of ones(manual))c.provenance='manual';
+ assert.deepEqual(run(manual).components,manual,'manual geometry changed');
+ const corrupt=structuredClone(displaced);for(const i of nrItems(corrupt))for(const s of i.slots)for(const c of s.choices)if(['2','3','4','5'].includes(c.symbol))c.x+=4.5;
+ assert.deepEqual(run(corrupt).components,corrupt,'corrupt peers triggered repair');
+ const locked=run(displaced,{...options,semanticLocks:nrItems(displaced).map(i=>({bounds:i.bounds,reviewed:false}))});
+ assert.deepEqual(locked.components,displaced);assert.equal(Object.keys(locked.frames).length,0);assert.equal(locked.repairs.length,0);
+ const far=structuredClone(base);for(const c of ones(far))c.x+=7;
+ const fallback=run(far,{...options,bank:null});
+ const missingCase=f.cases.find(c=>c.name==='missing-header');let missingRejected=null;
+ if(missingCase){
+  const target=nrItems(f.components)[0].slots.map(s=>s.id);
+  const r=run(f.components,{...options,semanticLocks:[],bank:null},toGrayImage(image(missingCase)),{status:'registered',pageToSource:pageTransform(page,missingCase.corners)});
+  missingRejected=target.every(id=>!Object.hasOwn(r.frames,id));assert(missingRejected,'missing header admitted');
+ }
+ convergence.push({family:f.family,sites:ones(displaced).length,repairs:corrected.repairs.filter(r=>r.status==='repair-proposal').length,cleanFrames:Object.keys(clean.frames).length/4,farFrames:Object.keys(fallback.frames).length/4,missingRejected,ms:corrected.ms,repairStatuses:corrected.repairs.map(r=>r.status),frameDiagnostics:fallback.frameDiagnostics,mappingDiagnostics:corrected.mappingDiagnostics});
  for(const shift of [0,2,4,7]){
   const comps=structuredClone(base);
   for(const b of comps.filter(b=>b.kind==='nr'))for(const i of b.items)for(const s of i.slots){const c=s.choices.find(c=>c.symbol==='1');if(c)c.x+=shift;}
@@ -196,10 +229,12 @@ const summary=['natural','displaced','manual','corrupt-peers'].map(condition=>{
  const n=q.length;
  return {condition,n,seed:mean(q.map(s=>s.seed)),baseline:mean(q.map(s=>s.baseline)),geometry:mean(q.map(s=>s.geometry)),fusion:mean(q.map(s=>s.fusion)),geometryRepairs:q.filter(s=>s.geometryStatus==='repair-proposal').length,fusionRepairs:q.filter(s=>s.fusionStatus==='repair-proposal').length,glyphObserved:q.filter(s=>s.glyph!==null).length,glyphWrong:q.filter(s=>s.glyph!==null&&s.glyph!=='1').length,regressed:q.filter(s=>s.fusion>s.seed+1).length,meanMs:mean(q.map(s=>s.ms))};
 });
-const report={scope:'frozen synthetic photos, naturally discovered seeds and automatic pose; controlled additional perturbations; no physical or product qualification',summary,sites,frames,counts,timing};
+const report={scope:'frozen synthetic photos, naturally discovered seeds and automatic pose; controlled additional perturbations; no physical or product qualification',summary,sites,frames,counts,timing,convergence};
 writeFileSync(process.argv[2]??'natural-probe.json',JSON.stringify(report,null,2));
 console.log('R1_R2_NATURAL '+JSON.stringify(summary));
 console.log('R3_NATURAL '+JSON.stringify(frames.map(f=>({...f,meanIoU:mean(f.ious)}))));
 console.log('R4_NATIVE '+JSON.stringify(counts.map(({alternatives,...q})=>({...q,alternatives:alternatives?.map(({items,...x})=>x)}))));
+console.log('R123_CONVERGENCE '+JSON.stringify(convergence));
+assert(convergence.reduce((s,r)=>s+r.repairs,0)>0,'native candidate did not exercise any repairs');
 assert(sites.length>0,'No native NR sites evaluated');
 assert(frames.every(f=>f.candidate===0||f.ious.length===4*f.candidate),'Every recovered frame requires four independent geometry comparisons');
