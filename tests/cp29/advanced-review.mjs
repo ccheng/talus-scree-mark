@@ -72,4 +72,64 @@ try{
    console.log('CP29_PRINTED_REVIEW '+JSON.stringify({browser:name,mode,crop:size,opened:true,cancelPreservedLock:true,confirmed:true}));
   }finally{await context.close();}
  }
+ // UX5: reproduce a retained recovered grid and an independent writing-frame
+ // rejection at the discovery/measurement boundaries. The source photo, grid
+ // metrology, editor, confirmation guards and save path remain real.
+ server.override.delete('src/cp29/discovery.js');
+ const semantic=await readFile(resolve(app,'src/semantic-page-recovery.js'),'utf8');
+ assert(semantic.includes('export function startSemanticPageRecovery('));
+ server.override.set('src/semantic-page-recovery.js',semantic.replace('export function startSemanticPageRecovery(','function originalStart(')+
+ `\nexport function startSemanticPageRecovery(...args){
+  const job=originalStart(...args);
+  return {...job,result:job.result.then(q=>{
+   const candidates=q.components.filter(b=>b.kind==='nr'&&b.items.length===1);
+   const b=candidates.find(b=>q.diagnostics.some(d=>d.id===b.id&&d.numberSuggestion===1))??candidates.sort((a,b)=>a.bounds.x-b.bounds.x)[0];
+   if(!b)throw Error('UX5 fixture requires one recovered NR');
+   const mapping={semantic:true,structural:true,headerVerified:true,numberSuggestion:1,slots:b.items[0].slots.map(s=>({...s,choices:s.choices.map(c=>({...c,observed:false,provenance:'inferred'}))}))};
+   return {...q,status:'review',components:q.components.filter(c=>c!==b),diagnostics:q.diagnostics.filter(d=>d.id!==b.id),
+    conflictRegions:[...q.conflictRegions.filter(c=>!(c.bounds.x<b.bounds.x+b.bounds.width&&c.bounds.x+c.bounds.width>b.bounds.x&&c.bounds.y<b.bounds.y+b.bounds.height&&c.bounds.y+c.bounds.height>b.bounds.y)),{bounds:b.bounds,recovery:'nr',requiresResolution:true,documentLabel:'nr:1',reason:'UX5 recovered fixture',semanticRecovery:{region:b.bounds,mapping}}]};
+  })};
+ }`);
+ const frame=await readFile(resolve(app,'src/cpas-recognition/handwriting-boxes.js'),'utf8');
+ assert(frame.includes('export function proposeHandwritingBoxes('));
+ server.override.set('src/cpas-recognition/handwriting-boxes.js',frame.replace('export function proposeHandwritingBoxes(','function originalPropose(')+
+ `\nexport function proposeHandwritingBoxes(...args){
+  const q=originalPropose(...args);
+  return globalThis.__ux5RejectFrame?{...q,items:q.items.map(i=>i.id==='NR1'?{id:i.id,status:'unavailable',reason:'unsupported-column-geometry',boxes:[]}:i)}:q;
+ }`);
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});
+ try{
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(60000);
+  await page.goto(server.origin+projectPath);
+  await page.evaluate(()=>{globalThis.__ux5RejectFrame=true;});
+  await page.locator('#classroom-prepare').click();
+  const pick=page.waitForEvent('filechooser');await page.locator('#setup-profile').click();await (await pick).setFiles(resolve(folder,fixture.blank.file));
+  await page.locator('#profile-name').fill('UX5 retained-grid failure');
+  await page.locator('#mc-expected-count').fill('8');await page.locator('#nr-expected-count').fill('4');
+  await page.locator('#guided-find-responses').click();
+  await page.waitForFunction(()=>['proposed','review','manual-review','needs-corners'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:120000});
+  const recover=page.locator('#profile-discovery-conflicts').getByRole('button',{name:'Review recovered NR grid',exact:true});
+  assert.equal(await recover.count(),1,'One controlled recovered grid');
+  const review=page.locator('#guided-nr-review');
+  await recover.click();await review.waitFor({state:'visible'});
+  assert.equal(await review.getAttribute('data-frame-verified'),'false');
+  assert.match(await review.innerText(),/has not been confirmed/);
+  assert.equal(await review.getByRole('button',{name:'Looks correct — confirm NR1',exact:true}).count(),0);
+  assert.equal(await page.locator('#enroll-profile').isEnabled(),false);
+  assert.equal(await page.locator('#accept-nr-fit').isVisible(),false);
+  await review.getByRole('button',{name:'Return to remaining checks',exact:true}).click();
+  assert.equal(await review.isVisible(),false);
+  assert.equal(await recover.count(),1,'Canceled recovery remains unresolved');
+  assert.equal(await page.locator('#enroll-profile').isEnabled(),false);
+  await page.evaluate(()=>{globalThis.__ux5RejectFrame=false;});
+  await recover.click();await review.waitFor({state:'visible'});
+  assert.equal(await review.getAttribute('data-frame-verified'),'true');
+  await review.getByRole('button',{name:'Looks correct — confirm NR1',exact:true}).click();
+  assert.equal(await review.isVisible(),false);
+  assert.equal(await recover.count(),0,'Explicit validated confirmation resolves the recovery');
+  assert.equal(await page.locator('#profile-blocks [data-block-kind=nr]').filter({hasText:'NR1 · Numerical response · Kept'}).count(),1);
+  assert.deepEqual(errors,[]);
+  console.log('CP29_UX5_RECOVERED_FRAME '+JSON.stringify({browser:name,directReview:true,rejectionPreserved:true,cancelPreserved:true,realDetectorRetry:true,explicitConfirmation:true}));
+ }finally{await context.close();}
 }finally{await browser.close();await server.close();}
