@@ -8,11 +8,11 @@ on:
       deployment_sha:
         description: 'Exact published gh-pages commit SHA'
         required: true
-        default: 'ff6109bacec2c3d4727a428bf48f6278dd1b3497'
+        default: '63087f6e380f473b0d4b8ef4d1683f311ee5f171'
       release:
         description: 'Full 24-character preview release identifier'
         required: true
-        default: '626a0289e14606d6aee469f3'
+        default: '1f2bd71ab53b2e333b77aa0b'
 permissions:
   contents: read
 jobs:
@@ -24,8 +24,8 @@ jobs:
       matrix:
         browser: [chromium, webkit]
     env:
-      CP29_DEPLOYMENT_SHA: ${{ inputs.deployment_sha || 'ff6109bacec2c3d4727a428bf48f6278dd1b3497' }}
-      CP29_LIVE_RELEASE: ${{ inputs.release || '626a0289e14606d6aee469f3' }}
+      CP29_DEPLOYMENT_SHA: ${{ inputs.deployment_sha || '63087f6e380f473b0d4b8ef4d1683f311ee5f171' }}
+      CP29_LIVE_RELEASE: ${{ inputs.release || '1f2bd71ab53b2e333b77aa0b' }}
       CP29_LIVE: '1'
       CP29_BROWSER: ${{ matrix.browser }}
     steps:
@@ -44,6 +44,18 @@ jobs:
           git fetch --depth=1 origin gh-pages
           test "$(git rev-parse FETCH_HEAD)" = "$CP29_DEPLOYMENT_SHA"
           git worktree add --detach "$RUNNER_TEMP/published" FETCH_HEAD
+          # Pages publishes asynchronously after the leased ref update.
+          # Wait only for the pinned index release; the complete byte check
+          # and browser qualification below remain mandatory.
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 15 "https://ccheng.github.io/talus-scree-mark/cp29-preview/index.html?qualification-release=$CP29_LIVE_RELEASE&attempt=$attempt" | grep -Fq "content=\"$CP29_LIVE_RELEASE\""; then
+              ready=1
+              break
+            fi
+            sleep 10
+          done
+          test "$ready" = 1
           node tests/cp29/live-bytes.mjs "$RUNNER_TEMP/published/cp29-preview"
       - name: Prepare frozen synthetic fixtures only
         run: |
