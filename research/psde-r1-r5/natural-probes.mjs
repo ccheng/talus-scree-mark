@@ -110,11 +110,20 @@ function robustFrames(gray,components,matrix){
  return boxes;
 }
 const rectIoU=(a,b)=>{const w=Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));return w*h/(a.width*a.height+b.width*b.height-w*h);};
-function countAnalysis(alternatives,expected){
+function countAnalysis(alternatives,expected,truth){
  const summary=alternatives.map(({name,result})=>{
   const items=result.components.flatMap(b=>b.items),mc=items.filter(i=>i.kind==='mc').length,nr=items.filter(i=>i.kind==='nr').length;
   const unresolved=(result.conflictRegions??[]).filter(c=>c.requiresResolution).length;
-  return {name,mc,nr,unresolved,items:items.map(i=>({kind:i.kind,id:i.id,center:center(i)}))};
+  // Evaluation only: match geometric centers one-to-one, then verify printed
+  // choice order. Count agreement alone is not evidence of correct discovery.
+  const pairs=items.flatMap((i,a)=>truth.flatMap((t,b)=>i.kind===t.kind?[{a,b,d:dist(center(i),center(t))}]:[])).sort((a,b)=>a.d-b.d);
+  const usedA=new Set(),usedB=new Set();let complete=0;
+  for(const p of pairs){if(p.d>10||usedA.has(p.a)||usedB.has(p.b))continue;
+   usedA.add(p.a);usedB.add(p.b);
+   const actual=items[p.a],target=truth[p.b],ac=all(actual),tc=all(target);
+   if(ac.length===tc.length&&ac.every((c,k)=>c.symbol===tc[k].symbol&&dist(c,tc[k])<4))complete++;
+  }
+  return {name,mc,nr,unresolved,matched:usedA.size,complete,extra:items.length-usedA.size,missing:truth.length-usedB.size,items:items.map(i=>({kind:i.kind,id:i.id,center:center(i)}))};
  });
  // Rank whole existing hypotheses only. No fabricated probabilities or new sites.
  // Preserve union/alternatives and all hard locks, even if counts prefer another.
@@ -130,7 +139,7 @@ for(const f of fixtures){
  const start=performance.now(),native=await engine.discoverPage(im,initial.corners,{matrix});const locks=[];
  const structured=reconcileStructured(initial,native,[],page,{repairPartialMc:true});
  const merged=reconcileCandidateRegions(structured,native,page,[],q=>locks.push(q));
- counts.push({family:f.family,hardLocks:locks.length,...countAnalysis([{name:'established',result:initial},{name:'native-structured',result:structured},{name:'semantic-reconciled',result:merged}],expected)});
+ counts.push({family:f.family,hardLocks:locks.length,...countAnalysis([{name:'established',result:initial},{name:'native-structured',result:structured},{name:'semantic-reconciled',result:merged}],expected,truth)});
  timing.push({family:f.family,discoveryMs:performance.now()-start});
  const sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
  const exactPose=pageTransform(page,f.blank.corners);
@@ -166,8 +175,17 @@ for(const f of fixtures){
   for(const [id,b] of Object.entries(boxes??{})){
    const i=comps.flatMap(b=>b.items).find(i=>i.slots?.some(s=>s.id===id));const col=i.slots.findIndex(s=>s.id===id);
    const ref=truth.filter(q=>q.kind==='nr').sort((a,b)=>dist(center(a),center(i))-dist(center(b),center(i)))[0];if(!ref||dist(center(ref),center(i))>30)continue;
-   const expectedBox=f.components.filter(b=>b.kind==='nr').flatMap(b=>b.writingBoxes??[]).find(q=>q.id===ref.slots[col].id);
-   if(expectedBox)ious.push(rectIoU(b,expectedBox));
+   // Frozen generator stores writing boxes in physical column order on the
+   // parent block, without slot IDs. Project both to the same source image
+   // and compare bounding rectangles (not exact quadrilateral IoU).
+   const refBlock=f.components.find(q=>q.kind==='nr'&&q.items.some(i=>i.id===ref.id));
+   const expectedBox=refBlock?.writingBoxes?.[col];
+   if(expectedBox){
+    const srcBounds=(r,m)=>{const p=[[r.x,r.y],[r.x+r.width,r.y],[r.x,r.y+r.height],[r.x+r.width,r.y+r.height]].map(([x,y])=>project(m,x,y));
+     if(p.some(v=>!v))return null;const x=Math.min(...p.map(v=>v.x)),y=Math.min(...p.map(v=>v.y));return {x,y,width:Math.max(...p.map(v=>v.x))-x,height:Math.max(...p.map(v=>v.y))-y};};
+    const actual=srcBounds(b,matrix),target=srcBounds(expectedBox,exactPose);
+    if(actual&&target)ious.push(rectIoU(actual,target));
+   }
   }
   frames.push({family:f.family,shift,baseline:old.items.filter(i=>i.status==='proposed').length,candidate:Object.keys(boxes??{}).length/4,ious});
  }
@@ -184,3 +202,4 @@ console.log('R1_R2_NATURAL '+JSON.stringify(summary));
 console.log('R3_NATURAL '+JSON.stringify(frames.map(f=>({...f,meanIoU:mean(f.ious)}))));
 console.log('R4_NATIVE '+JSON.stringify(counts.map(({alternatives,...q})=>({...q,alternatives:alternatives?.map(({items,...x})=>x)}))));
 assert(sites.length>0,'No native NR sites evaluated');
+assert(frames.every(f=>f.candidate===0||f.ious.length===4*f.candidate),'Every recovered frame requires four independent geometry comparisons');
