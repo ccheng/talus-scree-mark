@@ -1,0 +1,46 @@
+name: R8b multiscale and review alternatives
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r1-r5/r8b*','.github/workflows/r8b-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify isolation and regenerate frozen plus new layouts
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          python research/psde-r1-r5/r8-fixtures.py "$PWD"
+          python research/psde-r1-r5/r8b-fixtures.py "$PWD"
+      - name: Extract native hypotheses and raw rings
+        run: node research/psde-r1-r5/r8b-export.mjs "$RUNNER_TEMP/r8b-tokens.json"
+      - name: Train and calibrate frozen arms, evaluate holdouts
+        run: python research/psde-r1-r5/r8b-arbitration.py "$RUNNER_TEMP/r8b-tokens.json" "$RUNNER_TEMP/r8b-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8b-evidence
+          path: |
+            ${{ runner.temp }}/r8b-tokens.json
+            ${{ runner.temp }}/r8b-results.json
+            tests/acceptance/m4/fixtures/r8b-layouts.json
+          retention-days: 14
