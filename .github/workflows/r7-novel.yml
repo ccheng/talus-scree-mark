@@ -1,0 +1,61 @@
+name: R7 LFM novel cropped semantic controls
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r7/novel-*','.github/workflows/r7-novel.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [lfm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify production untouched and prepare isolated fixtures
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+          python -m pip install Pillow==11.3.0 numpy==2.3.5
+          mkdir -p "$RUNNER_TEMP/r7-site"
+          python research/psde-r7/novel-fixtures.py "$RUNNER_TEMP/r7-site/fixtures"
+      - name: Provision pinned public model assets (bounded)
+        run: python research/psde-r7/mixed-provision.py "$RUNNER_TEMP/r7-site" ${{ matrix.model }}
+      - name: Bundle local browser runtime and install Chromium
+        run: |
+          mkdir -p "$RUNNER_TEMP/r7-deps" "$RUNNER_TEMP/r7-site/runtime"
+          version=3.8.1; client=class-smol.mjs
+          if [ '${{ matrix.model }}' = lfm ]; then version=4.3.2; client=mixed-lfm.mjs; fi
+          npm view @huggingface/transformers versions --json > "$RUNNER_TEMP/runtime-versions.json"
+          node -e 'const v=require(process.argv[1]); if(!v.includes(process.argv[2])) { console.error("Required runtime not in registry",process.argv[2],"available recent",v.slice(-12));process.exit(1)}' "$RUNNER_TEMP/runtime-versions.json" "$version"
+          npm install --prefix "$RUNNER_TEMP/r7-deps" --save-exact --onnxruntime-node-install-cuda=skip @huggingface/transformers@$version esbuild@0.25.12 playwright@1.58.2
+          cp research/psde-r7/$client "$RUNNER_TEMP/r7-deps/client.mjs"
+          "$RUNNER_TEMP/r7-deps/node_modules/.bin/esbuild" "$RUNNER_TEMP/r7-deps/client.mjs" --bundle --platform=browser --format=esm --outfile="$RUNNER_TEMP/r7-site/client.js"
+          cp "$RUNNER_TEMP/r7-deps/node_modules/onnxruntime-web/dist/"*.wasm "$RUNNER_TEMP/r7-site/runtime/"
+          cp "$RUNNER_TEMP/r7-deps/node_modules/onnxruntime-web/dist/"*.mjs "$RUNNER_TEMP/r7-site/runtime/"
+          printf '%s\n' '<!doctype html><html><head><meta charset="utf-8"><title>R7 synthetic local test</title></head><body><script type="module" src="/client.js"></script></body></html>' > "$RUNNER_TEMP/r7-site/index.html"
+          "$RUNNER_TEMP/r7-deps/node_modules/.bin/playwright" install --with-deps chromium
+          du -sb "$RUNNER_TEMP/r7-site/runtime" "$RUNNER_TEMP/r7-site/client.js"
+      - name: Run structural localization and warm offline test
+        run: node research/psde-r7/novel-browser.mjs "$RUNNER_TEMP/r7-site" "$RUNNER_TEMP/r7-results.json" "$RUNNER_TEMP/r7-deps/node_modules/playwright/index.mjs" ${{ matrix.model }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r7-novel-lfm-evidence
+          path: |
+            ${{ runner.temp }}/r7-site/provision.json
+            ${{ runner.temp }}/r7-site/fixtures/cases.json
+            ${{ runner.temp }}/r7-results.json
+            ${{ runner.temp }}/runtime-versions.json
+            ${{ runner.temp }}/r7-deps/package-lock.json
+          retention-days: 14
