@@ -1,0 +1,43 @@
+name: R7 geometry-only versus VLM-guided retrospective replay
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r7/hybrid-*','.github/workflows/r7-hybrid.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify production untouched and prepare isolated fixtures
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+          python -m pip install Pillow==11.3.0 numpy==2.3.5
+          mkdir -p "$RUNNER_TEMP/r7-site"
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          python research/psde-r7/structural-fixtures.py "$RUNNER_TEMP/r7-site/fixtures" "$PWD"
+          node research/psde-r7/crop-native.mjs "$RUNNER_TEMP/r7-site/fixtures" "$RUNNER_TEMP/native.json"
+          python research/psde-r7/crop-fixtures.py "$RUNNER_TEMP/r7-site/fixtures" "$RUNNER_TEMP/native.json"
+      - name: Compare native ring geometry alone and Florence-guided subsets
+        run: node research/psde-r7/hybrid-replay.mjs "$RUNNER_TEMP/r7-site/fixtures" "$RUNNER_TEMP/r7-hybrid.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r7-hybrid-replay
+          path: |
+            ${{ runner.temp }}/r7-hybrid.json
+            ${{ runner.temp }}/r7-site/fixtures/cases.json
+            ${{ runner.temp }}/native.json
+          retention-days: 14
