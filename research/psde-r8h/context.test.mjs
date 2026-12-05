@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {contextualMC} from './context.mjs';
+const row=(y,dx=0)=>Array.from({length:4},(_,i)=>[100+i*18+dx,y,3.5]);
+const glyph=(x,y,c)=>[x,y,3.5,6,c,1.05,.2];
+const peers=[{kind:1,points:row(100),symbols:[...'ABCD']},{kind:1,points:row(140),symbols:[...'ABCD']}];
+const a=row(120),obs=[glyph(82,100,'1'),glyph(82,120,'2'),glyph(82,140,'3'),glyph(100,120,'A'),glyph(118,120,'B'),glyph(136,100,'C'),glyph(154,140,'D')];
+assert(contextualMC(a,peers,obs).evidence);
+assert.equal(contextualMC(a,peers,obs.filter(g=>g[0]!==82)).reason,'context-target-number-unresolved');
+assert.equal(contextualMC(a,peers,[...obs,glyph(136,120,'D')]).reason,'context-printed-contradiction');
+assert.equal(contextualMC(a,peers.map(p=>({...p,points:p.points.map(([x,y,r])=>[x+6,y,r])})),obs).reason,'context-insufficient-numbered-peers');
+assert.equal(contextualMC(a,[],obs).reason,'context-insufficient-numbered-peers');
+assert.equal(contextualMC(a,peers,[...obs,glyph(172,120,'E')]).reason,'context-printed-contradiction');
+assert.equal(contextualMC(a,peers,obs.map(g=>g[0]===82&&g[1]===140?glyph(82,140,'1'):g)).reason,'context-number-contradiction');
+console.log('R8H_UNIT 7 passed (synthetic observations, not image tests)');
