@@ -51,7 +51,7 @@ for(const f of fixtures)for(const kind of ['blank']){
  assert.equal(r4.automaticAcceptance,false);assert(r4.originalPreserved);
  const r4ms=performance.now()-r4start;
  const groups=components=>components.flatMap(b=>b.items.map(i=>({id:i.id,kind:i.kind==='mc'?1:2,points:(i.choices??i.slots.flatMap(s=>s.choices)).map(c=>[c.x,c.y,c.radius]),bounds:i.bounds, symbols:(i.choices??i.slots.flatMap(s=>s.choices)).map(c=>c.symbol), slotIds:i.slots?.map(s=>s.id)??[], slotCounts:i.slots?.map(s=>s.choices.length)??[], frames:i.slots?.map(s=>repair.frames?.[s.id]??null)??[]})));
- const nativeGroups=groups(base),r4Groups=r4.proposals.flatMap(p=>groups([p.block]).map(g=>({...g,fragmentIds:p.fragmentIds})));
+ const nativeGroups=groups(base),r4Groups=r4.proposals.flatMap(p=>groups([p.block]).map(g=>({...g,frames:[],fragmentIds:p.fragmentIds})));
  const locksOut=[...normalizedLocks.filter(l=>!l.reviewed).map(l=>l.bounds??null),...(r4.blockedRegions??[])];
  const rawStart=performance.now();
  const {pixels,width,height}=rectifiedRegion(im,matrix,{x:0,y:0,width:page.width,height:page.height},pageScale);
@@ -82,7 +82,17 @@ for(const f of fixtures)for(const kind of ['blank']){
   const p=project(exact,c.x,c.y),q=p&&project(inverse,p.x,p.y);
   if(q)truth.push({x:q.x,y:q.y,radius:c.radius,kind:i.kind==='mc'?1:2,item:i.id,symbol:c.symbol,slot:i.slots?.findIndex(s=>s.choices.includes(c))??-1});
  }
- const truthFrames=f.split==='qualification'?f.components.filter(b=>b.kind==='nr').flatMap(b=>b.items.map(i=>({id:i.id,boxes:(b.writingBoxes??[]).map(box=>{const corners=[[box.x,box.y],[box.x+box.width,box.y],[box.x+box.width,box.y+box.height],[box.x,box.y+box.height]].map(([x,y])=>project(inverse,...[project(exact,x,y).x,project(exact,x,y).y]));const xs=corners.map(q=>q.x),ys=corners.map(q=>q.y);return {x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};})})):[];
+ const truthFrames=[];
+ if(f.split==='qualification')for(const b of f.components.filter(b=>b.kind==='nr'))for(const i of b.items){
+  const boxes=(b.writingBoxes??[]).map(box=>{
+   const corners=[[box.x,box.y],[box.x+box.width,box.y],[box.x+box.width,box.y+box.height],[box.x,box.y+box.height]].map(([x,y])=>{
+    const p=project(exact,x,y);return project(inverse,p.x,p.y);
+   });
+   const xs=corners.map(q=>q.x),ys=corners.map(q=>q.y);
+   return {x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
+  });
+  truthFrames.push({id:i.id,boxes});
+ }
  const pairs=raw.flatMap((a,i)=>truth.flatMap((b,j)=>{
   const d=dist(a,b);return d<=Math.max(1.2,.70*b.radius)&&a.radius>=.38*b.radius&&a.radius<=1.9*b.radius?[{i,j,d}]:[];
  })).sort((a,b)=>a.d-b.d||a.i-b.i||a.j-b.j);
