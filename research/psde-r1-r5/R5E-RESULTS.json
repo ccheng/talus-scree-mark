@@ -1,0 +1,359 @@
+{
+  "source_sha256": "4ed30827b107f31bec375bf183398f5517813e8ae42daef1c8ffdcaff69d9274",
+  "local_full_output_sha256": "1ed75fd2c74fea556ddc3264fb235ac1cd057a0b0887b8317f6e096351c6a689",
+  "dataset_sha256": {
+    "train": "b8bf20ecf98a9ef572e6d02402e2c020357d2273e83edb658a862989ec8e33ff",
+    "cal": "73af91be04d333534f63b454c2174e339dd4fc66ed477d464534e59bb84750af",
+    "test": "694b9777c6748e3f5e8eb1687f68023f537968b5cd096bf235c053c81c9c82ef",
+    "renderer": "8e729d7ce643b7a1edd559be5c5dd353d9341215afff365bf71efb02297dbd5e"
+  },
+  "group_train_rms": {
+    "hog": 2.9954867362976074,
+    "run": 2.0992908477783203,
+    "morph": 1.4117761850357056,
+    "topo": 0.7813209295272827
+  },
+  "feature_ms_per_image_all_groups": {
+    "train": 0.60044156584629,
+    "cal": 0.5842753076923219,
+    "test": 0.5833431928418775,
+    "renderer": 0.5850008611111489
+  },
+  "models": {
+    "control": {
+      "features": 324,
+      "parameters": 12025,
+      "threshold": 0.3867158834384513,
+      "results": {
+        "cal": {
+          "valid": 888,
+          "correct": 820,
+          "accepted": 683,
+          "wrong_accepted": 5,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              5,
+              120
+            ],
+            "marked": [
+              73,
+              120
+            ],
+            "broken": [
+              83,
+              120
+            ]
+          }
+        },
+        "test": {
+          "valid": 1332,
+          "correct": 1243,
+          "accepted": 993,
+          "wrong_accepted": 6,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              42,
+              180
+            ],
+            "marked": [
+              102,
+              180
+            ],
+            "broken": [
+              116,
+              180
+            ]
+          }
+        },
+        "renderer": {
+          "valid": 1332,
+          "correct": 1100,
+          "accepted": 948,
+          "wrong_accepted": 64,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              58,
+              180
+            ],
+            "marked": [
+              92,
+              180
+            ],
+            "broken": [
+              110,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "A_run": {
+      "features": 384,
+      "parameters": 14245,
+      "threshold": 0.7383107558236031,
+      "results": {
+        "cal": {
+          "valid": 888,
+          "correct": 584,
+          "accepted": 120,
+          "wrong_accepted": 0,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              0,
+              120
+            ],
+            "marked": [
+              35,
+              120
+            ],
+            "broken": [
+              13,
+              120
+            ]
+          }
+        },
+        "test": {
+          "valid": 1332,
+          "correct": 891,
+          "accepted": 174,
+          "wrong_accepted": 1,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              3,
+              180
+            ],
+            "marked": [
+              59,
+              180
+            ],
+            "broken": [
+              17,
+              180
+            ]
+          }
+        },
+        "renderer": {
+          "valid": 1332,
+          "correct": 753,
+          "accepted": 275,
+          "wrong_accepted": 19,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              12,
+              180
+            ],
+            "marked": [
+              60,
+              180
+            ],
+            "broken": [
+              25,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "B_hog_run": {
+      "features": 708,
+      "parameters": 26233,
+      "threshold": 0.36233989492657237,
+      "results": {
+        "cal": {
+          "valid": 888,
+          "correct": 821,
+          "accepted": 661,
+          "wrong_accepted": 5,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              8,
+              120
+            ],
+            "marked": [
+              66,
+              120
+            ],
+            "broken": [
+              79,
+              120
+            ]
+          }
+        },
+        "test": {
+          "valid": 1332,
+          "correct": 1217,
+          "accepted": 969,
+          "wrong_accepted": 8,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              45,
+              180
+            ],
+            "marked": [
+              94,
+              180
+            ],
+            "broken": [
+              105,
+              180
+            ]
+          }
+        },
+        "renderer": {
+          "valid": 1332,
+          "correct": 1101,
+          "accepted": 909,
+          "wrong_accepted": 45,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              43,
+              180
+            ],
+            "marked": [
+              85,
+              180
+            ],
+            "broken": [
+              110,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "C_hog_morph": {
+      "features": 516,
+      "parameters": 19129,
+      "threshold": 0.352770340463784,
+      "results": {
+        "cal": {
+          "valid": 888,
+          "correct": 818,
+          "accepted": 688,
+          "wrong_accepted": 6,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              15,
+              120
+            ],
+            "marked": [
+              80,
+              120
+            ],
+            "broken": [
+              87,
+              120
+            ]
+          }
+        },
+        "test": {
+          "valid": 1332,
+          "correct": 1221,
+          "accepted": 1028,
+          "wrong_accepted": 13,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              53,
+              180
+            ],
+            "marked": [
+              121,
+              180
+            ],
+            "broken": [
+              119,
+              180
+            ]
+          }
+        },
+        "renderer": {
+          "valid": 1332,
+          "correct": 999,
+          "accepted": 875,
+          "wrong_accepted": 83,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              48,
+              180
+            ],
+            "marked": [
+              97,
+              180
+            ],
+            "broken": [
+              112,
+              180
+            ]
+          }
+        }
+      }
+    },
+    "D_hog_run_topo": {
+      "features": 722,
+      "parameters": 26751,
+      "threshold": 0.3356530138097119,
+      "results": {
+        "cal": {
+          "valid": 888,
+          "correct": 819,
+          "accepted": 679,
+          "wrong_accepted": 5,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              9,
+              120
+            ],
+            "marked": [
+              62,
+              120
+            ],
+            "broken": [
+              81,
+              120
+            ]
+          }
+        },
+        "test": {
+          "valid": 1332,
+          "correct": 1228,
+          "accepted": 1003,
+          "wrong_accepted": 7,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              51,
+              180
+            ],
+            "marked": [
+              104,
+              180
+            ],
+            "broken": [
+              110,
+              180
+            ]
+          }
+        },
+        "renderer": {
+          "valid": 1332,
+          "correct": 1060,
+          "accepted": 903,
+          "wrong_accepted": 62,
+          "negative_nonempty_accepted": {
+            "unknown": [
+              47,
+              180
+            ],
+            "marked": [
+              83,
+              180
+            ],
+            "broken": [
+              111,
+              180
+            ]
+          }
+        }
+      }
+    }
+  }
+}
