@@ -1,0 +1,3448 @@
+{
+  "source": "9bf0cd2d53e09f6dc41233406890de3d8425dd5a",
+  "run": 47582863158,
+  "job": 145871100219,
+  "summary": {
+    "test": {
+      "pages": 4,
+      "truth": 25,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 24,
+          "false": 11,
+          "missed": 1,
+          "exact_geometry": 24
+        },
+        "control": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "replacement": {
+          "matched": 11,
+          "false": 1,
+          "missed": 14,
+          "exact_geometry": 11
+        },
+        "hybrid": {
+          "matched": 16,
+          "false": 1,
+          "missed": 9,
+          "exact_geometry": 16
+        },
+        "contextual": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 1,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 1
+      }
+    },
+    "regression": {
+      "pages": 3,
+      "truth": 36,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 36,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "control": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "replacement": {
+          "matched": 28,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 27
+        },
+        "hybrid": {
+          "matched": 33,
+          "false": 2,
+          "missed": 3,
+          "exact_geometry": 32
+        },
+        "contextual": {
+          "matched": 35,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 34
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 0,
+        "replacement": 1,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    "holdout": {
+      "pages": 6,
+      "truth": 51,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 49,
+          "false": 30,
+          "missed": 2,
+          "exact_geometry": 49
+        },
+        "control": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 45
+        },
+        "replacement": {
+          "matched": 10,
+          "false": 3,
+          "missed": 41,
+          "exact_geometry": 10
+        },
+        "hybrid": {
+          "matched": 21,
+          "false": 4,
+          "missed": 30,
+          "exact_geometry": 21
+        },
+        "contextual": {
+          "matched": 43,
+          "false": 3,
+          "missed": 8,
+          "exact_geometry": 42
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 3,
+        "replacement": 3,
+        "hybrid": 3,
+        "contextual": 3
+      }
+    },
+    "novel": {
+      "pages": 6,
+      "truth": 73,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 68,
+          "false": 15,
+          "missed": 5,
+          "exact_geometry": 68
+        },
+        "control": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        },
+        "replacement": {
+          "matched": 61,
+          "false": 0,
+          "missed": 12,
+          "exact_geometry": 60
+        },
+        "hybrid": {
+          "matched": 64,
+          "false": 0,
+          "missed": 9,
+          "exact_geometry": 62
+        },
+        "contextual": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      }
+    },
+    "transfer": {
+      "pages": 6,
+      "truth": 73,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 53,
+          "false": 15,
+          "missed": 20,
+          "exact_geometry": 53
+        },
+        "control": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "replacement": {
+          "matched": 35,
+          "false": 1,
+          "missed": 38,
+          "exact_geometry": 35
+        },
+        "hybrid": {
+          "matched": 40,
+          "false": 2,
+          "missed": 33,
+          "exact_geometry": 40
+        },
+        "contextual": {
+          "matched": 60,
+          "false": 2,
+          "missed": 13,
+          "exact_geometry": 60
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      }
+    },
+    "qualification": {
+      "pages": 8,
+      "truth": 102,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 91,
+          "false": 6,
+          "missed": 11,
+          "exact_geometry": 91
+        },
+        "control": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 90
+        },
+        "replacement": {
+          "matched": 45,
+          "false": 1,
+          "missed": 57,
+          "exact_geometry": 44
+        },
+        "hybrid": {
+          "matched": 54,
+          "false": 2,
+          "missed": 48,
+          "exact_geometry": 53
+        },
+        "contextual": {
+          "matched": 86,
+          "false": 6,
+          "missed": 16,
+          "exact_geometry": 84
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 3,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 3
+      },
+      "validation": {
+        "native": {
+          "qualified_valid": 87,
+          "fully_valid_pages": 0,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 91,
+          "symbols_unresolved": 0,
+          "geometry_pass": 91,
+          "frames_pass": 3,
+          "frames_wrong": 0,
+          "frames_unresolved": 2,
+          "center_mean": 0.21787693707651234
+        },
+        "control": {
+          "qualified_valid": 83,
+          "fully_valid_pages": 0,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 84,
+          "symbols_unresolved": 8,
+          "geometry_pass": 90,
+          "frames_pass": 6,
+          "frames_wrong": 0,
+          "frames_unresolved": 3,
+          "center_mean": 0.5020257997418232
+        },
+        "replacement": {
+          "qualified_valid": 41,
+          "fully_valid_pages": 1,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 43,
+          "symbols_unresolved": 2,
+          "geometry_pass": 44,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 2,
+          "center_mean": 0.47759116687566733
+        },
+        "hybrid": {
+          "qualified_valid": 50,
+          "fully_valid_pages": 0,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 52,
+          "symbols_unresolved": 2,
+          "geometry_pass": 53,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 2,
+          "center_mean": 0.42927944386158984
+        },
+        "contextual": {
+          "qualified_valid": 78,
+          "fully_valid_pages": 0,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 79,
+          "symbols_unresolved": 7,
+          "geometry_pass": 84,
+          "frames_pass": 6,
+          "frames_wrong": 0,
+          "frames_unresolved": 3,
+          "center_mean": 0.5204568390738794
+        }
+      }
+    },
+    "old_all": {
+      "pages": 33,
+      "truth": 360,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 321,
+          "false": 78,
+          "missed": 39,
+          "exact_geometry": 321
+        },
+        "control": {
+          "matched": 333,
+          "false": 18,
+          "missed": 27,
+          "exact_geometry": 329
+        },
+        "replacement": {
+          "matched": 190,
+          "false": 6,
+          "missed": 170,
+          "exact_geometry": 187
+        },
+        "hybrid": {
+          "matched": 228,
+          "false": 11,
+          "missed": 132,
+          "exact_geometry": 224
+        },
+        "contextual": {
+          "matched": 321,
+          "false": 15,
+          "missed": 39,
+          "exact_geometry": 316
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 9,
+        "replacement": 6,
+        "hybrid": 5,
+        "contextual": 9
+      }
+    },
+    "r8j_fresh": {
+      "pages": 8,
+      "truth": 69,
+      "pose_failures": 0,
+      "arms": {
+        "native": {
+          "matched": 58,
+          "false": 12,
+          "missed": 11,
+          "exact_geometry": 58
+        },
+        "control": {
+          "matched": 68,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 66
+        },
+        "replacement": {
+          "matched": 34,
+          "false": 1,
+          "missed": 35,
+          "exact_geometry": 34
+        },
+        "hybrid": {
+          "matched": 42,
+          "false": 2,
+          "missed": 27,
+          "exact_geometry": 41
+        },
+        "contextual": {
+          "matched": 68,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 66
+        }
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "validation": {
+        "native": {
+          "qualified_valid": 52,
+          "fully_valid_pages": 1,
+          "invalid_mapped": 2,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 58,
+          "symbols_unresolved": 0,
+          "geometry_pass": 58,
+          "frames_pass": 5,
+          "frames_wrong": 0,
+          "frames_unresolved": 5,
+          "center_mean": 0.2206637973579676
+        },
+        "control": {
+          "qualified_valid": 51,
+          "fully_valid_pages": 0,
+          "invalid_mapped": 2,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 56,
+          "symbols_unresolved": 12,
+          "geometry_pass": 66,
+          "frames_pass": 5,
+          "frames_wrong": 0,
+          "frames_unresolved": 6,
+          "center_mean": 0.6071586514116784
+        },
+        "replacement": {
+          "qualified_valid": 31,
+          "fully_valid_pages": 1,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 34,
+          "symbols_unresolved": 0,
+          "geometry_pass": 34,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 3,
+          "center_mean": 0.21867702621448726
+        },
+        "hybrid": {
+          "qualified_valid": 37,
+          "fully_valid_pages": 1,
+          "invalid_mapped": 0,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 39,
+          "symbols_unresolved": 3,
+          "geometry_pass": 41,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 3,
+          "center_mean": 0.5348307968404072
+        },
+        "contextual": {
+          "qualified_valid": 51,
+          "fully_valid_pages": 0,
+          "invalid_mapped": 2,
+          "invalid_unresolved": 0,
+          "valid_wrong_symbols": 0,
+          "symbols_pass": 56,
+          "symbols_unresolved": 12,
+          "geometry_pass": 66,
+          "frames_pass": 5,
+          "frames_wrong": 0,
+          "frames_unresolved": 6,
+          "center_mean": 0.6071586514116784
+        }
+      }
+    }
+  },
+  "calibration": [
+    {
+      "arm": "control",
+      "cuts": {
+        "1": 0,
+        "2": 0.75
+      },
+      "scale": {
+        "1": 1.0557313058700886,
+        "2": 0.2810102805846737
+      },
+      "feasible": true,
+      "matched": 63,
+      "false": 0,
+      "parameters": 228
+    },
+    {
+      "arm": "replacement",
+      "cuts": {
+        "1": 1.5,
+        "2": 1
+      },
+      "scale": {
+        "1": 1.5956884279870969,
+        "2": 0.6552458838369517
+      },
+      "feasible": true,
+      "matched": 40,
+      "false": 0,
+      "parameters": 188
+    },
+    {
+      "arm": "hybrid",
+      "cuts": {
+        "1": 1,
+        "2": 0.75
+      },
+      "scale": {
+        "1": 1.6330784316386766,
+        "2": 0.6515501024434558
+      },
+      "feasible": true,
+      "matched": 46,
+      "false": 0,
+      "parameters": 206
+    },
+    {
+      "arm": "contextual",
+      "cuts": {
+        "1": 0.25,
+        "2": 0.75
+      },
+      "scale": {
+        "1": 0.9115913180326611,
+        "2": 0.18276762613914366
+      },
+      "feasible": true,
+      "matched": 63,
+      "false": 0,
+      "parameters": 266
+    }
+  ],
+  "rows": [
+    {
+      "family": "r8-test-0",
+      "split": "test",
+      "truth": 11,
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "control": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 6,
+          "matched": 6,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 6,
+          "mc": 4,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 6,
+          "matched": 6,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 6,
+          "mc": 4,
+          "nr": 2
+        },
+        "contextual": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8-test-1",
+      "split": "test",
+      "truth": 11,
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "control": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 5,
+          "matched": 4,
+          "false": 1,
+          "missed": 7,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 2,
+          "exact_geometry": 9,
+          "mc": 9,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8-test-2",
+      "split": "test",
+      "truth": 3,
+      "arms": {
+        "native": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8-test-3",
+      "split": "test",
+      "truth": 0,
+      "arms": {
+        "native": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "fresh-1",
+      "split": "regression",
+      "truth": 12,
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "control": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "replacement": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 3
+        },
+        "contextual": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "fresh-2",
+      "split": "regression",
+      "truth": 12,
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "control": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "replacement": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "contextual": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "fresh-3",
+      "split": "regression",
+      "truth": 12,
+      "arms": {
+        "native": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "control": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 13,
+          "matched": 11,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "contextual": {
+          "groups": 13,
+          "matched": 11,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 1,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8b-holdout-0",
+      "split": "holdout",
+      "truth": 14,
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 13,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "control": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 3,
+          "matched": 2,
+          "false": 1,
+          "missed": 12,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 4,
+          "mc": 2,
+          "nr": 2
+        },
+        "contextual": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8b-holdout-1",
+      "split": "holdout",
+      "truth": 8,
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 7,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "control": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 4,
+          "matched": 3,
+          "false": 1,
+          "missed": 5,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "hybrid": {
+          "groups": 5,
+          "matched": 4,
+          "false": 1,
+          "missed": 4,
+          "exact_geometry": 4,
+          "mc": 1,
+          "nr": 3
+        },
+        "contextual": {
+          "groups": 8,
+          "matched": 7,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8b-holdout-2",
+      "split": "holdout",
+      "truth": 15,
+      "arms": {
+        "native": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "control": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 14,
+          "exact_geometry": 1,
+          "mc": 1,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 5,
+          "mc": 5,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 9,
+          "mc": 9,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8b-holdout-3",
+      "split": "holdout",
+      "truth": 3,
+      "arms": {
+        "native": {
+          "groups": 6,
+          "matched": 3,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8b-holdout-4",
+      "split": "holdout",
+      "truth": 0,
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 3,
+          "matched": 0,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8b-holdout-5",
+      "split": "holdout",
+      "truth": 11,
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "control": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 3,
+          "mc": 2,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "contextual": {
+          "groups": 11,
+          "matched": 10,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8c-novel-0",
+      "split": "novel",
+      "truth": 15,
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "control": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 2
+        },
+        "contextual": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8c-novel-1",
+      "split": "novel",
+      "truth": 19,
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 16,
+          "nr": 1
+        },
+        "control": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8c-novel-2",
+      "split": "novel",
+      "truth": 3,
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "contextual": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8c-novel-3",
+      "split": "novel",
+      "truth": 20,
+      "arms": {
+        "native": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "control": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 18,
+          "matched": 18,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 18,
+          "mc": 18,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 19,
+          "mc": 19,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8c-novel-4",
+      "split": "novel",
+      "truth": 0,
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8c-novel-5",
+      "split": "novel",
+      "truth": 16,
+      "arms": {
+        "native": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "control": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8d-transfer-0",
+      "split": "transfer",
+      "truth": 15,
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "control": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 1,
+        "hybrid": 1,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8d-transfer-1",
+      "split": "transfer",
+      "truth": 19,
+      "arms": {
+        "native": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "control": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 15,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 7,
+          "matched": 6,
+          "false": 1,
+          "missed": 13,
+          "exact_geometry": 6,
+          "mc": 6,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8d-transfer-2",
+      "split": "transfer",
+      "truth": 3,
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "hybrid": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "contextual": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8d-transfer-3",
+      "split": "transfer",
+      "truth": 20,
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "control": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 11,
+          "exact_geometry": 9,
+          "mc": 9,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 11,
+          "exact_geometry": 9,
+          "mc": 9,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8d-transfer-4",
+      "split": "transfer",
+      "truth": 0,
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8d-transfer-5",
+      "split": "transfer",
+      "truth": 16,
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "control": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 4,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 4,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 16,
+          "matched": 15,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-0",
+      "split": "qualification",
+      "truth": 30,
+      "arms": {
+        "native": {
+          "groups": 29,
+          "matched": 29,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 29,
+          "mc": 29,
+          "nr": 0
+        },
+        "control": {
+          "groups": 27,
+          "matched": 27,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 27,
+          "mc": 27,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 21,
+          "matched": 21,
+          "false": 0,
+          "missed": 9,
+          "exact_geometry": 21,
+          "mc": 21,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 21,
+          "matched": 21,
+          "false": 0,
+          "missed": 9,
+          "exact_geometry": 21,
+          "mc": 21,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 26,
+          "matched": 26,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 26,
+          "mc": 26,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-1",
+      "split": "qualification",
+      "truth": 10,
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "control": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 1,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 1
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-2",
+      "split": "qualification",
+      "truth": 19,
+      "arms": {
+        "native": {
+          "groups": 20,
+          "matched": 19,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "control": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 18,
+          "mc": 17,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 18,
+          "matched": 17,
+          "false": 1,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 18,
+          "matched": 17,
+          "false": 1,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 18,
+          "mc": 17,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-3",
+      "split": "qualification",
+      "truth": 11,
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "control": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 3,
+          "mc": 2,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-4",
+      "split": "qualification",
+      "truth": 9,
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "control": {
+          "groups": 10,
+          "matched": 8,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 6,
+          "matched": 4,
+          "false": 2,
+          "missed": 5,
+          "exact_geometry": 4,
+          "mc": 3,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-5",
+      "split": "qualification",
+      "truth": 0,
+      "arms": {
+        "native": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-6",
+      "split": "qualification",
+      "truth": 19,
+      "arms": {
+        "native": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 4,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "control": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 16,
+          "exact_geometry": 2,
+          "mc": 2,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 11,
+          "exact_geometry": 7,
+          "mc": 7,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8e-fresh-7",
+      "split": "qualification",
+      "truth": 4,
+      "arms": {
+        "native": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "control": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 4
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 4
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 2,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 2
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-0",
+      "split": "r8j_fresh",
+      "truth": 13,
+      "arms": {
+        "native": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "control": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 8,
+          "matched": 7,
+          "false": 1,
+          "missed": 6,
+          "exact_geometry": 7,
+          "mc": 7,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 2,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-1",
+      "split": "r8j_fresh",
+      "truth": 8,
+      "arms": {
+        "native": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "control": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 6,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-2",
+      "split": "r8j_fresh",
+      "truth": 12,
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 4,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "control": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 2
+        },
+        "replacement": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 11,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 9,
+          "exact_geometry": 3,
+          "mc": 2,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 2
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-3",
+      "split": "r8j_fresh",
+      "truth": 7,
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "control": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 3,
+          "mc": 3,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 4,
+          "matched": 3,
+          "false": 1,
+          "missed": 4,
+          "exact_geometry": 3,
+          "mc": 3,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        }
+      },
+      "invalid": [
+        "NR1",
+        "MC4"
+      ],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-4",
+      "split": "r8j_fresh",
+      "truth": 13,
+      "arms": {
+        "native": {
+          "groups": 8,
+          "matched": 6,
+          "false": 2,
+          "missed": 7,
+          "exact_geometry": 6,
+          "mc": 6,
+          "nr": 0
+        },
+        "control": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 9,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 5,
+          "mc": 5,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-5",
+      "split": "r8j_fresh",
+      "truth": 0,
+      "arms": {
+        "native": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "replacement": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-6",
+      "split": "r8j_fresh",
+      "truth": 9,
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "control": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "replacement": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        },
+        "hybrid": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        },
+        "contextual": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    },
+    {
+      "family": "r8j-fresh-7",
+      "split": "r8j_fresh",
+      "truth": 7,
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        },
+        "control": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        },
+        "replacement": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 4,
+          "mc": 3,
+          "nr": 1
+        },
+        "hybrid": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "contextual": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        }
+      },
+      "invalid": [],
+      "proposals": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      },
+      "new_false_mapping": {
+        "control": 0,
+        "replacement": 0,
+        "hybrid": 0,
+        "contextual": 0
+      }
+    }
+  ],
+  "r5": {
+    "fingerprints": {
+      "train": "b8bf20ecf98a9ef572e6d02402e2c020357d2273e83edb658a862989ec8e33ff",
+      "cal": "fb350ce0ec8dc235654f88a2c07c94477170ee036300d641f9e764300ea0144d"
+    },
+    "font_files": {
+      "DejaVu Sans": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+      "DejaVu Serif": "8f2c103bfa3fd5de71f1b92b18f21906b5a26871fb7e19a9a4c9af539c3cc7ab",
+      "Liberation Sans": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
+      "Noto Sans": "89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d",
+      "Carlito": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595",
+      "Charis SIL": "5082098fdf2abe90e80253d649eb2b52aa84c1849f8c59db23abf2121cfa784e",
+      "Lato": "6f6940be0835c3ddec9199e5fc42be4cbc61ebcfd58c623fdf719366253f1780",
+      "Cantarell": "c4d47d7fbd61863265a39e4944331178337fb0d5d93b45a70233180b6b7df260"
+    },
+    "exact_corpus": false,
+    "threshold": 0.3904784964355128,
+    "archived_threshold": 0.3867158834384513,
+    "calibration": {
+      "valid": 888,
+      "correct": 820,
+      "accepted": 679,
+      "wrong_accepted": 5,
+      "negative_nonempty_accepted": {
+        "unknown": [
+          5,
+          120
+        ],
+        "marked": [
+          72,
+          120
+        ],
+        "broken": [
+          82,
+          120
+        ]
+      }
+    }
+  },
+  "site": {
+    "all": {
+      "total": 1460,
+      "scorable": 941,
+      "unknown": 519,
+      "arms": {
+        "psa": {
+          "correct": 171,
+          "wrong": 500,
+          "abstain": 270
+        },
+        "raw": {
+          "correct": 678,
+          "wrong": 263,
+          "abstain": 0
+        },
+        "accepted": {
+          "correct": 391,
+          "wrong": 26,
+          "abstain": 524
+        }
+      }
+    },
+    "matched_response": {
+      "total": 723,
+      "scorable": 701,
+      "unknown": 22,
+      "arms": {
+        "psa": {
+          "correct": 96,
+          "wrong": 378,
+          "abstain": 227
+        },
+        "raw": {
+          "correct": 522,
+          "wrong": 179,
+          "abstain": 0
+        },
+        "accepted": {
+          "correct": 285,
+          "wrong": 9,
+          "abstain": 407
+        }
+      }
+    },
+    "unmatched": {
+      "total": 737,
+      "scorable": 240,
+      "unknown": 497,
+      "arms": {
+        "psa": {
+          "correct": 75,
+          "wrong": 122,
+          "abstain": 43
+        },
+        "raw": {
+          "correct": 156,
+          "wrong": 84,
+          "abstain": 0
+        },
+        "accepted": {
+          "correct": 106,
+          "wrong": 17,
+          "abstain": 117
+        }
+      }
+    },
+    "blank": {
+      "total": 173,
+      "scorable": 173,
+      "unknown": 0,
+      "arms": {
+        "psa": {
+          "correct": 0,
+          "wrong": 161,
+          "abstain": 12
+        },
+        "raw": {
+          "correct": 161,
+          "wrong": 12,
+          "abstain": 0
+        },
+        "accepted": {
+          "correct": 136,
+          "wrong": 0,
+          "abstain": 37
+        }
+      }
+    },
+    "letter": {
+      "total": 187,
+      "scorable": 187,
+      "unknown": 0,
+      "arms": {
+        "psa": {
+          "correct": 47,
+          "wrong": 90,
+          "abstain": 50
+        },
+        "raw": {
+          "correct": 117,
+          "wrong": 70,
+          "abstain": 0
+        },
+        "accepted": {
+          "correct": 76,
+          "wrong": 13,
+          "abstain": 98
+        }
+      }
+    },
+    "digit": {
+      "total": 581,
+      "scorable": 581,
+      "unknown": 0,
+      "arms": {
+        "psa": {
+          "correct": 124,
+          "wrong": 249,
+          "abstain": 208
+        },
+        "raw": {
+          "correct": 400,
+          "wrong": 181,
+          "abstain": 0
+        },
+        "accepted": {
+          "correct": 179,
+          "wrong": 13,
+          "abstain": 389
+        }
+      }
+    }
+  }
+}
