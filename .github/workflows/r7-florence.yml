@@ -2,7 +2,7 @@ name: R7 Florence-2 local browser feasibility
 on:
   push:
     branches: [research/psde-r1-r5-joint-inference]
-    paths: ['research/psde-r7/**','.github/workflows/r7-florence.yml']
+    paths: ['research/psde-r7/client.mjs','research/psde-r7/browser.mjs','research/psde-r7/fixtures.py','research/psde-r7/provision.py','.github/workflows/r7-florence.yml']
   workflow_dispatch:
 permissions:
   contents: read
