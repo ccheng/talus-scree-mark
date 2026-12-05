@@ -1,0 +1,7719 @@
+{
+  "rows": [
+    {
+      "family": "r8-train-0",
+      "split": "train",
+      "expected": {
+        "mc": 4,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        }
+      },
+      "truth": 5,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-train-1",
+      "split": "train",
+      "expected": {
+        "mc": 5,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 5,
+          "mc": 3,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        }
+      },
+      "truth": 7,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-train-2",
+      "split": "train",
+      "expected": {
+        "mc": 6,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "raw": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        }
+      },
+      "truth": 9,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-train-3",
+      "split": "train",
+      "expected": {
+        "mc": 7,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        }
+      },
+      "truth": 8,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-train-4",
+      "split": "train",
+      "expected": {
+        "mc": 8,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        }
+      },
+      "truth": 10,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-train-5",
+      "split": "train",
+      "expected": {
+        "mc": 4,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        }
+      },
+      "truth": 4,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-cal-0",
+      "split": "cal",
+      "expected": {
+        "mc": 5,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 4,
+          "mc": 2,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        }
+      },
+      "truth": 8,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-cal-1",
+      "split": "cal",
+      "expected": {
+        "mc": 6,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 7,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "truth": 8,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-cal-2",
+      "split": "cal",
+      "expected": {
+        "mc": 7,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "raw": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        }
+      },
+      "truth": 10,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-test-0",
+      "split": "test",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "truth": 11,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-test-1",
+      "split": "test",
+      "expected": {
+        "mc": 11,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        }
+      },
+      "truth": 11,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-test-2",
+      "split": "test",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "truth": 3,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8-test-3",
+      "split": "test",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "truth": 0,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "fresh-1",
+      "split": "regression",
+      "expected": {
+        "mc": 8,
+        "nr": 4
+      },
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "raw": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "raw_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "strict": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "strict_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget0": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget0_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget1": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget1_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget2": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget2_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "truth": 12,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "fresh-2",
+      "split": "regression",
+      "expected": {
+        "mc": 8,
+        "nr": 4
+      },
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "raw": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "raw_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "strict": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "strict_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget0": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget0_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget1": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget1_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget2": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "budget2_review": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "truth": 12,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "fresh-3",
+      "split": "regression",
+      "expected": {
+        "mc": 8,
+        "nr": 4
+      },
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "raw": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 4
+        },
+        "strict_review": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        }
+      },
+      "truth": 12,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-0",
+      "split": "holdout",
+      "expected": {
+        "mc": 12,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 13,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 17,
+          "matched": 14,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 17,
+          "matched": 14,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 17,
+          "matched": 14,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 17,
+          "matched": 14,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 17,
+          "matched": 14,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "truth": 14,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-1",
+      "split": "holdout",
+      "expected": {
+        "mc": 5,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 7,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 6,
+          "matched": 5,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 5,
+          "mc": 2,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        }
+      },
+      "truth": 8,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-2",
+      "split": "holdout",
+      "expected": {
+        "mc": 15,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 5,
+          "mc": 5,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        }
+      },
+      "truth": 15,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-3",
+      "split": "holdout",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 15,
+          "matched": 2,
+          "false": 13,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        }
+      },
+      "truth": 3,
+      "review": {
+        "raw": {
+          "flagged": 5,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": [
+            0,
+            2,
+            3,
+            4,
+            7
+          ]
+        },
+        "strict": {
+          "flagged": 5,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": [
+            0,
+            2,
+            3,
+            4,
+            7
+          ]
+        },
+        "budget0": {
+          "flagged": 5,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": [
+            0,
+            2,
+            3,
+            4,
+            7
+          ]
+        },
+        "budget1": {
+          "flagged": 5,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": [
+            0,
+            2,
+            3,
+            4,
+            7
+          ]
+        },
+        "budget2": {
+          "flagged": 5,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": [
+            0,
+            2,
+            3,
+            4,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-4",
+      "split": "holdout",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "truth": 0,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-5",
+      "split": "holdout",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 4,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 15,
+          "matched": 11,
+          "false": 4,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "truth": 11,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-0",
+      "split": "train2",
+      "expected": {
+        "mc": 11,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        }
+      },
+      "truth": 12,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-1",
+      "split": "train2",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 2,
+          "mc": 1,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 3,
+          "mc": 1,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "truth": 11,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 10,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 10,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 10,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 10,
+          "blocked": 1,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-2",
+      "split": "train2",
+      "expected": {
+        "mc": 16,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        }
+      },
+      "truth": 16,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-3",
+      "split": "train2",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "truth": 3,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-4",
+      "split": "train2",
+      "expected": {
+        "mc": 11,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        }
+      },
+      "truth": 12,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-5",
+      "split": "train2",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "truth": 0,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-6",
+      "split": "train2",
+      "expected": {
+        "mc": 9,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        }
+      },
+      "truth": 10,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-train2-7",
+      "split": "train2",
+      "expected": {
+        "mc": 17,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        }
+      },
+      "truth": 17,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-cal2-0",
+      "split": "cal2",
+      "expected": {
+        "mc": 12,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        }
+      },
+      "truth": 13,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-cal2-1",
+      "split": "cal2",
+      "expected": {
+        "mc": 6,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "truth": 8,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 6,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 6,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 6,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 6,
+          "blocked": 1,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-cal2-2",
+      "split": "cal2",
+      "expected": {
+        "mc": 16,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 12,
+          "false": 2,
+          "missed": 4,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 16,
+          "matched": 14,
+          "false": 2,
+          "missed": 2,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 14,
+          "matched": 12,
+          "false": 2,
+          "missed": 4,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 16,
+          "matched": 14,
+          "false": 2,
+          "missed": 2,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 16,
+          "matched": 14,
+          "false": 2,
+          "missed": 2,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 16,
+          "matched": 14,
+          "false": 2,
+          "missed": 2,
+          "exact_geometry": 14,
+          "mc": 14,
+          "nr": 0
+        }
+      },
+      "truth": 16,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 2,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-cal2-3",
+      "split": "cal2",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "truth": 0,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-0",
+      "split": "novel",
+      "expected": {
+        "mc": 13,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 13,
+          "mc": 11,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        }
+      },
+      "truth": 15,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-1",
+      "split": "novel",
+      "expected": {
+        "mc": 18,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 16,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 16,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        }
+      },
+      "truth": 19,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 2,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-2",
+      "split": "novel",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        }
+      },
+      "truth": 3,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 2,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-3",
+      "split": "novel",
+      "expected": {
+        "mc": 20,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 18,
+          "matched": 18,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 18,
+          "mc": 18,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        }
+      },
+      "truth": 20,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-4",
+      "split": "novel",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "truth": 0,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-5",
+      "split": "novel",
+      "expected": {
+        "mc": 15,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "truth": 16,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 1,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-0",
+      "split": "transfer",
+      "expected": {
+        "mc": 13,
+        "nr": 2
+      },
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "raw_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "strict_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget0_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget1_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "budget2_review": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        }
+      },
+      "truth": 15,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-1",
+      "split": "transfer",
+      "expected": {
+        "mc": 18,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "truth": 19,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 7,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 7,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 7,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 7,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-2",
+      "split": "transfer",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "raw": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "raw_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "strict": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "strict_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget0": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget0_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget1": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget1_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "budget2": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "budget2_review": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        }
+      },
+      "truth": 3,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 1,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-3",
+      "split": "transfer",
+      "expected": {
+        "mc": 20,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 9,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        }
+      },
+      "truth": 20,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-4",
+      "split": "transfer",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "raw_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "strict_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget0_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget1_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "budget2_review": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "truth": 0,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-5",
+      "split": "transfer",
+      "expected": {
+        "mc": 15,
+        "nr": 1
+      },
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "raw": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "raw_review": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "strict": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "strict_review": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget0": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget0_review": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget1": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget1_review": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget2": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "budget2_review": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "truth": 16,
+      "review": {
+        "raw": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "strict": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 0,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget0": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget1": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        },
+        "budget2": {
+          "flagged": 0,
+          "flagged_true": 0,
+          "added": 1,
+          "blocked": 0,
+          "flagged_indices": []
+        }
+      }
+    }
+  ],
+  "calibration": {
+    "policies": {
+      "raw": {
+        "1": 0,
+        "2": 0
+      },
+      "strict": {
+        "1": 1.1050004809944143,
+        "2": -0.6653009160944384
+      },
+      "budget0": {
+        "1": 0,
+        "2": 0.75
+      },
+      "budget1": {
+        "1": 0,
+        "2": 0.75
+      },
+      "budget2": {
+        "1": 0,
+        "2": 0.75
+      }
+    },
+    "grid": [
+      [
+        63,
+        1,
+        -0.5,
+        -0.75
+      ],
+      [
+        63,
+        0,
+        -0.5,
+        -0.5
+      ],
+      [
+        63,
+        0,
+        -0.5,
+        -0.25
+      ],
+      [
+        63,
+        0,
+        -0.5,
+        0
+      ],
+      [
+        63,
+        0,
+        -0.5,
+        0.25
+      ],
+      [
+        63,
+        0,
+        -0.5,
+        0.5
+      ],
+      [
+        63,
+        0,
+        -0.5,
+        0.75
+      ],
+      [
+        62,
+        0,
+        -0.5,
+        1
+      ],
+      [
+        63,
+        1,
+        0,
+        -0.75
+      ],
+      [
+        63,
+        0,
+        0,
+        -0.5
+      ],
+      [
+        63,
+        0,
+        0,
+        -0.25
+      ],
+      [
+        63,
+        0,
+        0,
+        0
+      ],
+      [
+        63,
+        0,
+        0,
+        0.25
+      ],
+      [
+        63,
+        0,
+        0,
+        0.5
+      ],
+      [
+        63,
+        0,
+        0,
+        0.75
+      ],
+      [
+        62,
+        0,
+        0,
+        1
+      ],
+      [
+        61,
+        1,
+        0.25,
+        -0.75
+      ],
+      [
+        61,
+        0,
+        0.25,
+        -0.5
+      ],
+      [
+        61,
+        0,
+        0.25,
+        -0.25
+      ],
+      [
+        61,
+        0,
+        0.25,
+        0
+      ],
+      [
+        61,
+        0,
+        0.25,
+        0.25
+      ],
+      [
+        61,
+        0,
+        0.25,
+        0.5
+      ],
+      [
+        61,
+        0,
+        0.25,
+        0.75
+      ],
+      [
+        60,
+        0,
+        0.25,
+        1
+      ],
+      [
+        58,
+        1,
+        0.5,
+        -0.75
+      ],
+      [
+        58,
+        0,
+        0.5,
+        -0.5
+      ],
+      [
+        58,
+        0,
+        0.5,
+        -0.25
+      ],
+      [
+        58,
+        0,
+        0.5,
+        0
+      ],
+      [
+        58,
+        0,
+        0.5,
+        0.25
+      ],
+      [
+        58,
+        0,
+        0.5,
+        0.5
+      ],
+      [
+        58,
+        0,
+        0.5,
+        0.75
+      ],
+      [
+        57,
+        0,
+        0.5,
+        1
+      ],
+      [
+        51,
+        1,
+        0.75,
+        -0.75
+      ],
+      [
+        51,
+        0,
+        0.75,
+        -0.5
+      ],
+      [
+        51,
+        0,
+        0.75,
+        -0.25
+      ],
+      [
+        51,
+        0,
+        0.75,
+        0
+      ],
+      [
+        51,
+        0,
+        0.75,
+        0.25
+      ],
+      [
+        51,
+        0,
+        0.75,
+        0.5
+      ],
+      [
+        51,
+        0,
+        0.75,
+        0.75
+      ],
+      [
+        50,
+        0,
+        0.75,
+        1
+      ],
+      [
+        50,
+        1,
+        1,
+        -0.75
+      ],
+      [
+        50,
+        0,
+        1,
+        -0.5
+      ],
+      [
+        50,
+        0,
+        1,
+        -0.25
+      ],
+      [
+        50,
+        0,
+        1,
+        0
+      ],
+      [
+        50,
+        0,
+        1,
+        0.25
+      ],
+      [
+        50,
+        0,
+        1,
+        0.5
+      ],
+      [
+        50,
+        0,
+        1,
+        0.75
+      ],
+      [
+        49,
+        0,
+        1,
+        1
+      ],
+      [
+        45,
+        1,
+        1.25,
+        -0.75
+      ],
+      [
+        45,
+        0,
+        1.25,
+        -0.5
+      ],
+      [
+        45,
+        0,
+        1.25,
+        -0.25
+      ],
+      [
+        45,
+        0,
+        1.25,
+        0
+      ],
+      [
+        45,
+        0,
+        1.25,
+        0.25
+      ],
+      [
+        45,
+        0,
+        1.25,
+        0.5
+      ],
+      [
+        45,
+        0,
+        1.25,
+        0.75
+      ],
+      [
+        44,
+        0,
+        1.25,
+        1
+      ],
+      [
+        37,
+        1,
+        1.5,
+        -0.75
+      ],
+      [
+        37,
+        0,
+        1.5,
+        -0.5
+      ],
+      [
+        37,
+        0,
+        1.5,
+        -0.25
+      ],
+      [
+        37,
+        0,
+        1.5,
+        0
+      ],
+      [
+        37,
+        0,
+        1.5,
+        0.25
+      ],
+      [
+        37,
+        0,
+        1.5,
+        0.5
+      ],
+      [
+        37,
+        0,
+        1.5,
+        0.75
+      ],
+      [
+        36,
+        0,
+        1.5,
+        1
+      ]
+    ]
+  },
+  "summary": {
+    "cal": {
+      "pages": 3,
+      "pose_failures": 0,
+      "truth": 26,
+      "arms": {
+        "native": {
+          "matched": 24,
+          "false": 5,
+          "missed": 2,
+          "exact_geometry": 24
+        },
+        "raw": {
+          "matched": 26,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 23
+        },
+        "raw_review": {
+          "matched": 26,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 26
+        },
+        "strict": {
+          "matched": 23,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 20
+        },
+        "strict_review": {
+          "matched": 26,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 26
+        },
+        "budget0": {
+          "matched": 26,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 23
+        },
+        "budget0_review": {
+          "matched": 26,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 26
+        },
+        "budget1": {
+          "matched": 26,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 23
+        },
+        "budget1_review": {
+          "matched": 26,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 26
+        },
+        "budget2": {
+          "matched": 26,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 23
+        },
+        "budget2_review": {
+          "matched": 26,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 26
+        }
+      }
+    },
+    "cal2": {
+      "pages": 4,
+      "pose_failures": 0,
+      "truth": 37,
+      "arms": {
+        "native": {
+          "matched": 27,
+          "false": 9,
+          "missed": 10,
+          "exact_geometry": 27
+        },
+        "raw": {
+          "matched": 37,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "raw_review": {
+          "matched": 35,
+          "false": 9,
+          "missed": 2,
+          "exact_geometry": 35
+        },
+        "strict": {
+          "matched": 25,
+          "false": 0,
+          "missed": 12,
+          "exact_geometry": 24
+        },
+        "strict_review": {
+          "matched": 27,
+          "false": 9,
+          "missed": 10,
+          "exact_geometry": 27
+        },
+        "budget0": {
+          "matched": 37,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "budget0_review": {
+          "matched": 35,
+          "false": 9,
+          "missed": 2,
+          "exact_geometry": 35
+        },
+        "budget1": {
+          "matched": 37,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "budget1_review": {
+          "matched": 35,
+          "false": 9,
+          "missed": 2,
+          "exact_geometry": 35
+        },
+        "budget2": {
+          "matched": 37,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "budget2_review": {
+          "matched": 35,
+          "false": 9,
+          "missed": 2,
+          "exact_geometry": 35
+        }
+      }
+    },
+    "test": {
+      "pages": 4,
+      "pose_failures": 0,
+      "truth": 25,
+      "arms": {
+        "native": {
+          "matched": 24,
+          "false": 11,
+          "missed": 1,
+          "exact_geometry": 24
+        },
+        "raw": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "raw_review": {
+          "matched": 25,
+          "false": 11,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "strict": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "strict_review": {
+          "matched": 25,
+          "false": 11,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "budget0": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "budget0_review": {
+          "matched": 25,
+          "false": 11,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "budget1": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "budget1_review": {
+          "matched": 25,
+          "false": 11,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "budget2": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "budget2_review": {
+          "matched": 25,
+          "false": 11,
+          "missed": 0,
+          "exact_geometry": 25
+        }
+      }
+    },
+    "regression": {
+      "pages": 3,
+      "pose_failures": 0,
+      "truth": 36,
+      "arms": {
+        "native": {
+          "matched": 35,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "raw": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "raw_review": {
+          "matched": 35,
+          "false": 6,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "strict": {
+          "matched": 36,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 35
+        },
+        "strict_review": {
+          "matched": 35,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "budget0": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "budget0_review": {
+          "matched": 35,
+          "false": 6,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "budget1": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "budget1_review": {
+          "matched": 35,
+          "false": 6,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "budget2": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "budget2_review": {
+          "matched": 35,
+          "false": 6,
+          "missed": 1,
+          "exact_geometry": 35
+        }
+      }
+    },
+    "holdout": {
+      "pages": 6,
+      "pose_failures": 0,
+      "truth": 51,
+      "arms": {
+        "native": {
+          "matched": 48,
+          "false": 40,
+          "missed": 3,
+          "exact_geometry": 48
+        },
+        "raw": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 44
+        },
+        "raw_review": {
+          "matched": 50,
+          "false": 36,
+          "missed": 1,
+          "exact_geometry": 50
+        },
+        "strict": {
+          "matched": 29,
+          "false": 2,
+          "missed": 22,
+          "exact_geometry": 27
+        },
+        "strict_review": {
+          "matched": 50,
+          "false": 35,
+          "missed": 1,
+          "exact_geometry": 50
+        },
+        "budget0": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 44
+        },
+        "budget0_review": {
+          "matched": 50,
+          "false": 36,
+          "missed": 1,
+          "exact_geometry": 50
+        },
+        "budget1": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 44
+        },
+        "budget1_review": {
+          "matched": 50,
+          "false": 36,
+          "missed": 1,
+          "exact_geometry": 50
+        },
+        "budget2": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 44
+        },
+        "budget2_review": {
+          "matched": 50,
+          "false": 36,
+          "missed": 1,
+          "exact_geometry": 50
+        }
+      }
+    },
+    "novel": {
+      "pages": 6,
+      "pose_failures": 0,
+      "truth": 73,
+      "arms": {
+        "native": {
+          "matched": 68,
+          "false": 15,
+          "missed": 5,
+          "exact_geometry": 68
+        },
+        "raw": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 70
+        },
+        "raw_review": {
+          "matched": 72,
+          "false": 15,
+          "missed": 1,
+          "exact_geometry": 72
+        },
+        "strict": {
+          "matched": 63,
+          "false": 1,
+          "missed": 10,
+          "exact_geometry": 61
+        },
+        "strict_review": {
+          "matched": 70,
+          "false": 15,
+          "missed": 3,
+          "exact_geometry": 70
+        },
+        "budget0": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 70
+        },
+        "budget0_review": {
+          "matched": 72,
+          "false": 15,
+          "missed": 1,
+          "exact_geometry": 72
+        },
+        "budget1": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 70
+        },
+        "budget1_review": {
+          "matched": 72,
+          "false": 15,
+          "missed": 1,
+          "exact_geometry": 72
+        },
+        "budget2": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 70
+        },
+        "budget2_review": {
+          "matched": 72,
+          "false": 15,
+          "missed": 1,
+          "exact_geometry": 72
+        }
+      }
+    },
+    "transfer": {
+      "pages": 6,
+      "pose_failures": 0,
+      "truth": 73,
+      "arms": {
+        "native": {
+          "matched": 53,
+          "false": 15,
+          "missed": 20,
+          "exact_geometry": 53
+        },
+        "raw": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "raw_review": {
+          "matched": 62,
+          "false": 16,
+          "missed": 11,
+          "exact_geometry": 62
+        },
+        "strict": {
+          "matched": 52,
+          "false": 1,
+          "missed": 21,
+          "exact_geometry": 52
+        },
+        "strict_review": {
+          "matched": 54,
+          "false": 15,
+          "missed": 19,
+          "exact_geometry": 54
+        },
+        "budget0": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "budget0_review": {
+          "matched": 62,
+          "false": 16,
+          "missed": 11,
+          "exact_geometry": 62
+        },
+        "budget1": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "budget1_review": {
+          "matched": 62,
+          "false": 16,
+          "missed": 11,
+          "exact_geometry": 62
+        },
+        "budget2": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "budget2_review": {
+          "matched": 62,
+          "false": 16,
+          "missed": 11,
+          "exact_geometry": 62
+        }
+      }
+    }
+  }
+}
