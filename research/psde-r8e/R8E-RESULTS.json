@@ -1,0 +1,2705 @@
+{
+  "commit": "c3fb22b0a533b268ce6389d15135389d6ec2aed5",
+  "run": 47500000883,
+  "job": 145611639481,
+  "rows": [
+    {
+      "family": "r8-train-0",
+      "split": "train",
+      "expected": {
+        "mc": 4,
+        "nr": 1
+      },
+      "truth": 5,
+      "pool_matches": 5,
+      "arms": {
+        "r1_r3": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 5,
+          "matched": 5,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 5,
+          "mc": 4,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 157.36831900005654,
+      "score_ms": 0.5099699999391305,
+      "solve_ms": 1.5233960000387015,
+      "optimal": true
+    },
+    {
+      "family": "r8-train-1",
+      "split": "train",
+      "expected": {
+        "mc": 5,
+        "nr": 2
+      },
+      "truth": 7,
+      "pool_matches": 7,
+      "arms": {
+        "r1_r3": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 11,
+          "matched": 6,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 6,
+          "mc": 5,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 272.5785380000616,
+      "score_ms": 0.9356199999501769,
+      "solve_ms": 1.0483940000085568,
+      "optimal": true
+    },
+    {
+      "family": "r8-train-2",
+      "split": "train",
+      "expected": {
+        "mc": 6,
+        "nr": 3
+      },
+      "truth": 9,
+      "pool_matches": 9,
+      "arms": {
+        "r1_r3": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "r1_r4": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 6,
+          "nr": 3
+        },
+        "frozen": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 255.35679499989783,
+      "score_ms": 0.9360829999423004,
+      "solve_ms": 0.8953170000722821,
+      "optimal": true
+    },
+    {
+      "family": "r8-train-3",
+      "split": "train",
+      "expected": {
+        "mc": 7,
+        "nr": 1
+      },
+      "truth": 8,
+      "pool_matches": 8,
+      "arms": {
+        "r1_r3": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 13,
+          "matched": 8,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 229.19370900001468,
+      "score_ms": 0.8984099999906903,
+      "solve_ms": 0.8586090000335389,
+      "optimal": true
+    },
+    {
+      "family": "r8-train-4",
+      "split": "train",
+      "expected": {
+        "mc": 8,
+        "nr": 2
+      },
+      "truth": 10,
+      "pool_matches": 10,
+      "arms": {
+        "r1_r3": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 8,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 205.32445999992888,
+      "score_ms": 0.8452939999870068,
+      "solve_ms": 0.8189449999917997,
+      "optimal": true
+    },
+    {
+      "family": "r8-train-5",
+      "split": "train",
+      "expected": {
+        "mc": 4,
+        "nr": 0
+      },
+      "truth": 4,
+      "pool_matches": 4,
+      "arms": {
+        "r1_r3": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 9,
+          "matched": 4,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 4,
+          "mc": 4,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 118.16533399996842,
+      "score_ms": 0.5531020000262288,
+      "solve_ms": 0.7642969999324123,
+      "optimal": true
+    },
+    {
+      "family": "r8-cal-0",
+      "split": "cal",
+      "expected": {
+        "mc": 5,
+        "nr": 3
+      },
+      "truth": 8,
+      "pool_matches": 8,
+      "arms": {
+        "r1_r3": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 237.27607900002567,
+      "score_ms": 0.9373890000006213,
+      "solve_ms": 0.882928000009997,
+      "optimal": true
+    },
+    {
+      "family": "r8-cal-1",
+      "split": "cal",
+      "expected": {
+        "mc": 6,
+        "nr": 2
+      },
+      "truth": 8,
+      "pool_matches": 8,
+      "arms": {
+        "r1_r3": {
+          "groups": 12,
+          "matched": 7,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 12,
+          "matched": 7,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 233.15487100001064,
+      "score_ms": 0.8736930000168286,
+      "solve_ms": 0.8335240000860722,
+      "optimal": true
+    },
+    {
+      "family": "r8-cal-2",
+      "split": "cal",
+      "expected": {
+        "mc": 7,
+        "nr": 3
+      },
+      "truth": 10,
+      "pool_matches": 10,
+      "arms": {
+        "r1_r3": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "r1_r4": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 7,
+          "nr": 3
+        },
+        "frozen": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 241.51163299995915,
+      "score_ms": 0.8545620000859344,
+      "solve_ms": 0.8726800000431467,
+      "optimal": true
+    },
+    {
+      "family": "r8-test-0",
+      "split": "test",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "truth": 11,
+      "pool_matches": 11,
+      "arms": {
+        "r1_r3": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 271.1832329999879,
+      "score_ms": 0.9427229999801057,
+      "solve_ms": 0.8688849999316517,
+      "optimal": true
+    },
+    {
+      "family": "r8-test-1",
+      "split": "test",
+      "expected": {
+        "mc": 11,
+        "nr": 0
+      },
+      "truth": 11,
+      "pool_matches": 11,
+      "arms": {
+        "r1_r3": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 203.5763940000379,
+      "score_ms": 0.6961249999903885,
+      "solve_ms": 0.7717830000046888,
+      "optimal": true
+    },
+    {
+      "family": "r8-test-2",
+      "split": "test",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "truth": 3,
+      "pool_matches": 3,
+      "arms": {
+        "r1_r3": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 192.31157100000473,
+      "score_ms": 0.887604000013198,
+      "solve_ms": 0.8162249999941196,
+      "optimal": true
+    },
+    {
+      "family": "r8-test-3",
+      "split": "test",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 88.09447100009038,
+      "score_ms": 0.4580389999091494,
+      "solve_ms": 0.019131999920318776,
+      "optimal": true
+    },
+    {
+      "family": "fresh-1",
+      "split": "regression",
+      "expected": {
+        "mc": 8,
+        "nr": 4
+      },
+      "truth": 12,
+      "pool_matches": 12,
+      "arms": {
+        "r1_r3": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "r1_r4": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "frozen": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "feature_graph_ms": 246.25143799994476,
+      "score_ms": 0.8163970001078269,
+      "solve_ms": 0.9086459999707586,
+      "optimal": true
+    },
+    {
+      "family": "fresh-2",
+      "split": "regression",
+      "expected": {
+        "mc": 8,
+        "nr": 4
+      },
+      "truth": 12,
+      "pool_matches": 12,
+      "arms": {
+        "r1_r3": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "r1_r4": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "frozen": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "feature_graph_ms": 300.0825930000701,
+      "score_ms": 1.1026089999859323,
+      "solve_ms": 0.8453079999526381,
+      "optimal": true
+    },
+    {
+      "family": "fresh-3",
+      "split": "regression",
+      "expected": {
+        "mc": 8,
+        "nr": 4
+      },
+      "truth": 12,
+      "pool_matches": 12,
+      "arms": {
+        "r1_r3": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "r1_r4": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "frozen": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 298.7466219999533,
+      "score_ms": 0.932288000058179,
+      "solve_ms": 0.8308640000223022,
+      "optimal": true
+    },
+    {
+      "family": "r8b-holdout-0",
+      "split": "holdout",
+      "expected": {
+        "mc": 12,
+        "nr": 2
+      },
+      "truth": 14,
+      "pool_matches": 14,
+      "arms": {
+        "r1_r3": {
+          "groups": 16,
+          "matched": 13,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 16,
+          "matched": 13,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 319.43194899997707,
+      "score_ms": 0.9326169999894773,
+      "solve_ms": 0.8138470000176312,
+      "optimal": true
+    },
+    {
+      "family": "r8b-holdout-1",
+      "split": "holdout",
+      "expected": {
+        "mc": 5,
+        "nr": 3
+      },
+      "truth": 8,
+      "pool_matches": 8,
+      "arms": {
+        "r1_r3": {
+          "groups": 11,
+          "matched": 7,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 11,
+          "matched": 7,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 213.47606899996663,
+      "score_ms": 0.8261519999450684,
+      "solve_ms": 0.8828070000390653,
+      "optimal": true
+    },
+    {
+      "family": "r8b-holdout-2",
+      "split": "holdout",
+      "expected": {
+        "mc": 15,
+        "nr": 0
+      },
+      "truth": 15,
+      "pool_matches": 15,
+      "arms": {
+        "r1_r3": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 164.91654000003564,
+      "score_ms": 0.6204449999813733,
+      "solve_ms": 0.7176119999030561,
+      "optimal": true
+    },
+    {
+      "family": "r8b-holdout-3",
+      "split": "holdout",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "truth": 3,
+      "pool_matches": 3,
+      "arms": {
+        "r1_r3": {
+          "groups": 15,
+          "matched": 2,
+          "false": 13,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 6,
+          "matched": 3,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "frozen": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 193.99128399993515,
+      "score_ms": 0.8940760000086811,
+      "solve_ms": 0.8153539999966597,
+      "optimal": true
+    },
+    {
+      "family": "r8b-holdout-4",
+      "split": "holdout",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 113.44908599994596,
+      "score_ms": 0.698497999906067,
+      "solve_ms": 0.7731840000815282,
+      "optimal": true
+    },
+    {
+      "family": "r8b-holdout-5",
+      "split": "holdout",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "truth": 11,
+      "pool_matches": 11,
+      "arms": {
+        "r1_r3": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 204.9267800000507,
+      "score_ms": 0.8992669999088321,
+      "solve_ms": 0.8333170000014434,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-0",
+      "split": "train2",
+      "expected": {
+        "mc": 11,
+        "nr": 1
+      },
+      "truth": 12,
+      "pool_matches": 12,
+      "arms": {
+        "r1_r3": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 336.61528699997234,
+      "score_ms": 0.9802540000691806,
+      "solve_ms": 0.8468029999448845,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-1",
+      "split": "train2",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "truth": 11,
+      "pool_matches": 11,
+      "arms": {
+        "r1_r3": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 218.2958129999406,
+      "score_ms": 0.8821789999728935,
+      "solve_ms": 0.8257619999767485,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-2",
+      "split": "train2",
+      "expected": {
+        "mc": 16,
+        "nr": 0
+      },
+      "truth": 16,
+      "pool_matches": 16,
+      "arms": {
+        "r1_r3": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 141.25386699993214,
+      "score_ms": 0.5810470000824353,
+      "solve_ms": 0.7401640000352927,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-3",
+      "split": "train2",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "truth": 3,
+      "pool_matches": 3,
+      "arms": {
+        "r1_r3": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 199.9088689999553,
+      "score_ms": 0.878468999985671,
+      "solve_ms": 0.8122759999196205,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-4",
+      "split": "train2",
+      "expected": {
+        "mc": 11,
+        "nr": 1
+      },
+      "truth": 12,
+      "pool_matches": 12,
+      "arms": {
+        "r1_r3": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 252.67508299998553,
+      "score_ms": 0.9094149999100409,
+      "solve_ms": 0.8367709999674844,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-5",
+      "split": "train2",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 167.40083699994557,
+      "score_ms": 0.8199679999734144,
+      "solve_ms": 0.019178000002284534,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-6",
+      "split": "train2",
+      "expected": {
+        "mc": 9,
+        "nr": 1
+      },
+      "truth": 10,
+      "pool_matches": 10,
+      "arms": {
+        "r1_r3": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 10,
+          "mc": 9,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 124.15964899992105,
+      "score_ms": 0.5960360000472065,
+      "solve_ms": 0.8310270000038145,
+      "optimal": true
+    },
+    {
+      "family": "r8c-train2-7",
+      "split": "train2",
+      "expected": {
+        "mc": 17,
+        "nr": 0
+      },
+      "truth": 17,
+      "pool_matches": 17,
+      "arms": {
+        "r1_r3": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 185.72641100001874,
+      "score_ms": 0.7948920000444559,
+      "solve_ms": 0.7542309999735153,
+      "optimal": true
+    },
+    {
+      "family": "r8c-cal2-0",
+      "split": "cal2",
+      "expected": {
+        "mc": 12,
+        "nr": 1
+      },
+      "truth": 13,
+      "pool_matches": 13,
+      "arms": {
+        "r1_r3": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 169.00772599990432,
+      "score_ms": 0.8208230000263939,
+      "solve_ms": 0.8240249999289517,
+      "optimal": true
+    },
+    {
+      "family": "r8c-cal2-1",
+      "split": "cal2",
+      "expected": {
+        "mc": 6,
+        "nr": 2
+      },
+      "truth": 8,
+      "pool_matches": 8,
+      "arms": {
+        "r1_r3": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 6,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 248.78591100002723,
+      "score_ms": 0.86475699993116,
+      "solve_ms": 1.324027999999089,
+      "optimal": true
+    },
+    {
+      "family": "r8c-cal2-2",
+      "split": "cal2",
+      "expected": {
+        "mc": 16,
+        "nr": 0
+      },
+      "truth": 16,
+      "pool_matches": 16,
+      "arms": {
+        "r1_r3": {
+          "groups": 14,
+          "matched": 12,
+          "false": 2,
+          "missed": 4,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 14,
+          "matched": 12,
+          "false": 2,
+          "missed": 4,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 16,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 165.83112600005734,
+      "score_ms": 0.6319820000726395,
+      "solve_ms": 0.7763419999946564,
+      "optimal": true
+    },
+    {
+      "family": "r8c-cal2-3",
+      "split": "cal2",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 128.36747999995168,
+      "score_ms": 0.8115140000199972,
+      "solve_ms": 0.017021999951793987,
+      "optimal": true
+    },
+    {
+      "family": "r8c-novel-0",
+      "split": "novel",
+      "expected": {
+        "mc": 13,
+        "nr": 2
+      },
+      "truth": 15,
+      "pool_matches": 15,
+      "arms": {
+        "r1_r3": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 428.24772500000563,
+      "score_ms": 0.9763709999788261,
+      "solve_ms": 0.8282239999743979,
+      "optimal": true
+    },
+    {
+      "family": "r8c-novel-1",
+      "split": "novel",
+      "expected": {
+        "mc": 18,
+        "nr": 1
+      },
+      "truth": 19,
+      "pool_matches": 19,
+      "arms": {
+        "r1_r3": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 16,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 16,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 256.6588280000133,
+      "score_ms": 0.8765339999854405,
+      "solve_ms": 0.8705000000190921,
+      "optimal": true
+    },
+    {
+      "family": "r8c-novel-2",
+      "split": "novel",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "truth": 3,
+      "pool_matches": 3,
+      "arms": {
+        "r1_r3": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 219.06453500002954,
+      "score_ms": 0.8625899999969988,
+      "solve_ms": 0.8066640000379266,
+      "optimal": true
+    },
+    {
+      "family": "r8c-novel-3",
+      "split": "novel",
+      "expected": {
+        "mc": 20,
+        "nr": 0
+      },
+      "truth": 20,
+      "pool_matches": 20,
+      "arms": {
+        "r1_r3": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 232.22022899994954,
+      "score_ms": 0.7053509999650487,
+      "solve_ms": 0.7626130000062403,
+      "optimal": true
+    },
+    {
+      "family": "r8c-novel-4",
+      "split": "novel",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 139.22511200007648,
+      "score_ms": 0.7701040000256398,
+      "solve_ms": 0.7176509999453629,
+      "optimal": true
+    },
+    {
+      "family": "r8c-novel-5",
+      "split": "novel",
+      "expected": {
+        "mc": 15,
+        "nr": 1
+      },
+      "truth": 16,
+      "pool_matches": 16,
+      "arms": {
+        "r1_r3": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 264.0722179999102,
+      "score_ms": 1.007413000024826,
+      "solve_ms": 0.90964299999996,
+      "optimal": true
+    },
+    {
+      "family": "r8d-transfer-0",
+      "split": "transfer",
+      "expected": {
+        "mc": 13,
+        "nr": 2
+      },
+      "truth": 15,
+      "pool_matches": 15,
+      "arms": {
+        "r1_r3": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 432.2843429999921,
+      "score_ms": 1.0063200001013684,
+      "solve_ms": 0.849432999984856,
+      "optimal": true
+    },
+    {
+      "family": "r8d-transfer-1",
+      "split": "transfer",
+      "expected": {
+        "mc": 18,
+        "nr": 1
+      },
+      "truth": 19,
+      "pool_matches": 19,
+      "arms": {
+        "r1_r3": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 248.45101900007194,
+      "score_ms": 0.9660990000384118,
+      "solve_ms": 0.8404000000155065,
+      "optimal": true
+    },
+    {
+      "family": "r8d-transfer-2",
+      "split": "transfer",
+      "expected": {
+        "mc": 0,
+        "nr": 3
+      },
+      "truth": 3,
+      "pool_matches": 3,
+      "arms": {
+        "r1_r3": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "feature_graph_ms": 216.73980000002757,
+      "score_ms": 0.857098000096812,
+      "solve_ms": 0.8013159999791242,
+      "optimal": true
+    },
+    {
+      "family": "r8d-transfer-3",
+      "split": "transfer",
+      "expected": {
+        "mc": 20,
+        "nr": 0
+      },
+      "truth": 20,
+      "pool_matches": 20,
+      "arms": {
+        "r1_r3": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 229.71080899992558,
+      "score_ms": 0.6970130000354402,
+      "solve_ms": 0.73732500004553,
+      "optimal": true
+    },
+    {
+      "family": "r8d-transfer-4",
+      "split": "transfer",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 140.17402300009962,
+      "score_ms": 0.7833500000060667,
+      "solve_ms": 0.7353030000558647,
+      "optimal": true
+    },
+    {
+      "family": "r8d-transfer-5",
+      "split": "transfer",
+      "expected": {
+        "mc": 15,
+        "nr": 1
+      },
+      "truth": 16,
+      "pool_matches": 16,
+      "arms": {
+        "r1_r3": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 290.6421449999925,
+      "score_ms": 1.0116909999169366,
+      "solve_ms": 0.9726639999598774,
+      "optimal": true
+    },
+    {
+      "family": "r8e-fresh-0",
+      "split": "qualification",
+      "expected": {
+        "mc": 30,
+        "nr": 0
+      },
+      "truth": 30,
+      "pool_matches": 30,
+      "arms": {
+        "r1_r3": {
+          "groups": 29,
+          "matched": 29,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 29,
+          "mc": 29,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 29,
+          "matched": 29,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 29,
+          "mc": 29,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 27,
+          "matched": 27,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 27,
+          "mc": 27,
+          "nr": 0
+        },
+        "without_r4": {
+          "groups": 27,
+          "matched": 27,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 27,
+          "mc": 27,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 400.5090379999956,
+      "score_ms": 1.1076349999257218,
+      "solve_ms": 0.828536000085478,
+      "optimal": true,
+      "without_r4_pool_matches": 30,
+      "locked_selected": 0
+    },
+    {
+      "family": "r8e-fresh-1",
+      "split": "qualification",
+      "expected": {
+        "mc": 8,
+        "nr": 2
+      },
+      "truth": 10,
+      "pool_matches": 10,
+      "arms": {
+        "r1_r3": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 2
+        },
+        "without_r4": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 2
+        }
+      },
+      "feature_graph_ms": 216.48183199999949,
+      "score_ms": 1.0303249999878972,
+      "solve_ms": 1.1394059999929596,
+      "optimal": true,
+      "without_r4_pool_matches": 10,
+      "locked_selected": 0
+    },
+    {
+      "family": "r8e-fresh-2",
+      "split": "qualification",
+      "expected": {
+        "mc": 18,
+        "nr": 1
+      },
+      "truth": 19,
+      "pool_matches": 19,
+      "arms": {
+        "r1_r3": {
+          "groups": 20,
+          "matched": 19,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 20,
+          "matched": 19,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        },
+        "without_r4": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 232.9101710000714,
+      "score_ms": 0.8328319999009182,
+      "solve_ms": 1.0058070000695807,
+      "optimal": true,
+      "without_r4_pool_matches": 19,
+      "locked_selected": 0
+    },
+    {
+      "family": "r8e-fresh-3",
+      "split": "qualification",
+      "expected": {
+        "mc": 9,
+        "nr": 2
+      },
+      "truth": 11,
+      "pool_matches": 11,
+      "arms": {
+        "r1_r3": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "r1_r4": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "frozen": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        },
+        "without_r4": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 158.6522679999689,
+      "score_ms": 0.8272469999610621,
+      "solve_ms": 0.8953970000220579,
+      "optimal": true,
+      "without_r4_pool_matches": 11,
+      "locked_selected": 0
+    },
+    {
+      "family": "r8e-fresh-4",
+      "split": "qualification",
+      "expected": {
+        "mc": 8,
+        "nr": 1
+      },
+      "truth": 9,
+      "pool_matches": 9,
+      "arms": {
+        "r1_r3": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 10,
+          "matched": 8,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "without_r4": {
+          "groups": 10,
+          "matched": 8,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 467.12547599997833,
+      "score_ms": 1.3942780000206767,
+      "solve_ms": 0.9705319999966378,
+      "optimal": true,
+      "without_r4_pool_matches": 9,
+      "locked_selected": 1
+    },
+    {
+      "family": "r8e-fresh-5",
+      "split": "qualification",
+      "expected": {
+        "mc": 0,
+        "nr": 0
+      },
+      "truth": 0,
+      "pool_matches": 0,
+      "arms": {
+        "r1_r3": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "r1_r4": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "frozen": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "without_r4": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "feature_graph_ms": 62.10333600006379,
+      "score_ms": 0.7470670000202517,
+      "solve_ms": 0.9661650000225563,
+      "optimal": true,
+      "without_r4_pool_matches": 0,
+      "locked_selected": 1
+    },
+    {
+      "family": "r8e-fresh-6",
+      "split": "qualification",
+      "expected": {
+        "mc": 18,
+        "nr": 1
+      },
+      "truth": 19,
+      "pool_matches": 19,
+      "arms": {
+        "r1_r3": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 4,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 4,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        },
+        "without_r4": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        }
+      },
+      "feature_graph_ms": 237.44678200000635,
+      "score_ms": 1.0147570000071937,
+      "solve_ms": 0.9225170000490834,
+      "optimal": true,
+      "without_r4_pool_matches": 19,
+      "locked_selected": 1
+    },
+    {
+      "family": "r8e-fresh-7",
+      "split": "qualification",
+      "expected": {
+        "mc": 0,
+        "nr": 4
+      },
+      "truth": 4,
+      "pool_matches": 4,
+      "arms": {
+        "r1_r3": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "r1_r4": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "frozen": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 4
+        },
+        "without_r4": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 4
+        }
+      },
+      "feature_graph_ms": 243.05456700005834,
+      "score_ms": 0.9882230000357595,
+      "solve_ms": 1.0099369999352348,
+      "optimal": true,
+      "without_r4_pool_matches": 4,
+      "locked_selected": 1
+    }
+  ],
+  "summary": {
+    "cal": {
+      "pages": 3,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 26,
+      "pool_matches": 26,
+      "arms": {
+        "r1_r3": {
+          "matched": 24,
+          "false": 5,
+          "missed": 2,
+          "exact_geometry": 24
+        },
+        "r1_r4": {
+          "matched": 24,
+          "false": 5,
+          "missed": 2,
+          "exact_geometry": 24
+        },
+        "frozen": {
+          "matched": 26,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 23
+        }
+      }
+    },
+    "cal2": {
+      "pages": 4,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 37,
+      "pool_matches": 37,
+      "arms": {
+        "r1_r3": {
+          "matched": 27,
+          "false": 9,
+          "missed": 10,
+          "exact_geometry": 27
+        },
+        "r1_r4": {
+          "matched": 27,
+          "false": 9,
+          "missed": 10,
+          "exact_geometry": 27
+        },
+        "frozen": {
+          "matched": 37,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 36
+        }
+      }
+    },
+    "test": {
+      "pages": 4,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 25,
+      "pool_matches": 25,
+      "arms": {
+        "r1_r3": {
+          "matched": 24,
+          "false": 11,
+          "missed": 1,
+          "exact_geometry": 24
+        },
+        "r1_r4": {
+          "matched": 24,
+          "false": 11,
+          "missed": 1,
+          "exact_geometry": 24
+        },
+        "frozen": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        }
+      }
+    },
+    "regression": {
+      "pages": 3,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 36,
+      "pool_matches": 36,
+      "arms": {
+        "r1_r3": {
+          "matched": 35,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "r1_r4": {
+          "matched": 36,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "frozen": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        }
+      }
+    },
+    "holdout": {
+      "pages": 6,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 51,
+      "pool_matches": 51,
+      "arms": {
+        "r1_r3": {
+          "matched": 48,
+          "false": 40,
+          "missed": 3,
+          "exact_geometry": 48
+        },
+        "r1_r4": {
+          "matched": 49,
+          "false": 30,
+          "missed": 2,
+          "exact_geometry": 49
+        },
+        "frozen": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 44
+        }
+      }
+    },
+    "novel": {
+      "pages": 6,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 73,
+      "pool_matches": 73,
+      "arms": {
+        "r1_r3": {
+          "matched": 68,
+          "false": 15,
+          "missed": 5,
+          "exact_geometry": 68
+        },
+        "r1_r4": {
+          "matched": 68,
+          "false": 15,
+          "missed": 5,
+          "exact_geometry": 68
+        },
+        "frozen": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 70
+        }
+      }
+    },
+    "transfer": {
+      "pages": 6,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 73,
+      "pool_matches": 73,
+      "arms": {
+        "r1_r3": {
+          "matched": 53,
+          "false": 15,
+          "missed": 20,
+          "exact_geometry": 53
+        },
+        "r1_r4": {
+          "matched": 53,
+          "false": 15,
+          "missed": 20,
+          "exact_geometry": 53
+        },
+        "frozen": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        }
+      }
+    },
+    "qualification": {
+      "pages": 8,
+      "pose_failures": 0,
+      "pose_failed_truth": 0,
+      "truth": 102,
+      "pool_matches": 102,
+      "arms": {
+        "r1_r3": {
+          "matched": 91,
+          "false": 6,
+          "missed": 11,
+          "exact_geometry": 91
+        },
+        "r1_r4": {
+          "matched": 91,
+          "false": 6,
+          "missed": 11,
+          "exact_geometry": 91
+        },
+        "frozen": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 85
+        },
+        "without_r4": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 85
+        }
+      },
+      "validation": {
+        "r1_r3": {
+          "qualified": 87,
+          "fully_qualified_pages": 0,
+          "geometry_pass": 91,
+          "symbols_pass": 91,
+          "symbols_unresolved": 0,
+          "symbols_wrong": 0,
+          "frames_pass": 3,
+          "frames_unresolved": 2,
+          "frames_wrong": 0,
+          "no_printed_frame": 2,
+          "center_mean": 0.21787693707651234,
+          "radius_mae": 0.258760185108794
+        },
+        "r1_r4": {
+          "qualified": 87,
+          "fully_qualified_pages": 0,
+          "geometry_pass": 91,
+          "symbols_pass": 91,
+          "symbols_unresolved": 0,
+          "symbols_wrong": 0,
+          "frames_pass": 3,
+          "frames_unresolved": 2,
+          "frames_wrong": 0,
+          "no_printed_frame": 2,
+          "center_mean": 0.21787693707651234,
+          "radius_mae": 0.258760185108794
+        },
+        "frozen": {
+          "qualified": 77,
+          "fully_qualified_pages": 0,
+          "geometry_pass": 85,
+          "symbols_pass": 78,
+          "symbols_unresolved": 14,
+          "symbols_wrong": 0,
+          "frames_pass": 0,
+          "frames_unresolved": 9,
+          "frames_wrong": 0,
+          "no_printed_frame": 0,
+          "center_mean": 1.24346442665001,
+          "radius_mae": 0.27233697778762395
+        },
+        "without_r4": {
+          "qualified": 77,
+          "fully_qualified_pages": 0,
+          "geometry_pass": 85,
+          "symbols_pass": 78,
+          "symbols_unresolved": 14,
+          "symbols_wrong": 0,
+          "frames_pass": 0,
+          "frames_unresolved": 9,
+          "frames_wrong": 0,
+          "no_printed_frame": 0,
+          "center_mean": 1.24346442665001,
+          "radius_mae": 0.27233697778762395
+        }
+      }
+    }
+  },
+  "browser": {
+    "vectors": 598,
+    "maxError": 3.552713678800501e-15,
+    "mismatch": 0,
+    "meanBatchMs": 0.17000000000116416
+  }
+}
