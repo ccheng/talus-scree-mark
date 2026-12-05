@@ -1,0 +1,45 @@
+name: R8a native and learned group arbitration
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r1-r5/r8*','.github/workflows/r8-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparative:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reproduce frozen and layout-disjoint synthetic fixtures
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          python research/psde-r1-r5/r8-fixtures.py "$PWD"
+      - name: Extract actual native groups and raw rings
+        run: node research/psde-r1-r5/r8-export.mjs "$RUNNER_TEMP/r8-tokens.json"
+      - name: Paired geometry and learned group comparison
+        run: python research/psde-r1-r5/r8-arbitration.py "$RUNNER_TEMP/r8-tokens.json" "$RUNNER_TEMP/r8-results.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-native-comparative-evidence
+          path: |
+            ${{ runner.temp }}/r8-tokens.json
+            ${{ runner.temp }}/r8-results.json
+            tests/acceptance/m4/fixtures/r8-layouts.json
+          retention-days: 14
