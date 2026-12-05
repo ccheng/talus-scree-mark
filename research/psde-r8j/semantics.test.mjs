@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {wholeMC} from './semantics.mjs';
+const points=Array.from({length:4},(_,i)=>[100+i*18,120,3.5]);
+const whole=points.map(([x,y,radius],i)=>({x,y,radius,label:'ABCD'[i]}));
+const header=()=>null;
+assert(wholeMC(points,[],whole,[],'replacement',header).evidence);
+assert.equal(wholeMC(points,[],whole.map((q,i)=>i===1?{...q,label:'D'}:q),[],'replacement',header).reason,'whole-or-segmented-contradiction');
+assert.equal(wholeMC(points,[],whole.slice(0,3),[],'replacement',header).reason,'insufficient-whole-ring-evidence');
+assert(wholeMC(points,[[118,120,6,6,'0',1,.3]],whole,[],'hybrid',header).evidence);
+assert.equal(wholeMC(points,[[118,120,3,3,'0',1,.3]],whole,[],'hybrid',header).reason,'whole-or-segmented-contradiction');
+assert.equal(wholeMC(points,[],[...whole,{...whole[0]}],[],'replacement',header).reason,'insufficient-whole-ring-evidence');
+assert.equal(wholeMC(points,[[172,120,3,3,'E',1,.2]],whole,[],'replacement',header).reason,'extra-option-contradiction');
+assert(wholeMC(points,[],whole.map(q=>({...q,label:'_'})),[],'replacement',()=> 'aligned-printed-header').evidence);
+console.log('R8J_UNIT 8 passed; observation logic controls only');
