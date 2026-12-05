@@ -1,0 +1,53 @@
+name: R8f separate structural and mapping inference
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r8f/**','.github/workflows/r8f-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify app isolation and regenerate layout families
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          python research/psde-r1-r5/r8-fixtures.py "$PWD"
+          python research/psde-r1-r5/r8b-fixtures.py "$PWD"
+          python research/psde-r8c/fixtures.py "$PWD"
+          python research/psde-r8d/fixtures.py "$PWD"
+          python research/psde-r8e/fixtures.py "$PWD"
+          python -m py_compile research/psde-r8f/associate.py
+          node --check research/psde-r8e/export.mjs
+      - name: Extract native hypotheses, raw rings and context rasters
+        run: node research/psde-r8e/export.mjs "$RUNNER_TEMP/r8f-tokens.json" "$RUNNER_TEMP/r8f-rasters"
+      - name: Frozen typed classifiers, global selection and review alternatives
+        run: python research/psde-r8e/qualify.py "$RUNNER_TEMP/r8f-tokens.json" "$RUNNER_TEMP/r8f-rasters" "$RUNNER_TEMP/r8f-results.json" "$RUNNER_TEMP/r8f-vectors.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8f-evidence
+          path: |
+            ${{ runner.temp }}/r8f-tokens.json
+            ${{ runner.temp }}/r8f-results.json
+            ${{ runner.temp }}/r8f-rasters
+            tests/acceptance/m4/fixtures/r8e-layouts.json
+            ${{ runner.temp }}/r8f-vectors.json
+          retention-days: 14
