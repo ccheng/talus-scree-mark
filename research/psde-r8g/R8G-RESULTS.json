@@ -1,0 +1,1345 @@
+{
+  "source": "f3984205a8844c5ef65d3e13bb7eb6a8e8be6a28",
+  "run": 47543548318,
+  "job": 145746980951,
+  "summary": {
+    "test": {
+      "pages": 4,
+      "truth": 25,
+      "arms": {
+        "r8f": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "r8g": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        }
+      },
+      "audit": {
+        "proposed": 1
+      },
+      "reconstruction_ms": 2241.903845
+    },
+    "regression": {
+      "pages": 3,
+      "truth": 36,
+      "arms": {
+        "r8f": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "r8g": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        }
+      },
+      "audit": {
+        "semantic-lock": 2,
+        "missing-measured-ring": 3
+      },
+      "reconstruction_ms": 83.80553800000052
+    },
+    "holdout": {
+      "pages": 6,
+      "truth": 51,
+      "arms": {
+        "r8f": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 44
+        },
+        "r8g": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 45
+        }
+      },
+      "audit": {
+        "proposed": 3,
+        "semantic-lock": 1,
+        "missing-measured-ring": 1
+      },
+      "reconstruction_ms": 5658.165397999999
+    },
+    "novel": {
+      "pages": 6,
+      "truth": 73,
+      "arms": {
+        "r8f": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        },
+        "r8g": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        }
+      },
+      "audit": {
+        "semantic-lock": 4,
+        "proposed": 1,
+        "printed-MC-symbols-unresolved": 3
+      },
+      "reconstruction_ms": 1656.4322410000023
+    },
+    "transfer": {
+      "pages": 6,
+      "truth": 73,
+      "arms": {
+        "r8f": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "r8g": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        }
+      },
+      "audit": {
+        "proposed": 1,
+        "printed-MC-symbols-unresolved": 8,
+        "semantic-lock": 1,
+        "missing-measured-ring": 1
+      },
+      "reconstruction_ms": 2847.3414399999983
+    },
+    "qualification": {
+      "pages": 8,
+      "truth": 102,
+      "arms": {
+        "r8f": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 88
+        },
+        "r8g": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 90
+        }
+      },
+      "audit": {
+        "printed-MC-symbols-unresolved": 6,
+        "proposed": 3,
+        "missing-measured-ring": 3,
+        "semantic-lock": 4
+      },
+      "reconstruction_ms": 9339.380288999997,
+      "validation": {
+        "r8f": {
+          "qualified": 80,
+          "fully_qualified_pages": 0,
+          "geometry_pass": 88,
+          "symbols_pass": 81,
+          "symbols_unresolved": 11,
+          "symbols_wrong": 0,
+          "frames_pass": 3,
+          "frames_unresolved": 6,
+          "frames_wrong": 0,
+          "no_printed_frame": 0,
+          "center_mean": 0.7641974751140483,
+          "radius_mae": 0.2669264487541121
+        },
+        "r8g": {
+          "qualified": 83,
+          "fully_qualified_pages": 0,
+          "geometry_pass": 90,
+          "symbols_pass": 84,
+          "symbols_unresolved": 8,
+          "symbols_wrong": 0,
+          "frames_pass": 6,
+          "frames_unresolved": 3,
+          "frames_wrong": 0,
+          "no_printed_frame": 0,
+          "center_mean": 0.5020257997418232,
+          "radius_mae": 0.26401984252303634
+        }
+      }
+    },
+    "all": {
+      "pages": 33,
+      "truth": 360,
+      "arms": {
+        "r8f": {
+          "matched": 333,
+          "false": 18,
+          "missed": 27,
+          "exact_geometry": 326
+        },
+        "r8g": {
+          "matched": 333,
+          "false": 18,
+          "missed": 27,
+          "exact_geometry": 329
+        }
+      },
+      "audit": {
+        "proposed": 9,
+        "semantic-lock": 12,
+        "missing-measured-ring": 8,
+        "printed-MC-symbols-unresolved": 17
+      },
+      "reconstruction_ms": 21827.028750999998
+    }
+  },
+  "rows": [
+    {
+      "family": "r8-test-0",
+      "split": "test",
+      "truth": 11,
+      "r8f": {
+        "groups": 11,
+        "matched": 11,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 11,
+        "mc": 9,
+        "nr": 2
+      },
+      "r8g": {
+        "groups": 11,
+        "matched": 11,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 11,
+        "mc": 9,
+        "nr": 2
+      },
+      "audit": []
+    },
+    {
+      "family": "r8-test-1",
+      "split": "test",
+      "truth": 11,
+      "r8f": {
+        "groups": 12,
+        "matched": 11,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 11,
+        "mc": 11,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 12,
+        "matched": 11,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 11,
+        "mc": 11,
+        "nr": 0
+      },
+      "audit": []
+    },
+    {
+      "family": "r8-test-2",
+      "split": "test",
+      "truth": 3,
+      "r8f": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 3
+      },
+      "r8g": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 3
+      },
+      "audit": [
+        {
+          "index": 2,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 2241.903845
+        }
+      ]
+    },
+    {
+      "family": "r8-test-3",
+      "split": "test",
+      "truth": 0,
+      "r8f": {
+        "groups": 0,
+        "matched": 0,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 0,
+        "matched": 0,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "audit": []
+    },
+    {
+      "family": "fresh-1",
+      "split": "regression",
+      "truth": 12,
+      "r8f": {
+        "groups": 13,
+        "matched": 12,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 12,
+        "mc": 8,
+        "nr": 4
+      },
+      "r8g": {
+        "groups": 13,
+        "matched": 12,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 12,
+        "mc": 8,
+        "nr": 4
+      },
+      "audit": [
+        {
+          "index": 9,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.16284099999984392
+        },
+        {
+          "index": 11,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 38.65553200000022
+        },
+        {
+          "index": 12,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.039091000000098575
+        }
+      ]
+    },
+    {
+      "family": "fresh-2",
+      "split": "regression",
+      "truth": 12,
+      "r8f": {
+        "groups": 13,
+        "matched": 12,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 12,
+        "mc": 8,
+        "nr": 4
+      },
+      "r8g": {
+        "groups": 13,
+        "matched": 12,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 12,
+        "mc": 8,
+        "nr": 4
+      },
+      "audit": [
+        {
+          "index": 12,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 28.906166000000212
+        }
+      ]
+    },
+    {
+      "family": "fresh-3",
+      "split": "regression",
+      "truth": 12,
+      "r8f": {
+        "groups": 14,
+        "matched": 11,
+        "false": 3,
+        "missed": 1,
+        "exact_geometry": 11,
+        "mc": 8,
+        "nr": 3
+      },
+      "r8g": {
+        "groups": 14,
+        "matched": 11,
+        "false": 3,
+        "missed": 1,
+        "exact_geometry": 11,
+        "mc": 8,
+        "nr": 3
+      },
+      "audit": [
+        {
+          "index": 13,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 16.04190800000015
+        }
+      ]
+    },
+    {
+      "family": "r8b-holdout-0",
+      "split": "holdout",
+      "truth": 14,
+      "r8f": {
+        "groups": 14,
+        "matched": 14,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 14,
+        "mc": 12,
+        "nr": 2
+      },
+      "r8g": {
+        "groups": 14,
+        "matched": 14,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 14,
+        "mc": 12,
+        "nr": 2
+      },
+      "audit": [
+        {
+          "index": 13,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 1570.7763179999997
+        }
+      ]
+    },
+    {
+      "family": "r8b-holdout-1",
+      "split": "holdout",
+      "truth": 8,
+      "r8f": {
+        "groups": 9,
+        "matched": 8,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 8,
+        "mc": 5,
+        "nr": 3
+      },
+      "r8g": {
+        "groups": 9,
+        "matched": 8,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 8,
+        "mc": 5,
+        "nr": 3
+      },
+      "audit": [
+        {
+          "index": 8,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 2009.9216080000006
+        }
+      ]
+    },
+    {
+      "family": "r8b-holdout-2",
+      "split": "holdout",
+      "truth": 15,
+      "r8f": {
+        "groups": 10,
+        "matched": 10,
+        "false": 0,
+        "missed": 5,
+        "exact_geometry": 10,
+        "mc": 10,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 10,
+        "matched": 10,
+        "false": 0,
+        "missed": 5,
+        "exact_geometry": 10,
+        "mc": 10,
+        "nr": 0
+      },
+      "audit": []
+    },
+    {
+      "family": "r8b-holdout-3",
+      "split": "holdout",
+      "truth": 3,
+      "r8f": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 1,
+        "mc": 0,
+        "nr": 3
+      },
+      "r8g": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 2,
+        "mc": 0,
+        "nr": 3
+      },
+      "audit": [
+        {
+          "index": 1,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.057136999999784166
+        },
+        {
+          "index": 2,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 2057.5008449999996
+        }
+      ]
+    },
+    {
+      "family": "r8b-holdout-4",
+      "split": "holdout",
+      "truth": 0,
+      "r8f": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "audit": []
+    },
+    {
+      "family": "r8b-holdout-5",
+      "split": "holdout",
+      "truth": 11,
+      "r8f": {
+        "groups": 12,
+        "matched": 11,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 11,
+        "mc": 9,
+        "nr": 2
+      },
+      "r8g": {
+        "groups": 12,
+        "matched": 11,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 11,
+        "mc": 9,
+        "nr": 2
+      },
+      "audit": [
+        {
+          "index": 11,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 19.909490000000005
+        }
+      ]
+    },
+    {
+      "family": "r8c-novel-0",
+      "split": "novel",
+      "truth": 15,
+      "r8f": {
+        "groups": 14,
+        "matched": 14,
+        "false": 0,
+        "missed": 1,
+        "exact_geometry": 14,
+        "mc": 12,
+        "nr": 2
+      },
+      "r8g": {
+        "groups": 14,
+        "matched": 14,
+        "false": 0,
+        "missed": 1,
+        "exact_geometry": 14,
+        "mc": 12,
+        "nr": 2
+      },
+      "audit": [
+        {
+          "index": 12,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.0702049999999872
+        },
+        {
+          "index": 13,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 1598.721705
+        }
+      ]
+    },
+    {
+      "family": "r8c-novel-1",
+      "split": "novel",
+      "truth": 19,
+      "r8f": {
+        "groups": 19,
+        "matched": 19,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 19,
+        "mc": 18,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 19,
+        "matched": 19,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 19,
+        "mc": 18,
+        "nr": 1
+      },
+      "audit": [
+        {
+          "index": 17,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 15.232076000000234
+        },
+        {
+          "index": 18,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 21.654994000000443
+        }
+      ]
+    },
+    {
+      "family": "r8c-novel-2",
+      "split": "novel",
+      "truth": 3,
+      "r8f": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 3
+      },
+      "r8g": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 3
+      },
+      "audit": [
+        {
+          "index": 1,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.03220099999998638
+        }
+      ]
+    },
+    {
+      "family": "r8c-novel-3",
+      "split": "novel",
+      "truth": 20,
+      "r8f": {
+        "groups": 20,
+        "matched": 20,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 20,
+        "mc": 20,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 20,
+        "matched": 20,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 20,
+        "mc": 20,
+        "nr": 0
+      },
+      "audit": []
+    },
+    {
+      "family": "r8c-novel-4",
+      "split": "novel",
+      "truth": 0,
+      "r8f": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "audit": [
+        {
+          "index": 0,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.035599000000729575
+        }
+      ]
+    },
+    {
+      "family": "r8c-novel-5",
+      "split": "novel",
+      "truth": 16,
+      "r8f": {
+        "groups": 16,
+        "matched": 16,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 15,
+        "mc": 15,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 16,
+        "matched": 16,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 15,
+        "mc": 15,
+        "nr": 1
+      },
+      "audit": [
+        {
+          "index": 14,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.043703999999706866
+        },
+        {
+          "index": 15,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 20.641757000001235
+        }
+      ]
+    },
+    {
+      "family": "r8d-transfer-0",
+      "split": "transfer",
+      "truth": 15,
+      "r8f": {
+        "groups": 15,
+        "matched": 15,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 15,
+        "mc": 13,
+        "nr": 2
+      },
+      "r8g": {
+        "groups": 15,
+        "matched": 15,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 15,
+        "mc": 13,
+        "nr": 2
+      },
+      "audit": [
+        {
+          "index": 14,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 2708.7709290000003
+        }
+      ]
+    },
+    {
+      "family": "r8d-transfer-1",
+      "split": "transfer",
+      "truth": 19,
+      "r8f": {
+        "groups": 16,
+        "matched": 16,
+        "false": 0,
+        "missed": 3,
+        "exact_geometry": 16,
+        "mc": 15,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 16,
+        "matched": 16,
+        "false": 0,
+        "missed": 3,
+        "exact_geometry": 16,
+        "mc": 15,
+        "nr": 1
+      },
+      "audit": [
+        {
+          "index": 9,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 14.503247999999076
+        },
+        {
+          "index": 10,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 20.435397999999623
+        },
+        {
+          "index": 11,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 13.036529000000883
+        },
+        {
+          "index": 12,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 12.799353999998857
+        },
+        {
+          "index": 13,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 13.615961999999854
+        },
+        {
+          "index": 14,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 14.618169999999736
+        },
+        {
+          "index": 15,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 13.597191999999268
+        }
+      ]
+    },
+    {
+      "family": "r8d-transfer-2",
+      "split": "transfer",
+      "truth": 3,
+      "r8f": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 3
+      },
+      "r8g": {
+        "groups": 3,
+        "matched": 3,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 3
+      },
+      "audit": [
+        {
+          "index": 2,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.03711699999985285
+        }
+      ]
+    },
+    {
+      "family": "r8d-transfer-3",
+      "split": "transfer",
+      "truth": 20,
+      "r8f": {
+        "groups": 13,
+        "matched": 13,
+        "false": 0,
+        "missed": 7,
+        "exact_geometry": 13,
+        "mc": 13,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 13,
+        "matched": 13,
+        "false": 0,
+        "missed": 7,
+        "exact_geometry": 13,
+        "mc": 13,
+        "nr": 0
+      },
+      "audit": [
+        {
+          "index": 12,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 15.76082200000019
+        }
+      ]
+    },
+    {
+      "family": "r8d-transfer-4",
+      "split": "transfer",
+      "truth": 0,
+      "r8f": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "audit": []
+    },
+    {
+      "family": "r8d-transfer-5",
+      "split": "transfer",
+      "truth": 16,
+      "r8f": {
+        "groups": 17,
+        "matched": 16,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 16,
+        "mc": 15,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 17,
+        "matched": 16,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 16,
+        "mc": 15,
+        "nr": 1
+      },
+      "audit": [
+        {
+          "index": 16,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 20.16671900000074
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-0",
+      "split": "qualification",
+      "truth": 30,
+      "r8f": {
+        "groups": 27,
+        "matched": 27,
+        "false": 0,
+        "missed": 3,
+        "exact_geometry": 27,
+        "mc": 27,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 27,
+        "matched": 27,
+        "false": 0,
+        "missed": 3,
+        "exact_geometry": 27,
+        "mc": 27,
+        "nr": 0
+      },
+      "audit": [
+        {
+          "index": 26,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 13.323500000000422
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-1",
+      "split": "qualification",
+      "truth": 10,
+      "r8f": {
+        "groups": 9,
+        "matched": 9,
+        "false": 0,
+        "missed": 1,
+        "exact_geometry": 9,
+        "mc": 7,
+        "nr": 2
+      },
+      "r8g": {
+        "groups": 9,
+        "matched": 9,
+        "false": 0,
+        "missed": 1,
+        "exact_geometry": 9,
+        "mc": 7,
+        "nr": 2
+      },
+      "audit": [
+        {
+          "index": 6,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 3773.1690450000006
+        },
+        {
+          "index": 7,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 18.089735999998084
+        },
+        {
+          "index": 8,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 15.972893999998632
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-2",
+      "split": "qualification",
+      "truth": 19,
+      "r8f": {
+        "groups": 19,
+        "matched": 18,
+        "false": 1,
+        "missed": 1,
+        "exact_geometry": 18,
+        "mc": 17,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 19,
+        "matched": 18,
+        "false": 1,
+        "missed": 1,
+        "exact_geometry": 18,
+        "mc": 17,
+        "nr": 1
+      },
+      "audit": []
+    },
+    {
+      "family": "r8e-fresh-3",
+      "split": "qualification",
+      "truth": 11,
+      "r8f": {
+        "groups": 9,
+        "matched": 8,
+        "false": 1,
+        "missed": 3,
+        "exact_geometry": 8,
+        "mc": 8,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 9,
+        "matched": 8,
+        "false": 1,
+        "missed": 3,
+        "exact_geometry": 8,
+        "mc": 8,
+        "nr": 0
+      },
+      "audit": [
+        {
+          "index": 8,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 18.88271800000075
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-4",
+      "split": "qualification",
+      "truth": 9,
+      "r8f": {
+        "groups": 10,
+        "matched": 8,
+        "false": 2,
+        "missed": 1,
+        "exact_geometry": 8,
+        "mc": 7,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 10,
+        "matched": 8,
+        "false": 2,
+        "missed": 1,
+        "exact_geometry": 8,
+        "mc": 7,
+        "nr": 1
+      },
+      "audit": [
+        {
+          "index": 7,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.03216199999951641
+        },
+        {
+          "index": 9,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 14.380051000000094
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-5",
+      "split": "qualification",
+      "truth": 0,
+      "r8f": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "r8g": {
+        "groups": 1,
+        "matched": 0,
+        "false": 1,
+        "missed": 0,
+        "exact_geometry": 0,
+        "mc": 0,
+        "nr": 0
+      },
+      "audit": [
+        {
+          "index": 0,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.039866999999503605
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-6",
+      "split": "qualification",
+      "truth": 19,
+      "r8f": {
+        "groups": 19,
+        "matched": 18,
+        "false": 1,
+        "missed": 1,
+        "exact_geometry": 17,
+        "mc": 17,
+        "nr": 1
+      },
+      "r8g": {
+        "groups": 19,
+        "matched": 18,
+        "false": 1,
+        "missed": 1,
+        "exact_geometry": 17,
+        "mc": 17,
+        "nr": 1
+      },
+      "audit": [
+        {
+          "index": 14,
+          "kind": 1,
+          "status": "missing-measured-ring",
+          "ms": 16.694428999999218
+        },
+        {
+          "index": 15,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.035013999997318024
+        },
+        {
+          "index": 16,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 19.516631999998935
+        },
+        {
+          "index": 17,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 13.858682000001863
+        },
+        {
+          "index": 18,
+          "kind": 1,
+          "status": "printed-MC-symbols-unresolved",
+          "ms": 13.472164999999222
+        }
+      ]
+    },
+    {
+      "family": "r8e-fresh-7",
+      "split": "qualification",
+      "truth": 4,
+      "r8f": {
+        "groups": 4,
+        "matched": 4,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 1,
+        "mc": 0,
+        "nr": 4
+      },
+      "r8g": {
+        "groups": 4,
+        "matched": 4,
+        "false": 0,
+        "missed": 0,
+        "exact_geometry": 3,
+        "mc": 0,
+        "nr": 4
+      },
+      "audit": [
+        {
+          "index": 0,
+          "kind": 2,
+          "status": "semantic-lock",
+          "ms": 0.0353770000001532
+        },
+        {
+          "index": 2,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 1643.1688010000034
+        },
+        {
+          "index": 3,
+          "kind": 2,
+          "status": "proposed",
+          "evidence": {
+            "outlines": 42,
+            "frame": true,
+            "semantic": "structural-review"
+          },
+          "ms": 3778.7092159999993
+        }
+      ]
+    }
+  ]
+}
