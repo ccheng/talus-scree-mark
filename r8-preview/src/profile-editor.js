@@ -146,7 +146,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const say = (msg) => { status.textContent = msg; };
   const guidedReviewEnabled=()=>classroom&&candidateMode();
   // Original local photo. Show printed labels and writing boxes, not just digits.
-  function reviewCrop(bounds,choices=[],sites=[],nr=false,writingBoxes=[]){
+  function reviewCrop(bounds,choices=[],sites=[],nr=false,writingBoxes=[],onPoint=null){
     const frame=page(),digits=choices.filter(c=>c.symbol!=='.'),ys=digits.map(c=>c.y);
     const pitch=ys.length?(Math.max(...ys)-Math.min(...ys))/9:bounds.height/11;
     const m=Math.max(3,Math.min(7,bounds.width*.04));
@@ -165,6 +165,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     for(const q of writingBoxes)ctx.strokeRect((q.x-x)*scale,(q.y-y)*scale,q.width*scale,q.height*scale);
     ctx.strokeStyle='#b3261e';ctx.lineWidth=2;
     for(const q of sites)ctx.strokeRect((q.x-x-5)*scale,(q.y-y-5)*scale,10*scale,10*scale);
+    if(onPoint){
+      crop.style.touchAction='manipulation';crop.style.cursor='crosshair';
+      crop.setAttribute('aria-label','Tap the center of the selected printed bubble');
+      crop.addEventListener('click',event=>{
+        const rect=crop.getBoundingClientRect();
+        if(!rect.width||!rect.height)return;
+        onPoint({x:x+(event.clientX-rect.left)*width/rect.width/scale,y:y+(event.clientY-rect.top)*height/rect.height/scale});
+      });
+    }
     return crop;
   }
   // Bind the final action to exactly the measured candidate and surrounding draft.
@@ -184,6 +193,17 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function reviewWritingBoxes(gray,components,registration){
     let existing=proposedWritingBoxes(gray,{page:page(),components},registration,{extendedFrame:candidateMode()});
     if(r8Mode())for(const b of components.filter(b=>b.kind==='nr'))for(const i of b.items){const evidence=state.r8FrameEvidence?.get(i.id);if(!evidence||evidence.fingerprint!==r8FrameBinding(i)||evidence.matrix!==JSON.stringify(state.matrix)||evidence.boxes.some(f=>state.exclusions.some(z=>intersects(z,f))))continue;const additions=Object.fromEntries(i.slots.map((s,j)=>[s.id,evidence.boxes[j]]));try{existing=validatedWritingBoxes({...existing,...additions},page(),components)??existing;}catch{/* current geometry supersedes the old proposal */}}
+    // R8-only fallback searches actual printed edges using a robust column
+    // and small residual row skew. It never replaces the original bubbles.
+    if(r8Mode()){
+      const retry=proposedWritingBoxes(gray,{page:page(),components},registration,{extendedFrame:true,robustFrame:true});
+      for(const b of components.filter(b=>b.kind==='nr'))for(const i of b.items){
+        if(i.slots.every(s=>existing?.[s.id])||semanticLockAt(state.semanticLocks,i.bounds))continue;
+        const boxes=i.slots.map(s=>retry?.[s.id]);
+        if(boxes.some(q=>!q||state.exclusions.some(z=>intersects(z,q))))continue;
+        try{existing=validatedWritingBoxes({...existing,...Object.fromEntries(i.slots.map((s,j)=>[s.id,boxes[j]]))},page(),components)??existing;}catch{/* never bypass frame validation */}
+      }
+    }
     if(!candidateMode()||!components.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>!existing?.[s.id]))))return existing;
     const fixed=components.map(b=>b.kind==='nr'?{...b,items:b.items.map(i=>({...i,slots:i.slots.map(s=>({...s,choices:s.choices.map(c=>({...c,provenance:'manual'}))}))}))}:b);
     const trial=proposeNrReview(gray,page(),fixed,registration,{blankDraft:true,semanticLocks:state.semanticLocks});
@@ -230,10 +250,69 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       try{state.nrReviewPending=null;finish();}catch(error){feedback.textContent=error.message;say(error.message);}
       finally{if(state===owner)renderSaveStatus();}
     };
-    fix.onclick=()=>{if(state!==owner)return;state.nrReviewPending=null;openResponseTools();renderSaveStatus();say('Adjust this question, then check it again.');byId('profile-block-options').scrollIntoView({block:'start'});};
+    const imageBox=document.createElement('div');
+    imageBox.append(reviewCrop(item.bounds,item.slots.flatMap(s=>s.choices),[],true,frameReview.boxes));
+    const repair=document.createElement('section');repair.hidden=true;
+    const choose=document.createElement('select');choose.setAttribute('aria-label','Bubble to adjust');
+    const instruction=document.createElement('p');
+    instruction.textContent='Select a bubble below, then tap its actual printed center in the enlarged image above. Other bubbles stay in place.';
+    const label=document.createElement('label');label.textContent='Bubble to adjust ';label.append(choose);
+    const check=document.createElement('button');check.type='button';check.textContent='Recheck this NR question';
+    const refit=document.createElement('button');refit.type='button';refit.textContent='Use detailed bubble correction';
+    const cells=()=>state.grid?.cells??[];
+    function redraw(){
+      const cell=cells()[Number(choose.value)];
+      imageBox.replaceChildren(reviewCrop(item.bounds,cells().filter(c=>!c.omit),cell?[cell]:[],true,[],point=>{
+        if(state!==owner||state.nrReviewPending!==pending||state.saving||state.discoveryWorker||state.cornerEdit)return;
+        const target=cells()[Number(choose.value)];
+        if(!target||target.omit||target.needsDecimal)return;
+        if(Math.hypot(point.x-target.x,point.y-target.y)>target.radius*1.25){feedback.textContent='Tap closer to the selected printed bubble. Select another bubble if needed.';return;}
+        const prior={...target};
+        Object.assign(target,point,{missing:false,provenance:'manual'});
+        try{validateAlbertaMapping(numericalSlots(state.grid),inputRegion());}
+        catch(error){Object.assign(target,prior);feedback.textContent=error.message;return;}
+        state.draftValidation=undefined;state.draftComponents=undefined;
+        pending.fingerprint=nrReviewFingerprint();pending.frameVerified=false;
+        updateCellSelector();paint();renderSaveStatus();redraw();
+        feedback.textContent='Bubble position adjusted. Recheck this question before confirming.';
+      }));
+    }
+    choose.onchange=redraw;
+    check.onclick=()=>{
+      if(state!==owner||state.nrReviewPending!==pending||state.saving||state.discoveryWorker||state.cornerEdit)return;
+      if(pending.fingerprint!==nrReviewFingerprint()){feedback.textContent='The draft changed. Reopen this question from setup.';return;}
+      try{confirmBlock();}
+      catch(error){feedback.textContent=error.message;say(error.message);}
+      finally{if(state===owner)renderSaveStatus();}
+    };
+    refit.onclick=()=>{
+      if(state!==owner||state.nrReviewPending!==pending)return;
+      const index=Number(choose.value);
+      state.nrReviewPending=null;openResponseTools();renderSaveStatus();
+      byId('cell-selector').value=String(index);selectCell();
+      const details=byId('cell-selector').closest('details');if(details){details.open=true;details.removeAttribute('data-classroom-hidden');}
+      say('Correct the selected bubble center or radius, apply the correction, then check this NR question.');
+      byId('cell-selector').scrollIntoView({block:'center'});
+    };
+    repair.append(instruction,label,check,refit);
+    fix.onclick=()=>{
+      if(state!==owner||state.nrReviewPending!==pending)return;
+      pending.frameVerified=false;accept.hidden=true;fix.hidden=true;repair.hidden=false;
+      panel.dataset.frameVerified='false';
+      const candidates=cells().map((c,index)=>({c,index})).filter(({c})=>!c.omit&&!c.needsDecimal);
+      choose.replaceChildren(...candidates.map(({c,index})=>new Option('Column '+(c.column+1)+' — '+(c.symbol==='.'?'decimal':c.symbol),String(index))));
+      // Select the largest lateral deviation as the initial suggestion.
+      const deviations=candidates.map(({c,index})=>{
+        const xs=candidates.filter(q=>q.c.column===c.column).map(q=>q.c.x).sort((a,b)=>a-b);
+        return {index,error:Math.abs(c.x-xs[Math.floor(xs.length/2)])};
+      }).sort((a,b)=>b.error-a.error);
+      if(deviations.length)choose.value=String(deviations[0].index);
+      note.textContent='Adjust a highlighted bubble if needed, then recheck. The writing boxes still require independent image verification.';
+      redraw();repair.scrollIntoView({block:'nearest'});
+    };
     const back=document.createElement('button');back.type='button';back.textContent='Return to remaining checks';
     back.onclick=()=>{if(state!==owner)return;clearBlockEdit();openResponseTools(false);lists();show('Review canceled. Previously confirmed questions are unchanged.');goToRemainingChecks();};
-    panel.replaceChildren(title,reviewCrop(item.bounds,item.slots.flatMap(s=>s.choices),[],true,frameReview.boxes),note,...(pending.frameVerified?[accept]:[]),fix,back,feedback);
+    panel.replaceChildren(title,imageBox,note,...(pending.frameVerified?[accept]:[]),fix,repair,back,feedback);
     openResponseTools(false);
     panel.hidden=false;renderSaveStatus();panel.scrollIntoView({block:'start'});
   }
