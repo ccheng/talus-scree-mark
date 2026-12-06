@@ -20,6 +20,20 @@ export const printedDetailShape = ({ width, height }) => ({
 const contains = (outer, inner) => inner.x >= outer.x && inner.y >= outer.y &&
   inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
 
+// A teacher's explicit assessment exclusion is not a detector rejection.
+// Do not silently remove neighbouring mappings or erase semantic warnings.
+export function planAssessmentExclusion({page,bounds,exclusions=[],blocks=[],locks=[],targetBlock=null,targetLock=null}){
+  if(!validBounds(bounds)||!contains({x:0,y:0,width:page.width,height:page.height},bounds))
+    throw Error('Select a valid on-page region to exclude.');
+  if(blocks.some(b=>b!==targetBlock&&intersects(b.bounds,bounds)))
+    throw Error('This exclusion overlaps another mapped response. Adjust the region first.');
+  if(locks.some(l=>l!==targetLock&&!l.omitted&&!l.reviewed&&intersects(l.bounds,bounds)))
+    throw Error('Review or explicitly exclude the overlapping printed-digit warning first.');
+  if(exclusions.some(e=>contains(e,bounds)))return exclusions.slice();
+  if(exclusions.length>=24)throw Error('Use up to 24 exclusion zones.');
+  return [...exclusions,{x:bounds.x,y:bounds.y,width:bounds.width,height:bounds.height}];
+}
+
 export function manualGrid({ topLeft, topRight, bottomLeft, rows, columns, radius }) {
   if (![topLeft, topRight, bottomLeft].every(point) || !validCount(rows) || !validCount(columns) ||
       rows * columns > 600 || !positive(radius)) throw new TypeError('Use positive grid dimensions and a valid first, last, and bottom cell.');
