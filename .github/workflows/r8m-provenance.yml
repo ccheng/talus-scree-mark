@@ -86,11 +86,22 @@ jobs:
           node research/psde-r8m/b2-evidence.mjs "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
       - name: B2 physical and semantic paired scoring (teacher-defined assessment intent)
         run: python research/psde-r8m/b2-score.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+      - name: C consolidated shadow geometry and writing-frame qualification
+        run: |
+          node --check research/psde-r8m/c-qualify.mjs
+          node research/psde-r8m/c-qualify.mjs "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+      - name: C scoring-only physical reference and paired non-regression
+        run: |
+          node research/psde-r8m/c-physical-reference.mjs "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+          python research/psde-r8m/c-score.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r8m-provenance
           path: |
+            ${{ runner.temp }}/r8j/r8m-c-results.json
+            ${{ runner.temp }}/r8j/r8m-c-candidates.json
+            ${{ runner.temp }}/r8j/r8m-unkeyed-reference.json
             ${{ runner.temp }}/r8j/r8m-b2-results.json
             ${{ runner.temp }}/r8j/r8m-b2-evidence.json
             ${{ runner.temp }}/r8j/r8m-shadow.json
