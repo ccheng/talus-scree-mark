@@ -66,7 +66,7 @@ for(const r of res){
   const candidate=known(g)?g:sh?.alternative??recovery?.candidate??null;
   const e=candidate?evidence(candidate,plan,sample):null;
   const provenance=p.lockProvenance;
-  const locks=[...provenance.normalized.map(l=>({source:'native',bounds:l.bounds,sites:l.semanticBlocked?.sites??[]})),...provenance.r4Blocked.map(b=>({source:'r4',bounds:b,sites:provenance.r4NewLocks.filter(l=>intersects(l.region,b)).flatMap(l=>l.sites??[])})),...c.r8mNewLocks.map(l=>({source:'r8g',bounds:l.bounds,sites:[],reason:l.reason}))].filter(l=>intersects(l.bounds,bounds(g)));
+  const locks=[...provenance.normalized.map(l=>({source:'native',bounds:l.bounds,sites:l.semanticBlocked?.sites??[]})),...provenance.r4Blocked.map(b=>({source:'r4',bounds:b,sites:provenance.r4NewLocks.filter(l=>intersects(l.region,b)).flatMap(l=>l.sites??[])})),...c.r8mNewLocks.map(l=>({source:'r8g',bounds:l.bounds,sites:[],reason:l.reason}))].filter(l=>intersects(l.bounds,bounds(g.points)));
   const lockEvidence=locks.map(l=>({...l,sites:l.sites.map(s=>{
    const nearest=e?.sites.map((v,j)=>({j,d:distance(v.point,[s.x,s.y]),v})).sort((a,b)=>a.d-b.d)[0];
    return {...s,nearest:nearest??null,localized:!!nearest&&nearest.d<=Math.min(1.5,.45*nearest.v.point[2])};
