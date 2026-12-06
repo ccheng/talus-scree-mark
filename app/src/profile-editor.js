@@ -1861,6 +1861,872 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     say('Numbering and symbols updated. Check the overlay before saving.');
   }
 
+
+  function reviewR8Alternative(a,row){
+    requireIdleRowEdit();
+    if(!r8Mode()||!state.r8Alternatives.includes(a))return;
+    row.querySelector('.r8-alternative-review')?.remove();
+    const owner=state,section=document.createElement('section');section.className='r8-alternative-review';
+    const fingerprint=()=>JSON.stringify([state.blocks,state.exclusions,state.semanticLocks,state.conflictRegions,state.matrix,[...state.kept],state.scope]);
+    const before=fingerprint(),mapping=a.mapping,choices=mapping.points.map(([x,y,radius],i)=>({x,y,radius,symbol:mapping.symbols[i],provenance:'observed'}));
+    const note=document.createElement('p');note.textContent='Check the printed question number and highlighted bubbles. This is an alternative, not an automatically included question.';
+    const label=document.createElement('label'),numberInput=document.createElement('input');
+    const prefix=a.kind==='nr'?'NR':'MC',near=state.blocks.flatMap(b=>b.items).filter(i=>i.kind===a.kind&&intersects(i.bounds,a.bounds));
+    label.textContent='Printed question number '+prefix+' ';numberInput.type='number';numberInput.min='1';numberInput.max='1536';numberInput.step='1';numberInput.inputMode='numeric';
+    const suggested=a.kind==='nr'?documentNrLabel(a.bounds):null;
+    if(suggested)numberInput.value=suggested;
+    else if(near.length===1&&new RegExp('^'+prefix+'[1-9][0-9]*
+    const conflicts = conflictingResponseIds(state.blocks);
+    conflictStatus.hidden = conflicts.size === 0;
+    conflictStatus.textContent = conflicts.size ? `Duplicate identifiers. ${duplicateDetails(state.blocks)}. Renumber the affected blocks.` : '';
+    renderSaveStatus();
+    const conflictsList = byId('profile-discovery-conflicts');
+    conflictsList.replaceChildren();
+    for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
+      let reviewPanel;
+      const label=documentNrLabel(lock.semanticBlocked.structuralDraft?.region??lock.bounds);
+      listEntry(conflictsList,(label?'NR'+label+' — ':'')+'Printed NR digits require review', [['Review printed digits',()=>{
+        // Inspection is read-only. Never route through the geometry editor
+        // or hide the crop because another edit is open.
+        if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'start'});reviewPanel.querySelector('button')?.focus({preventScroll:true});}
+      }],[guidedReviewEnabled()?'Exclude from assessment':'Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before excluding this region.');const next=guidedReviewEnabled()?planAssessmentExclusion({page:page(),bounds:lock.bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks,targetLock:lock}):state.exclusions;if(!confirm('Exclude this region from the assessment? Answers here will not be graded.'))return;state.exclusions=next;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Region explicitly excluded from assessment.');}]]);
+      reviewPanel=document.createElement('section');reviewPanel.hidden=true;reviewPanel.className='printed-nr-review';
+      // Use the original capture rather than enlarging the low-resolution
+      // page overview. Keep the review crop tight around the digit grid.
+      const region=lock.bounds;
+      const sx=3,sy=3,{pixels,width,height}=rectifiedRegion(state.image,state.matrix,region,sx);
+      const crop=document.createElement('canvas');crop.width=width;crop.height=height;
+      crop.style.width='100%';crop.style.maxWidth='480px';crop.style.height='auto';
+      crop.setAttribute('aria-label','Enlarged printed NR grid with uncertain digit locations outlined');
+      const cropContext=crop.getContext('2d'),raster=cropContext.createImageData(width,height);
+      for(let i=0;i<pixels.length;i++){raster.data[4*i]=raster.data[4*i+1]=raster.data[4*i+2]=pixels[i];raster.data[4*i+3]=255;}
+      cropContext.putImageData(raster,0,0);
+      cropContext.strokeStyle='#b3261e';cropContext.lineWidth=2;for(const site of lock.semanticBlocked.sites){const x=(site.x-region.x)*sx,y=(site.y-region.y)*sy;cropContext.strokeRect(x-5*sx,y-5*sy,10*sx,10*sy);}
+      const inlineStatus=document.createElement('p');inlineStatus.setAttribute('role','status');
+      const caption=document.createElement('p');caption.textContent='Inspect the red boxes in this enlarged crop. Check the printed question number, four columns in 0–9 order and two middle decimal bubbles. Uncertain positions: '+lock.semanticBlocked.sites.map(s=>'column '+(s.column+1)+', expected '+s.expected).join('; ')+'.';
+      const accept=document.createElement('button');accept.type='button';accept.textContent='Printed grid matches 0–9';
+      const reject=document.createElement('button');reject.type='button';reject.textContent='Does not match / cancel';reject.onclick=()=>{reviewPanel.hidden=true;show('Printed grid not verified. The warning remains.');};
+      accept.onclick=()=>{try{
+        requireIdleRowEdit();
+        if(!state.semanticLocks.includes(lock)||lock.reviewed||lock.omitted)return;
+        const reviewed=verifyPrintedSites(lock,lock.semanticBlocked.sites.map(s=>String(s.expected)));if(!reviewed)return say('The printed symbols do not match the standard NR order. This layout cannot be mapped automatically. Omit it only if it is not part of this assessment.');
+        state.semanticLocks=state.semanticLocks.map(l=>l===lock?reviewed:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));
+        // A failed-enrollment refit must retain the original block until the
+        // replacement is explicitly confirmed. That one bound is not an obstacle
+        // to its own replacement; every other block/exclusion/lock still is.
+        const replacing=state.blocks.find(b=>b.id===reviewed.refitBlockId&&b.kind==='nr'&&intersects(b.bounds,reviewed.bounds));
+        const retained=verifiedStructuralRecovery(reviewed,state.semanticLocks,[...state.blocks.filter(b=>b!==replacing).map(b=>b.bounds),...state.exclusions,...state.conflictRegions.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)],page());
+        if(retained&&replacing){
+          chooseDraft(replacing);
+          if(state.editing===replacing.id){
+            const {mapping,region}=retained.semanticRecovery;
+            showAlberta(mapping.slots,region,mapping);
+            lists();show('Printed digits checked. Review the recovered replacement grid and confirm the question.');
+            if(guidedReviewEnabled())reviewRecoveredNr();
+            return;
+          }
+        }else if(retained)state.conflictRegions.push(retained);
+        else if(!state.blocks.some(b=>intersects(b.bounds,reviewed.bounds))&&!state.conflictRegions.some(c=>c.recovery==='nr'&&intersects(c.bounds,reviewed.bounds))){
+          state.conflictRegions.push({bounds:reviewed.bounds,requiresResolution:true,recovery:'nr',reason:'Printed digits checked; locate and confirm this NR grid.'});
+        }
+        lists();show(retained?'Printed digits checked. Review the automatically recovered grid; no refit is needed.':'Printed digits checked. Use Finish NR grid for this question.');
+        if(guidedReviewEnabled()&&retained&&!replacing)recoverNr(retained);
+      }catch(error){inlineStatus.textContent=error.message;say(error.message);}};
+      const reviewImage=candidateMode()?reviewCrop(region,[],lock.semanticBlocked.sites,true):crop;
+      if(guidedReviewEnabled())caption.textContent='Check the highlighted printed digits against the expected values: '+lock.semanticBlocked.sites.map(s=>s.expected).join(', ')+'. Confirm only if they match. The app will then check the remaining mapping.';
+      reviewPanel.append(caption,reviewImage,accept,reject,inlineStatus);const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(lock.bounds.x);entry.dataset.regionWidth=String(lock.bounds.width);if(label)entry.dataset.documentNr=String(label);entry.append(reviewPanel);
+    }
+    state.conflictRegions.forEach((candidate, index) => {
+      const { bounds, reason, requiresResolution, recovery } = candidate;
+      const overlaps = state.blocks.filter(block => intersects(block.bounds, bounds));
+      const offerRecovery = (classroom||candidateMode()) && recovery === 'nr' && !state.scope && !overlaps.length;
+      const inspect = () => {
+        requireIdleRowEdit();
+        state.recoveringNr = null;
+        setRegion(bounds);
+        show('Check the printed response in this region. Remove any incorrect proposal, then draw a box and fit the correct block if needed.');
+        canvas.scrollIntoView({ block: 'nearest' });
+      };
+      const actions = offerRecovery ? [[candidate.semanticRecovery ? 'Review recovered NR grid' : 'Finish NR grid', () => recoverNr(candidate)]] : [['Show region', inspect]];
+      if (requiresResolution) {
+        const label = classroom ? (overlaps.length ? 'Use confirmed mapping' : guidedReviewEnabled()&&!candidate.unlocalized?'Exclude from assessment':'Omit this region') : 'Resolve region after inspection';
+        actions.push([label, () => {
+          requireIdleRowEdit();
+          const explicitExclusion=guidedReviewEnabled()&&!overlaps.length&&!candidate.unlocalized;
+          const nextExclusions=explicitExclusion?planAssessmentExclusion({page:page(),bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks}):state.exclusions;
+          if (classroom && !overlaps.length && !confirm('Leave this area out of the assessment? Answers here will not be graded.')) return;
+          if (overlaps.some(block => !state.kept.has(block.id) || state.provisionalNr.has(block.id) ||
+              state.numberingReview.has(block.id))) {
+            return say('Confirm the intended overlapping block mapping or remove it before resolving this region.');
+          }
+          if (state.recoveringNr === candidate) state.recoveringNr = null;
+          state.exclusions=nextExclusions;
+          state.conflictRegions.splice(index, 1);
+          lists();
+          show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
+        }]);
+      }
+      const printedLabel=recovery==='nr'?(documentNrLabel(candidate.semanticRecovery?.region??bounds)??(/^nr:\d+$/.test(candidate.documentLabel??'')?Number(candidate.documentLabel.slice(3)):null)):null;
+      listEntry(conflictsList, (printedLabel?'NR'+printedLabel+' — ':'')+(offerRecovery ? (candidate.semanticRecovery ? (candidate.semanticRecovery.mapping.structural ? 'NR grid automatically recovered — review all printed positions.' : 'NR digit grid recovered — check the remaining printed positions.') : 'Numerical-response question needs a grid.') : reason), actions);
+      const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(bounds.x);entry.dataset.regionWidth=String(bounds.width);if(printedLabel)entry.dataset.documentNr=String(printedLabel);
+    });
+    if(r8Mode()&&state.matrix){
+      for(const a of state.r8Alternatives??[]){
+        let row;
+        row=listEntry(conflictsList,(a.kind==='nr'?'NR':'MC')+' measured recovery option'+(a.locked?' — printed digits need review':''),[
+          ['Review measured alternative',()=>reviewR8Alternative(a,row)],
+          ['Keep current layout',()=>{requireIdleRowEdit();state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a);lists();show('Alternative dismissed. Existing mappings and warnings are unchanged.');}]
+        ]);
+        row.dataset.r8Alternative=a.id;
+      }
+    }
+    const zones = byId('profile-exclusions');
+    zones.replaceChildren();
+    state.exclusions.forEach((bounds, index) => {
+      const row = listEntry(zones, `Excluded from discovery ${index + 1}`, [
+        ['Edit', () => {
+          if (state.discoveryWorker || state.grid || state.editing) return;
+          state.exclusionEdit = index;
+          setRegion(bounds);
+          show('Resize or redraw the exclusion, then save the box.');
+        }],
+        ['Remove', () => {
+          if (state.rowTarget) throw new Error('Confirm or cancel the new row before removing a block.');
+          if (state.discoveryWorker) return;
+          const removed=state.exclusions[index];
+          state.exclusions.splice(index, 1);
+          if(guidedReviewEnabled())state.semanticLocks=state.semanticLocks.map(l=>l.omitted&&intersects(l.bounds,removed)&&!state.exclusions.some(z=>intersects(z,l.bounds))?{...l,omitted:false,requiresResolution:true}:l);
+          state.discoveryStale = state.blocks.some(({ id }) => !state.kept.has(id));
+          state.exclusionEdit = undefined;
+          state.region = null;
+          lists();
+          show('Exclusion removed. Find blocks again to search that area.');
+        }],
+      ]);
+      row.dataset.exclusion = String(index);
+    });
+    blocksList.replaceChildren();
+    const display=classroom?[...state.blocks].sort((a,b)=>compareQuestionIds(a.items.map(i=>i.id).sort(compareQuestionIds)[0],b.items.map(i=>i.id).sort(compareQuestionIds)[0])):state.blocks;
+    for (const block of display) {
+      const index=state.blocks.indexOf(block);
+      const move = (delta) => {
+        const target = index + delta;
+        [state.blocks[index], state.blocks[target]] = [state.blocks[target], state.blocks[index]];
+        lists(); paint();
+      };
+      const provisionalNr = state.provisionalNr.has(block.id);
+      const hasEstimates = provisionalNr && block.items.some(item =>
+        item.slots.some(slot => slot.choices.some(cell => cell.provenance === 'inferred')));
+      const pendingNumbers = state.numberingReview.get(block.id) ?? [];
+      const disputed = pendingNumbers.some(item => item.reason === 'conflict');
+      const caption = ((state.enrollmentFailed??[]).includes(block.id)?'Needs geometry correction · ':'')+(provisionalNr ? 'Provisional · ' : '') + itemLabel(block) + (block.kind === 'nr' ? ' · Numerical response' : ' · Multiple choice') +
+        (state.kept.has(block.id) ? ' · Kept' : ' · Replaceable on rediscovery');
+      const row = listEntry(blocksList, caption, [
+        [state.kept.has(block.id) ? 'Release block for rediscovery' : 'Keep block on rediscovery', () => {
+          if (state.discoveryWorker) return;
+          const releasing = state.kept.delete(block.id);
+          if (!releasing) state.kept.add(block.id);
+          lists();
+          say(releasing ? `${itemLabel(block)} stays on the sheet. The next discovery may replace or remove it.` :
+            `${itemLabel(block)} will be preserved during discovery.`);
+        }, 'keep-block'],
+        ...((provisionalNr||guidedReviewEnabled()&&block.kind==='nr'&&(pendingNumbers.length||(state.enrollmentFailed??[]).includes(block.id))) ? [[guidedReviewEnabled()?'Review NR grid':'Confirm NR grid', () => {
+          requireIdleRowEdit();
+          if(semanticLockAt(state.semanticLocks,block.bounds))throw new Error('Review the printed digits before confirming this grid.');
+          // Use the same atomic confirmation path for provisional discovered NR.
+          if(classroom||candidateMode()){
+             chooseDraft(block);openResponseTools();
+             if(state.editing===block.id){if(guidedReviewEnabled()&&state.grid?.alberta)reviewRecoveredNr();else confirmBlock();}
+             return;
+           }
+           for (const item of block.items) validateAlbertaMapping(item.slots, item.bounds);
+          state.provisionalNr.delete(block.id);
+          for (const entry of state.discoveryDiagnostics) {
+            if (entry.id === block.id) entry.psaReview = false;
+          }
+          if (!state.provisionalNr.size) state.discoveryIssues = state.discoveryIssues.filter(issue => issue !== 'psa-provisional-grids');
+          state.kept.add(block.id);
+          lists();
+          show('NR grid and symbol order confirmed.');
+        }]] : []),
+        ...(pendingNumbers.length && !disputed && !(guidedReviewEnabled()&&block.kind==='nr') ? [[guidedReviewEnabled()?'Review printed numbers':'Confirm displayed numbers', () => {
+          if(guidedReviewEnabled()){reviewPrintedNumbers(block,row,pendingNumbers);return;}
+          requireIdleRowEdit();
+          state.numberingReview.delete(block.id);
+          state.kept.add(block.id);
+          lists();
+          show('Displayed question numbers confirmed.');
+        }]] : []),
+        ['Renumber block', () => startRenumber(block), 'renumber-block'],
+        ['Edit numbering and symbols', () => editMapping(block)],
+        ['Edit block', () => chooseDraft(block)],
+        ...(!classroom&&index ? [['Move up', () => move(-1)]] : []),
+        ...(!classroom&&index + 1 < state.blocks.length ? [['Move down', () => move(1)]] : []),
+        ...[false,...(guidedReviewEnabled()?[true]:[])].map(exclude=>[exclude?'Exclude from assessment':'Remove', () => {
+          requireIdleRowEdit();
+          const next=exclude?planAssessmentExclusion({page:page(),bounds:block.bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks,targetBlock:block}):state.exclusions;
+          if(candidateMode()&&!confirm(exclude?'Exclude '+itemLabel(block)+' from this assessment? This area will be skipped on rediscovery.':'Remove '+itemLabel(block)+' from this draft? Its answers will not be graded unless the mapping is restored.'))return;
+          state.exclusions=next;
+          state.kept.delete(block.id);
+          state.provisionalNr.delete(block.id);
+          state.numberingReview.delete(block.id);
+          state.drafts.delete(block.id);
+          state.blocks.splice(index, 1);
+          state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>id!==block.id);
+          if(state.enrollmentCheck)state.enrollmentCheck={...state.enrollmentCheck,blocks:state.enrollmentCheck.blocks.filter(b=>b.id!==block.id)};
+          if(!state.enrollmentFailed.length)state.enrollmentError='';
+          if (state.blocks.every(({ id }) => state.kept.has(id))) state.discoveryStale = false;
+          if (state.editing === block.id) clearBlockEdit();
+          recheckCoverage();
+          closeMapping();
+          lists();
+          show(exclude?itemLabel(block)+' excluded. Check the number of questions to mark. Remove the exclusion to search this region again.':`Removed ${itemLabel(block)} (${block.items.length} questions). ${mcCount(state.blocks)} MC questions remain.`);
+        }]),
+      ]);
+      row.dataset.profileBlock = block.id;
+      row.dataset.blockKind = block.kind;
+      row.dataset.provisionalNr = String(provisionalNr);
+      row.dataset.numberingReview = disputed ? 'conflict' : pendingNumbers.length ? 'unverified' : '';
+      if (provisionalNr || pendingNumbers.length) {
+        const note = document.createElement('p');
+        note.textContent = provisionalNr ? hasEstimates
+          ? 'Compare the full inferred grid and printed symbols before confirming.'
+          : 'Check the printed symbols and grid order before confirming.' :
+          disputed ? `Conflicting printed numbers (${pendingNumbers.filter(item => item.reason === 'conflict')
+            .flatMap(item => item.claims).join(', ')}). Edit numbering and symbols to resolve.` :
+            block.kind==='nr'?'Confirm the actual printed NR question number, or edit it before saving.':'Check the rows whose printed numbers could not be verified.';
+        row.append(note);
+      }
+      if (block.kind === 'mc') addMcRowControls(row, block);
+      if(classroom){
+        const controls=row.querySelector('.block-actions');
+        const details=document.createElement('details'),summary=document.createElement('summary');
+        summary.textContent='Edit '+itemLabel(block);details.append(summary);
+        const advanced=document.createElement('div');advanced.className='block-actions';
+        for(const button of [...controls.children])if(!['Confirm displayed numbers','Confirm NR grid','Review NR grid','Review printed numbers','Exclude from assessment'].includes(button.textContent))advanced.append(button);
+        details.append(advanced);
+        for(const child of [...row.children])if(child.tagName==='DETAILS')details.append(child);
+        row.append(details);
+      }
+      row.dataset.numberingConflict = String(conflicts.has(block.id) || block.items.some(({ id, slots }) =>
+        conflicts.has(id) || slots?.some((slot) => conflicts.has(slot.id))));
+    }
+  }
+
+  function handle(id, action) {
+    byId(id).addEventListener('click', () => {
+      if (!state) return;
+      if(state.saving)return say('Saving the template. Finish this operation before editing.');
+      if(state.cornerEdit&&!['cancel-blank-corners','apply-blank-corners','replace-blank-corners','editor-zoom-in','editor-zoom-out','editor-pan','cancel-profile-editor'].includes(id))return say('Finish or cancel page-corner placement first.');
+      if ((state.psaJob || state.pagePsaJob) && !['cancel-psa-page', 'cancel-nr-discovery', 'cancel-block-edit', 'cancel-profile-editor', 'editor-zoom-in', 'editor-zoom-out', 'editor-pan'].includes(id)) {
+        return say('Wait for the PSA search or cancel it to continue editing.');
+      }
+      try { action(); }
+      catch (error) {
+        say(error.message);
+        if (id === 'confirm-block'||id==='accept-nr-fit') {byId('block-confirm-status').textContent = error.message;byId('block-confirm-status').scrollIntoView({block:'nearest'});}
+      } finally {
+        if (state) renderSaveStatus();
+      }
+    });
+  }
+  handle('editor-zoom-out', () => { state.zoom = Math.max(1, state.zoom - 1); paint(); });
+  handle('editor-zoom-in', () => { state.zoom = Math.min(3, state.zoom + 1); paint(); });
+  handle('editor-pan', () => {
+    state.pan = !state.pan;
+    byId('editor-pan').setAttribute('aria-pressed', String(state.pan));
+    paint();
+    say(state.pan ? 'Drag to pan the preview.' : 'Tap corners or drag a region on the sheet.');
+  });
+  handle('reset-blank-corners', beginCornerEdit);
+  handle('replace-blank-corners',()=>{state.corners=[];state.drag=null;state.cornerDrag=-1;state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');byId('blank-corner-target-select').value='';show('Tap 1 of 4: top-left paper corner, then top-right, bottom-right, bottom-left.');});
+  byId('blank-corner-target-select').onchange=()=>{if(!state?.cornerEdit)return;state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');show('Tap the selected paper corner, or drag a numbered handle.');};
+  handle('cancel-blank-corners', cancelCornerEdit);
+  handle('apply-blank-corners', confirmCorners);
+  if(guidedReviewEnabled())panel.addEventListener('click',event=>{
+    if(event.target.id!=='guided-find-responses'||!state||state.discoveryWorker||state.cornerEdit||state.saving)return;
+    try{findLayout(state.corners.length===4,true);}catch(error){state.awaitingInitialDiscovery=true;show(error.message);}
+  });
+  handle('discover-layout', () => findLayout(state.corners.length === 4));
+  handle('rediscover-layout', () => findLayout(state.corners.length === 4));
+  handle('discover-psa-page', () => findLayout(state.corners.length === 4, true));
+  handle('export-template-diagnostics', () => downloadProfileDiagnostics({
+    release: document.querySelector('meta[name="scree-release"]').content,
+    page: page(), expectedMC: mcCoverage().expected, components: state.blocks, exclusions: state.exclusions,
+    issues: state.discoveryIssues, conflictRegions: state.conflictRegions,
+    blockDiagnostics: state.discoveryDiagnostics, discovery: state.structuredDiagnostics,
+    sourceSize:{width:state.image.width,height:state.image.height}, corners:state.corners, matrix:state.matrix,
+    semanticLocks:state.semanticLocks.map(l=>({bounds:l.bounds,reviewed:l.reviewed,omitted:l.omitted,reason:l.semanticBlocked?.reason,sites:l.semanticBlocked?.sites})),
+    coverage:identityCoverage(),
+    enrollment:state.enrollmentCheck, draftValidation:state.draftValidation,
+    draft: state.grid && { region: state.region, cells: state.grid.cells },
+  }));
+  handle('cancel-psa-page', () => {
+    const { progress, message } = state.pagePsaJob;
+    stopDiscovery();
+    if(state.semanticLockPose&&!state.matrix){state.corners=state.semanticLockPose.corners;state.matrix=state.semanticLockPose.pose;rectifiedOnCanvas(background,state.image,state.matrix,page());}
+    lists();discoveryMessage(progress, message);
+    show('PSA page search canceled. Existing mappings and printed-digit warnings were preserved.');
+  });
+  handle('add-exclusion', () => {
+    if (state.discoveryWorker || state.grid || state.editing || state.rowTarget) throw new Error('Finish the current block edit first.');
+    const bounds = inputRegion();
+    if (state.exclusionEdit === undefined) {
+      if (state.exclusions.length >= 24) throw new Error('Use up to 24 exclusion zones.');
+      state.exclusions.push(bounds);
+    } else state.exclusions[state.exclusionEdit] = bounds;
+    state.exclusionEdit = undefined;
+    state.region = null;
+    state.discoveryStale = state.blocks.some(({ id }) => !state.kept.has(id));
+    lists();
+    const overlaps = state.blocks.some((block) => state.kept.has(block.id) && intersects(bounds, block.bounds));
+    show(overlaps ? 'Exclusion saved. The overlapping kept block is still mapped.' :
+      'Exclusion saved. Find blocks outside exclusions to update the proposal.');
+  });
+  handle('cancel-exclusion-edit', () => {
+    state.exclusionEdit = undefined;
+    state.region = null;
+    show('Exclusion edit canceled.');
+  });
+  byId('profile-mc-only').onchange = (event) => {
+    if (!state) return;
+    try{requireIdleRowEdit();}catch(error){event.target.checked=Boolean(state.scope);return say(error.message);}
+    if (event.target.checked && state.blocks.some((block) => block.kind !== 'mc' && state.kept.has(block.id))) {
+      event.target.checked = false;
+      return say('Remove kept NR blocks before switching this template to MC-only grading.');
+    }
+    state.scope = event.target.checked ? 'mc-only' : undefined;
+    arrangeBlockOptions();
+    byId('mc-completeness').value = '';
+    state.discoveryStale = state.blocks.some(({ id }) => !state.kept.has(id));
+    if (state.scope && value('block-kind') === 'nr' && !state.grid) {
+      byId('block-kind').value = 'mc';
+      byId('block-kind').dispatchEvent(new Event('change'));
+    }
+    show(state.scope ? 'Review the MC overlay, or draw a box to fit each incomplete block.' :
+      'Find blocks again after updating the exclusions, or review the existing response blocks.');
+  };
+  handle('clear-discovery', () => {
+    requireIdleRowEdit();
+    stopDiscovery();
+    const removed = state.blocks.filter(({ id }) => !state.kept.has(id));
+    state.blocks = state.blocks.filter(({ id }) => state.kept.has(id));
+    if (removed.length) recheckCoverage();
+    state.discoveryStale = false;
+    for (const id of state.drafts.keys()) if (!state.kept.has(id)) state.drafts.delete(id);
+    clearMcFit();
+    state.grid = null;
+    state.region = null;
+    state.editing = null;
+    state.endpoints = null;
+    state.discoveryIssues = [];
+    state.conflictRegions = state.conflictRegions.filter(region => region.requiresResolution &&
+      (candidateMode()||region.poseRecheck||state.blocks.some(block => intersects(block.bounds, region.bounds))));
+    state.structuredDiagnostics = undefined;
+    state.discoveryDiagnostics = state.discoveryDiagnostics.filter(({ id }) => state.kept.has(id));
+    closeMapping();
+    discoveryMessage('idle');
+    lists(); show(`Cleared ${removed.length} proposals, including ${mcCount(removed)} MC questions. Kept blocks remain. Draw a missing block or find blocks again.`);
+  });
+  handle('review-discovery', () => {
+    state.discoveryIssues = [];
+    if (state.scope) recheckCoverage();
+    else state.blocks.forEach(({ id }) => state.kept.add(id));
+    state.discoveryDiagnostics.forEach((entry) => { entry.psaReview = false; });
+    state.discoveryStale = false;
+    lists();
+    discoveryMessage('manual-review', 'Discovery warning acknowledged. Compare the overlay with the sheet. Draw missing questions or correct a block, then review MC coverage before saving.');
+  });
+  handle('apply-block-mapping', saveMapping);
+  handle('cancel-block-mapping', closeMapping);
+  handle('suggest-question-number',()=>{
+    requireIdleRowEdit();
+    const suggestion=contextualCorrection(state.blocks.flatMap(b=>b.items),mcCoverage());
+    if(!suggestion)return;
+    const {from,to}=suggestion,block=state.blocks.find(b=>b.kind==='mc'&&b.items.some(i=>i.id===from));
+    if(!block)return;
+    setRegion(block.items.find(i=>i.id===from).bounds);paint();
+    canvas.scrollIntoView({block:'nearest'});
+    if(!confirm('The row labelled '+from+' is between '+ 'MC'+(Number(to.slice(2))-1)+' and MC'+(Number(to.slice(2))+1)+'. Does the printed row actually say '+to+'? Confirm only after checking the sheet.'))return;
+    const next=state.blocks.map(b=>b===block?{...b,items:b.items.map(i=>i.id===from?{...i,id:to}:i)}:b);
+    if(duplicateDetails(next))throw Error('Correction would create a duplicate identifier.');
+    createMarkerlessProfile({id:'draft',revision:1,name:'Draft',page:page(),components:next});
+    state.blocks=next;state.drafts.delete(block.id);
+    const pending=(state.numberingReview.get(block.id)??[]).filter(p=>p.id!==from);
+    if(pending.length)state.numberingReview.set(block.id,pending);else state.numberingReview.delete(block.id);
+    state.kept.add(block.id);state.identityAcknowledged=undefined;
+    state.enrollmentError='';state.enrollmentFailed=[];state.enrollmentCheck=undefined;state.draftValidation=undefined;
+    lists();show('Corrected '+from+' to '+to+' without moving the bubble positions.');
+  });
+  handle('review-all-numbers',()=>{
+    requireIdleRowEdit();
+    const eligible=[...state.numberingReview].filter(([,p])=>p.length&&!p.some(q=>q.reason==='conflict'));
+    if(!eligible.length)return;
+    if(!confirm('Compare each displayed question number with the printed sheet: '+eligible.flatMap(([,p])=>p.map(q=>q.id)).sort(compareQuestionIds).join(', ')+'. Confirm only if all match.'))return;
+    for(const [id] of eligible){state.numberingReview.delete(id);state.kept.add(id);}
+    lists();show('Displayed question numbers confirmed together.');
+  });
+  handle('acknowledge-custom-numbering',()=>{
+    requireIdleRowEdit();
+    if(!confirm('Confirm that these nonconsecutive or nonstandard identifiers are intentional: '+identityExceptions().map(coverageText).join('; ')+'. No question will be silently renumbered.'))return;
+    state.identityAcknowledged=identitySignature();renderSaveStatus();
+  });
+  handle('apply-block-renumber', saveRenumber);
+  handle('cancel-block-renumber', closeMapping);
+  handle('preview-region', () => { inputRegion(); say('Box previewed.'); });
+  handle('detect-grid', detect);
+  handle('fit-nr-grid', () => { if (!state.discoveryWorker) fitAlberta(inputRegion()); });
+  handle('cancel-nr-discovery', () => {
+    stopDiscovery();
+    show('PSA search canceled. The current mapping is unchanged.');
+  });
+  for (const id of ['nr-discovery-engine', 'block-kind', 'profile-orientation', 'region-x', 'region-y', 'region-width', 'region-height']) {
+    byId(id).addEventListener('change', () => {
+      if (state?.psaJob) {
+        stopDiscovery();
+        show('PSA search canceled after the editor selection changed.');
+      }
+    });
+  }
+  handle('anchor-nr-grid', () => {
+    const region=inputRegion();
+    if(semanticLockAt(state.semanticLocks,region))throw Error('Review the printed digits for this region first. Select Review printed digits below, then place the grid.');
+    const missingDecimals = state.grid?.semantic ? state.grid.cells.filter(cell => cell.needsDecimal) : [];
+    if (missingDecimals.length) {
+      state.endpoints = [];
+      state.endpoints.semanticDecimals = missingDecimals;
+      state.pan = false;
+      paint();
+      if (classroom) byId('nr-tap-prompt').scrollIntoView({block:'start'});
+      return;
+    }
+    state.endpoints = Object.assign([], { alberta: true });
+    state.pan=false;byId('editor-pan').setAttribute('aria-pressed','false');
+    say('Tap the left 0, right 0, left 9 and left decimal bubble on the sheet. Zoom in if needed.');
+    paint();
+    if (classroom) byId('nr-tap-prompt').scrollIntoView({ block: 'start' });
+  });
+  handle('accept-nr-fit', () => {
+    if (!state.grid?.alberta) return;
+    if(guidedReviewEnabled()){reviewRecoveredNr();return;}
+    if (state.grid.cells.some(cell => cell.needsDecimal)) throw new Error('Locate the missing printed decimals first.');
+    validateAlbertaMapping(numericalSlots(state.grid), nrConfirmationBounds(inputRegion()));
+    for (const cell of state.grid.cells) cell.missing = false;
+    if (classroom||state.grid.semantic) { try { confirmBlock(); } catch (error) { for (const cell of state.grid?.cells ?? []) if (cell.provenance === 'inferred') cell.missing=true; paint(); throw error; } return; }
+    paint();
+    say('Estimated positions reviewed. Confirm this block to use the mapping.');
+  });
+  handle('fit-mc-grid', () => {
+    try { fitMcBlock(); } catch (error) {
+      byId('mc-fit-status').textContent = error.message;
+      throw error;
+    }
+  });
+  handle('fit-mc-row', fitMcRow);
+  handle('place-mc-row', makeDefault);
+  handle('accept-mc-fit', () => {
+    if (!state.fittedMc) return;
+    const estimates = state.grid.cells.filter((cell) => cell.missing);
+    for (const cell of estimates) cell.missing = false;
+    byId('accept-mc-fit').hidden = true;
+    byId('mc-fit-status').textContent = `${estimates.length} estimated positions accepted. Confirm this block to use the mapping.`;
+    paint();
+  });
+  handle('manual-grid', makeDefault);
+  handle('apply-grid-endpoints', () => assignGrid(manualGrid(axes())));
+  handle('apply-grid-spacing', makeSpaced);
+  handle('pick-grid-endpoints', () => { state.endpoints = []; say('Tap first cell, last in first row, then last in first column.'); });
+  handle('assign-grid-labels', () => {
+    if (!state.grid) throw new TypeError('Place a grid before assigning labels.');
+    assignGrid(state.grid);
+  });
+  handle('apply-cell', applyCell);
+  function clearBlockEdit() {
+    state.nrReviewPending=null;
+    state.draftValidation=undefined;state.draftComponents=undefined;
+    state.recoveringNr = null;
+    state.manualNrTarget=null;
+    clearMcFit();
+    state.grid = null;
+    state.editing = null;
+    state.rowTarget = null;
+    state.endpoints = null;
+    state.region = null;
+    byId('cell-selector').replaceChildren();
+    byId('block-confirm-status').textContent = '';
+  }
+  handle('confirm-block', confirmBlock);
+  handle('cancel-block-edit', () => {
+    const cancelingGuidedNr = classroom && Boolean(state.recoveringNr||state.manualNrTarget);
+    if (state.psaJob) stopDiscovery();
+    clearBlockEdit();
+    show('Block edit canceled. The confirmed mappings were preserved.');
+    if (cancelingGuidedNr) openResponseTools(false);
+    if(guidedReviewEnabled())goToRemainingChecks();
+  });
+  byId('profile-name').oninput = renderSaveStatus;
+  byId('mc-expected-count').oninput = () => {
+    byId('mc-completeness').value = '';
+    state.identityAcknowledged=undefined;
+    renderSaveStatus();
+  };
+  byId('nr-expected-count').oninput=()=>{state.identityAcknowledged=undefined;renderSaveStatus();};
+  byId('mc-completeness').onchange = () => {
+    const { expected, invalid, mismatch } = mcCoverage();
+    if (value('mc-completeness') === 'complete' && expected !== null && !invalid && !mismatch &&
+        state.blocks.every(({ id }) => state.kept.has(id)) && state.discoveryIssues.length &&
+        !state.discoveryIssues.some((issue) => issue === 'page-corners' || issue === 'frame-aspect')) {
+      state.discoveryIssues = [];
+      state.discoveryDiagnostics = [];
+      discoveryMessage('manual-review', `Reviewed mapping covers all ${expected} expected MC questions.`);
+      paint();
+    }
+    renderSaveStatus();
+  };
+  handle('cancel-profile-editor', () => { close(); onClose(); });
+  handle('template-cpas-propose', () => {
+    boxList.replaceChildren();
+    if (!state?.matrix || !state.blocks.some(block => block.kind === 'nr' && state.kept.has(block.id))) {
+      boxStatus.textContent = 'Confirm the page and at least one numerical-response block first.';
+      return;
+    }
+    const draft = { page: page(), components: state.blocks };
+    const result = proposeHandwritingBoxes(toGrayImage(state.image), draft,
+      { status: 'registered', pageToSource: state.matrix });
+    const items = result.items.filter(item => item.status === 'proposed' &&
+      state.blocks.some(block => state.kept.has(block.id) && block.items.some(candidate => candidate.id === item.id)));
+    state.cpasProposals = { binding: boxBinding(), items };
+    state.cpasConfirmed = new Set();
+    boxStatus.textContent = items.length ? 'Check the numbered outlines on the blank. Confirm only boxes that match the writing positions.' :
+      'No reliable writing-box groups found. The optical comparison remains available.';
+    for (const item of items) {
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) state.cpasConfirmed.add(item.id);
+        else state.cpasConfirmed.delete(item.id);
+        paint();
+      });
+      label.append(checkbox, ` Use handwriting boxes for ${item.id}`);
+      boxList.append(label);
+    }
+    paint();
+  });
+  handle('refit-enrollment-nr',()=>{
+    requireIdleRowEdit();
+    const block=state.blocks.find(b=>b.kind==='nr'&&(state.enrollmentFailed??[]).includes(b.id));
+    if(!block)return;
+    chooseDraft(block);
+    openResponseTools();
+    const bounds=block.bounds,pad=Math.max(2,bounds.height*.035);
+    const region={x:Math.max(0,bounds.x-pad),y:Math.max(0,bounds.y-pad),width:0,height:0};
+    region.width=Math.min(page().width,bounds.x+bounds.width+pad)-region.x;
+    region.height=Math.min(page().height,bounds.y+bounds.height+pad)-region.y;
+    const safe=state.blocks.some(b=>b!==block&&intersects(b.bounds,region))||state.exclusions.some(b=>intersects(b,region))?bounds:region;
+    setRegion(safe);canvas.scrollIntoView({block:'nearest'});
+    const diagnosis=state.enrollmentCheck?.blocks.find(b=>b.id===block.id);
+    const fixed=refineFailedNr(state.image,state.matrix,block,diagnosis);
+    if(fixed!==block){
+      const check=inspectEnrollmentGeometry(toGrayImage(state.image),{page:page(),components:state.blocks.map(b=>b===block?fixed:b)},state.matrix,state.corners);
+      const result=check.blocks.find(b=>b.id===block.id);
+      if(result?.verified&&result.inFrame!==false&&fixed.items.length===1){
+        showAlberta(fixed.items[0].slots,fixed.items[0].bounds);show('Targeted refinement passed the blank-sheet check. Verify and confirm this corrected question.');return;
+      }
+    }
+    void fitPsaAlberta(safe,true);
+  });
+  handle('enroll-profile', async () => {
+    const blocked = saveBlocker();
+    if (blocked) return say(blocked);
+    state.enrollmentError='';state.enrollmentFailed=[];state.enrollmentCheck=undefined;renderSaveStatus();
+    try {
+      const blankGray=toGrayImage(state.image);
+      const hasInferred=state.blocks.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>s.choices.some(c=>c.provenance==='inferred'))));
+      const refined=hasInferred?state.blocks.map(b=>state.validatedNr?.has(b)?b:refineEnrollment(state.image,state.matrix,[b])[0]):state.blocks;
+      const components = refined.some(({ kind }) => kind === 'nr')
+        ? measureNumericalBlankInk(blankGray, state.matrix, refined) : refined;
+      if(hasInferred||components.some(b=>b.kind==='nr')){
+        const check=inspectEnrollmentGeometry(blankGray,{page:page(),components},state.matrix,state.corners);
+        if(!check.verified){
+          const failed=check.blocks.filter(b=>!b.verified||b.inFrame===false).flatMap(b=>components.find(c=>c.id===b.id)?.items.map(i=>i.id)??[b.id]);
+          state.enrollmentCheck=check;
+          state.enrollmentFailed=check.blocks.filter(b=>!b.verified||b.inFrame===false).map(b=>b.id);
+          throw Error('The recovered template does not yet match its own blank sheet'+(failed.length?' ('+failed.join(', ')+')':'')+'. See the validation details below, then refine or edit the indicated question.');
+        }
+      }
+      const printedLandmarks = enrollPrintedLandmarks(blankGray, state.matrix, page(), components);
+      const semanticReferences=enrollSemanticReferences(blankGray,state.matrix,components);
+      const writingProfile={page:page(),components};
+      const writingRegistration={status:'registered',pageToSource:state.matrix};
+      const writingBoxes=reviewWritingBoxes(blankGray,components,writingRegistration);
+      if(candidateMode()){
+        const missing=components.filter(b=>b.kind==='nr').flatMap(b=>b.items.filter(i=>i.slots.some(s=>!writingBoxes?.[s.id])));
+        if(missing.length){
+          const diagnostics=proposeHandwritingBoxes(blankGray,writingProfile,writingRegistration,{extendedFrame:true});
+          if(guidedReviewEnabled()){
+            state.enrollmentFailed=components.filter(b=>b.kind==='nr'&&b.items.some(i=>missing.includes(i))).map(b=>b.id);
+            lists();
+            throw Error('Writing boxes still need checking for '+missing.map(i=>i.id).join(', ')+'. Open Review NR grid for these questions. No template saved.');
+          }
+          throw Error('CP29 could not verify all four printed writing boxes for '+missing.map(i=>i.id+' ('+(diagnostics.items.find(d=>d.id===i.id)?.reason??'geometry validation failed')+')').join(', ')+'. Check the blank, page corners and NR alignment. No template saved.');
+        }
+      }
+      const documentReferences=state.documentMap?.matrix.every((v,i)=>Math.abs(v-state.matrix[i])<1e-8)?enrollDocumentReferences(state.documentMap.tokens,page(),components):[];
+      const profile = createMarkerlessProfile({
+        printedLandmarks, semanticReferences, writingBoxes, documentReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
+        name: value('profile-name'), page: page(), components, scope: state.scope, exclusions: state.exclusions,
+        mcCompleteness: state.scope ? value('mc-completeness') || undefined : undefined,
+        mcExpectedCount: mcCoverage().expected ?? undefined,
+      });
+      const draft = state;
+      draft.saving = true;
+      saveTemplate.disabled = true;
+      const acceptedBoxes = cpas && state.cpasProposals?.binding === boxBinding()
+        ? state.cpasProposals.items.filter(item => state.cpasConfirmed.has(item.id)).flatMap(item => item.boxes) : [];
+      const evidence = (cpas || candidateMode()) ? {
+        reference: cpas && byId('template-cpas-blank').checked ? { image: state.image, matrix: state.matrix } : undefined,
+        cp29Reference: candidateMode() ? {image:state.image,matrix:state.matrix,corners:state.corners} : undefined,
+        boxes: Object.fromEntries(acceptedBoxes.map(({ id, x, y, width, height }) =>
+          [id, { x: x + .35, y, width: width - .7, height }])),
+      } : undefined;
+      try { await onSave(profile, evidence); }
+      finally {
+        draft.saving = false;
+        if (state === draft) renderSaveStatus();
+      }
+    } catch (error) {
+      if (state) {
+        state.enrollmentError=error.message;renderSaveStatus();paint();
+        say(error.message);
+        if(guidedReviewEnabled()&&state.enrollmentFailed?.length)byId('guided-layout-review').scrollIntoView({block:'start'});
+        else byId('template-save-status').scrollIntoView({block:'center'});
+      }
+    }
+  });
+  byId('profile-orientation').addEventListener('change', (event) => {
+    if (!state) return;
+    if(state.cornerRecheckPending||state.conflictRegions.some(c=>c.poseRecheck&&c.requiresResolution)||state.semanticLocks.some(l=>!l.reviewed)){event.target.value=state.orientation;return say('Finish the pending printed-region review before changing page orientation.');}
+    if (state.exclusions.length || state.kept.size) {
+      event.target.value = state.orientation;
+      return say('Remove existing exclusions and release kept blocks before changing orientation.');
+    }
+    state.orientation = event.target.value;
+    resetCorners();
+  });
+  byId('cell-selector').addEventListener('change', selectCell);
+  byId('block-kind').addEventListener('change', () => {
+    const mc = value('block-kind') === 'mc';
+    byId('decimal-slots-label').hidden = mc;
+    byId('grid-symbols').value = mc ? 'A,B,C,D' : '.,0,1,2,3,4,5,6,7,8,9';
+    byId('item-prefix').value = mc ? 'MC' : 'NR';
+    write('grid-rows', mc ? 8 : 11);
+    write('grid-columns', 4);
+    write('item-start', 1 + (state?.blocks.filter(({ kind }) => kind === (mc ? 'mc' : 'nr'))
+      .reduce((count, block) => count + block.items.length, 0) ?? 0));
+    if (state) show();
+  });
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (!state || state.saving || state.psaJob || state.pagePsaJob || state.pan || state.drag || (event.pointerType !== 'touch' && event.button !== 0)) return;
+    const start = pointAt(event);
+    state.drag = { start, current: start, pointerId: event.pointerId };
+    if (!state.matrix) {
+      const selected=state.cornerEdit&&byId('blank-corner-target-select').value;
+      state.cornerDrag = typeof selected==='string'&&selected!==''&&state.corners.length===4?Number(selected):nearestCorner(canvas, state.image, state.corners, start);
+      state.drag.originalCorner = state.corners[state.cornerDrag];
+    }
+    canvas.setPointerCapture(event.pointerId);
+    paint();
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (state?.drag?.pointerId !== event.pointerId) return;
+    state.drag.current = pointAt(event);
+    if (!state.matrix && state.cornerDrag >= 0) state.corners[state.cornerDrag] = state.drag.current;
+    paint();
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (state?.drag?.pointerId !== event.pointerId) return;
+    const end = pointAt(event);
+    const { start } = state.drag;
+    state.drag = null;
+    if (!state.matrix) {
+      if (state.cornerDrag >= 0) state.corners[state.cornerDrag] = end;
+      else if (state.corners.length < 4) state.corners.push(end);
+      state.cornerDrag = -1;
+      byId('blank-corner-target-select').value='';
+      show(state.corners.length < 4 ? `Tap ${state.corners.length+1} of 4: ${cornerLabels[state.corners.length]} paper corner.` : 'Check corner order, then use these corners.');
+      return;
+    }
+    if (state.endpoints?.semanticDecimals) {
+      const remaining = state.endpoints.semanticDecimals;
+      const cell = remaining[0],prior={x:cell.x,y:cell.y};
+      if (Math.hypot(end.x-prior.x,end.y-prior.y)>2.0*cell.radius) {
+        show('Tap the printed decimal near the orange estimate. Zoom in if needed.');return;
+      }
+      cell.x=end.x;cell.y=end.y;
+      try{validateAlbertaMapping(numericalSlots(state.grid),state.region);cell.needsDecimal=false;cell.missing=false;cell.provenance='manual';remaining.shift();if(!remaining.length)state.endpoints=null;show(remaining.length?'Locate the other printed decimal.':'Decimals placed. Check the whole NR overlay, then confirm.');}
+      catch(error){Object.assign(cell,prior);show(error.message);}
+      return;
+    }
+    if (state.endpoints) {
+      state.endpoints.push(end);
+      if (state.endpoints.alberta && state.endpoints.length === 4) {
+        const anchors = state.endpoints;
+        state.endpoints = null;
+        try {
+          const region = inputRegion();
+          if(semanticLockAt(state.semanticLocks,region))throw Error('Review the printed digit warning before fitting.');
+          void fitPsaAlberta(region,true,anchors);
+        } catch (error) { say(error.message); }
+      } else if (!state.endpoints.alberta && state.endpoints.length === 3) {
+        try {
+          setEndpoints(...state.endpoints, number('grid-radius'));
+          assignGrid(manualGrid(axes()));
+        } catch (error) { say(error.message); }
+        state.endpoints = null;
+      }
+      paint();
+      return;
+    }
+    const region = dragBox(start, end);
+    if (region.width >= 2 && region.height >= 2) {
+      setRegion(region);
+      if(state.manualNrTarget&&!state.grid){
+        try{if(state.blocks.some(b=>intersects(b.bounds,region))||state.exclusions.some(b=>intersects(b,region)))throw Error('Keep the box clear of other mapped questions and exclusions.');fitAlberta(region);}
+        catch(error){say(error.message);byId('missing-nr-prompt').textContent=error.message;}
+      }else say('Region selected. Find bubbles or place a grid.');
+    } else paint();
+  });
+  function cancelDrag(event) {
+    if (state?.drag?.pointerId !== event.pointerId) return;
+    if (!state.matrix && state.cornerDrag >= 0) state.corners[state.cornerDrag] = state.drag.originalCorner;
+    state.drag = null;
+    state.cornerDrag = -1;
+    paint();
+  }
+  canvas.addEventListener('pointercancel', cancelDrag);
+  canvas.addEventListener('lostpointercapture', cancelDrag);
+
+  function open(image, prior) {
+    stopDiscovery();
+    state = {
+      image, prior, matrix: null, zoom: 1, pan: false, blocks: structuredClone(prior?.components ?? []),
+      awaitingInitialDiscovery:guidedReviewEnabled()&&!prior,
+      scope: prior?.scope, coverageReview: prior?.mcCompleteness === 'partial', exclusions: structuredClone(prior?.exclusions ?? []),
+      kept: new Set(prior?.components.map(({ id }) => id)),
+      provisionalNr: new Set(), numberingReview: new Map(),
+      drafts: new Map(), discoveryIssues: [], discoveryDiagnostics: [], conflictRegions: [],semanticLocks:[],r8Alternatives:[],r8FrameEvidence:new Map(),
+    };
+    if(candidateMode()){
+      const owner=state;
+      void isolatedDigitBank().then(bank=>{if(state===owner)state.r123Bank=bank;});
+    }
+    boxList.replaceChildren();
+    boxStatus.textContent = '';
+    byId('template-cpas-blank').checked = true;
+    clearMcFit();
+    byId('nr-discovery-engine').value = (classroom||candidateMode())?'psa':'established';
+    byId('mc-expected-count').value = prior?.mcExpectedCount ?? '';
+    const previousNr=prior?.components.flatMap(b=>b.items).filter(i=>i.kind==='nr')??[];
+    byId('nr-expected-count').value=candidateMode()&&prior&&previousNr.every((_,i)=>previousNr.some(item=>item.id==='NR'+(i+1)))?String(previousNr.length):'';
+    byId('profile-name').value = prior?.name ?? '';
+    byId('mc-completeness').value = prior?.mcCompleteness ?? '';
+    byId('block-confirm-status').textContent = '';
+    byId('profile-mc-only').checked = prior?.scope === 'mc-only';
+    arrangeBlockOptions();
+    byId('profile-orientation').value = prior?.page.orientation ?? (image.width > image.height ? 'landscape' : 'portrait');
+    state.orientation = value('profile-orientation');
+    panel.hidden = false;
+    byId('editor-pan').setAttribute('aria-pressed', 'false');
+    resetCorners();
+    if (prior) {
+      state.corners = proposePageCorners(image) ?? [];
+      if (state.corners.length === 4) confirmCorners();
+      else say('Place four page corners in sheet order, starting at top left.');
+    } else if(state.awaitingInitialDiscovery){
+      discoveryMessage('idle','Enter the question totals above, then find the answers.');
+      say('Enter the assessment name and question totals to start.');
+    } else {
+      try { findLayout(false, classroom); }
+      catch { discoveryMessage('needs-corners', 'Discovery could not start. Place the page corners and set up the response regions manually.'); }
+    }
+    lists();
+    byId('profile-name').focus();
+  }
+
+  function close() {
+    stopDiscovery();
+    closeMapping();
+    state = null;
+    panel.hidden = true;
+    canvas.width = canvas.height = background.width = background.height = 1;
+    blocksList.replaceChildren();
+  }
+
+  return { open, close, get active() { return Boolean(state); }, get saving() {return Boolean(state?.saving);} };
+}
+).test(near[0].id))numberInput.value=near[0].id.slice(prefix.length);
+    label.append(numberInput);
+    const details=document.createElement('p'),feedback=document.createElement('p');feedback.setAttribute('role','status');
+    const inspect=document.createElement('button');inspect.type='button';inspect.textContent='Check proposed mapping';
+    const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.hidden=true;
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel review';cancel.onclick=()=>section.remove();
+    const printed=document.createElement('label'),check=document.createElement('input');check.type='checkbox';printed.append(check,' I checked the printed digits and warning sites against the recovered grid.');printed.hidden=true;
+    let plan=null,boxes=[],boundNumber='';
+    const crop=document.createElement('div');crop.append(reviewCrop(a.bounds,choices,state.semanticLocks.filter(l=>!l.reviewed&&intersects(l.bounds,a.bounds)).flatMap(l=>l.semanticBlocked?.sites??[]),a.kind==='nr',mapping.frames?.filter(Boolean)??[]));
+    function invalidate(){plan=null;accept.hidden=true;printed.hidden=true;check.checked=false;details.textContent='';}
+    numberInput.oninput=invalidate;
+    inspect.onclick=()=>{try{
+      requireIdleRowEdit();invalidate();
+      if(state!==owner||fingerprint()!==before||!state.r8Alternatives.includes(a))throw Error('The layout changed. Reopen this recovery option.');
+      const n=numberInput.valueAsNumber;if(!Number.isInteger(n)||n<1||n>1536)throw Error('Enter the printed question number.');
+      boundNumber=prefix+n;
+      plan=planR8Review({alternative:a,blocks:state.blocks,kept:state.kept,locks:state.semanticLocks,exclusions:state.exclusions,page:page(),itemId:boundNumber,scope:state.scope,newBlockId:idFor('block')});
+      const gray=toGrayImage(state.image);
+      if(a.kind==='nr'){
+        const witness=inspectEnrollmentGeometry(gray,{page:page(),components:plan.next},state.matrix,state.corners).blocks.find(b=>b.id===plan.targetBlock.id);
+        if(!witness?.verified||witness.inFrame===false)throw Error('The recovered grid does not pass blank-sheet alignment. Use the ordinary geometry correction for this question.');
+        boxes=mapping.frames??[];
+        if(boxes.length!==4||boxes.some(q=>!q||state.exclusions.some(z=>intersects(z,q)))){
+          const found=proposedWritingBoxes(gray,{page:page(),components:plan.next},{status:'registered',pageToSource:state.matrix},{extendedFrame:true});
+          boxes=plan.item.slots.map(s=>found?.[s.id]);
+        }
+        if(boxes.length!==4||boxes.some(q=>!q||state.exclusions.some(z=>intersects(z,q))))throw Error('All four writing boxes must be verified. Use ordinary NR correction for this question.');
+        const verified=validatedWritingBoxes(Object.fromEntries(plan.item.slots.map((s,i)=>[s.id,boxes[i]])),page(),plan.next);
+        if(!verified||plan.item.slots.some(s=>!verified[s.id]))throw Error('Writing-frame validation failed.');
+      }else boxes=[];
+      crop.replaceChildren(reviewCrop(a.bounds,choices,plan.relevant.flatMap(l=>l.semanticBlocked.sites),a.kind==='nr',boxes));
+      details.textContent=plan.removed.length?'Replace '+plan.removed.join(', ')+' with '+boundNumber+'. All other mapped items remain.':'Add '+boundNumber+' to the assessment.';
+      printed.hidden=!plan.requiresExplicitPrintedReview;
+      accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;feedback.textContent='Verify the displayed print before confirming.';
+    }catch(error){invalidate();feedback.textContent=error.message;}};
+    accept.onclick=()=>{try{
+      requireIdleRowEdit();
+      if(!plan||state!==owner||fingerprint()!==before||prefix+numberInput.valueAsNumber!==boundNumber||!state.r8Alternatives.includes(a))throw Error('The layout changed. Review again.');
+      const nextLocks=confirmR8Locks(state.semanticLocks,plan,check.checked),remaining=new Set(plan.next.map(b=>b.id));
+      for(const id of plan.affectedBlocks){
+        state.drafts.delete(id);
+        const pending=(state.numberingReview.get(id)??[]).filter(p=>!plan.removed.includes(p.id));
+        if(pending.length&&remaining.has(id))state.numberingReview.set(id,pending);else state.numberingReview.delete(id);
+        if(!remaining.has(id)){state.kept.delete(id);state.provisionalNr.delete(id);}
+      }
+      state.blocks=plan.next;state.semanticLocks=nextLocks;state.provisionalNr.delete(plan.targetBlock.id);
+      if(plan.targetBlock.items.length===1){state.numberingReview.delete(plan.targetBlock.id);state.kept.add(plan.targetBlock.id);}
+      if(a.kind==='nr'){state.validatedNr??=new WeakSet();state.validatedNr.add(plan.targetBlock);state.r8FrameEvidence.set(plan.item.id,{fingerprint:JSON.stringify(plan.item.slots),matrix:JSON.stringify(state.matrix),boxes:structuredClone(boxes)});}
+      state.enrollmentError='';state.enrollmentFailed=[];state.enrollmentCheck=undefined;
+      state.conflictRegions=state.conflictRegions.filter(c=>{
+        if(!c.requiresResolution||c.unlocalized||!intersects(c.bounds,plan.item.bounds))return true;
+        const r=plan.reviewRegion,inside=c.bounds.x>=r.x-2&&c.bounds.y>=r.y-2&&c.bounds.x+c.bounds.width<=r.x+r.width+2&&c.bounds.y+c.bounds.height<=r.y+r.height+2;
+        return !inside;
+      });
+      if(!state.provisionalNr.size)state.discoveryIssues=state.discoveryIssues.filter(v=>v!=='psa-provisional-grids');
+      state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a&&!intersects(v.bounds,plan.item.bounds));
+      recheckCoverage();lists();show(boundNumber+' confirmed from the displayed measured alternative. Other mappings preserved.');goToRemainingChecks();
+    }catch(error){feedback.textContent=error.message;}};
+    section.append(note,crop,label,inspect,details,printed,accept,cancel,feedback);row.append(section);section.scrollIntoView({block:'start'});
+  }
+
   function lists() {
     const conflicts = conflictingResponseIds(state.blocks);
     conflictStatus.hidden = conflicts.size === 0;
