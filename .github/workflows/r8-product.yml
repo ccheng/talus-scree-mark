@@ -1,5 +1,5 @@
 name: R8 product engineering qualification
-# Corrective cycle: editor syntax, warning/frame binding and frozen distance boundary.
+# Numerically conditioned NR candidate; the original replay failure remains archived.
 on:
   push:
     branches: [development/r8-product-integration]
@@ -34,7 +34,7 @@ jobs:
             app/index.html
             app/precache.generated.js
           retention-days: 14
-  frozen-replay:
+  stable-replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -48,7 +48,13 @@ jobs:
           run-id: 47543548318
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/r8g
-      - run: node tests/r8/replay.mjs "$RUNNER_TEMP/r8g"
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-stable-evidence
+          run-id: 47692083111
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/stable
+      - run: node tests/r8/stable-replay.mjs "$RUNNER_TEMP/r8g" "$RUNNER_TEMP/stable"
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
