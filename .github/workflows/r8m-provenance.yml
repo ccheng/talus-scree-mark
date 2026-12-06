@@ -78,11 +78,14 @@ jobs:
         run: python research/psde-r8l/score.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
       - name: Verify R8l reproduction and trace all fourteen NR cases
         run: python research/psde-r8m/provenance.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+      - name: Evaluate shadow alternatives and quarantine dispositions
+        run: python research/psde-r8m/shadow.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r8m-provenance
           path: |
+            ${{ runner.temp }}/r8j/r8m-shadow.json
             ${{ runner.temp }}/r8j/r8m-provenance.json
             ${{ runner.temp }}/r8j/r8l-results.json
             ${{ runner.temp }}/r8j/selection.json
