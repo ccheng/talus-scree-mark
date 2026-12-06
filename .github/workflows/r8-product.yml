@@ -1,5 +1,5 @@
 name: R8 product engineering qualification
-# Teacher-review completion: partial MC row repair and explicit GUI confirmation/exclusion.
+# Teacher-review completion: guided exclusion restoration and intended-question instructions.
 on:
   push:
     branches: [development/r8-product-integration]
