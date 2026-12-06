@@ -1,0 +1,50 @@
+name: R8 frozen selection diagnosis
+on:
+  push:
+    branches: [development/r8-product-integration]
+    paths: ['.github/workflows/r8-diagnose.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8g-evidence
+          run-id: 47543548318
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r8g
+      - run: |
+          git fetch --depth=1 origin f3984205a8844c5ef65d3e13bb7eb6a8e8be6a28
+          git worktree add --detach "$RUNNER_TEMP/reference" FETCH_HEAD
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+      - name: Capture browser trace even if the existing strict replay rejects it
+        run: |
+          set +e
+          node tests/r8/replay.mjs "$RUNNER_TEMP/r8g" "$RUNNER_TEMP/browser-trace.json"
+          result=$?
+          set -e
+          echo "Strict replay exit=$result"
+          test -s "$RUNNER_TEMP/browser-trace.json"
+      - name: Compare to frozen Python candidate pool and solver
+        run: python tests/r8/diagnose-replay.py "$RUNNER_TEMP/reference" "$RUNNER_TEMP/r8g" "$RUNNER_TEMP/browser-trace.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-selection-diagnostic
+          path: ${{ runner.temp }}/browser-trace.json
+          retention-days: 14
