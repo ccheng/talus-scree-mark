@@ -108,7 +108,7 @@ export async function discoverR8({image,matrix,page,result,semanticLocks=[],excl
     next=shadow.candidate??next;
    }
   }
-  if(!known(next)||!eligible(next)||others.some(o=>conflict(next,o)))continue;
+  if(!known(next)||!eligible(next)||others.some(o=>conflict(next,o))||next.kind===1&&locked(next,locks))continue;
   if(next.kind===2){try{const b=block(next,next.id??'review');validateAlbertaMapping(b.items[0].slots,b.bounds);}catch{continue;}}
   const nativeMatches=native.filter(b=>associate(next,b,false)),equivalent=nativeMatches.length===1&&same(next,nativeMatches[0]);
   if(equivalent)continue;
