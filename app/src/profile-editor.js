@@ -2074,8 +2074,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     }
     const zones = byId('profile-exclusions');
     zones.replaceChildren();
+    const exclusionSection=byId('guided-assessment-exclusions');if(exclusionSection)exclusionSection.hidden=!state.exclusions.length;
     state.exclusions.forEach((bounds, index) => {
-      const row = listEntry(zones, `Excluded from discovery ${index + 1}`, [
+      const row = listEntry(zones, `${guidedReviewEnabled()?'Excluded response region':'Excluded from discovery'} ${index + 1}`, [
         ['Edit', () => {
           if (state.discoveryWorker || state.grid || state.editing) return;
           state.exclusionEdit = index;
@@ -2083,16 +2084,16 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           show('Resize or redraw the exclusion, then save the box.');
         }],
         ['Remove', () => {
-          if (state.rowTarget) throw new Error('Confirm or cancel the new row before removing a block.');
-          if (state.discoveryWorker) return;
+          requireIdleRowEdit();
           const removed=state.exclusions[index];
           state.exclusions.splice(index, 1);
-          if(guidedReviewEnabled())state.semanticLocks=state.semanticLocks.map(l=>l.omitted&&intersects(l.bounds,removed)&&!state.exclusions.some(z=>intersects(z,l.bounds))?{...l,omitted:false,requiresResolution:true}:l);
+          if(guidedReviewEnabled())state.semanticLocks=state.semanticLocks.map(l=>l.omitted&&intersects(l.bounds,removed)&&!state.exclusions.some(z=>z.x<=l.bounds.x&&z.y<=l.bounds.y&&z.x+z.width>=l.bounds.x+l.bounds.width&&z.y+z.height>=l.bounds.y+l.bounds.height)?{...l,omitted:false,requiresResolution:true}:l);
           state.discoveryStale = state.blocks.some(({ id }) => !state.kept.has(id));
           state.exclusionEdit = undefined;
           state.region = null;
           lists();
-          show('Exclusion removed. Find blocks again to search that area.');
+          show('Exclusion removed. Find responses again to search that area.');
+          if(guidedReviewEnabled()){const find=byId('discover-psa-page');const details=find.closest('details');if(details)details.open=true;find.scrollIntoView({block:'nearest'});}
         }],
       ]);
       row.dataset.exclusion = String(index);
@@ -2263,7 +2264,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   handle('add-exclusion', () => {
     if (state.discoveryWorker || state.grid || state.editing || state.rowTarget) throw new Error('Finish the current block edit first.');
     const bounds = inputRegion();
-    if (state.exclusionEdit === undefined) {
+    if(guidedReviewEnabled()){
+      const previous=state.exclusionEdit===undefined?null:state.exclusions[state.exclusionEdit];
+      const rest=state.exclusions.filter((_,i)=>i!==state.exclusionEdit);
+      const next=planAssessmentExclusion({page:page(),bounds,exclusions:rest,blocks:state.blocks,locks:state.semanticLocks});
+      if(!confirm('Exclude this response region from the assessment? Answers here will not be graded.'))return;
+      state.exclusions=next;
+      if(previous)state.semanticLocks=state.semanticLocks.map(l=>l.omitted&&intersects(l.bounds,previous)&&!next.some(z=>z.x<=l.bounds.x&&z.y<=l.bounds.y&&z.x+z.width>=l.bounds.x+l.bounds.width&&z.y+z.height>=l.bounds.y+l.bounds.height)?{...l,omitted:false,requiresResolution:true}:l);
+      recheckCoverage();
+    }else if (state.exclusionEdit === undefined) {
       if (state.exclusions.length >= 24) throw new Error('Use up to 24 exclusion zones.');
       state.exclusions.push(bounds);
     } else state.exclusions[state.exclusionEdit] = bounds;
