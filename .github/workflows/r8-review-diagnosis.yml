@@ -1,0 +1,34 @@
+name: R8 blocked review diagnosis
+on:
+  push:
+    branches: [development/r8-product-integration]
+    paths: ['.github/workflows/r8-review-diagnosis.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-product-corpus-evidence
+          run-id: 47692685661
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/evidence
+      - name: Identify blocked proposals and their competing draft geometry
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {candidateConflict} from './app/src/r8/arbitration.js';
+          const dir=process.env.RUNNER_TEMP+'/evidence/';
+          const rows=JSON.parse(readFileSync(dir+'product-evidence.json')),pages=JSON.parse(readFileSync(dir+'product-pages.json'));
+          for(const r of rows)for(const a of r.accessible.filter(a=>!a.accessible)){
+           const q=r.alternatives[a.index],p=pages.find(p=>p.family===r.family);
+           const peers=r.native.filter(g=>candidateConflict(q.mapping,g));
+           const truth=p.truth.filter(t=>q.mapping.points.some(s=>Math.hypot(t.x-s[0],t.y-s[1])<1.25));
+           console.log('R8_BLOCKED_REVIEW '+JSON.stringify({family:r.family,reason:a.reason,alternative:q,peers,truth,locks:r.locks}));
+          }
+          JS
