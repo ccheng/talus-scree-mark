@@ -1,0 +1,51 @@
+name: R8 stable model engineering verification
+on:
+  push:
+    branches: [development/r8-product-integration]
+    paths: ['.github/workflows/r8-stability.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stabilize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8g-evidence
+          run-id: 47543548318
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r8g
+      - run: |
+          git fetch --depth=1 origin f3984205a8844c5ef65d3e13bb7eb6a8e8be6a28
+          git worktree add --detach "$RUNNER_TEMP/reference" FETCH_HEAD
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+      - name: Fit on original training data and calibrate before evaluating
+        run: python tests/r8/stabilize-model.py "$RUNNER_TEMP/reference" "$RUNNER_TEMP/r8g" "$RUNNER_TEMP/stable"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r8-stable-evidence
+          path: ${{ runner.temp }}/stable/
+          retention-days: 14
+      - name: Preserve candidate and evaluation evidence on isolated evidence branch
+        run: |
+          git config user.name 'talus-engineering[bot]'
+          git config user.email 'talus-engineering@users.noreply.github.com'
+          branch="research/r8-stable-model-assets-${GITHUB_SHA:0:12}"
+          git switch -c "$branch"
+          mkdir -p app/assets/r8 tests/r8
+          cp "$RUNNER_TEMP/stable/group-stable.json" app/assets/r8/
+          cp "$RUNNER_TEMP/stable/stable-evaluation.json" tests/r8/
+          git add app/assets/r8/group-stable.json tests/r8/stable-evaluation.json
+          git commit -m "Stage numerically conditioned R8 model and frozen evaluation evidence"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "R8_STABLE_STAGE $(git rev-parse HEAD) $branch"
