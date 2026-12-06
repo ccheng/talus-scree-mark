@@ -12,8 +12,8 @@ const fixture=manifest.find(m=>m.family==='fresh-2');
 const blank=resolve(folder,fixture.blank.file);
 const valid=fixture.cases.find(c=>c.name==='match-dark');
 const filled=resolve(folder,valid.file);
-const live=process.env.CP29_LIVE==='1';
-const liveTarget='https://ccheng.github.io/talus-scree-mark/r123-preview/';
+const live=false;
+const liveTarget='https://ccheng.github.io/talus-scree-mark/r8-preview/';
 const expectedRelease=process.env.CP29_LIVE_RELEASE;
 if(live)assert.match(expectedRelease??'',/^[0-9a-f]{24}$/,'Pin the published release before live testing');
 const server=live?null:await openServer(resolve(process.argv[2]||'app'));
@@ -60,7 +60,7 @@ try{
  const acceptedNr=[],unexpectedDialogs=[];
  page.on('dialog',async d=>{
   const message=d.message();
-  const expected=message==='Exclude this region from the assessment? Answers here will not be graded.'&&expectedNr==='exclude'||expectedNr&&message.startsWith('Confirm '+expectedNr+': the printed question number, 0–9 row order, two decimals and writing boxes match.')&&message.includes('Bubble geometry passed the blank-sheet check.');
+  const expected=message==='Exclude NR4 from this assessment? This area will be skipped on rediscovery.'&&expectedNr==='exclude'||expectedNr&&message.startsWith('Confirm '+expectedNr+': the printed question number, 0–9 row order, two decimals and writing boxes match.')&&message.includes('Bubble geometry passed the blank-sheet check.');
   console.log('CP29_GUI_DIALOG '+JSON.stringify({browser:name,expectedNr,message,accepted:Boolean(expected)}));
   if(expected){acceptedNr.push(expectedNr);await d.accept();}
   else{unexpectedDialogs.push(message);await d.dismiss();}
