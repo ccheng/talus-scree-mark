@@ -408,7 +408,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const semantic = Boolean(state.grid?.semantic);
     byId('accept-nr-fit').hidden = !cells || !missing || Boolean(state.endpoints) || missingDecimals > 0 || Boolean(state.discoveryWorker);
     byId('accept-nr-fit').textContent = semantic ? 'Confirm NR question' : 'Confirm estimated NR positions';
-    byId('anchor-nr-grid').textContent = missingDecimals ? 'Locate missing decimal' : 'Place NR grid with four taps';
+    byId('anchor-nr-grid').textContent = missingDecimals ? 'Locate missing decimal' : guidedReviewEnabled() ? 'Place grid: left 0, right 0, left 9, left decimal' : 'Place NR grid with four taps';
     if (classroom) {
       const guided = visible && Boolean(state.recoveringNr);
       const tapping = visible && Boolean(state.endpoints?.alberta || state.endpoints?.semanticDecimals);
