@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {ringEvidence,fitRing} from './ring.mjs';
+import {confidence} from './confidence.mjs';
+const ring=(x,y)=>Math.abs(Math.hypot(x-20,y-20)-4)<.5?25:240;
+assert(ringEvidence(ring,[20,20,4]).valid);
+assert(!ringEvidence(()=>240,[20,20,4]).valid);
+const f=fitRing(ring,[20.9,20,4],[20,20,4],{missing:true});assert(['measured-fit','measured-seed'].includes(f.status));assert(Math.hypot(f.point[0]-20,f.point[1]-20)<.5);
+assert.equal(fitRing(()=>240,[20,20,4]).status,'no-measured-ring');
+const g={kind:1,points:[0,1,2,3].map(i=>[30+18*i,40,4]),symbols:['A','B','C','D']};
+const obs=g.points.map(([x,y,radius],i)=>({x,y,radius,label:'ABCD'[i]}));
+const measure=()=>({valid:true});
+assert.equal(confidence(g,[],obs,[],measure).state,'corroborated');
+assert.equal(confidence(g,[],[],[],measure).state,'review');
+assert.equal(confidence(g,[],obs.map(o=>({...o,label:'2'})),[],measure).state,'challenge');
+assert.notEqual(confidence(g,[],obs.map((o,i)=>i?o:{...o,label:'2'}),[],measure).state,'challenge');
+console.log('R8L_UNIT 8 synthetic logic/ring controls passed');
