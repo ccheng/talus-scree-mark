@@ -5,7 +5,7 @@ const max=a=>a.length?Math.max(...a):0;
 const std=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));
 const median=a=>{const x=[...a].sort((a,b)=>a-b);return x.length?(x[(x.length-1)>>1]+x[x.length>>1])/2:0;};
 const stat=a=>[mean(a),std(a),max(a)];
-const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const d=(a,b)=>Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const range=n=>Array.from({length:n},(_,i)=>i);
 const clusters=(a,tol=2.5)=>{const out=[];for(const v of [...a].sort((x,y)=>x-y)){const last=out.at(-1);if(!last||Math.abs(v-mean(last))>tol)out.push([v]);else last.push(v);}return out.map(mean);};
@@ -17,7 +17,7 @@ function index(points){
  const bins=new Map(),side=16,key=(x,y)=>x+','+y;
  for(const [i,q] of points.entries()){const k=key(Math.floor(q[0]/side),Math.floor(q[1]/side));if(!bins.has(k))bins.set(k,[]);bins.get(k).push(i);}
  function within(q,r){const a=[];for(let x=Math.floor((q[0]-r)/side);x<=Math.floor((q[0]+r)/side);x++)for(let y=Math.floor((q[1]-r)/side);y<=Math.floor((q[1]+r)/side);y++)for(const i of bins.get(key(x,y))??[])if(d(q,points[i])<=r)a.push(i);return a.sort((a,b)=>a-b);}
- function nearest(q,r){let best=null,bestD=r;for(const i of within(q,r)){const z=d(q,points[i]);if(best===null||z<bestD){best=i;bestD=z;}}return best===null?null:[best,bestD];}
+ function nearest(q,r){let best=null,bestD=r;for(const i of within(q,r)){const z=d(q,points[i]);if(z<bestD){best=i;bestD=z;}}return best===null?null:[best,bestD];}
  return {within,nearest};
 }
 function linksFor(a,tol,tree,xyz,radiusCheck=true){
