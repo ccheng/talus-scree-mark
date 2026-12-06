@@ -1865,7 +1865,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function reviewR8Alternative(a,row){
     requireIdleRowEdit();
     if(!r8Mode()||!state.r8Alternatives.includes(a))return;
-    row.querySelector('.r8-alternative-review')?.remove();
+    byId('profile-discovery-conflicts').querySelectorAll('.r8-alternative-review').forEach(panel=>panel.remove());
     const owner=state,section=document.createElement('section');section.className='r8-alternative-review';
     const fingerprint=()=>JSON.stringify([state.blocks,state.exclusions,state.semanticLocks,state.conflictRegions,state.matrix,[...state.kept],state.scope]);
     const before=fingerprint(),mapping=a.mapping,choices=mapping.points.map(([x,y,radius],i)=>({x,y,radius,symbol:mapping.symbols[i],provenance:'observed'}));
@@ -1906,7 +1906,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         if(!verified||plan.item.slots.some(s=>!verified[s.id]))throw Error('Writing-frame validation failed.');
       }else boxes=[];
       crop.replaceChildren(reviewCrop(plan.reviewRegion,choices,plan.relevant.flatMap(l=>l.semanticBlocked.sites),a.kind==='nr',boxes));
-      details.textContent=plan.removed.length?'Replace '+plan.removed.join(', ')+' with '+boundNumber+'. All other mapped items remain.':'Add '+boundNumber+' to the assessment.';
+      const old=state.blocks.flatMap(b=>b.items).filter(i=>plan.removed.includes(i.id));
+      const repaired=old.length===1&&a.kind==='mc'&&old[0].choices.length<choices.length;
+      details.textContent=repaired?'Complete '+old[0].id+' ('+old[0].choices.length+' → '+choices.length+' bubbles) as '+boundNumber+'. All other rows remain.':plan.removed.length?'Replace '+plan.removed.join(', ')+' with '+boundNumber+'. All other mapped items remain.':'Add '+boundNumber+' to the assessment.';
       printed.hidden=!plan.requiresExplicitPrintedReview;
       accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;feedback.textContent='Verify the displayed print before confirming.';
     }catch(error){invalidate();feedback.textContent=error.message;}};
@@ -2033,13 +2035,41 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(bounds.x);entry.dataset.regionWidth=String(bounds.width);if(printedLabel)entry.dataset.documentNr=String(printedLabel);
     });
     if(r8Mode()&&state.matrix){
-      for(const a of (state.r8Alternatives??[]).filter(a=>!state.exclusions.some(z=>intersects(z,a.bounds)))){
+      const choicesFor=i=>i.choices??i.slots.flatMap(s=>s.choices);
+      const entries=(state.r8Alternatives??[]).filter(a=>!state.exclusions.some(z=>intersects(z,a.bounds))).map(a=>{
+        const hits=state.blocks.flatMap(b=>b.items.filter(i=>i.kind===a.kind&&intersects(i.bounds,a.bounds)).map(i=>({b,i})));
+        const match=hits.length===1?hits[0]:null;
+        const partial=match&&choicesFor(match.i).length<a.mapping.points.length;
+        const confirmed=match&&state.kept.has(match.b.id);
+        const nrPending=match&&a.kind==='nr'&&state.provisionalNr.has(match.b.id);
+        const priority=a.locked||partial||!match?0:nrPending?1:2;
+        return {a,match,partial,confirmed,priority};
+      }).sort((a,b)=>a.priority-b.priority||a.a.bounds.y-b.a.bounds.y||a.a.bounds.x-b.a.bounds.x);
+      for(const {a,match,partial,confirmed,priority} of entries){
+        // Confirmed blocks already have an explicit edit route; avoid offering
+        // an option that the transaction will necessarily refuse.
+        if(confirmed)continue;
         let row;
-        row=listEntry(conflictsList,(a.kind==='nr'?'NR':'MC')+' measured recovery option'+(a.locked?' — printed digits need review':''),[
+        const name=match?match.i.id:a.kind==='nr'?'NR region':'MC row';
+        const description=partial?' — complete '+choicesFor(match.i).length+' of '+a.mapping.points.length+' bubbles':a.locked?' — check printed digits':!match?' — possible missing response':' — refine detected mapping';
+        const actions=[
           ['Review measured alternative',()=>reviewR8Alternative(a,row)],
-          ['Keep current layout',()=>{requireIdleRowEdit();state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a);lists();show('Alternative dismissed. Existing mappings and warnings are unchanged.');}]
-        ]);
-        row.dataset.r8Alternative=a.id;
+          [match?'Keep current mapping':'Dismiss recovery option',()=>{requireIdleRowEdit();state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a);lists();show('Alternative dismissed. Existing mappings and warnings are unchanged.');}]
+        ];
+        if(!state.blocks.some(b=>intersects(b.bounds,a.bounds))&&!state.semanticLocks.some(l=>!l.reviewed&&!l.omitted&&intersects(l.bounds,a.bounds))){
+          actions.push(['Exclude from assessment',()=>{
+            requireIdleRowEdit();
+            const next=planAssessmentExclusion({page:page(),bounds:a.bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks});
+            if(!confirm('Exclude this response region from the assessment? Answers here will not be graded.'))return;
+            state.exclusions=next;
+            // Keep the proposal in memory so removing the exclusion restores
+            // its review option, and rediscovery respects the saved rectangle.
+            recheckCoverage();lists();show('Response region excluded. Check the intended question totals.');
+          }]);
+        }
+        row=listEntry(conflictsList,name+description,actions);
+        row.dataset.r8Alternative=a.id;row.dataset.r8Kind=a.kind;row.dataset.r8Priority=String(priority);
+        if(match)row.dataset.r8Question=match.i.id;
       }
     }
     const zones = byId('profile-exclusions');
