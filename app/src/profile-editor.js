@@ -11,7 +11,7 @@ import {startDocumentOcr} from './document-ocr.js';
 import {reconcileDocumentSemantics,enrollDocumentReferences,nrDocumentLabel} from './document-semantics.js';
 import { pageTransform, proposePageCorners, inspectEnrollmentGeometry } from './markerless-registration.js';
 import {refineEnrollment,refineReviewSlots,refineFailedNr,preferNrRepair} from './nr-metrology.js';
-import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds } from './profile-authoring.js';
+import { conflictingResponseIds, createMarkerlessProfile, intersects, manualGrid, proposeGrid, renumberProfileBlock, validBounds, planAssessmentExclusion } from './profile-authoring.js';
 import { cross, project } from './projective.js';
 import {reprojectWarningRegions,reconcileCornerWarnings} from './corner-recheck.js';
 import { inspectBoundedAlberta } from './alberta-nr-detection.js';
@@ -339,8 +339,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function countSetupBlocker(){
     if(!guidedReviewEnabled())return '';
     const mc=mcCoverage(),nr=identityCoverage()[1];
-    if(mc.invalid||mc.expected===null||state.scope&&mc.expected===0)return 'Enter the total number of multiple-choice questions'+(state.scope?' (at least 1).':' (0 if none).');
-    if(!state.scope&&(nr.invalid||nr.expected===null))return 'Enter the total number of numerical-response questions (0 if none).';
+    if(mc.invalid||mc.expected===null||state.scope&&mc.expected===0)return 'Enter the number of multiple-choice questions to mark'+(state.scope?' (at least 1).':' (0 if none).');
+    if(!state.scope&&(nr.invalid||nr.expected===null))return 'Enter the number of numerical-response questions to mark (0 if none).';
     if(!state.scope&&mc.expected===0&&nr.expected===0)return 'Enter at least one question to mark.';
     return '';
   }
@@ -367,7 +367,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if(coverage.expected!==null&&(coverage.unexpected.length||coverage.duplicates.length||coverage.missing.length&&!(state.scope&&value('mc-completeness')==='partial')))return 'Question identity mismatch: '+coverageText(coverage)+'. Correct the question identifiers.';
     const nr=identityCoverage()[1];
     if(nr.invalid)return 'Enter a whole expected NR question count from 0 to 1536.';
-    if(candidateMode()&&!state.scope&&nr.expected===null)return 'Enter how many NR questions are on the blank (0 if there are none). Check every intended question before saving.';
+    if(candidateMode()&&!state.scope&&nr.expected===null)return 'Enter how many NR questions to mark (0 if none). Check every intended question before saving.';
     if(nr.expected!==null&&(nr.missing.length||nr.unexpected.length||nr.duplicates.length))return 'NR coverage mismatch: '+coverageText(nr)+'. Complete the intended mapping or correct the expected count.';
     if(identityExceptions().length&&state.identityAcknowledged!==identitySignature())return 'Review numbering gaps or nonstandard identifiers before saving.';
     if (state.blocks.some(block => state.numberingReview.has(block.id))) {
@@ -486,7 +486,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const scope = byId('mc-completeness-panel');
     scope.hidden = !state.scope;
     if(guidedReviewEnabled()&&byId('guided-layout-next')){
-      byId('guided-layout-next').textContent=blocked||state.enrollmentError||'All required layout checks are complete. Confirm the layout to set up the answer key.';
+      byId('guided-layout-next').textContent=blocked||state.enrollmentError||'Layout checks complete. Confirm that only the questions you intend to mark remain, then set up the answer key.';
       byId('layout-number-review').hidden=!pending.length;
     }
     byId('template-save-status').textContent = blocked || state.enrollmentError || (state.scope
@@ -1851,7 +1851,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         // Inspection is read-only. Never route through the geometry editor
         // or hide the crop because another edit is open.
         if(reviewPanel){reviewPanel.hidden=false;reviewPanel.scrollIntoView({block:'start'});reviewPanel.querySelector('button')?.focus({preventScroll:true});}
-      }],['Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before omitting this question.');if(!confirm('Omit this question? It will not be graded.'))return;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Unsupported question explicitly omitted.');}]]);
+      }],[guidedReviewEnabled()?'Exclude from assessment':'Omit unsupported question',()=>{requireIdleRowEdit();const omitted=omitSemanticLock(lock,state.blocks);if(!omitted)return say('Remove overlapping response blocks before excluding this region.');const next=guidedReviewEnabled()?planAssessmentExclusion({page:page(),bounds:lock.bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks,targetLock:lock}):state.exclusions;if(!confirm('Exclude this region from the assessment? Answers here will not be graded.'))return;state.exclusions=next;state.semanticLocks=state.semanticLocks.map(l=>l===lock?omitted:l);state.conflictRegions=state.conflictRegions.filter(c=>!c.semanticBlocked?.hard||!intersects(c.bounds,lock.bounds));lists();show('Region explicitly excluded from assessment.');}]]);
       reviewPanel=document.createElement('section');reviewPanel.hidden=true;reviewPanel.className='printed-nr-review';
       // Use the original capture rather than enlarging the low-resolution
       // page overview. Keep the review crop tight around the digit grid.
@@ -1911,15 +1911,18 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       };
       const actions = offerRecovery ? [[candidate.semanticRecovery ? 'Review recovered NR grid' : 'Finish NR grid', () => recoverNr(candidate)]] : [['Show region', inspect]];
       if (requiresResolution) {
-        const label = classroom ? (overlaps.length ? 'Use confirmed mapping' : 'Omit this region') : 'Resolve region after inspection';
+        const label = classroom ? (overlaps.length ? 'Use confirmed mapping' : guidedReviewEnabled()&&!candidate.unlocalized?'Exclude from assessment':'Omit this region') : 'Resolve region after inspection';
         actions.push([label, () => {
           requireIdleRowEdit();
+          const explicitExclusion=guidedReviewEnabled()&&!overlaps.length&&!candidate.unlocalized;
+          const nextExclusions=explicitExclusion?planAssessmentExclusion({page:page(),bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks}):state.exclusions;
           if (classroom && !overlaps.length && !confirm('Leave this area out of the assessment? Answers here will not be graded.')) return;
           if (overlaps.some(block => !state.kept.has(block.id) || state.provisionalNr.has(block.id) ||
               state.numberingReview.has(block.id))) {
             return say('Confirm the intended overlapping block mapping or remove it before resolving this region.');
           }
           if (state.recoveringNr === candidate) state.recoveringNr = null;
+          state.exclusions=nextExclusions;
           state.conflictRegions.splice(index, 1);
           lists();
           show(overlaps.length ? 'Using the confirmed mapping for this region.' : 'Unresolved region explicitly omitted from the template.');
@@ -1932,7 +1935,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const zones = byId('profile-exclusions');
     zones.replaceChildren();
     state.exclusions.forEach((bounds, index) => {
-      const row = listEntry(zones, `Exclusion ${index + 1}`, [
+      const row = listEntry(zones, `Excluded from discovery ${index + 1}`, [
         ['Edit', () => {
           if (state.discoveryWorker || state.grid || state.editing) return;
           state.exclusionEdit = index;
@@ -2009,9 +2012,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         ['Edit block', () => chooseDraft(block)],
         ...(!classroom&&index ? [['Move up', () => move(-1)]] : []),
         ...(!classroom&&index + 1 < state.blocks.length ? [['Move down', () => move(1)]] : []),
-        ['Remove', () => {
+        ...[false,...(guidedReviewEnabled()?[true]:[])].map(exclude=>[exclude?'Exclude from assessment':'Remove', () => {
           requireIdleRowEdit();
-          if(candidateMode()&&!confirm('Remove '+itemLabel(block)+' from this draft? Its answers will not be graded unless the mapping is restored.'))return;
+          const next=exclude?planAssessmentExclusion({page:page(),bounds:block.bounds,exclusions:state.exclusions,blocks:state.blocks,locks:state.semanticLocks,targetBlock:block}):state.exclusions;
+          if(candidateMode()&&!confirm(exclude?'Exclude '+itemLabel(block)+' from this assessment? This area will be skipped on rediscovery.':'Remove '+itemLabel(block)+' from this draft? Its answers will not be graded unless the mapping is restored.'))return;
+          state.exclusions=next;
           state.kept.delete(block.id);
           state.provisionalNr.delete(block.id);
           state.numberingReview.delete(block.id);
@@ -2025,8 +2030,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           recheckCoverage();
           closeMapping();
           lists();
-          show(`Removed ${itemLabel(block)} (${block.items.length} questions). ${mcCount(state.blocks)} MC questions remain.`);
-        }],
+          show(exclude?itemLabel(block)+' excluded. Check the number of questions to mark. Remove the exclusion to search this region again.':`Removed ${itemLabel(block)} (${block.items.length} questions). ${mcCount(state.blocks)} MC questions remain.`);
+        }]),
       ]);
       row.dataset.profileBlock = block.id;
       row.dataset.blockKind = block.kind;
@@ -2048,7 +2053,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const details=document.createElement('details'),summary=document.createElement('summary');
         summary.textContent='Edit '+itemLabel(block);details.append(summary);
         const advanced=document.createElement('div');advanced.className='block-actions';
-        for(const button of [...controls.children])if(!['Confirm displayed numbers','Confirm NR grid','Review NR grid','Review printed numbers'].includes(button.textContent))advanced.append(button);
+        for(const button of [...controls.children])if(!['Confirm displayed numbers','Confirm NR grid','Review NR grid','Review printed numbers','Exclude from assessment'].includes(button.textContent))advanced.append(button);
         details.append(advanced);
         for(const child of [...row.children])if(child.tagName==='DETAILS')details.append(child);
         row.append(details);
