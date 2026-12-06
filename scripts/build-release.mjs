@@ -7,6 +7,7 @@ const precache = new URL('precache.generated.js', app);
 const staticFiles = [
   'assets/icon-180.png',
   'assets/r8/group.json',
+  'assets/r8/group-stable.json',
   'assets/r8/whole-ring.json',
   ...['convention','ring','count-recovery','reconstruct','arbitration','association','whole-ring','targeted','discovery','review'].map(module=>`src/r8/${module}.js`),
   ...['completion-native.json', 'completion.bin', 'adapted.f32', 'handwriting-gate.json', 'rec-r7-stacking-model.json']
