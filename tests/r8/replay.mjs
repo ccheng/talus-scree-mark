@@ -1,6 +1,6 @@
 // Replay the archived R8g actual native observations, not redrawn data.
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {featurePool,selectPool} from '../../app/src/r8/arbitration.js';
 import {representation,minimumAssignment} from '../../app/src/r8/association.js';
@@ -14,7 +14,7 @@ const equivalent=(a,b)=>{
  const d=a.points.map(p=>b.points.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));
  return minimumAssignment(d).every(([i,j])=>d[i][j]<=Math.max(1.25,.65*b.points[j][2]));
 };
-let offset=0,featureMax=0,selectionMismatch=0,vectorCount=0;
+const trace=[];let offset=0,featureMax=0,selectionMismatch=0,vectorCount=0;
 for(const p of pages.filter(p=>p.split==='qualification')){
  const pool=featurePool({nativeGroups:p.nativeGroups,r4Groups:p.r4Groups,tokens:p.tokens,glyphObservations:p.glyphObservations,raster:pgm(find(p.rasterFile),p.rasterScale)});
  for(const g of pool){
@@ -31,8 +31,10 @@ for(const p of pages.filter(p=>plans.some(q=>q.family===p.family))){
  // Different equivalent lattice seeds are allowed only when every physical
  // structure associates one-to-one at the same original tolerance.
  const used=new Set();let missed=0;for(const g of actual){const choices=expected.groups.flatMap((b,i)=>used.has(i)?[]:equivalent(g,b)?[i]:[]);if(choices.length!==1)missed++;else used.add(choices[0]);}
+ if(process.argv[3])trace.push({family:p.family,pool:pool.map(g=>({kind:g.kind,points:g.points,origin:g.origin,id:g.id,features:[...g.geom,...g.context]})),indices:z.indices,weights:z.weights,associated:actual,matched:used.size});
  if(missed||used.size!==expected.groups.length){selectionMismatch++;console.log('R8_REPLAY_DIFFERENCE',JSON.stringify({family:p.family,actual:actual.length,expected:expected.groups.length,missed,matched:used.size}));}
 }
 console.log('R8_REPLAY',JSON.stringify({photos:plans.length,vectorCount,featureMax,selectionMismatch}));
+if(process.argv[3])writeFileSync(process.argv[3],JSON.stringify(trace));
 assert(featureMax<1e-7,'Frozen feature extraction drift');
 assert.equal(selectionMismatch,0,'Frozen physical selection drift');
