@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
-import {featurePool,selectPool} from '../../app/src/r8/arbitration.js';
+import {featurePool,selectPool,affineScore} from '../../app/src/r8/arbitration.js';
 import {representation,minimumAssignment} from '../../app/src/r8/association.js';
 const dir=process.argv[2],all=readdirSync(dir,{recursive:true}),find=name=>{const hits=all.filter(p=>p.split('/').at(-1)===name);assert.equal(hits.length,1,name);return join(dir,hits[0]);};
 const read=p=>JSON.parse(readFileSync(p,'utf8')),pages=read(find('r8g-tokens.json')),vectors=read(find('r8g-vectors.json')),plans=read(find('r8g-plan.json')),model=read(new URL('../../app/assets/r8/group.json',import.meta.url));
@@ -31,7 +31,7 @@ for(const p of pages.filter(p=>plans.some(q=>q.family===p.family))){
  // Different equivalent lattice seeds are allowed only when every physical
  // structure associates one-to-one at the same original tolerance.
  const used=new Set();let missed=0;for(const g of actual){const choices=expected.groups.flatMap((b,i)=>used.has(i)?[]:equivalent(g,b)?[i]:[]);if(choices.length!==1)missed++;else used.add(choices[0]);}
- if(process.argv[3])trace.push({family:p.family,pool:pool.map(g=>({kind:g.kind,points:g.points,origin:g.origin,id:g.id,features:[...g.geom,...g.context]})),indices:z.indices,weights:z.weights,associated:actual,matched:used.size});
+ if(process.argv[3])trace.push({family:p.family,pool:pool.map(g=>({kind:g.kind,points:g.points,origin:g.origin,id:g.id,eligible:g.eligible,score:affineScore([...g.geom,...g.context],model.affine[g.kind]),features:[...g.geom,...g.context]})),indices:z.indices,weights:z.weights,associated:actual,matched:used.size});
  if(missed||used.size!==expected.groups.length){selectionMismatch++;console.log('R8_REPLAY_DIFFERENCE',JSON.stringify({family:p.family,actual:actual.length,expected:expected.groups.length,missed,matched:used.size}));}
 }
 console.log('R8_REPLAY',JSON.stringify({photos:plans.length,vectorCount,featureMax,selectionMismatch}));
