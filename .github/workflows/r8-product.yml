@@ -2,8 +2,11 @@ name: R8 product engineering qualification
 on:
   push:
     branches: [development/r8-product-integration]
-    paths: ['app/**','scripts/**','tests/r8/**','.github/workflows/r8-product.yml']
+    paths: ['.github/workflows/r8-product.yml']
   workflow_dispatch:
+concurrency:
+  group: r8-product-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
