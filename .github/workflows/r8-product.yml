@@ -55,6 +55,52 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/stable
       - run: node tests/r8/stable-replay.mjs "$RUNNER_TEMP/r8g" "$RUNNER_TEMP/stable"
+  integrated-corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8m-provenance
+          run-id: 47675252690
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/historical
+      - name: Regenerate exact frozen fixture photographs
+        run: |
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 780fd5b5cc1336fe1932f591a1d066ab488f44b6
+          git worktree add --detach "$RUNNER_TEMP/reference" FETCH_HEAD
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          for script in psde-r1-r5/r8-fixtures.py psde-r1-r5/r8b-fixtures.py psde-r8c/fixtures.py psde-r8d/fixtures.py psde-r8e/fixtures.py psde-r8j/fixtures.py; do
+            python "$RUNNER_TEMP/reference/research/$script" "$PWD"
+          done
+          mkdir -p "$RUNNER_TEMP/product-evidence"
+      - name: Execute actual integrated runtime on all 41 frozen evaluation photos
+        run: node tests/r8/product-corpus.mjs "$RUNNER_TEMP/product-evidence/product-pages.json" "$RUNNER_TEMP/product-evidence/product-evidence.json"
+      - name: Score keyed and unkeyed physical geometry and review feasibility against historical reference
+        run: |
+          node "$RUNNER_TEMP/reference/research/psde-r8m/c-physical-reference.mjs" "$RUNNER_TEMP/product-evidence/product-pages.json" "$RUNNER_TEMP/product-evidence"
+          historical="$(find "$RUNNER_TEMP/historical" -name r8m-c-results.json)"
+          test -f "$historical"
+          python tests/r8/product-corpus-score.py "$RUNNER_TEMP/reference" "$RUNNER_TEMP/product-evidence" "$historical"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-product-corpus-evidence
+          path: ${{ runner.temp }}/product-evidence/
+          retention-days: 14
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
