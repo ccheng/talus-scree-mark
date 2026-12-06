@@ -63,3 +63,15 @@ test('Teacher selection is durable, bounded, and cannot swallow another mapping 
  assert.throws(()=>planR8Review({alternative:a,blocks:plan.next,kept:new Set(['r8-review']),locks:[],exclusions:[],page,itemId:'NR1',newBlockId:'r8-review2'}),/protected/);
  assert.throws(()=>planR8Review({alternative:a,blocks:[],kept:new Set(),locks:[],exclusions:[bounds],page,itemId:'NR1',newBlockId:'r8-review'}),/exclusion/);
 });
+
+test('Conditioned model preserves frozen MC exactly and has no numerically degenerate learned NR weights',()=>{
+ const stable=read('../../app/assets/r8/group-stable.json');
+ assert.equal(stable.version,2);assert.deepEqual(stable.affine['1'],group.affine['1']);
+ assert.equal(stable.threshold['1'],group.threshold['1']);assert.equal(stable.scale['1'],group.scale['1']);
+ assert(stable.removedNRFeatures.includes(8)&&stable.removedNRFeatures.includes(12));
+ assert(stable.removedNRFeatures.every(i=>stable.affine['2'].w[i]===0));
+ assert(Math.max(...stable.affine['2'].w.map(Math.abs))<1e6);
+ const f=Array(113).fill(0),g=f.slice();g[8]=2e-15;g[12]=3e-15;
+ assert.equal(affineScore(f,stable.affine['2']),affineScore(g,stable.affine['2']));
+ assert(Math.abs(affineScore(f,group.affine['2'])-affineScore(g,group.affine['2']))>.5);
+});
