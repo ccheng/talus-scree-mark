@@ -80,11 +80,22 @@ jobs:
         run: python research/psde-r8m/provenance.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
       - name: Evaluate shadow alternatives and quarantine dispositions
         run: python research/psde-r8m/shadow.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+      - name: B2 measured structural alternatives and lock-site evidence
+        run: |
+          node --check research/psde-r8m/b2-evidence.mjs
+          node research/psde-r8m/b2-evidence.mjs "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+      - name: B2 offline contextual reference and paired scoring
+        run: |
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+          tesseract --version
+          python research/psde-r8m/b2-score.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j" "$RUNNER_TEMP/r8j-rasters"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: r8m-provenance
           path: |
+            ${{ runner.temp }}/r8j/r8m-b2-results.json
+            ${{ runner.temp }}/r8j/r8m-b2-evidence.json
             ${{ runner.temp }}/r8j/r8m-shadow.json
             ${{ runner.temp }}/r8j/r8m-provenance.json
             ${{ runner.temp }}/r8j/r8l-results.json
