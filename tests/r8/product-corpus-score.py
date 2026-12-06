@@ -59,4 +59,5 @@ for k in ('mc/mapped-geometry','nr/mapped-geometry','mc/qualified','nr/qualified
  a=arch['totals'].get('shadow/'+k,0);b=total['reviewGroups/'+k];checks[k]=dict(historical=a,product=b,pass_=b>=a)
 checks['nr/qualification/wrong']=dict(historical=arch['totals'].get('shadow/nr/qualification/wrong',0),product=total['reviewGroups/nr/qualification/wrong'],pass_=total['reviewGroups/nr/qualification/wrong']<=arch['totals'].get('shadow/nr/qualification/wrong',0))
 print('R8_PRODUCT_CORPUS_HISTORICAL '+json.dumps(checks),flush=True)
+assert access['mc/keyed/valid-mapping/blocked']==0, ('Valid MC repair remains blocked',dict(access))
 assert all(v['pass_'] for v in checks.values()),'Integrated candidate plan does not preserve consolidated research qualification; investigate before release'
