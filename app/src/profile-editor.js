@@ -5,6 +5,7 @@ import {candidateMode} from './cp29/adapter.js';
 import {requestCandidate,serializeImage} from './cp29/local.js';
 import {planR8Review,confirmR8Locks} from './r8/review.js';
 const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';
+const r8FrameBinding=item=>JSON.stringify(item.slots.map(s=>[s.id,s.choices.map(c=>[c.symbol,c.x,c.y,c.radius])]));
 import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
 import { planDiscoveryIds, recoveryNrReservations, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
@@ -182,7 +183,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   // R3 fallback is search only: freeze all actual bubble positions.
   function reviewWritingBoxes(gray,components,registration){
     let existing=proposedWritingBoxes(gray,{page:page(),components},registration,{extendedFrame:candidateMode()});
-    if(r8Mode())for(const b of components.filter(b=>b.kind==='nr'))for(const i of b.items){const evidence=state.r8FrameEvidence?.get(i.id);if(!evidence||evidence.fingerprint!==JSON.stringify(i.slots)||evidence.matrix!==JSON.stringify(state.matrix)||evidence.boxes.some(f=>state.exclusions.some(z=>intersects(z,f))))continue;const additions=Object.fromEntries(i.slots.map((s,j)=>[s.id,evidence.boxes[j]]));try{existing=validatedWritingBoxes({...existing,...additions},page(),components)??existing;}catch{/* current geometry supersedes the old proposal */}}
+    if(r8Mode())for(const b of components.filter(b=>b.kind==='nr'))for(const i of b.items){const evidence=state.r8FrameEvidence?.get(i.id);if(!evidence||evidence.fingerprint!==r8FrameBinding(i)||evidence.matrix!==JSON.stringify(state.matrix)||evidence.boxes.some(f=>state.exclusions.some(z=>intersects(z,f))))continue;const additions=Object.fromEntries(i.slots.map((s,j)=>[s.id,evidence.boxes[j]]));try{existing=validatedWritingBoxes({...existing,...additions},page(),components)??existing;}catch{/* current geometry supersedes the old proposal */}}
     if(!candidateMode()||!components.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>!existing?.[s.id]))))return existing;
     const fixed=components.map(b=>b.kind==='nr'?{...b,items:b.items.map(i=>({...i,slots:i.slots.map(s=>({...s,choices:s.choices.map(c=>({...c,provenance:'manual'}))}))}))}:b);
     const trial=proposeNrReview(gray,page(),fixed,registration,{blankDraft:true,semanticLocks:state.semanticLocks});
@@ -885,7 +886,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         return;
       }
       state.matrix = matrix;
-      state.r8Alternatives=r8ReviewResult?.alternatives??[];state.r8ReviewStatus=r8ReviewResult?.status==='unavailable'?'Additional recovery unavailable: '+r8ReviewResult.reason:'';state.r8FrameEvidence=new Map();
+      state.r8Alternatives=r8ReviewResult?.alternatives??[];state.r8ReviewStatus=r8ReviewResult?.status==='unavailable'?'Additional recovery unavailable: '+r8ReviewResult.reason:'';const retainedFrames=new Set(kept.flatMap(b=>b.items.map(i=>i.id)));state.r8FrameEvidence=new Map([...(state.r8FrameEvidence??[])].filter(([id,e])=>retainedFrames.has(id)&&e.matrix===JSON.stringify(matrix)));
       state.region = null;
       state.grid = null;
       state.editing = null;
@@ -1904,7 +1905,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const verified=validatedWritingBoxes(Object.fromEntries(plan.item.slots.map((s,i)=>[s.id,boxes[i]])),page(),plan.next);
         if(!verified||plan.item.slots.some(s=>!verified[s.id]))throw Error('Writing-frame validation failed.');
       }else boxes=[];
-      crop.replaceChildren(reviewCrop(a.bounds,choices,plan.relevant.flatMap(l=>l.semanticBlocked.sites),a.kind==='nr',boxes));
+      crop.replaceChildren(reviewCrop(plan.reviewRegion,choices,plan.relevant.flatMap(l=>l.semanticBlocked.sites),a.kind==='nr',boxes));
       details.textContent=plan.removed.length?'Replace '+plan.removed.join(', ')+' with '+boundNumber+'. All other mapped items remain.':'Add '+boundNumber+' to the assessment.';
       printed.hidden=!plan.requiresExplicitPrintedReview;
       accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;feedback.textContent='Verify the displayed print before confirming.';
@@ -1921,8 +1922,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       }
       state.blocks=plan.next;state.semanticLocks=nextLocks;state.provisionalNr.delete(plan.targetBlock.id);
       if(plan.targetBlock.items.length===1){state.numberingReview.delete(plan.targetBlock.id);state.kept.add(plan.targetBlock.id);}
-      if(a.kind==='nr'){state.validatedNr??=new WeakSet();state.validatedNr.add(plan.targetBlock);state.r8FrameEvidence.set(plan.item.id,{fingerprint:JSON.stringify(plan.item.slots),matrix:JSON.stringify(state.matrix),boxes:structuredClone(boxes)});}
-      state.enrollmentError='';state.enrollmentFailed=[];state.enrollmentCheck=undefined;
+      if(a.kind==='nr'){state.validatedNr??=new WeakSet();state.validatedNr.add(plan.targetBlock);state.r8FrameEvidence.set(plan.item.id,{fingerprint:r8FrameBinding(plan.item),matrix:JSON.stringify(state.matrix),boxes:structuredClone(boxes)});}
+      state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>remaining.has(id)&&id!==plan.targetBlock.id);if(!state.enrollmentFailed.length)state.enrollmentError='';state.enrollmentCheck=undefined;
+      state.discoveryDiagnostics=state.discoveryDiagnostics.filter(d=>remaining.has(d.id)&&!(d.id===plan.targetBlock.id&&plan.targetBlock.items.length===1));
       state.conflictRegions=state.conflictRegions.filter(c=>{
         if(!c.requiresResolution||c.unlocalized||!intersects(c.bounds,plan.item.bounds))return true;
         const r=plan.reviewRegion,inside=c.bounds.x>=r.x-2&&c.bounds.y>=r.y-2&&c.bounds.x+c.bounds.width<=r.x+r.width+2&&c.bounds.y+c.bounds.height<=r.y+r.height+2;
@@ -1932,7 +1934,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a&&!intersects(v.bounds,plan.item.bounds));
       recheckCoverage();lists();show(boundNumber+' confirmed from the displayed measured alternative. Other mappings preserved.');goToRemainingChecks();
     }catch(error){feedback.textContent=error.message;}};
-    section.append(note,crop,label,inspect,details,printed,accept,cancel,feedback);row.append(section);section.scrollIntoView({block:'start'});
+    section.append(note,crop,label,inspect,details,printed,accept,cancel,feedback);row.append(section);if(numberInput.value)inspect.click();section.scrollIntoView({block:'start'});
   }
 
   function lists() {
@@ -2031,7 +2033,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(bounds.x);entry.dataset.regionWidth=String(bounds.width);if(printedLabel)entry.dataset.documentNr=String(printedLabel);
     });
     if(r8Mode()&&state.matrix){
-      for(const a of state.r8Alternatives??[]){
+      for(const a of (state.r8Alternatives??[]).filter(a=>!state.exclusions.some(z=>intersects(z,a.bounds)))){
         let row;
         row=listEntry(conflictsList,(a.kind==='nr'?'NR':'MC')+' measured recovery option'+(a.locked?' — printed digits need review':''),[
           ['Review measured alternative',()=>reviewR8Alternative(a,row)],
