@@ -18,7 +18,7 @@ let offset=0,featureMax=0,selectionMismatch=0,vectorCount=0;
 for(const p of pages.filter(p=>p.split==='qualification')){
  const pool=featurePool({nativeGroups:p.nativeGroups,r4Groups:p.r4Groups,tokens:p.tokens,glyphObservations:p.glyphObservations,raster:pgm(find(p.rasterFile),p.rasterScale)});
  for(const g of pool){
-  const expected=vectors.vectors[offset++];assert(expected,'Unexpected native candidate');assert.equal(g.kind,expected.kind);
+  const expected=vectors.vectors[offset++];assert(expected,'Unexpected native candidate');assert.equal(g.kind,expected.kind,JSON.stringify({family:p.family,vectorIndex:offset-1,origin:g.origin,points:g.points,expectedFeatureHead:expected.x.slice(0,8),actualFeatureHead:g.geom.slice(0,8)}));
   const x=[...g.geom,...g.context];assert.equal(x.length,expected.x.length);
   featureMax=Math.max(featureMax,...x.map((v,i)=>Math.abs(v-expected.x[i])));vectorCount++;
  }
