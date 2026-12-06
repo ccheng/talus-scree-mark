@@ -5,6 +5,9 @@ from collections import Counter
 from importlib.util import spec_from_file_location,module_from_spec
 import numpy as np
 root=Path(__file__).parents[2]
+def encode_numpy(x):
+ if isinstance(x,np.generic):return x.item()
+ raise TypeError(f'Unsupported JSON type: {type(x).__name__}')
 def read(p):return json.load(open(p))
 def imp(name,path):
  s=spec_from_file_location(name,path);m=module_from_spec(s);s.loader.exec_module(m);return m
@@ -38,7 +41,7 @@ for p in pages:
  for k in ('geometry','corroborated'):
   for a,b in zip(groups['control'],groups[k]):
    if P.mapping_contract(a):assert a==b
- rows.append(row);print('R8K_PAGE '+json.dumps(row),flush=True)
+ rows.append(row);print('R8K_PAGE '+json.dumps(row,default=encode_numpy),flush=True)
 assert len(rows)==41
 summary={}
 for split in ('test','regression','holdout','novel','transfer','qualification','old_all','r8j_fresh','all'):
@@ -57,9 +60,9 @@ for split in ('test','regression','holdout','novel','transfer','qualification','
    reasons=Counter()
    for r in q:reasons.update(r['audit'][k]['reasons'])
    s['audit'][k]=dict(reasons=dict(reasons),proposed=sum(r['audit'][k]['proposed'] for r in q),new_false_mapping=sum(r['audit'][k]['new_false_mapping'] for r in q),ms=sum(r['audit'][k]['ms'] for r in q))
- summary[split]=s;print('R8K_SUMMARY '+split+' '+json.dumps(s),flush=True)
+ summary[split]=s;print('R8K_SUMMARY '+split+' '+json.dumps(s,default=encode_numpy),flush=True)
 assert summary['old_all']['arms']['control']==dict(matched=333,false=18,missed=27,exact_geometry=329)
 assert summary['qualification']['validation']['control']['qualified_valid']==83
 assert summary['r8j_fresh']['arms']['control']==dict(matched=68,false=3,missed=1,exact_geometry=66)
 assert summary['r8j_fresh']['validation']['control']['qualified_valid']==51
-(out/'r8k-results.json').write_text(json.dumps(dict(rows=rows,summary=summary),indent=2))
+(out/'r8k-results.json').write_text(json.dumps(dict(rows=rows,summary=summary),indent=2,default=encode_numpy))
