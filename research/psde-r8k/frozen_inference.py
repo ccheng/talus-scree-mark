@@ -32,8 +32,15 @@ print('R8J_R5 '+json.dumps(meta),flush=True)
 P=importfile('plan',root/'research/psde-r8g/plan.py');C=P.C;A=C.A
 pages=read(sys.argv[1]);raster=Path(sys.argv[2]);out=Path(sys.argv[3]);out.mkdir(exist_ok=True)
 assert len(pages)==62
-assert fingerprints['train']=='b8bf20ecf98a9ef572e6d02402e2c020357d2273e83edb658a862989ec8e33ff'
-assert threshold is not None and abs(threshold-.3904784964355128)<1e-6,'R8i reproduction drift'
+# Reproduce the frozen calibration procedure, not bitwise floating-point
+# solver outputs across hosted CPU/BLAS environments. Both corpus hashes,
+# all font hashes and all calibration outcome counts must match R8i.
+reference=read(root/'research/psde-r8i/R8I-RESULTS.json')['r5']
+assert fingerprints==reference['fingerprints'],'R8i corpus drift'
+assert fonts==reference['font_files'],'R8i font drift'
+assert meta['calibration']==reference['calibration'],'R8i calibration outcome drift'
+assert threshold is not None and abs(threshold-reference['threshold'])<=1e-4,'R8i numerical threshold drift exceeds tolerance'
+print('R8K_R5_REPRODUCTION '+json.dumps(dict(reference=reference['threshold'],actual=threshold,absolute_difference=abs(threshold-reference['threshold']),tolerance=1e-4,identical_calibration_counts=True)),flush=True)
 arms=('control',)
 def whole_features(g,tokens,pred,margin,threshold):
  a=C.pts(g);xyz=np.asarray([[t['x'],t['y'],t['radius']] for t in tokens],float).reshape(-1,3)
