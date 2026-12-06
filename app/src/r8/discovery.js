@@ -43,7 +43,7 @@ export function extractObservations(image,matrix,page,bank,whole){
   }
   const z=classifyRing(patch,whole);wholeRing.push({x,y,radius:r,raw:z.raw,label:z.label,margin:z.margin});
  }
- return {tokens,glyphObservations,wholeRing,raster:{pixels,width,height,scale:pageScale},gray};
+ return {tokens,glyphObservations,wholeRing,raster:{pixels,width,height,scale:pageScale},gray,matrix};
 }
 export function flattenGroups(components,frames={},origin='native'){
  return components.flatMap(b=>b.items.map(i=>{const c=i.choices??i.slots.flatMap(s=>s.choices);
@@ -52,7 +52,7 @@ export function flattenGroups(components,frames={},origin='native'){
 }
 const same=(a,b)=>a.points.length===b.points.length&&a.symbols?.join('')===b.symbols?.join('')&&a.points.every((q,i)=>Math.hypot(q[0]-b.points[i][0],q[1]-b.points[i][1])<.01&&Math.abs(q[2]-b.points[i][2])<.01);
 function compact(g){return {id:g.id,kind:g.kind,points:g.points,bounds:g.bounds??boundsOf(g.points,.25),symbols:g.symbols??[],slotIds:g.slotIds??[],slotCounts:g.slotCounts??[],frames:g.frames??[],origin:g.origin};}
-export async function discoverR8({image,matrix,page,result,semanticLocks=[],exclusions=[],expected,engine,models,scope}){
+export async function discoverR8({image,matrix,page,result,semanticLocks=[],exclusions=[],expected,engine,models,scope,onEvidence}){
  if(page.width!==612||page.height!==792||page.orientation!=='portrait')return {status:'unavailable',reason:'Letter portrait required',alternatives:[],automaticAcceptance:false};
  const before=JSON.stringify([result,semanticLocks,exclusions]),model=models??await loadR8Models(),p=extractObservations(image,matrix,page,model.bank,model.whole),native=flattenGroups(result.components);
  const gray=p.gray,sample=(x,y)=>{const q=project(matrix,x,y);return q?grayAt(gray,q.x,q.y):NaN;};
@@ -93,7 +93,7 @@ export async function discoverR8({image,matrix,page,result,semanticLocks=[],excl
   groups[i]=frame.candidate??next;
   audit.push({index:i,stage:'R8l',reason:z.reason??'proposed',frame:frame.reason});
  }
- const shadows=lockedAlternatives(selected,groups,pool,locks),alternatives=[];
+ const shadows=lockedAlternatives(selected,groups,pool,locks),alternatives=[],reviewGroups=groups.slice();
  for(const [i,g] of groups.entries()){
   const others=groups.filter((_,j)=>j!==i),isLocked=locked(g,locks);
   let next=g,source='r8-selection',weak=null;
@@ -110,8 +110,9 @@ export async function discoverR8({image,matrix,page,result,semanticLocks=[],excl
   }
   if(!known(next)||!eligible(next)||others.some(o=>conflict(next,o))||next.kind===1&&locked(next,locks))continue;
   if(next.kind===2){try{const b=block(next,next.id??'review');validateAlbertaMapping(b.items[0].slots,b.bounds);}catch{continue;}}
+  reviewGroups[i]=next;
   const nativeMatches=native.filter(b=>associate(next,b,false)),equivalent=nativeMatches.length===1&&same(next,nativeMatches[0]);
-  if(equivalent)continue;
+  if(equivalent&&(!frameComplete(next)||frameComplete(nativeMatches[0])))continue;
   const conflicts=native.filter(b=>candidateConflict(next,b));
   const physicalBounds=boundsOf(next.points,.25);
   if(protectedBounds.some(b=>overlap(b,physicalBounds)))continue;
@@ -121,5 +122,8 @@ export async function discoverR8({image,matrix,page,result,semanticLocks=[],excl
  // unresolved; never promote one by loop order.
  const safe=alternatives.filter(a=>!alternatives.some(b=>b!==a&&candidateConflict(a.mapping,b.mapping)));
  if(JSON.stringify([result,semanticLocks,exclusions])!==before)throw Error('R8 mutated original proposals');
+ // The optional test observer is a direct-call-only evidence boundary; the
+ // worker never accepts a callable input or retains photographs.
+ if(typeof onEvidence==='function')onEvidence({native:native.map(compact),selected,associated:associated.groups.map(compact),reconstructed:groups.map(compact),reviewGroups:reviewGroups.map(compact),locks:structuredClone(locks),alternatives:safe});
  return {status:'review',alternatives:safe,newLocks:r4.newLocks??[],blockedRegions:[...(r4.blockedRegions??[]),...newBlocked],audit,counts:{native:native.length,pool:candidates.length,selected:selected.length,alternatives:safe.length,excludedCompeting:alternatives.length-safe.length},automaticAcceptance:false,originalPreserved:true};
 }
