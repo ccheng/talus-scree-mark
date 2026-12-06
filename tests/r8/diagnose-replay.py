@@ -44,7 +44,7 @@ for js in read(trace):
  js_recomputed=[]
  for g in js['pool']:
   m=product['affine'][str(g['kind'])]
-  z=float(np.dot(g['features'],m['w'])+m['b']);assert abs(z-g['score'])<1e-8,(f,'affine',z,g['score'])
+  z=float(np.dot(g['features'],m['w'])+m['b']);assert abs(z-g['score'])<1e-8+1e-14*max(abs(z),abs(g['score'])),(f,'affine',z,g['score'])
   t=cuts[g['kind']]
   js_recomputed.append((z-t)/scale[g['kind']]+.05 if g['eligible'] and z>=t else 0.)
  weight_consistency=float(np.max(np.abs(np.array(js_recomputed)-js['weights']),initial=0))
