@@ -1,0 +1,87 @@
+name: R8 immutable browser model export
+on:
+  push:
+    branches: [development/r8-product-integration]
+    paths: ['.github/workflows/r8-model-export.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8g-evidence
+          run-id: 47543548318
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r8g
+      - name: Reproduce archived R5 training and export portable weights
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-crosextra-carlito fonts-sil-charis fonts-cantarell fonts-noto-core fonts-lato fonts-dejavu-core fonts-liberation fontconfig
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0 opencv-python-headless==4.13.0.92
+          git fetch --depth=1 origin 780fd5b5cc1336fe1932f591a1d066ab488f44b6
+          git worktree add --detach "$RUNNER_TEMP/r8-research" FETCH_HEAD
+          mkdir -p "$RUNNER_TEMP/r8-models"
+          python - <<'PY'
+          import sys,os,json,hashlib,glob
+          from pathlib import Path
+          import numpy as np
+          from sklearn.svm import LinearSVC
+          temp=Path(os.environ['RUNNER_TEMP']);research=temp/'r8-research'
+          sys.path.insert(0,str(research/'research/psde-r1-r5'))
+          import r5_common as R
+          ref=json.loads((research/'research/psde-r8i/R8I-RESULTS.json').read_text())['r5']
+          train,cal=R.dataset('train'),R.dataset('cal')
+          assert {k:R.fingerprint(d) for k,d in [('train',train),('cal',cal)]}==ref['fingerprints']
+          assert {f:hashlib.sha256(Path(R.fontpath(f)).read_bytes()).hexdigest() for k in ('train','cal') for f in R.FONTS[k]}==ref['font_files']
+          model=LinearSVC(C=.2,max_iter=6000,random_state=1).fit(R.features(train['x'][train['valid']]),train['y'][train['valid']])
+          x=R.features(cal['x']);s=model.decision_function(x);order=np.argsort(s,axis=1);p=order[:,-1];m=s[np.arange(len(s)),p]-s[np.arange(len(s)),order[:,-2]]
+          v=cal['valid'];feasible=[]
+          for t in np.unique(np.quantile(m[v],np.linspace(0,1,201))):
+           k=v&(m>=t)
+           if all((k&(cal['family']==f)).sum()>=30 and np.mean(p[k&(cal['family']==f)]==cal['y'][k&(cal['family']==f)])>=.99 for f in R.FONTS['cal']):feasible.append(t)
+          threshold=float(min(feasible));assert abs(threshold-ref['threshold'])<=1e-4
+          assert R.metrics(cal,p,m,threshold)==ref['calibration']
+          vectors=list((temp/'r8g').rglob('r8g-vectors.json'));assert len(vectors)==1
+          group=json.loads(vectors[0].read_text())
+          for q in group['vectors']:
+           a=group['affine'][str(q['kind'])]
+           assert abs(np.dot(q['x'],a['w'])+a['b']-q['score'])<1e-8
+          dest=temp/'r8-models'
+          def dump(name,obj):(dest/name).write_text(json.dumps(obj,separators=(',',':'),allow_nan=False)+'\n')
+          dump('group.json',dict(version=1,source='f3984205a8844c5ef65d3e13bb7eb6a8e8be6a28',run=47543548318,affine=group['affine'],threshold={'1':0,'2':.75},scale={'1':1.0557313058700886,'2':.2810102805846737}))
+          dump('whole-ring.json',dict(version=1,source='780fd5b5cc1336fe1932f591a1d066ab488f44b6',labels=R.LABELS,threshold=threshold,weights=model.coef_.tolist(),bias=model.intercept_.tolist(),fingerprints=ref['fingerprints'],fonts=ref['font_files']))
+          # Small deterministic OpenCV reference vectors for the native feature port.
+          ix=np.arange(0,len(x),max(1,len(x)//32))[:32]
+          dump('parity.json',dict(group=group['vectors'][:80],rings=[dict(pixels=cal['x'][i].ravel().tolist(),features=x[i].tolist(),scores=s[i].tolist(),label=R.LABELS[p[i]],margin=float(m[i])) for i in ix]))
+          print('R8_MODEL_EXPORT',json.dumps({'groupFeatures':{k:len(a['w']) for k,a in group['affine'].items()},'ringShape':list(model.coef_.shape),'threshold':threshold,'paritySamples':len(ix)}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r8-model-assets
+          path: ${{ runner.temp }}/r8-models
+          retention-days: 14
+      - name: Stage assets on a new isolated evidence branch, never update product or Pages
+        run: |
+          git config user.name 'talus-engineering[bot]'
+          git config user.email 'talus-engineering@users.noreply.github.com'
+          branch="research/r8-browser-model-assets-${GITHUB_SHA:0:12}"
+          git switch -c "$branch"
+          mkdir -p app/assets/r8 tests/r8
+          cp "$RUNNER_TEMP/r8-models/group.json" "$RUNNER_TEMP/r8-models/whole-ring.json" app/assets/r8/
+          cp "$RUNNER_TEMP/r8-models/parity.json" tests/r8/model-parity.json
+          git add app/assets/r8 tests/r8/model-parity.json
+          git commit -m "Stage verified R8 frozen model weights and parity witnesses"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "R8_ASSET_STAGE $(git rev-parse HEAD) $branch"
