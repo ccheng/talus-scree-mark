@@ -121,6 +121,25 @@ export async function discoverR8({image,matrix,page,result,semanticLocks=[],excl
  // A candidate whose alternatives conflict with one another must remain
  // unresolved; never promote one by loop order.
  const safe=alternatives.filter(a=>!alternatives.some(b=>b!==a&&candidateConflict(a.mapping,b.mapping)));
+ const ringHits=(points,f)=>points.some(([x,y,r])=>Math.hypot(x-Math.max(f.x,Math.min(x,f.x+f.width)),y-Math.max(f.y,Math.min(y,f.y+f.height)))<=r);
+ const unsafeFrames=new Set();
+ for(const a of safe){
+  for(const f of a.mapping.frames??[]){
+   if(!f)continue;
+   if(safe.some(b=>b!==a&&(ringHits(b.mapping.points,f)||b.mapping.frames?.some(q=>q&&overlap(f,q)))))unsafeFrames.add(a.id);
+   if(protectedBounds.some(q=>overlap(f,q)))unsafeFrames.add(a.id);
+  }
+ }
+ // Mutually competing shadow geometry cannot participate in the diagnostic
+ // review set either. Revert both, without changing the original proposals.
+ for(let i=0;i<reviewGroups.length;i++){
+  const g=reviewGroups[i];
+  if(g!==groups[i]&&reviewGroups.some((h,j)=>j!==i&&candidateConflict(g,h)))reviewGroups[i]=groups[i];
+ }
+ for(const a of safe)if(unsafeFrames.has(a.id)){
+  a.mapping={...a.mapping,frames:[]};
+  const i=Number(a.id.slice(3));reviewGroups[i]={...reviewGroups[i],frames:[]};
+ }
  if(JSON.stringify([result,semanticLocks,exclusions])!==before)throw Error('R8 mutated original proposals');
  // The optional test observer is a direct-call-only evidence boundary; the
  // worker never accepts a callable input or retains photographs.
