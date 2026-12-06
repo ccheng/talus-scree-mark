@@ -8,6 +8,7 @@ import {representation,minimumAssignment} from '../../app/src/r8/association.js'
 const [dir,stableDir]=process.argv.slice(2);
 const find=(d,n)=>{const a=readdirSync(d,{recursive:true}).filter(p=>p.split('/').at(-1)===n);assert.equal(a.length,1,n);return join(d,a[0]);};
 const read=p=>JSON.parse(readFileSync(p,'utf8')),pages=read(find(dir,'r8g-tokens.json')),model=read(find(stableDir,'group-stable.json')),plans=read(find(stableDir,'stable-plans.json')),vectors=read(find(stableDir,'stable-vectors.json'));
+assert.deepEqual(read(new URL('../../app/assets/r8/group-stable.json',import.meta.url)),model,'Installed browser model differs from the evaluated stable candidate');
 function pgm(path,scale){const data=readFileSync(path),m=/^P5\s+(\d+)\s+(\d+)\s+255\s/.exec(data.subarray(0,128).toString('ascii'));assert(m);return {pixels:data.subarray(m[0].length),width:+m[1],height:+m[2],scale};}
 const key=g=>[g.kind,...g.points.flat().map(x=>x.toFixed(9))].join('/');
 function equiv(a,b){
