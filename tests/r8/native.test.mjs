@@ -75,3 +75,21 @@ test('Conditioned model preserves frozen MC exactly and has no numerically degen
  assert.equal(affineScore(f,stable.affine['2']),affineScore(g,stable.affine['2']));
  assert(Math.abs(affineScore(f,group.affine['2'])-affineScore(g,group.affine['2']))>.5);
 });
+
+test('Recover complete MC row inside existing multi-row block without deleting or relocating other rows',()=>{
+ const row=(id,points)=>({id,kind:'mc',bounds:{x:Math.min(...points.map(p=>p[0]))-5,y:points[0][1]-5,width:Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0]))+10,height:10},choices:points.map(([x,y,radius],i)=>({symbol:'ABCDE'[i],x,y,radius,provenance:'observed'}))});
+ const bounds=items=>{const x=Math.min(...items.map(i=>i.bounds.x)),y=Math.min(...items.map(i=>i.bounds.y));return {x,y,width:Math.max(...items.map(i=>i.bounds.x+i.bounds.width))-x,height:Math.max(...items.map(i=>i.bounds.y+i.bounds.height))-y};};
+ for(const indices of [[0,2],[2,3,4]]){
+  const pts=Array.from({length:indices.length===2?4:5},(_,i)=>[100+i*18,150,3]),a=candidate({kind:1,points:pts,symbols:[...'ABCDE'].slice(0,pts.length)});
+  const before=row('MC1',pts.map(([x,y,r])=>[x,y-35,r])),partial=row('MC2',indices.map(i=>pts[i])),after=row('MC3',pts.map(([x,y,r])=>[x,y+35,r]));
+  const items=[before,partial,after],b={id:'multi',kind:'mc',items,bounds:bounds(items)},blocks=[b],snapshot=JSON.stringify(blocks);
+  const args={alternative:a,blocks,kept:new Set(),locks:[],exclusions:[],page,itemId:'MC2',newBlockId:'new'};
+  const plan=planR8Review(args);
+  assert.equal(plan.next.length,1);assert.equal(plan.targetBlock.id,'multi');assert.equal(plan.next[0].items[0],before);assert.equal(plan.next[0].items[2],after);
+  assert.equal(plan.item.choices.length,pts.length);assert.equal(JSON.stringify(blocks),snapshot);
+  assert.deepEqual(plan.removed,['MC2']);assert.throws(()=>planR8Review({...args,kept:new Set(['multi'])}),/protected/);
+  assert.throws(()=>planR8Review({...args,itemId:'MC3'}),/already mapped/);
+  const neighbor=row('MC4',pts.map(([x,y,r])=>[x,y+18,r])),foreign={id:'foreign',kind:'mc',items:[neighbor],bounds:neighbor.bounds};
+  assert.throws(()=>planR8Review({...args,blocks:[b,foreign]}),/may not overlap/);
+ }
+});
