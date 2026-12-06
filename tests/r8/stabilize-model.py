@@ -26,7 +26,7 @@ def selection(d,m):
  return raw,groups,ix,w
 def keyscore(d,m):
  raw,groups,ix,w=selection(d,m)
- return A.score(groups,d['truth'])
+ return A.score(raw,d['truth'])
 # All choices below use only frozen training/calibration partitions.
 train=[data(p) for p in pages if p.get('status')!='pose-failed' and p['split'] in ('train','train2')]
 cal=[data(p) for p in pages if p.get('status')!='pose-failed' and p['split'] in ('cal','cal2')]
