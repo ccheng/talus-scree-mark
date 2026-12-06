@@ -188,7 +188,9 @@ try{
  assert.equal(await nr4.count(),0);
  assert.deepEqual(await counts(),totals);
  assert.equal(await l('enroll-profile').isEnabled(),false,'An excluded keyed question cannot silently reduce expected coverage');
+ assert(await l('guided-assessment-exclusions').isVisible(),'Exclusion must be accessible in normal guided review, not hidden under advanced tools');
  await exclusions.last().getByRole('button',{name:'Remove',exact:true}).click();
+ assert(await l('discover-psa-page').isVisible(),'Rediscovery must be exposed after undoing exclusion');
  assert.equal(await exclusions.count(),beforeExclude);
  assert.deepEqual(await counts(),totals);
  assert.equal((await snapshot()).profiles.length,0,'Nothing is saved before explicit enrollment');
