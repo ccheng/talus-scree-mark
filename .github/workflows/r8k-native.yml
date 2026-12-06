@@ -1,0 +1,80 @@
+name: R8k structure-conditioned semantic inference
+on:
+  push:
+    branches: [research/psde-r1-r5-joint-inference]
+    paths: ['research/psde-r8k/**','.github/workflows/r8k-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify app isolation and regenerate layout families
+        run: |
+          git fetch --depth=1 origin 813ca09c776f233548006d640a4d93ef6f4b0910
+          git diff --exit-code FETCH_HEAD HEAD -- app scripts
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          python research/psde-r1-r5/r8-fixtures.py "$PWD"
+          python research/psde-r1-r5/r8b-fixtures.py "$PWD"
+          python research/psde-r8c/fixtures.py "$PWD"
+          python research/psde-r8d/fixtures.py "$PWD"
+          python research/psde-r8e/fixtures.py "$PWD"
+          python research/psde-r8j/fixtures.py "$PWD"
+          python -m py_compile research/psde-r8j/group_inference.py research/psde-r8j/score.py
+          node --check research/psde-r8j/export.mjs
+          node --check research/psde-r8j/reconstruct.mjs
+          node research/psde-r8j/semantics.test.mjs
+          node --check research/psde-r8k/control.mjs
+          node --check research/psde-r8k/retry.mjs
+          node research/psde-r8k/convention.test.mjs
+          python -m py_compile research/psde-r8k/frozen_inference.py research/psde-r8k/score.py
+          python -m py_compile research/psde-r8g/plan.py
+          node --check research/psde-r8g/export.mjs
+          node --check research/psde-r8g/reconstruct.mjs
+          python -m py_compile research/psde-r8g/score.py research/psde-r8h/score.py
+          node --check research/psde-r8h/retry.mjs
+          node research/psde-r8h/context.test.mjs
+      - name: Extract native hypotheses and whole-ring patches from original photographs
+        run: node research/psde-r8j/export.mjs "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j-rasters"
+      - name: Install R5 training dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-crosextra-carlito fonts-sil-charis fonts-cantarell fonts-noto-core fonts-lato fonts-dejavu-core fonts-liberation fontconfig
+          python -m pip install opencv-python-headless==4.13.0.92
+      - name: Reproduce frozen R8g candidate selection and R5 evidence
+        run: python research/psde-r8k/frozen_inference.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j-rasters" "$RUNNER_TEMP/r8j"
+      - name: Reproduce R8g control with complete lock export
+        run: node research/psde-r8k/control.mjs "$RUNNER_TEMP/r8j/control-plan.json" "$RUNNER_TEMP/r8j/control-reconstructed.json" control
+      - name: Structure-conditioned convention inference
+        run: |
+          for arm in geometry corroborated; do
+            node research/psde-r8k/retry.mjs "$RUNNER_TEMP/r8j/control-plan.json" "$RUNNER_TEMP/r8j/control-reconstructed.json" "$RUNNER_TEMP/r8j/$arm-reconstructed.json" "$arm"
+          done
+      - name: Score conventional mappings and outstanding review burden
+        run: python research/psde-r8k/score.py "$RUNNER_TEMP/r8j-pages.json" "$RUNNER_TEMP/r8j"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8k-evidence
+          path: |
+            ${{ runner.temp }}/r8j-pages.json
+            ${{ runner.temp }}/r8j-rasters
+            ${{ runner.temp }}/r8j
+            tests/acceptance/m4/fixtures/r8j-layouts.json
+            tests/acceptance/m4/fixtures/r8j-fresh-*.jpg
+          retention-days: 14
