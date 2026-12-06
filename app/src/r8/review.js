@@ -2,7 +2,7 @@
 import {createMarkerlessProfile,intersects,validBounds} from '../profile-authoring.js';
 import {validateAlbertaMapping} from '../alberta-nr-grid.js';
 import {candidateConflict} from './arbitration.js';
-import {associate,mappingContract} from './association.js';
+import {associate,mappingContract,minimumAssignment} from './association.js';
 import {block as makeBlock,boundsOf} from './reconstruct.js';
 const cells=i=>i.choices??i.slots.flatMap(s=>s.choices);
 const group=i=>({id:i.id,kind:i.kind==='mc'?1:2,points:cells(i).map(c=>[c.x,c.y,c.radius])});
@@ -21,10 +21,18 @@ export function planR8Review({alternative,blocks,kept,locks,exclusions,page,item
  // by the recovered physical sites. No unrelated row or partial bank removal.
  for(const t of touched){
   const points=group(t.item).points;
-  if(!points.every(p=>g.points.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<=Math.max(1.25,.65*q[2]))))
+  const distances=points.map(p=>g.points.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));
+  const admissible=(v,j)=>v<=Math.max(1.25,.65*g.points[j][2]);
+  const pairs=minimumAssignment(distances.map(row=>row.map((v,j)=>admissible(v,j)?v:1e6+v)));
+  if(pairs.length!==points.length||pairs.some(([i,j])=>!admissible(distances[i][j],j)))
    throw Error('The alternative overlaps a different or incomplete mapping. Inspect and correct that mapping first.');
  }
- const same=touched.length===1&&touched[0].item.kind===b.kind&&associate(g,group(touched[0].item),false)?touched[0]:null;
+ // A complete MC row may repair a strictly contained partial row in situ.
+ // The preceding one-to-one site check protects every pre-existing site.
+ // Keep its multi-row block identity and recompute bounds; the profile
+ // validator still rejects any actual collision with another item/block.
+ const same=touched.length===1&&touched[0].item.kind===b.kind&&
+  (g.kind===1||associate(g,group(touched[0].item),false))?touched[0]:null;
  // Never renumber another question merely because a detector inferred a number.
  const removed=touched.map(t=>t.item.id);
  if(blocks.some(b=>b.items.some(i=>i.id===itemId&&!removed.includes(i.id))))throw Error('That question number is already mapped.');
