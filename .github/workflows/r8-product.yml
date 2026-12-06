@@ -1,4 +1,5 @@
 name: R8 product engineering qualification
+# Corrective cycle: editor syntax, warning/frame binding and frozen distance boundary.
 on:
   push:
     branches: [development/r8-product-integration]
