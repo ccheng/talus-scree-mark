@@ -41,10 +41,12 @@ export function planR8Review({alternative,blocks,kept,locks,exclusions,page,item
  // A lock is releasable only by an explicit review of this actual alternative.
  // If its affected geometry also intersects a retained distinct response, abstain.
  const relevant=locks.filter(l=>!l.reviewed&&!l.omitted&&intersects(l.bounds,b.bounds));
- const reviewRegion=union([b.bounds,alternative.original?.bounds??b.bounds]);
+ if(g.kind===1&&relevant.length)throw Error('A multiple-choice proposal cannot resolve a numerical-response printed-digit warning.');
+ const reviewRegion=union([b.bounds,alternative.original?.bounds??b.bounds,...relevant.map(l=>l.bounds)]);
+ if(reviewRegion.width>205||reviewRegion.height>310)throw Error('The printed warning is too broad for this recovery. Inspect it separately.');
  for(const l of relevant){
   if(!l.semanticBlocked?.sites?.length||!intersects(l.bounds,reviewRegion))throw Error('Resolve the unlocalized printed-digit warning separately.');
-  if(next.some(q=>q.id!==target&&intersects(q.bounds,l.bounds)))throw Error('The printed-digit warning also affects another mapped response.');
+  if(next.some(q=>q.items.some(i=>i.id!==itemId&&intersects(i.bounds,l.bounds))))throw Error('The printed-digit warning also affects another mapped response.');
  }
  if(g.kind===2)validateAlbertaMapping(item.slots,item.bounds);
  createMarkerlessProfile({id:'draft',revision:1,name:'Draft',page,components:next,exclusions,scope});
