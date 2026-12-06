@@ -1,0 +1,6780 @@
+{
+  "source": "55ded3001f629dc3cad1f71249361bccbb88d8d5",
+  "run": 47605296236,
+  "job": 145942414160,
+  "rows": [
+    {
+      "family": "r8-test-0",
+      "split": "test",
+      "truth": 11,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "control": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.544482456588198,
+          "center_count": 11
+        },
+        "control": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.544482456588198,
+          "center_count": 11
+        },
+        "geometry": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.544482456588198,
+          "center_count": 11
+        },
+        "corroborated": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.544482456588198,
+          "center_count": 11
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8-test-1",
+      "split": "test",
+      "truth": 11,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 11,
+          "false": 6,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "control": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 11,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.823604795145419,
+          "center_count": 11
+        },
+        "control": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.823604795145419,
+          "center_count": 11
+        },
+        "geometry": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.823604795145419,
+          "center_count": 11
+        },
+        "corroborated": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.823604795145419,
+          "center_count": 11
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8-test-2",
+      "split": "test",
+      "truth": 3,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 2,
+          "matched": 2,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.40429502286984914,
+          "center_count": 2
+        },
+        "control": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.6077851076298217,
+          "center_count": 3
+        },
+        "geometry": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.6077851076298217,
+          "center_count": 3
+        },
+        "corroborated": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.6077851076298217,
+          "center_count": 3
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 2036.9080279999998
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8-test-3",
+      "split": "test",
+      "truth": 0,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 0,
+          "matched": 0,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "control": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "fresh-1",
+      "split": "regression",
+      "truth": 12,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "control": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "geometry": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "corroborated": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.932751721298937,
+          "center_count": 12
+        },
+        "control": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.2469399573590993,
+          "center_count": 12
+        },
+        "geometry": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.2469399573590993,
+          "center_count": 12
+        },
+        "corroborated": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.2469399573590993,
+          "center_count": 12
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 2,
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 30.072105000000192
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 33.93213100000003
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 30.03943700000002
+        }
+      }
+    },
+    {
+      "family": "fresh-2",
+      "split": "regression",
+      "truth": 12,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "control": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "geometry": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "corroborated": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.0515620439600046,
+          "center_count": 12
+        },
+        "control": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.0515620439600046,
+          "center_count": 12
+        },
+        "geometry": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.0515620439600046,
+          "center_count": 12
+        },
+        "corroborated": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.0515620439600046,
+          "center_count": 12
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 26.013417000000118
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 16.56182100000001
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 15.790965999999912
+        }
+      }
+    },
+    {
+      "family": "fresh-3",
+      "split": "regression",
+      "truth": 12,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 8,
+          "nr": 4
+        },
+        "control": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 11,
+          "mc": 8,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.7060750717236397,
+          "center_count": 12
+        },
+        "control": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 2,
+          "center_sum": 2.508314110254457,
+          "center_count": 11
+        },
+        "geometry": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 2,
+          "center_sum": 2.508314110254457,
+          "center_count": 11
+        },
+        "corroborated": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 2,
+          "center_sum": 2.508314110254457,
+          "center_count": 11
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 15.471328000000085
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 14.576657000000068
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 19.765498999999977
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-0",
+      "split": "holdout",
+      "truth": 14,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 13,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "control": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 13,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 13,
+          "valid_mapped_geometry": 13,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.2643445945340934,
+          "center_count": 13
+        },
+        "control": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.4633157186253745,
+          "center_count": 14
+        },
+        "geometry": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.4633157186253745,
+          "center_count": 14
+        },
+        "corroborated": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.4633157186253745,
+          "center_count": 14
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 1454.8471539999996
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-1",
+      "split": "holdout",
+      "truth": 8,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 7,
+          "false": 4,
+          "missed": 1,
+          "exact_geometry": 7,
+          "mc": 5,
+          "nr": 2
+        },
+        "control": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 5,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.064773611994626,
+          "center_count": 7
+        },
+        "control": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.2243085311677584,
+          "center_count": 8
+        },
+        "geometry": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.2243085311677584,
+          "center_count": 8
+        },
+        "corroborated": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.2243085311677584,
+          "center_count": 8
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 1822.9485950000008
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-2",
+      "split": "holdout",
+      "truth": 15,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 0
+        },
+        "control": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 10,
+          "matched": 10,
+          "false": 0,
+          "missed": 5,
+          "exact_geometry": 10,
+          "mc": 10,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 15,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 15,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.229731216570072,
+          "center_count": 15
+        },
+        "control": {
+          "valid_symbols_pass": 10,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 10,
+          "valid_mapped_geometry": 10,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.6213717578241744,
+          "center_count": 10
+        },
+        "geometry": {
+          "valid_symbols_pass": 10,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 10,
+          "valid_mapped_geometry": 10,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.6213717578241744,
+          "center_count": 10
+        },
+        "corroborated": {
+          "valid_symbols_pass": 10,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 10,
+          "valid_mapped_geometry": 10,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.6213717578241744,
+          "center_count": 10
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-3",
+      "split": "holdout",
+      "truth": 3,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 6,
+          "matched": 3,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.7078867266895614,
+          "center_count": 3
+        },
+        "control": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.049962768226377,
+          "center_count": 3
+        },
+        "geometry": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.049962768226377,
+          "center_count": 3
+        },
+        "corroborated": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.049962768226377,
+          "center_count": 3
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1,
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 1848.8696850000006
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.05954100000008111
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.10730499999999665
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-4",
+      "split": "holdout",
+      "truth": 0,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 0,
+          "false": 14,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 14,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "control": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8b-holdout-5",
+      "split": "holdout",
+      "truth": 11,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 11,
+          "false": 3,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "control": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 12,
+          "matched": 11,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.3791386408843103,
+          "center_count": 11
+        },
+        "control": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.3791386408843103,
+          "center_count": 11
+        },
+        "geometry": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.3791386408843103,
+          "center_count": 11
+        },
+        "corroborated": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.3791386408843103,
+          "center_count": 11
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 19.00948299999982
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 14.48239599999988
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 21.61930899999993
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-0",
+      "split": "novel",
+      "truth": 15,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "control": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 12,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.9593742916990595,
+          "center_count": 14
+        },
+        "control": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.131169874628948,
+          "center_count": 14
+        },
+        "geometry": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.131169874628948,
+          "center_count": 14
+        },
+        "corroborated": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.131169874628948,
+          "center_count": 14
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1,
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 1432.0315489999994
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-1",
+      "split": "novel",
+      "truth": 19,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 17,
+          "matched": 17,
+          "false": 0,
+          "missed": 2,
+          "exact_geometry": 17,
+          "mc": 16,
+          "nr": 1
+        },
+        "control": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 19,
+          "matched": 19,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 17,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 17,
+          "valid_mapped_geometry": 17,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.5923561180487407,
+          "center_count": 17
+        },
+        "control": {
+          "valid_symbols_pass": 17,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 2,
+          "valid_geometry_pass": 19,
+          "valid_mapped_geometry": 17,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 4.122858172453563,
+          "center_count": 19
+        },
+        "geometry": {
+          "valid_symbols_pass": 19,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 19,
+          "valid_mapped_geometry": 19,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.950329522229818,
+          "center_count": 19
+        },
+        "corroborated": {
+          "valid_symbols_pass": 19,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 19,
+          "valid_mapped_geometry": 19,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.950329522229818,
+          "center_count": 19
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "printed-MC-symbols-unresolved": 2
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 35.104771999998775
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 2
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 36.213206999999784
+        },
+        "corroborated": {
+          "reasons": {
+            "proposed": 2
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 36.32775000000015
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-2",
+      "split": "novel",
+      "truth": 3,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 8,
+          "center_sum": 0.4948530396288654,
+          "center_count": 2
+        },
+        "control": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.26626420328323,
+          "center_count": 3
+        },
+        "geometry": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.26626420328323,
+          "center_count": 3
+        },
+        "corroborated": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.26626420328323,
+          "center_count": 3
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.03427399999964109
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.03498000000013235
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.026155999999900814
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-3",
+      "split": "novel",
+      "truth": 20,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "control": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 20,
+          "matched": 20,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 20,
+          "mc": 20,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 20,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 20,
+          "valid_mapped_geometry": 20,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 5.599994901424657,
+          "center_count": 20
+        },
+        "control": {
+          "valid_symbols_pass": 20,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 20,
+          "valid_mapped_geometry": 20,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 5.599994901424657,
+          "center_count": 20
+        },
+        "geometry": {
+          "valid_symbols_pass": 20,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 20,
+          "valid_mapped_geometry": 20,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 5.599994901424657,
+          "center_count": 20
+        },
+        "corroborated": {
+          "valid_symbols_pass": 20,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 20,
+          "valid_mapped_geometry": 20,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 5.599994901424657,
+          "center_count": 20
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-4",
+      "split": "novel",
+      "truth": 0,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 7,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "control": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.026822999998330488
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8c-novel-5",
+      "split": "novel",
+      "truth": 16,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "control": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 15,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 15,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 4.035024101732505,
+          "center_count": 15
+        },
+        "control": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 2,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 19.13432340076891,
+          "center_count": 16
+        },
+        "geometry": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 2,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 19.13432340076891,
+          "center_count": 16
+        },
+        "corroborated": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 2,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 19.13432340076891,
+          "center_count": 16
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1,
+            "printed-MC-symbols-unresolved": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 21.481474000000162
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1,
+            "MC-ambiguous-cardinality": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 14.0633899999998
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1,
+            "MC-ambiguous-cardinality": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 13.28280599999971
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-0",
+      "split": "transfer",
+      "truth": 15,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 14,
+          "matched": 14,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 14,
+          "mc": 13,
+          "nr": 1
+        },
+        "control": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 15,
+          "matched": 15,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 15,
+          "mc": 13,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 14,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.0998510755888598,
+          "center_count": 14
+        },
+        "control": {
+          "valid_symbols_pass": 15,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 15,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.3943955892823436,
+          "center_count": 15
+        },
+        "geometry": {
+          "valid_symbols_pass": 15,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 15,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.3943955892823436,
+          "center_count": 15
+        },
+        "corroborated": {
+          "valid_symbols_pass": 15,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 15,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.3943955892823436,
+          "center_count": 15
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 2470.5792740000015
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-1",
+      "split": "transfer",
+      "truth": 19,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 10,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "control": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.026845972574588,
+          "center_count": 9
+        },
+        "control": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 7,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 4.771006178757675,
+          "center_count": 16
+        },
+        "geometry": {
+          "valid_symbols_pass": 16,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 16,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.72900981154617,
+          "center_count": 16
+        },
+        "corroborated": {
+          "valid_symbols_pass": 13,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 3,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 13,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 4.12410343705581,
+          "center_count": 16
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "printed-MC-symbols-unresolved": 7
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 99.20104199999696
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 7
+          },
+          "proposed": 7,
+          "new_false_mapping": 0,
+          "ms": 101.81238699999994
+        },
+        "corroborated": {
+          "reasons": {
+            "MC-insufficient-identity": 3,
+            "proposed": 4
+          },
+          "proposed": 4,
+          "new_false_mapping": 0,
+          "ms": 96.6704620000005
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-2",
+      "split": "transfer",
+      "truth": 3,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 2,
+          "false": 8,
+          "missed": 1,
+          "exact_geometry": 2,
+          "mc": 0,
+          "nr": 2
+        },
+        "control": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 3,
+          "matched": 3,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 2,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 8,
+          "center_sum": 0.5118978616041564,
+          "center_count": 2
+        },
+        "control": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.8074079201325728,
+          "center_count": 3
+        },
+        "geometry": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.8074079201325728,
+          "center_count": 3
+        },
+        "corroborated": {
+          "valid_symbols_pass": 2,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 2,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.8074079201325728,
+          "center_count": 3
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.034923999999591615
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.020927999999912572
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.04391100000020742
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-3",
+      "split": "transfer",
+      "truth": 20,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 8,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 0
+        },
+        "control": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 7,
+          "exact_geometry": 13,
+          "mc": 13,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.9604895380331875,
+          "center_count": 12
+        },
+        "control": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 13,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.578973758182696,
+          "center_count": 13
+        },
+        "geometry": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 13,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.578973758182696,
+          "center_count": 13
+        },
+        "corroborated": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 13,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.578973758182696,
+          "center_count": 13
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "printed-MC-symbols-unresolved": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 15.61485299999913
+        },
+        "geometry": {
+          "reasons": {
+            "MC-ambiguous-cardinality": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 22.22736699999996
+        },
+        "corroborated": {
+          "reasons": {
+            "MC-ambiguous-cardinality": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 21.800522
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-4",
+      "split": "transfer",
+      "truth": 0,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 0,
+          "false": 7,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 7,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "control": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8d-transfer-5",
+      "split": "transfer",
+      "truth": 16,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 16,
+          "matched": 16,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "control": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 17,
+          "matched": 16,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 16,
+          "mc": 15,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 16,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 16,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.8618123892403324,
+          "center_count": 16
+        },
+        "control": {
+          "valid_symbols_pass": 16,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 16,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.8618123892403324,
+          "center_count": 16
+        },
+        "geometry": {
+          "valid_symbols_pass": 16,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 16,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.8618123892403324,
+          "center_count": 16
+        },
+        "corroborated": {
+          "valid_symbols_pass": 16,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 16,
+          "valid_mapped_geometry": 16,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.8618123892403324,
+          "center_count": 16
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 17.93469599999844
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 20.579365999999936
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 21.10174999999981
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-0",
+      "split": "qualification",
+      "truth": 30,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 29,
+          "matched": 29,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 29,
+          "mc": 29,
+          "nr": 0
+        },
+        "control": {
+          "groups": 27,
+          "matched": 27,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 27,
+          "mc": 27,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 27,
+          "matched": 27,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 27,
+          "mc": 27,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 27,
+          "matched": 27,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 27,
+          "mc": 27,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 29,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 29,
+          "valid_mapped_geometry": 29,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 6.514313546057039,
+          "center_count": 29,
+          "qualified_valid": 29,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 26,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 27,
+          "valid_mapped_geometry": 26,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 6.024083692357882,
+          "center_count": 27,
+          "qualified_valid": 26,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 27,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 27,
+          "valid_mapped_geometry": 27,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 5.783483762647765,
+          "center_count": 27,
+          "qualified_valid": 27,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 27,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 27,
+          "valid_mapped_geometry": 27,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 5.783483762647765,
+          "center_count": 27,
+          "qualified_valid": 27,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "printed-MC-symbols-unresolved": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 11.980955999999424
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 12.838882000000012
+        },
+        "corroborated": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 12.846608000000288
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-1",
+      "split": "qualification",
+      "truth": 10,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "control": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 9,
+          "matched": 9,
+          "false": 0,
+          "missed": 1,
+          "exact_geometry": 9,
+          "mc": 7,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.9410613999021393,
+          "center_count": 7,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 2,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.978163375489682,
+          "center_count": 9,
+          "qualified_valid": 7,
+          "frames_pass": 2,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.2242947510135553,
+          "center_count": 9,
+          "qualified_valid": 9,
+          "frames_pass": 2,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.2242947510135553,
+          "center_count": 9,
+          "qualified_valid": 9,
+          "frames_pass": 2,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1,
+            "printed-MC-symbols-unresolved": 2
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 3421.583005999999
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 2
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 34.49227999999948
+        },
+        "corroborated": {
+          "reasons": {
+            "proposed": 2
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 36.91955199999984
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-2",
+      "split": "qualification",
+      "truth": 19,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 20,
+          "matched": 19,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 19,
+          "mc": 18,
+          "nr": 1
+        },
+        "control": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 18,
+          "mc": 17,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 18,
+          "mc": 17,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 18,
+          "mc": 17,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 19,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 19,
+          "valid_mapped_geometry": 19,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 3.6756355852864027,
+          "center_count": 19,
+          "qualified_valid": 19,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 18,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 18,
+          "valid_mapped_geometry": 18,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 3.4991138602452145,
+          "center_count": 18,
+          "qualified_valid": 18,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 18,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 18,
+          "valid_mapped_geometry": 18,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 3.4991138602452145,
+          "center_count": 18,
+          "qualified_valid": 18,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 18,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 18,
+          "valid_mapped_geometry": 18,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 3.4991138602452145,
+          "center_count": 18,
+          "qualified_valid": 18,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-3",
+      "split": "qualification",
+      "truth": 11,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 11,
+          "matched": 11,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 9,
+          "nr": 2
+        },
+        "control": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 9,
+          "matched": 8,
+          "false": 1,
+          "missed": 3,
+          "exact_geometry": 8,
+          "mc": 8,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.71747176347697,
+          "center_count": 11,
+          "qualified_valid": 9,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.982430934376868,
+          "center_count": 8,
+          "qualified_valid": 8,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.982430934376868,
+          "center_count": 8,
+          "qualified_valid": 8,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.982430934376868,
+          "center_count": 8,
+          "qualified_valid": 8,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 20.65921199999866
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 19.808100999999624
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 17.228731000000153
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-4",
+      "split": "qualification",
+      "truth": 9,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "control": {
+          "groups": 10,
+          "matched": 8,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 10,
+          "matched": 8,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 10,
+          "matched": 8,
+          "false": 2,
+          "missed": 1,
+          "exact_geometry": 8,
+          "mc": 7,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 1.1513723900119743,
+          "center_count": 9,
+          "qualified_valid": 8,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "control": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 1.025724508388918,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "geometry": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 1.025724508388918,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "corroborated": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 1.025724508388918,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 12.842505000000529
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 12.517782999999781
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 12.569042999999965
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-5",
+      "split": "qualification",
+      "truth": 0,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.030748000001040054
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-6",
+      "split": "qualification",
+      "truth": 19,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 18,
+          "matched": 15,
+          "false": 3,
+          "missed": 4,
+          "exact_geometry": 15,
+          "mc": 14,
+          "nr": 1
+        },
+        "control": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 19,
+          "matched": 18,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 17,
+          "mc": 17,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 15,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 15,
+          "valid_mapped_geometry": 15,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 3.5689004793076333,
+          "center_count": 15,
+          "qualified_valid": 14,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "control": {
+          "valid_symbols_pass": 14,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 4,
+          "valid_geometry_pass": 17,
+          "valid_mapped_geometry": 14,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 16.242483577361188,
+          "center_count": 18,
+          "qualified_valid": 14,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "geometry": {
+          "valid_symbols_pass": 17,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 17,
+          "valid_mapped_geometry": 17,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.91336977933796,
+          "center_count": 18,
+          "qualified_valid": 17,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "corroborated": {
+          "valid_symbols_pass": 17,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 17,
+          "valid_mapped_geometry": 17,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.91336977933796,
+          "center_count": 18,
+          "qualified_valid": 17,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 1,
+            "printed-MC-symbols-unresolved": 3
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 60.790750000003754
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 1,
+            "proposed": 3
+          },
+          "proposed": 3,
+          "new_false_mapping": 0,
+          "ms": 59.59320399999979
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 1,
+            "proposed": 3
+          },
+          "proposed": 3,
+          "new_false_mapping": 0,
+          "ms": 60.34508800000003
+        }
+      }
+    },
+    {
+      "family": "r8e-fresh-7",
+      "split": "qualification",
+      "truth": 4,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 1,
+          "matched": 1,
+          "false": 0,
+          "missed": 3,
+          "exact_geometry": 1,
+          "mc": 0,
+          "nr": 1
+        },
+        "control": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 4
+        },
+        "geometry": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 4
+        },
+        "corroborated": {
+          "groups": 4,
+          "matched": 4,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 3,
+          "mc": 0,
+          "nr": 4
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 1,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 1,
+          "valid_mapped_geometry": 1,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0.25804610992046695,
+          "center_count": 1,
+          "qualified_valid": 1,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 14.434373628027982,
+          "center_count": 4,
+          "qualified_valid": 3,
+          "frames_pass": 3,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "geometry": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 14.434373628027982,
+          "center_count": 4,
+          "qualified_valid": 3,
+          "frames_pass": 3,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "corroborated": {
+          "valid_symbols_pass": 3,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 3,
+          "valid_mapped_geometry": 3,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 14.434373628027982,
+          "center_count": 4,
+          "qualified_valid": 3,
+          "frames_pass": 3,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1,
+            "proposed": 2
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 4795.283465
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.031340999999883934
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.029844000000139204
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-0",
+      "split": "r8j_fresh",
+      "truth": 13,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 13,
+          "mc": 12,
+          "nr": 1
+        },
+        "control": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 13,
+          "matched": 12,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 12,
+          "mc": 11,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 13,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 13,
+          "valid_mapped_geometry": 13,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.750621920324664,
+          "center_count": 13,
+          "qualified_valid": 13,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.4317153296771026,
+          "center_count": 12,
+          "qualified_valid": 12,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.4317153296771026,
+          "center_count": 12,
+          "qualified_valid": 12,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.4317153296771026,
+          "center_count": 12,
+          "qualified_valid": 12,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 16.957789000000048
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 19.555906999999934
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 17.38549699999976
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-1",
+      "split": "r8j_fresh",
+      "truth": 8,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "control": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 8,
+          "matched": 8,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.2147373787592668,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "control": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.2147373787592668,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "geometry": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.2147373787592668,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "corroborated": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.2147373787592668,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.032170999998925254
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-2",
+      "split": "r8j_fresh",
+      "truth": 12,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 12,
+          "matched": 8,
+          "false": 4,
+          "missed": 4,
+          "exact_geometry": 8,
+          "mc": 6,
+          "nr": 2
+        },
+        "control": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 2
+        },
+        "geometry": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 2
+        },
+        "corroborated": {
+          "groups": 12,
+          "matched": 12,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 11,
+          "mc": 10,
+          "nr": 2
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 8,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.371482425365575,
+          "center_count": 8,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "control": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 5,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.661542034353015,
+          "center_count": 12,
+          "qualified_valid": 7,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "geometry": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.006519435060689,
+          "center_count": 12,
+          "qualified_valid": 11,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "corroborated": {
+          "valid_symbols_pass": 11,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 11,
+          "valid_mapped_geometry": 11,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.006519435060689,
+          "center_count": 12,
+          "qualified_valid": 11,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1,
+            "printed-MC-symbols-unresolved": 4
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 67.5242410000028
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1,
+            "proposed": 4
+          },
+          "proposed": 4,
+          "new_false_mapping": 0,
+          "ms": 70.03071899999941
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1,
+            "proposed": 4
+          },
+          "proposed": 4,
+          "new_false_mapping": 0,
+          "ms": 64.84647899999982
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-3",
+      "split": "r8j_fresh",
+      "truth": 7,
+      "invalid": [
+        "NR1",
+        "MC4"
+      ],
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "control": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 6,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 5,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 5,
+          "valid_mapped_geometry": 5,
+          "invalid_mapped": 2,
+          "false_mapped": 0,
+          "center_sum": 0.8579934759209389,
+          "center_count": 5,
+          "qualified_valid": 5,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 5,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 5,
+          "valid_mapped_geometry": 5,
+          "invalid_mapped": 2,
+          "false_mapped": 0,
+          "center_sum": 0.8579934759209389,
+          "center_count": 5,
+          "qualified_valid": 5,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 5,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 5,
+          "valid_mapped_geometry": 5,
+          "invalid_mapped": 2,
+          "false_mapped": 0,
+          "center_sum": 0.8579934759209389,
+          "center_count": 5,
+          "qualified_valid": 5,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 5,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 5,
+          "valid_mapped_geometry": 5,
+          "invalid_mapped": 2,
+          "false_mapped": 0,
+          "center_sum": 0.8579934759209389,
+          "center_count": 5,
+          "qualified_valid": 5,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.028465999999752967
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-4",
+      "split": "r8j_fresh",
+      "truth": 13,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 8,
+          "matched": 6,
+          "false": 2,
+          "missed": 7,
+          "exact_geometry": 6,
+          "mc": 6,
+          "nr": 0
+        },
+        "control": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 13,
+          "matched": 13,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 12,
+          "mc": 12,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 6,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 6,
+          "valid_mapped_geometry": 6,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 2.2229681481382717,
+          "center_count": 6,
+          "qualified_valid": 6,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 6,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 7,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 6,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 16.740103179030395,
+          "center_count": 13,
+          "qualified_valid": 6,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "geometry": {
+          "valid_symbols_pass": 12,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 1,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 12,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 15.453342285380764,
+          "center_count": 13,
+          "qualified_valid": 12,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        },
+        "corroborated": {
+          "valid_symbols_pass": 8,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 5,
+          "valid_geometry_pass": 12,
+          "valid_mapped_geometry": 8,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 16.384579789041354,
+          "center_count": 13,
+          "qualified_valid": 8,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 1
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "new-semantic-contradiction": 1,
+            "printed-MC-symbols-unresolved": 6
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 1448.3766860000069
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1,
+            "proposed": 6
+          },
+          "proposed": 6,
+          "new_false_mapping": 0,
+          "ms": 85.91652500000055
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1,
+            "MC-insufficient-identity": 4,
+            "proposed": 2
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 85.92905900000187
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-5",
+      "split": "r8j_fresh",
+      "truth": 0,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 5,
+          "matched": 0,
+          "false": 5,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "control": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "geometry": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        },
+        "corroborated": {
+          "groups": 1,
+          "matched": 0,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 0,
+          "mc": 0,
+          "nr": 0
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 5,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 0,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 0,
+          "valid_mapped_geometry": 0,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 0,
+          "center_count": 0,
+          "qualified_valid": 0,
+          "frames_pass": 0,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.3037010000007285
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.02842899999996007
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.029908999999861408
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-6",
+      "split": "r8j_fresh",
+      "truth": 9,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "control": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "geometry": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        },
+        "corroborated": {
+          "groups": 10,
+          "matched": 9,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 9,
+          "mc": 8,
+          "nr": 1
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.0323400694686993,
+          "center_count": 9,
+          "qualified_valid": 9,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "control": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.0323400694686993,
+          "center_count": 9,
+          "qualified_valid": 9,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "geometry": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.0323400694686993,
+          "center_count": 9,
+          "qualified_valid": 9,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        },
+        "corroborated": {
+          "valid_symbols_pass": 9,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 9,
+          "valid_mapped_geometry": 9,
+          "invalid_mapped": 0,
+          "false_mapped": 1,
+          "center_sum": 2.0323400694686993,
+          "center_count": 9,
+          "qualified_valid": 9,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.03766099999847938
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    {
+      "family": "r8j-fresh-7",
+      "split": "r8j_fresh",
+      "truth": 7,
+      "invalid": [],
+      "arms": {
+        "native": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        },
+        "control": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        },
+        "geometry": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        },
+        "corroborated": {
+          "groups": 7,
+          "matched": 7,
+          "false": 0,
+          "missed": 0,
+          "exact_geometry": 7,
+          "mc": 4,
+          "nr": 3
+        }
+      },
+      "validation": {
+        "native": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.975438251599885,
+          "center_count": 7,
+          "qualified_valid": 5,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 2
+        },
+        "control": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.975438251599885,
+          "center_count": 7,
+          "qualified_valid": 5,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 2
+        },
+        "geometry": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.975438251599885,
+          "center_count": 7,
+          "qualified_valid": 5,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 2
+        },
+        "corroborated": {
+          "valid_symbols_pass": 7,
+          "valid_symbols_wrong": 0,
+          "valid_symbols_unresolved": 0,
+          "valid_geometry_pass": 7,
+          "valid_mapped_geometry": 7,
+          "invalid_mapped": 0,
+          "false_mapped": 0,
+          "center_sum": 1.975438251599885,
+          "center_count": 7,
+          "qualified_valid": 5,
+          "frames_pass": 1,
+          "frames_wrong": 0,
+          "frames_unresolved": 2
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 2
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0.04581699999835109
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "test": {
+      "pages": 4,
+      "truth": 25,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 24,
+          "false": 11,
+          "missed": 1,
+          "exact_geometry": 24
+        },
+        "control": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "geometry": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        },
+        "corroborated": {
+          "matched": 25,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 25
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 24,
+          "valid_mapped_geometry": 24,
+          "valid_symbols_pass": 24,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.2821825947751444,
+          "valid_mapping_deficit": 1
+        },
+        "control": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 25,
+          "valid_mapped_geometry": 25,
+          "valid_symbols_pass": 25,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.27903489437453755,
+          "valid_mapping_deficit": 0
+        },
+        "geometry": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 25,
+          "valid_mapped_geometry": 25,
+          "valid_symbols_pass": 25,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.27903489437453755,
+          "valid_mapping_deficit": 0
+        },
+        "corroborated": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 25,
+          "valid_mapped_geometry": 25,
+          "valid_symbols_pass": 25,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.27903489437453755,
+          "valid_mapping_deficit": 0
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 2036.9080279999998
+        },
+        "geometry": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        },
+        "corroborated": {
+          "reasons": {},
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 0
+        }
+      }
+    },
+    "regression": {
+      "pages": 3,
+      "truth": 36,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 36,
+          "false": 1,
+          "missed": 0,
+          "exact_geometry": 36
+        },
+        "control": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "geometry": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        },
+        "corroborated": {
+          "matched": 35,
+          "false": 5,
+          "missed": 1,
+          "exact_geometry": 35
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 0,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 36,
+          "valid_mapped_geometry": 36,
+          "valid_symbols_pass": 36,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.24139968991618282,
+          "valid_mapping_deficit": 0
+        },
+        "control": {
+          "false_mapped": 2,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 35,
+          "valid_mapped_geometry": 34,
+          "valid_symbols_pass": 34,
+          "valid_symbols_unresolved": 1,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.2516233174735303,
+          "valid_mapping_deficit": 2
+        },
+        "geometry": {
+          "false_mapped": 2,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 35,
+          "valid_mapped_geometry": 34,
+          "valid_symbols_pass": 34,
+          "valid_symbols_unresolved": 1,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.2516233174735303,
+          "valid_mapping_deficit": 2
+        },
+        "corroborated": {
+          "false_mapped": 2,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 35,
+          "valid_mapped_geometry": 34,
+          "valid_symbols_pass": 34,
+          "valid_symbols_unresolved": 1,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.2516233174735303,
+          "valid_mapping_deficit": 2
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 2,
+            "missing-measured-ring": 3
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 71.5568500000004
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 3,
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 65.0706090000001
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 3,
+            "semantic-lock": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 65.59590199999991
+        }
+      }
+    },
+    "holdout": {
+      "pages": 6,
+      "truth": 51,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 49,
+          "false": 30,
+          "missed": 2,
+          "exact_geometry": 49
+        },
+        "control": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 45
+        },
+        "geometry": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 45
+        },
+        "corroborated": {
+          "matched": 46,
+          "false": 3,
+          "missed": 5,
+          "exact_geometry": 45
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 15,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 49,
+          "valid_mapped_geometry": 49,
+          "valid_symbols_pass": 49,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.23767091409536045,
+          "valid_mapping_deficit": 2
+        },
+        "control": {
+          "false_mapped": 2,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 44,
+          "valid_mapped_geometry": 44,
+          "valid_symbols_pass": 45,
+          "valid_symbols_unresolved": 1,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.5595238568853912,
+          "valid_mapping_deficit": 7
+        },
+        "geometry": {
+          "false_mapped": 2,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 44,
+          "valid_mapped_geometry": 44,
+          "valid_symbols_pass": 45,
+          "valid_symbols_unresolved": 1,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.5595238568853912,
+          "valid_mapping_deficit": 7
+        },
+        "corroborated": {
+          "false_mapped": 2,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 44,
+          "valid_mapped_geometry": 44,
+          "valid_symbols_pass": 45,
+          "valid_symbols_unresolved": 1,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.5595238568853912,
+          "valid_mapping_deficit": 7
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 3,
+            "semantic-lock": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 3,
+          "new_false_mapping": 0,
+          "ms": 5145.674917
+        },
+        "geometry": {
+          "reasons": {
+            "semantic-lock": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 14.541936999999962
+        },
+        "corroborated": {
+          "reasons": {
+            "semantic-lock": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 21.726613999999927
+        }
+      }
+    },
+    "novel": {
+      "pages": 6,
+      "truth": 73,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 68,
+          "false": 15,
+          "missed": 5,
+          "exact_geometry": 68
+        },
+        "control": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        },
+        "geometry": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        },
+        "corroborated": {
+          "matched": 72,
+          "false": 1,
+          "missed": 1,
+          "exact_geometry": 71
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 15,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 68,
+          "valid_mapped_geometry": 68,
+          "valid_symbols_pass": 68,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.24531768312549745,
+          "valid_mapping_deficit": 5
+        },
+        "control": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 70,
+          "valid_mapped_geometry": 67,
+          "valid_symbols_pass": 67,
+          "valid_symbols_unresolved": 5,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.46186959100776814,
+          "valid_mapping_deficit": 6
+        },
+        "geometry": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 70,
+          "valid_mapped_geometry": 69,
+          "valid_symbols_pass": 69,
+          "valid_symbols_unresolved": 3,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.4594733597546605,
+          "valid_mapping_deficit": 4
+        },
+        "corroborated": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 70,
+          "valid_mapped_geometry": 69,
+          "valid_symbols_pass": 69,
+          "valid_symbols_unresolved": 3,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.4594733597546605,
+          "valid_mapping_deficit": 4
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "semantic-lock": 4,
+            "proposed": 1,
+            "printed-MC-symbols-unresolved": 3
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 1488.6788919999963
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 2,
+            "semantic-lock": 2,
+            "MC-ambiguous-cardinality": 1
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 50.311576999999716
+        },
+        "corroborated": {
+          "reasons": {
+            "proposed": 2,
+            "semantic-lock": 2,
+            "MC-ambiguous-cardinality": 1
+          },
+          "proposed": 2,
+          "new_false_mapping": 0,
+          "ms": 49.63671199999976
+        }
+      }
+    },
+    "transfer": {
+      "pages": 6,
+      "truth": 73,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 53,
+          "false": 15,
+          "missed": 20,
+          "exact_geometry": 53
+        },
+        "control": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "geometry": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        },
+        "corroborated": {
+          "matched": 63,
+          "false": 2,
+          "missed": 10,
+          "exact_geometry": 63
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 15,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 53,
+          "valid_mapped_geometry": 53,
+          "valid_symbols_pass": 53,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.21624333654794575,
+          "valid_mapping_deficit": 20
+        },
+        "control": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 63,
+          "valid_mapped_geometry": 54,
+          "valid_symbols_pass": 54,
+          "valid_symbols_unresolved": 9,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.24466025135866062,
+          "valid_mapping_deficit": 19
+        },
+        "geometry": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 63,
+          "valid_mapped_geometry": 61,
+          "valid_symbols_pass": 61,
+          "valid_symbols_unresolved": 2,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.22812062648228754,
+          "valid_mapping_deficit": 12
+        },
+        "corroborated": {
+          "false_mapped": 1,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 63,
+          "valid_mapped_geometry": 58,
+          "valid_symbols_pass": 58,
+          "valid_symbols_unresolved": 5,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.23439195387132944,
+          "valid_mapping_deficit": 15
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 1,
+            "printed-MC-symbols-unresolved": 8,
+            "semantic-lock": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 1,
+          "new_false_mapping": 0,
+          "ms": 2603.3647889999957
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 7,
+            "semantic-lock": 1,
+            "MC-ambiguous-cardinality": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 7,
+          "new_false_mapping": 0,
+          "ms": 144.64004799999975
+        },
+        "corroborated": {
+          "reasons": {
+            "MC-insufficient-identity": 3,
+            "proposed": 4,
+            "semantic-lock": 1,
+            "MC-ambiguous-cardinality": 1,
+            "missing-measured-ring": 1
+          },
+          "proposed": 4,
+          "new_false_mapping": 0,
+          "ms": 139.61664500000052
+        }
+      }
+    },
+    "qualification": {
+      "pages": 8,
+      "truth": 102,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 91,
+          "false": 6,
+          "missed": 11,
+          "exact_geometry": 91
+        },
+        "control": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 90
+        },
+        "geometry": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 90
+        },
+        "corroborated": {
+          "matched": 92,
+          "false": 6,
+          "missed": 10,
+          "exact_geometry": 90
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 3,
+          "frames_pass": 3,
+          "frames_unresolved": 2,
+          "frames_wrong": 0,
+          "invalid_mapped": 0,
+          "qualified_valid": 87,
+          "valid_geometry_pass": 91,
+          "valid_mapped_geometry": 91,
+          "valid_symbols_pass": 91,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.21787693707651237,
+          "valid_mapping_deficit": 11,
+          "valid_qualification_deficit": 15
+        },
+        "control": {
+          "false_mapped": 3,
+          "frames_pass": 6,
+          "frames_unresolved": 3,
+          "frames_wrong": 0,
+          "invalid_mapped": 0,
+          "qualified_valid": 83,
+          "valid_geometry_pass": 90,
+          "valid_mapped_geometry": 84,
+          "valid_symbols_pass": 84,
+          "valid_symbols_unresolved": 8,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.5020257997418232,
+          "valid_mapping_deficit": 18,
+          "valid_qualification_deficit": 19
+        },
+        "geometry": {
+          "false_mapped": 3,
+          "frames_pass": 6,
+          "frames_unresolved": 3,
+          "frames_wrong": 0,
+          "invalid_mapped": 0,
+          "qualified_valid": 89,
+          "valid_geometry_pass": 90,
+          "valid_mapped_geometry": 90,
+          "valid_symbols_pass": 90,
+          "valid_symbols_unresolved": 2,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.48763903504389416,
+          "valid_mapping_deficit": 12,
+          "valid_qualification_deficit": 13
+        },
+        "corroborated": {
+          "false_mapped": 3,
+          "frames_pass": 6,
+          "frames_unresolved": 3,
+          "frames_wrong": 0,
+          "invalid_mapped": 0,
+          "qualified_valid": 89,
+          "valid_geometry_pass": 90,
+          "valid_mapped_geometry": 90,
+          "valid_symbols_pass": 90,
+          "valid_symbols_unresolved": 2,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.48763903504389416,
+          "valid_mapping_deficit": 12,
+          "valid_qualification_deficit": 13
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "printed-MC-symbols-unresolved": 6,
+            "proposed": 3,
+            "missing-measured-ring": 3,
+            "semantic-lock": 4
+          },
+          "proposed": 3,
+          "new_false_mapping": 0,
+          "ms": 8323.170642000003
+        },
+        "geometry": {
+          "reasons": {
+            "proposed": 6,
+            "missing-measured-ring": 3,
+            "semantic-lock": 2
+          },
+          "proposed": 6,
+          "new_false_mapping": 0,
+          "ms": 139.28159099999857
+        },
+        "corroborated": {
+          "reasons": {
+            "proposed": 6,
+            "missing-measured-ring": 3,
+            "semantic-lock": 2
+          },
+          "proposed": 6,
+          "new_false_mapping": 0,
+          "ms": 139.93886600000042
+        }
+      }
+    },
+    "old_all": {
+      "pages": 33,
+      "truth": 360,
+      "invalid": 0,
+      "arms": {
+        "native": {
+          "matched": 321,
+          "false": 78,
+          "missed": 39,
+          "exact_geometry": 321
+        },
+        "control": {
+          "matched": 333,
+          "false": 18,
+          "missed": 27,
+          "exact_geometry": 329
+        },
+        "geometry": {
+          "matched": 333,
+          "false": 18,
+          "missed": 27,
+          "exact_geometry": 329
+        },
+        "corroborated": {
+          "matched": 333,
+          "false": 18,
+          "missed": 27,
+          "exact_geometry": 329
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 49,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 321,
+          "valid_mapped_geometry": 321,
+          "valid_symbols_pass": 321,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.23388768369406943,
+          "valid_mapping_deficit": 39
+        },
+        "control": {
+          "false_mapped": 10,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 327,
+          "valid_mapped_geometry": 308,
+          "valid_symbols_pass": 309,
+          "valid_symbols_unresolved": 24,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.40953563318939235,
+          "valid_mapping_deficit": 52
+        },
+        "geometry": {
+          "false_mapped": 10,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 327,
+          "valid_mapped_geometry": 323,
+          "valid_symbols_pass": 324,
+          "valid_symbols_unresolved": 9,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.4019136891364052,
+          "valid_mapping_deficit": 37
+        },
+        "corroborated": {
+          "false_mapped": 10,
+          "invalid_mapped": 0,
+          "valid_geometry_pass": 327,
+          "valid_mapped_geometry": 320,
+          "valid_symbols_pass": 321,
+          "valid_symbols_unresolved": 12,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.40310015648027797,
+          "valid_mapping_deficit": 40
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 9,
+            "semantic-lock": 12,
+            "missing-measured-ring": 8,
+            "printed-MC-symbols-unresolved": 17
+          },
+          "proposed": 9,
+          "new_false_mapping": 0,
+          "ms": 19669.354117999996
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 8,
+            "semantic-lock": 7,
+            "proposed": 15,
+            "MC-ambiguous-cardinality": 2
+          },
+          "proposed": 15,
+          "new_false_mapping": 0,
+          "ms": 413.8457619999981
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 8,
+            "semantic-lock": 7,
+            "proposed": 12,
+            "MC-ambiguous-cardinality": 2,
+            "MC-insufficient-identity": 3
+          },
+          "proposed": 12,
+          "new_false_mapping": 0,
+          "ms": 416.51473900000053
+        }
+      }
+    },
+    "r8j_fresh": {
+      "pages": 8,
+      "truth": 69,
+      "invalid": 2,
+      "arms": {
+        "native": {
+          "matched": 58,
+          "false": 12,
+          "missed": 11,
+          "exact_geometry": 58
+        },
+        "control": {
+          "matched": 68,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 66
+        },
+        "geometry": {
+          "matched": 68,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 66
+        },
+        "corroborated": {
+          "matched": 68,
+          "false": 3,
+          "missed": 1,
+          "exact_geometry": 66
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 6,
+          "frames_pass": 5,
+          "frames_unresolved": 4,
+          "frames_wrong": 0,
+          "invalid_mapped": 2,
+          "qualified_valid": 52,
+          "valid_geometry_pass": 56,
+          "valid_mapped_geometry": 56,
+          "valid_symbols_pass": 56,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.2218853869567375,
+          "valid_mapping_deficit": 11,
+          "valid_qualification_deficit": 15
+        },
+        "control": {
+          "false_mapped": 1,
+          "frames_pass": 5,
+          "frames_unresolved": 5,
+          "frames_wrong": 0,
+          "invalid_mapped": 2,
+          "qualified_valid": 51,
+          "valid_geometry_pass": 64,
+          "valid_mapped_geometry": 54,
+          "valid_symbols_pass": 54,
+          "valid_symbols_unresolved": 12,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.6199071169516561,
+          "valid_mapping_deficit": 13,
+          "valid_qualification_deficit": 16
+        },
+        "geometry": {
+          "false_mapped": 1,
+          "frames_pass": 5,
+          "frames_unresolved": 5,
+          "frames_wrong": 0,
+          "invalid_mapped": 2,
+          "qualified_valid": 61,
+          "valid_geometry_pass": 64,
+          "valid_mapped_geometry": 64,
+          "valid_symbols_pass": 64,
+          "valid_symbols_unresolved": 2,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.590486154937384,
+          "valid_mapping_deficit": 3,
+          "valid_qualification_deficit": 6
+        },
+        "corroborated": {
+          "false_mapped": 1,
+          "frames_pass": 5,
+          "frames_unresolved": 5,
+          "frames_wrong": 0,
+          "invalid_mapped": 2,
+          "qualified_valid": 57,
+          "valid_geometry_pass": 64,
+          "valid_mapped_geometry": 60,
+          "valid_symbols_pass": 60,
+          "valid_symbols_unresolved": 6,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.6045958140837566,
+          "valid_mapping_deficit": 7,
+          "valid_qualification_deficit": 10
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 7,
+            "printed-MC-symbols-unresolved": 10,
+            "new-semantic-contradiction": 1
+          },
+          "proposed": 0,
+          "new_false_mapping": 0,
+          "ms": 1533.306532000006
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 3,
+            "proposed": 10
+          },
+          "proposed": 10,
+          "new_false_mapping": 0,
+          "ms": 175.53157999999985
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 1,
+            "semantic-lock": 3,
+            "proposed": 6,
+            "MC-insufficient-identity": 4
+          },
+          "proposed": 6,
+          "new_false_mapping": 0,
+          "ms": 168.1909440000013
+        }
+      }
+    },
+    "all": {
+      "pages": 41,
+      "truth": 429,
+      "invalid": 2,
+      "arms": {
+        "native": {
+          "matched": 379,
+          "false": 90,
+          "missed": 50,
+          "exact_geometry": 379
+        },
+        "control": {
+          "matched": 401,
+          "false": 21,
+          "missed": 28,
+          "exact_geometry": 395
+        },
+        "geometry": {
+          "matched": 401,
+          "false": 21,
+          "missed": 28,
+          "exact_geometry": 395
+        },
+        "corroborated": {
+          "matched": 401,
+          "false": 21,
+          "missed": 28,
+          "exact_geometry": 395
+        }
+      },
+      "validation": {
+        "native": {
+          "false_mapped": 55,
+          "invalid_mapped": 2,
+          "valid_geometry_pass": 377,
+          "valid_mapped_geometry": 377,
+          "valid_symbols_pass": 377,
+          "valid_symbols_unresolved": 0,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.23210484916544719,
+          "valid_mapping_deficit": 50
+        },
+        "control": {
+          "false_mapped": 11,
+          "invalid_mapped": 2,
+          "valid_geometry_pass": 391,
+          "valid_mapped_geometry": 362,
+          "valid_symbols_pass": 363,
+          "valid_symbols_unresolved": 36,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.44433392373653374,
+          "valid_mapping_deficit": 65
+        },
+        "geometry": {
+          "false_mapped": 11,
+          "invalid_mapped": 2,
+          "valid_geometry_pass": 391,
+          "valid_mapped_geometry": 387,
+          "valid_symbols_pass": 388,
+          "valid_symbols_unresolved": 11,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.4331061270884468,
+          "valid_mapping_deficit": 40
+        },
+        "corroborated": {
+          "false_mapped": 11,
+          "invalid_mapped": 2,
+          "valid_geometry_pass": 391,
+          "valid_mapped_geometry": 380,
+          "valid_symbols_pass": 381,
+          "valid_symbols_unresolved": 18,
+          "valid_symbols_wrong": 0,
+          "center_mean": 0.4364302652567933,
+          "valid_mapping_deficit": 47
+        }
+      },
+      "audit": {
+        "control": {
+          "reasons": {
+            "proposed": 9,
+            "semantic-lock": 19,
+            "missing-measured-ring": 9,
+            "printed-MC-symbols-unresolved": 27,
+            "new-semantic-contradiction": 1
+          },
+          "proposed": 9,
+          "new_false_mapping": 0,
+          "ms": 21202.66065
+        },
+        "geometry": {
+          "reasons": {
+            "missing-measured-ring": 9,
+            "semantic-lock": 10,
+            "proposed": 25,
+            "MC-ambiguous-cardinality": 2
+          },
+          "proposed": 25,
+          "new_false_mapping": 0,
+          "ms": 589.377341999998
+        },
+        "corroborated": {
+          "reasons": {
+            "missing-measured-ring": 9,
+            "semantic-lock": 10,
+            "proposed": 18,
+            "MC-ambiguous-cardinality": 2,
+            "MC-insufficient-identity": 7
+          },
+          "proposed": 18,
+          "new_false_mapping": 0,
+          "ms": 584.7056830000018
+        }
+      }
+    }
+  },
+  "retries": [
+    {
+      "arm": "geometry",
+      "family": "r8-test-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8-test-1",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8-test-2",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8-test-3",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "fresh-1",
+      "targets": 2,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring",
+        "semantic-lock"
+      ],
+      "ms": 33.93213100000003
+    },
+    {
+      "arm": "geometry",
+      "family": "fresh-2",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 16.56182100000001
+    },
+    {
+      "arm": "geometry",
+      "family": "fresh-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 14.576657000000068
+    },
+    {
+      "arm": "geometry",
+      "family": "r8b-holdout-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8b-holdout-1",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8b-holdout-2",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8b-holdout-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.05954100000008111
+    },
+    {
+      "arm": "geometry",
+      "family": "r8b-holdout-4",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8b-holdout-5",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 14.48239599999988
+    },
+    {
+      "arm": "geometry",
+      "family": "r8c-novel-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8c-novel-1",
+      "targets": 2,
+      "proposed": 2,
+      "reasons": [
+        "proposed",
+        "proposed"
+      ],
+      "ms": 36.213206999999784
+    },
+    {
+      "arm": "geometry",
+      "family": "r8c-novel-2",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.03498000000013235
+    },
+    {
+      "arm": "geometry",
+      "family": "r8c-novel-3",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8c-novel-4",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8c-novel-5",
+      "targets": 2,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock",
+        "MC-ambiguous-cardinality"
+      ],
+      "ms": 14.0633899999998
+    },
+    {
+      "arm": "geometry",
+      "family": "r8d-transfer-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8d-transfer-1",
+      "targets": 7,
+      "proposed": 7,
+      "reasons": [
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 101.81238699999994
+    },
+    {
+      "arm": "geometry",
+      "family": "r8d-transfer-2",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.020927999999912572
+    },
+    {
+      "arm": "geometry",
+      "family": "r8d-transfer-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "MC-ambiguous-cardinality"
+      ],
+      "ms": 22.22736699999996
+    },
+    {
+      "arm": "geometry",
+      "family": "r8d-transfer-4",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8d-transfer-5",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 20.579365999999936
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-0",
+      "targets": 1,
+      "proposed": 1,
+      "reasons": [
+        "proposed"
+      ],
+      "ms": 12.838882000000012
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-1",
+      "targets": 2,
+      "proposed": 2,
+      "reasons": [
+        "proposed",
+        "proposed"
+      ],
+      "ms": 34.49227999999948
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-2",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 19.808100999999624
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-4",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 12.517782999999781
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-5",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-6",
+      "targets": 5,
+      "proposed": 3,
+      "reasons": [
+        "missing-measured-ring",
+        "semantic-lock",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 59.59320399999979
+    },
+    {
+      "arm": "geometry",
+      "family": "r8e-fresh-7",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.031340999999883934
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-0",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 19.555906999999934
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-1",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-2",
+      "targets": 5,
+      "proposed": 4,
+      "reasons": [
+        "semantic-lock",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 70.03071899999941
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-3",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-4",
+      "targets": 7,
+      "proposed": 6,
+      "reasons": [
+        "semantic-lock",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 85.91652500000055
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-5",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.02842899999996007
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-6",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "geometry",
+      "family": "r8j-fresh-7",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8-test-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8-test-1",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8-test-2",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8-test-3",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "fresh-1",
+      "targets": 2,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring",
+        "semantic-lock"
+      ],
+      "ms": 30.03943700000002
+    },
+    {
+      "arm": "corroborated",
+      "family": "fresh-2",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 15.790965999999912
+    },
+    {
+      "arm": "corroborated",
+      "family": "fresh-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 19.765498999999977
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8b-holdout-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8b-holdout-1",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8b-holdout-2",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8b-holdout-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.10730499999999665
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8b-holdout-4",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8b-holdout-5",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 21.61930899999993
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8c-novel-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8c-novel-1",
+      "targets": 2,
+      "proposed": 2,
+      "reasons": [
+        "proposed",
+        "proposed"
+      ],
+      "ms": 36.32775000000015
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8c-novel-2",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.026155999999900814
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8c-novel-3",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8c-novel-4",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8c-novel-5",
+      "targets": 2,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock",
+        "MC-ambiguous-cardinality"
+      ],
+      "ms": 13.28280599999971
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8d-transfer-0",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8d-transfer-1",
+      "targets": 7,
+      "proposed": 4,
+      "reasons": [
+        "MC-insufficient-identity",
+        "MC-insufficient-identity",
+        "MC-insufficient-identity",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 96.6704620000005
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8d-transfer-2",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.04391100000020742
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8d-transfer-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "MC-ambiguous-cardinality"
+      ],
+      "ms": 21.800522
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8d-transfer-4",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8d-transfer-5",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 21.10174999999981
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-0",
+      "targets": 1,
+      "proposed": 1,
+      "reasons": [
+        "proposed"
+      ],
+      "ms": 12.846608000000288
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-1",
+      "targets": 2,
+      "proposed": 2,
+      "reasons": [
+        "proposed",
+        "proposed"
+      ],
+      "ms": 36.91955199999984
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-2",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-3",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 17.228731000000153
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-4",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 12.569042999999965
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-5",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-6",
+      "targets": 5,
+      "proposed": 3,
+      "reasons": [
+        "missing-measured-ring",
+        "semantic-lock",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 60.34508800000003
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8e-fresh-7",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.029844000000139204
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-0",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "missing-measured-ring"
+      ],
+      "ms": 17.38549699999976
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-1",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-2",
+      "targets": 5,
+      "proposed": 4,
+      "reasons": [
+        "semantic-lock",
+        "proposed",
+        "proposed",
+        "proposed",
+        "proposed"
+      ],
+      "ms": 64.84647899999982
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-3",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-4",
+      "targets": 7,
+      "proposed": 2,
+      "reasons": [
+        "semantic-lock",
+        "MC-insufficient-identity",
+        "MC-insufficient-identity",
+        "proposed",
+        "MC-insufficient-identity",
+        "proposed",
+        "MC-insufficient-identity"
+      ],
+      "ms": 85.92905900000187
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-5",
+      "targets": 1,
+      "proposed": 0,
+      "reasons": [
+        "semantic-lock"
+      ],
+      "ms": 0.029908999999861408
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-6",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    },
+    {
+      "arm": "corroborated",
+      "family": "r8j-fresh-7",
+      "targets": 0,
+      "proposed": 0,
+      "reasons": [],
+      "ms": 0
+    }
+  ],
+  "reproduction": {
+    "reference": 0.3904784964355128,
+    "actual": 0.3904784964355128,
+    "absolute_difference": 0,
+    "tolerance": 0.0001,
+    "identical_calibration_counts": true
+  }
+}
