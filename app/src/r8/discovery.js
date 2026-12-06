@@ -21,8 +21,8 @@ export function loadR8Models(load=browserAsset){
  const fetch=async()=>{
   const asset=(p,h,gitBlob=false)=>verifiedAsset(load,p,h,gitBlob);
   const bank=loadBank(json(await asset('psa-mc/glyph-bank.json','82d02d2b2a97ad67d2d66e9b085a878ed7829396040606229f514177e5cd0ba4')),await asset('psa-mc/glyph-bank.f32','7d41987761e78fd7f5ac597d2b80537630b4afe7ff9d3ed8dcc02ba82c83cf8b'));
-  const group=json(await asset('r8/group.json','83b171763ee8ece2c2b6607227a622944111239e',true)),whole=json(await asset('r8/whole-ring.json','771bf487a946fb30b127335bc453e3e4930b5b8c',true));
-  if(group.version!==1||group.run!==47543548318||group.affine[1].w.length!==113||group.affine[2].w.length!==113)throw Error('R8 group model schema');
+  const group=json(await asset('r8/group-stable.json','76c0ed355fd0d07fb1d7454ea27e851821f387ae',true)),whole=json(await asset('r8/whole-ring.json','771bf487a946fb30b127335bc453e3e4930b5b8c',true));
+  if(group.version!==2||group.protocol!=='r8-numerical-conditioning-v1'||group.run!==47543548318||group.affine[1].w.length!==113||group.affine[2].w.length!==113||group.affine[2].w.some(w=>!Number.isFinite(w)||Math.abs(w)>=1e6)||group.removedNRFeatures.some(i=>group.affine[2].w[i]!==0))throw Error('R8 group model schema');
   return {bank,group,whole};
  };
  return load===browserAsset?(cached??=fetch().catch(e=>{cached=null;throw e;})):fetch();
