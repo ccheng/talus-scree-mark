@@ -1,4 +1,5 @@
 name: R8 frozen selection diagnosis
+# Separate model identity and per-candidate score/feature/weight check.
 on:
   push:
     branches: [development/r8-product-integration]
