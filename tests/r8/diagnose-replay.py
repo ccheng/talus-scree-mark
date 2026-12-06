@@ -15,6 +15,9 @@ pages={p['family']:p for p in read(find('r8g-tokens.json'))}
 plans={p['family']:p for p in read(find('r8g-plan.json'))}
 model=read(find('r8g-vectors.json'))['affine']
 cuts={1:0.,2:.75};scale={1:1.0557313058700886,2:.2810102805846737}
+product=read(Path(__file__).resolve().parents[2]/'app/assets/r8/group.json')
+print('R8_MODEL_COMPARE '+json.dumps(dict(affineEqual=product['affine']==model,thresholdEqual=product['threshold']=={str(k):v for k,v in cuts.items()},scaleEqual=product['scale']=={str(k):v for k,v in scale.items()},coefficientMax={k:float(np.max(np.abs(np.array(product['affine'][k]['w'])-np.array(model[k]['w'])))) for k in model})),flush=True)
+assert product['affine']==model and product['threshold']=={str(k):v for k,v in cuts.items()} and product['scale']=={str(k):v for k,v in scale.items()},'Frozen model bytes differ from source'
 def key(g):return (g['kind'],len(g['points']),tuple(round(v,9) for q in g['points'] for v in q))
 def brief(g):return dict(kind=g['kind'],n=len(g['points']),origin=g.get('origin'),id=g.get('id'),first=g['points'][0],last=g['points'][-1],symbols=bool(g.get('symbols')))
 def eq(a,b):
@@ -37,6 +40,25 @@ for js in read(trace):
   weight_max=float(np.max(np.abs(w-np.array(js['weights'])),initial=0))
   feature_max=max((float(np.max(np.abs(np.array(g['features'])-np.array(C.features(h,'separate_context'))))) for g,h in zip(js['pool'],c)),default=0)
   weight_diff=[dict(index=i,js=float(js['weights'][i]),py=float(w[i])) for i in range(len(c)) if abs(js['weights'][i]-w[i])>1e-8][:10]
+ # Verify independently the weights emitted by the browser, using its actual vectors.
+ js_recomputed=[]
+ for g in js['pool']:
+  m=product['affine'][str(g['kind'])]
+  z=float(np.dot(g['features'],m['w'])+m['b']);assert abs(z-g['score'])<1e-8,(f,'affine',z,g['score'])
+  t=cuts[g['kind']]
+  js_recomputed.append((z-t)/scale[g['kind']]+.05 if g['eligible'] and z>=t else 0.)
+ weight_consistency=float(np.max(np.abs(np.array(js_recomputed)-js['weights']),initial=0))
+ if weight_consistency>1e-8:print('R8_WEIGHT_SELF '+json.dumps(dict(family=f,delta=weight_consistency)),flush=True)
+ assert weight_consistency<1e-8,(f,'inconsistent browser weight',weight_consistency)
+ if feature_max is not None and feature_max>1e-8:
+  for i,(g,h) in enumerate(zip(js['pool'],c)):
+   delta=np.array(g['features'])-np.array(C.features(h,'separate_context'))
+   if np.max(np.abs(delta))>1e-8:
+    diff=[dict(index=int(k),js=g['features'][k],py=C.features(h,'separate_context')[k]) for k in np.flatnonzero(np.abs(delta)>1e-8)]
+    print('R8_FEATURE_DETAIL '+json.dumps(dict(family=f,index=i,group=brief(g),differences=diff,jsScore=g['score'],pyScore=float(v[i]),jsEligible=g['eligible'],pyEligible=h['eligible'])),flush=True)
+ if weight_diff:
+  for z in weight_diff[:2]:
+   i=z['index'];g=js['pool'][i];h=c[i];print('R8_WEIGHT_DETAIL '+json.dumps(dict(family=f,index=i,kind=g['kind'],jsScore=g['score'],pyScore=float(v[i]),jsEligible=g['eligible'],pyEligible=h['eligible'],jsWeight=z['js'],pyWeight=z['py'])),flush=True)
  jsselected=[js['pool'][i] for i in js['indices']]
  ref=compare(associated,arch);raw=compare(jsselected,selected);final=compare(js['associated'],associated)
  jscore=float(sum(js['weights'][i] for i in js['indices']));pscore=float(sum(w[i] for i in ix))
