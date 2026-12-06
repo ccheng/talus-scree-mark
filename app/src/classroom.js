@@ -68,9 +68,9 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   if(candidateMode()){
     const counts=byId('mc-expected-count').closest('div');
     counts.id='guided-question-counts';
-    const countsTitle=document.createElement('h4');countsTitle.textContent='1. How many questions are on this sheet?';
+    const countsTitle=document.createElement('h4');countsTitle.textContent='1. How many questions will you mark?';
     const countsNote=document.createElement('p');
-    countsNote.textContent='Enter the totals printed on the whole sheet, not the number already found. Enter 0 for a question type that is absent. These totals check that no question is missed.';
+    countsNote.textContent='Enter the number of questions you intend to mark, not the number already found. Leave worked examples and other ungraded responses out of these totals. Enter 0 for a question type you will not mark.';
     counts.prepend(countsTitle,countsNote);
     byId('mc-expected-count').min='0';
     byId('mc-expected-count').labels[0].firstChild.textContent='Multiple-choice questions (required) ';
@@ -87,6 +87,15 @@ export function createClassroom({ state, closeCamera, focusResult }) {
     queue.append(title,byId('layout-identity-summary'),next,review,byId('profile-discovery-conflicts'),
       byId('missing-nr-actions'),byId('layout-number-review'),byId('profile-blocks'),
       byId('suggest-question-number'),byId('acknowledge-custom-numbering'),byId('numbering-conflicts'),byId('review-discovery'));
+    const exclusions=byId('profile-exclusions'),exclusionSection=document.createElement('section');
+    exclusionSection.id='guided-assessment-exclusions';exclusionSection.hidden=!exclusions.children.length;
+    const exclusionsTitle=document.createElement('h4');exclusionsTitle.textContent='Excluded from this assessment';
+    const exclusionsNote=document.createElement('p');exclusionsNote.textContent='These regions are skipped on rediscovery. Remove an exclusion if you want to find and mark that response again.';
+    exclusionSection.append(exclusionsTitle,exclusionsNote,exclusions);
+    queue.append(exclusionSection);
+    exclusions.addEventListener('click',event=>{
+      if(event.target.closest('button')?.textContent==='Edit'){geometry.open=true;advanced.open=true;}
+    });
     const oldHeading=[...byId('profile-grid-controls').querySelectorAll('h4')].find(h=>h.textContent==='Review response blocks');
     if(oldHeading)oldHeading.hidden=true;
     const optional=document.createElement('details'),label=document.createElement('summary');
@@ -104,7 +113,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
   nrControls.querySelector('.controls').before(byId('nr-fit-status'));
   byId('accept-nr-fit').textContent = 'Accept estimated bubble positions';
   byId('nr-discovery-engine').closest('label').dataset.classroomHidden = '';
-  byId('anchor-nr-grid').textContent = 'Place grid with four taps';
+  byId('anchor-nr-grid').textContent = 'Place grid: left 0, right 0, left 9, left decimal';
   byId('fit-nr-grid').textContent = 'Find bubbles in this box';
   function showGeometry(event) {
     if (['Edit block', 'Insert row above', 'Insert row below', 'Show region', 'Finish NR grid'].includes(event.target.textContent)) {
