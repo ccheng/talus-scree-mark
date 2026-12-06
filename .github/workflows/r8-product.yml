@@ -1,0 +1,92 @@
+name: R8 product engineering qualification
+on:
+  push:
+    branches: [development/r8-product-integration]
+    paths: ['app/**','scripts/**','tests/r8/**','.github/workflows/r8-product.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate exact offline release and check all imports
+        run: |
+          npm run build
+          npm run check:release
+          for f in app/src/r8/*.js app/src/profile-editor.js app/src/cp29/worker.js; do node --check "$f"; done
+      - name: Native regression
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-release-metadata
+          path: |
+            app/index.html
+            app/precache.generated.js
+          retention-days: 14
+  frozen-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8g-evidence
+          run-id: 47543548318
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r8g
+      - run: node tests/r8/replay.mjs "$RUNNER_TEMP/r8g"
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm run build && npm run check:release
+      - run: node scripts/build-r8-preview.mjs "$RUNNER_TEMP/r8-preview"
+      - name: Frozen synthetic classroom fixtures
+        run: |
+          python -m pip install Pillow==11.3.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+      - name: Prepare browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/talus-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - name: Verify R8 data and offline isolation
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+        run: node tests/r8/preview-isolation.mjs "$RUNNER_TEMP/r8-preview"
+      - name: Full real GUI authoring, photographed key, grading, recovery and offline reopen
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: |
+          node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/r8-preview"
+          node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/r8-preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r8-preview-${{ matrix.browser }}
+          path: ${{ runner.temp }}/r8-preview/
+          retention-days: 14
