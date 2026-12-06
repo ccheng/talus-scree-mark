@@ -1,5 +1,5 @@
 name: R8 product engineering qualification
-# Numerically conditioned NR candidate; the original replay failure remains archived.
+# Teacher-review completion: partial MC row repair and explicit GUI confirmation/exclusion.
 on:
   push:
     branches: [development/r8-product-integration]
@@ -139,6 +139,7 @@ jobs:
           CP29_BROWSER: ${{ matrix.browser }}
           CP29_OFFLINE_MODE: server-stopped
         run: |
+          node tests/r8/review-gui.mjs "$RUNNER_TEMP/r8-preview"
           node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/r8-preview"
           node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/r8-preview"
       - uses: actions/upload-artifact@v4
@@ -146,3 +147,38 @@ jobs:
           name: r8-preview-${{ matrix.browser }}
           path: ${{ runner.temp }}/r8-preview/
           retention-days: 14
+  stage-preview:
+    needs: [native, stable-replay, integrated-corpus, browser]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-preview-chromium
+          path: ${{ runner.temp }}/r8-chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-preview-webkit
+          path: ${{ runner.temp }}/r8-webkit
+      - name: Stage exact qualified preview, preserving existing deployments
+        run: |
+          set -euo pipefail
+          diff -qr "$RUNNER_TEMP/r8-chromium" "$RUNNER_TEMP/r8-webkit"
+          base=$(git rev-parse HEAD)
+          rm -rf -- r8-preview
+          cp -a "$RUNNER_TEMP/r8-chromium" r8-preview
+          git add -- r8-preview
+          git diff --cached --name-only | awk '$0 !~ /^r8-preview\// {bad=1} END {exit bad}'
+          if git diff --cached --quiet; then
+            echo "R8_STAGE identical payload already on gh-pages"
+            exit 0
+          fi
+          git -c user.name='Talus R8 qualification' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Stage qualified isolated R8 preview ${GITHUB_SHA}"
+          test "$(git rev-parse HEAD^)" = "$base"
+          git push origin "HEAD:refs/heads/deployment/r8-preview-${GITHUB_SHA}"
+          echo "R8_STAGE base=$base commit=$(git rev-parse HEAD) candidate=$GITHUB_SHA"
