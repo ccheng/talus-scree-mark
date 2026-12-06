@@ -2,6 +2,9 @@ import {proposedWritingBoxes,validatedWritingBoxes} from './completed-handwritin
 import {proposeNrReview} from './cp29/nr-convergence.js';
 import {isolatedDigitBank} from './psa-mc/raster.js';
 import {candidateMode} from './cp29/adapter.js';
+import {requestCandidate,serializeImage} from './cp29/local.js';
+import {planR8Review,confirmR8Locks} from './r8/review.js';
+const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';
 import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
 import { planDiscoveryIds, recoveryNrReservations, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
 import { proposeHandwritingBoxes } from './cpas-recognition/handwriting-boxes.js';
@@ -178,7 +181,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
   // R3 fallback is search only: freeze all actual bubble positions.
   function reviewWritingBoxes(gray,components,registration){
-    const existing=proposedWritingBoxes(gray,{page:page(),components},registration,{extendedFrame:candidateMode()});
+    let existing=proposedWritingBoxes(gray,{page:page(),components},registration,{extendedFrame:candidateMode()});
+    if(r8Mode())for(const b of components.filter(b=>b.kind==='nr'))for(const i of b.items){const evidence=state.r8FrameEvidence?.get(i.id);if(!evidence||evidence.fingerprint!==JSON.stringify(i.slots)||evidence.matrix!==JSON.stringify(state.matrix)||evidence.boxes.some(f=>state.exclusions.some(z=>intersects(z,f))))continue;const additions=Object.fromEntries(i.slots.map((s,j)=>[s.id,evidence.boxes[j]]));try{existing=validatedWritingBoxes({...existing,...additions},page(),components)??existing;}catch{/* current geometry supersedes the old proposal */}}
     if(!candidateMode()||!components.some(b=>b.kind==='nr'&&b.items.some(i=>i.slots.some(s=>!existing?.[s.id]))))return existing;
     const fixed=components.map(b=>b.kind==='nr'?{...b,items:b.items.map(i=>({...i,slots:i.slots.map(s=>({...s,choices:s.choices.map(c=>({...c,provenance:'manual'}))}))}))}:b);
     const trial=proposeNrReview(gray,page(),fixed,registration,{blankDraft:true,semanticLocks:state.semanticLocks});
@@ -687,6 +691,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.discoveryIssues = [];
     state.conflictRegions = [];
     state.structuredDiagnostics = undefined;
+    state.r8Alternatives=[];state.r8FrameEvidence=new Map();
     state.rowTarget = null;
     discoveryMessage('idle');
     state.matrix = null;
@@ -747,7 +752,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       state.cornerEdit=null;
       state.blocks=[];state.kept.clear();state.drafts.clear();state.provisionalNr.clear();state.numberingReview.clear();
       state.enrollmentCheck=undefined;state.enrollmentFailed=[];state.enrollmentError='';state.validatedNr=undefined;
-      state.exclusions=[];state.exclusionEdit=undefined;state.semanticLocks=[];state.semanticLockPose=undefined;
+      state.exclusions=[];state.exclusionEdit=undefined;state.r8Alternatives=[];state.r8FrameEvidence=new Map();state.semanticLocks=[];state.semanticLockPose=undefined;
       state.conflictRegions=[];state.discoveryIssues=[];state.discoveryDiagnostics=[];state.structuredDiagnostics=undefined;
       state.cpasProposals=undefined;state.cpasConfirmed=new Set();boxList.replaceChildren();boxStatus.textContent='';
       state.discoveryStale=false;clearBlockEdit();closeMapping();recheckCoverage();
@@ -799,7 +804,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state !== original || state.discoveryWorker !== job || layoutSettled) return;
       layoutSettled = true;
       worker.terminate();
-      let psaSummary = '', structuredFinished = false;
+      let psaSummary = '', structuredFinished = false, r8ReviewResult=null;
       if (usePsa && result?.status !== 'needs-corners' && result?.pagePose !== 'uncertain' && result?.corners?.length === 4) {
         const frame = page();
         const pose = result.poseDiagnostics?.transform ?? pageTransform(frame, result.corners);
@@ -825,8 +830,26 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
               result = await psaSearch.result;
               if (state !== original || state.discoveryWorker !== job) return;
             }
+            if(r8Mode()){
+              discoveryMessage('processing','Checking additional measured recovery options…');
+              const controller=new AbortController();
+              psaSearch={terminate:()=>controller.abort(),result:requestCandidate('discover-r8',{image:serializeImage(state.image),matrix:pose,page:frame,result:{components:result.components,conflictRegions:result.conflictRegions??[]},semanticLocks:state.semanticLocks,exclusions,scope:state.scope,expected:{mc:mcCoverage().expected,nr:identityCoverage()[1].expected}},controller.signal)};
+              try{
+                const q=await psaSearch.result;
+                if(state!==original||state.discoveryWorker!==job)return;
+                if(q.automaticAcceptance!==false)throw Error('Invalid recovery response');
+                for(const lock of q.newLocks??[]){state.semanticLocks=mergeSemanticLock(state.semanticLocks,lock);state.semanticLockPose={pose,corners:result.corners};}
+                for(const bounds of q.blockedRegions??[])if(!state.semanticLocks.some(l=>!l.reviewed&&intersects(l.bounds,bounds))&&!(result.conflictRegions??[]).some(c=>c.requiresResolution&&intersects(c.bounds,bounds))){
+                  result={...result,conflictRegions:[...(result.conflictRegions??[]),{bounds,recovery:'nr',requiresResolution:true,reason:'Additional printed-digit evidence needs checking. Inspect or exclude this region.'}]};
+                }
+                r8ReviewResult=q;
+              }catch(error){
+                if(state!==original||state.discoveryWorker!==job)return;
+                r8ReviewResult={status:'unavailable',reason:error.message,alternatives:[]};
+              }
+            }
             state.structuredDiagnostics = {
-              summary: result.psa,documentSemantics:result.documentSummary,
+              summary: result.psa,documentSemantics:result.documentSummary,r8:r8ReviewResult?{status:r8ReviewResult.status,reason:r8ReviewResult.reason,counts:r8ReviewResult.counts,audit:r8ReviewResult.audit}:undefined,
               mc: proposals.mc.rows.map(({ points, observed, number, decision, review_reasons, arbitration }) =>
                 ({ points: points.map(([x, y]) => ({ x: x / pageScale, y: y / pageScale })), observed, number, decision, review_reasons, arbitration })),
               nr: proposals.nr.proposals.map(({ path, decision, completeOutlines, evidence, centers, decimals }) => ({
@@ -862,6 +885,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         return;
       }
       state.matrix = matrix;
+      state.r8Alternatives=r8ReviewResult?.alternatives??[];state.r8ReviewStatus=r8ReviewResult?.status==='unavailable'?'Additional recovery unavailable: '+r8ReviewResult.reason:'';state.r8FrameEvidence=new Map();
       state.region = null;
       state.grid = null;
       state.editing = null;
@@ -937,7 +961,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const removed = replaceable.filter((block) => !replaced.includes(block));
       const mcSummary = state.scope ? ` MC mapping (${mcCount(state.blocks)} questions): preserved ${describe(kept)}; ` +
         `discovered ${describe(added)}; prior proposals replaced ${describe(replaced)}, removed ${describe(removed)}.` : '';
-      discoveryMessage(progress, instructions + mcSummary + psaSummary +
+      discoveryMessage(progress, instructions + mcSummary + psaSummary + (state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':'')+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+
         (state.discoveryIssues.length ? ' ' + describeIssues(state.discoveryIssues) : ''));
       show();
     }
@@ -1945,7 +1969,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         ['Remove', () => {
           if (state.rowTarget) throw new Error('Confirm or cancel the new row before removing a block.');
           if (state.discoveryWorker) return;
+          const removed=state.exclusions[index];
           state.exclusions.splice(index, 1);
+          if(guidedReviewEnabled())state.semanticLocks=state.semanticLocks.map(l=>l.omitted&&intersects(l.bounds,removed)&&!state.exclusions.some(z=>intersects(z,l.bounds))?{...l,omitted:false,requiresResolution:true}:l);
           state.discoveryStale = state.blocks.some(({ id }) => !state.kept.has(id));
           state.exclusionEdit = undefined;
           state.region = null;
@@ -2566,7 +2592,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       scope: prior?.scope, coverageReview: prior?.mcCompleteness === 'partial', exclusions: structuredClone(prior?.exclusions ?? []),
       kept: new Set(prior?.components.map(({ id }) => id)),
       provisionalNr: new Set(), numberingReview: new Map(),
-      drafts: new Map(), discoveryIssues: [], discoveryDiagnostics: [], conflictRegions: [],semanticLocks:[],
+      drafts: new Map(), discoveryIssues: [], discoveryDiagnostics: [], conflictRegions: [],semanticLocks:[],r8Alternatives:[],r8FrameEvidence:new Map(),
     };
     if(candidateMode()){
       const owner=state;
