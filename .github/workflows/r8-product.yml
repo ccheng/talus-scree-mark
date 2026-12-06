@@ -2,8 +2,8 @@ name: R8 product engineering qualification
 # Teacher-review completion: guided exclusion restoration and intended-question instructions.
 on:
   push:
-    branches: [development/r8-product-integration]
-    paths: ['.github/workflows/r8-product.yml']
+    branches: [development/r8-product-integration, development/r8-v5-corrective]
+    paths: ['.github/workflows/r8-product.yml', 'app/src/**', 'tests/r8/**']
   workflow_dispatch:
 concurrency:
   group: r8-product-${{ github.ref }}
@@ -148,6 +148,7 @@ jobs:
           path: ${{ runner.temp }}/r8-preview/
           retention-days: 14
   stage-preview:
+    if: github.ref == 'refs/heads/development/r8-product-integration'
     needs: [native, stable-replay, integrated-corpus, browser]
     runs-on: ubuntu-24.04
     permissions:
