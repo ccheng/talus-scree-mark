@@ -1,0 +1,7 @@
+# R8-V5 corrective candidate
+
+Authorized after physical iPhone testing of the R8 preview. Keep publication and mainline unchanged. This branch changes the draft-only NR frame search and exposes an inline, local single-bubble correction path. Existing CP29 robust-axis fallback was already enabled in the dedicated build; do not treat its earlier failure as a missing feature. A slight outlier is only a search hint, not grounds to accept a frame. The original measured bubble mapping, blank geometry validation, four actual printed boxes, exclusion/semantic lock checks and explicit teacher confirmation remain required.
+
+The new search uses small row-skew compensation and a bounded majority-supported column-axis retry, with the original image-edge and blank-interior requirements. It returns conservative axis-aligned writing-box envelopes. No user photo or diagnostic export is committed. Synthetic unit regression and full existing R8 qualification are requested on this branch. Automatic staging is disabled here. The precise physical image is unavailable, so the original NR4 case is not yet confirmed fixed; independent and physical iPhone validation remain required.
+
+Local GUI: Adjust this question opens an enlarged interactive crop with a selected bubble and explicit recheck; other positions remain intact during manual correction. Detailed center/radius correction remains an alternate path. No unverified draft is accepted.
