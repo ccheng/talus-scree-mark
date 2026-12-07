@@ -1,0 +1,36 @@
+name: Mirage R4D4 smooth registration recovery
+on:
+  push:
+    branches: [research/mirage-r1-r4]
+    paths: ['research/mirage/r4d4/**', '.github/workflows/mirage-r4d4.yml']
+permissions:
+  contents: read
+jobs:
+  geometric-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install Pillow==11.3.0 numpy==2.3.5
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/fixture-helper" FETCH_HEAD
+          python research/mirage/r4d4/fresh.py "$RUNNER_TEMP/fixture-helper"
+          node --check research/mirage/r4d4/deformation.mjs
+          node --check research/mirage/r4d4/replay.mjs
+          node research/mirage/r4d4/replay.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mirage-r4d4-evidence
+          path: |
+            mirage-r4d4-results.json
+            tests/acceptance/m4/fixtures/r4d4/layouts.json
+            tests/acceptance/m4/fixtures/r4d4/completed.json
+          retention-days: 14
