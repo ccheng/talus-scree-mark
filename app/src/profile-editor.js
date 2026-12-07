@@ -1964,7 +1964,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(state!==owner||state.discoveryWorker!==job)return;
       stopDiscovery();cancel.hidden=true;
       if(pose!==JSON.stringify(state.matrix)||before!==JSON.stringify([state.blocks,state.semanticLocks,state.exclusions,state.conflictRegions])){note.textContent='The layout changed. Run assistance again.';return;}
-      onResult(tokens,panel,note);
+      try{onResult(tokens,panel,note);}catch(error){note.textContent=error.message+' Existing mappings and warnings remain unchanged.';}
     }).catch(()=>{if(state===owner&&state.discoveryWorker===job){stopDiscovery();cancel.hidden=true;note.textContent='Local assistance unavailable. Continue with the ordinary visual review.';}})
       .finally(()=>{if(state===owner)renderSaveStatus();});
   }
@@ -2031,6 +2031,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const printed=document.createElement('label'),check=document.createElement('input');check.type='checkbox';printed.append(check,' I checked the printed digits and warning sites against the recovered grid.');printed.hidden=true;
     let plan=null,boxes=[],boundNumber='',siteInputs=[];
     const siteChecks=document.createElement('fieldset');siteChecks.hidden=true;
+    const printedSiteCrop=s=>{const f=page(),x=Math.max(0,s.x-7),y=Math.max(0,s.y-7),region={x,y,width:Math.min(14,f.width-x),height:Math.min(14,f.height-y)},r=rectifiedRegion(state.image,state.matrix,region,6),c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.style.width='72px';c.style.height='72px';c.setAttribute('aria-label','Enlarged printed digit');const g=c.getContext('2d'),im=g.createImageData(r.width,r.height);for(let i=0;i<r.pixels.length;i++){im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=r.pixels[i];im.data[4*i+3]=255;}g.putImageData(im,0,0);return c;};
     const crop=document.createElement('div');crop.append(reviewCrop(a.bounds,choices,state.semanticLocks.filter(l=>!l.reviewed&&intersects(l.bounds,a.bounds)).flatMap(l=>l.semanticBlocked?.sites??[]),a.kind==='nr',mapping.frames?.filter(Boolean)??[]));
     function invalidate(){plan=null;accept.hidden=true;printed.hidden=true;check.checked=false;siteChecks.hidden=true;siteChecks.replaceChildren();siteInputs=[];details.textContent='';}
     numberInput.oninput=invalidate;
@@ -2060,7 +2061,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       printed.hidden=!plan.requiresExplicitPrintedReview;
       if(advice?.assisted&&plan.requiresExplicitPrintedReview){
         siteChecks.hidden=false;const legend=document.createElement('legend');legend.textContent='Read each highlighted printed digit';siteChecks.append(legend);
-        for(const l of plan.relevant)for(const s of l.semanticBlocked.sites){const label=document.createElement('label'),select=document.createElement('select');label.textContent='Column '+(s.column+1)+', expected '+s.expected+(s.state==='contradictory'?' — conflicting evidence':' — unclear print')+' ';select.append(new Option('Select actual printed digit',''),...[...'0123456789.'].map(x=>new Option(x,x)));label.append(select);siteChecks.append(label);siteInputs.push({lock:l,site:s,select});}
+        for(const l of plan.relevant)for(const s of l.semanticBlocked.sites){const label=document.createElement('label'),select=document.createElement('select');label.textContent='Column '+(s.column+1)+', expected '+s.expected+(s.state==='contradictory'?' — conflicting evidence':' — unclear print')+' ';select.append(new Option('Select actual printed digit',''),...[...'0123456789.'].map(x=>new Option(x,x)));label.append(printedSiteCrop(s),select);siteChecks.append(label);siteInputs.push({lock:l,site:s,select});}
       }
       accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;feedback.textContent='Verify the displayed print before confirming.';
     }catch(error){invalidate();feedback.textContent=error.message;}};
@@ -2155,6 +2156,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(mirageMode()){
         const assist=document.createElement('button');assist.type='button';assist.textContent='Help check this question';
         assist.onclick=()=>{try{assistAlternative(null,entry,lock);}catch(error){say(error.message);}};entry.querySelector('.block-actions').prepend(assist);
+        if(lockAlternative(lock)){const direct=document.createElement('button');direct.type='button';direct.textContent='Check recovered grid';direct.onclick=()=>{try{requireIdleRowEdit();const a=lockAlternative(lock);if(!a)throw Error('No unique measured grid is available.');if(!state.r8Alternatives.includes(a))state.r8Alternatives.push(a);reviewR8Alternative(a,entry,{assisted:true,token:null});}catch(error){say(error.message);}};entry.querySelector('.block-actions').prepend(direct);}
       }
     }
     state.conflictRegions.forEach((candidate, index) => {

@@ -144,6 +144,7 @@ jobs:
           node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/r8-preview"
           node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/r8-preview"
           node tests/r8/mirage-browser.mjs "$RUNNER_TEMP/mirage-preview"
+          node tests/r8/review-gui.mjs "$RUNNER_TEMP/mirage-preview" --mirage
       - uses: actions/upload-artifact@v4
         with:
           name: mirage-preview-${{ matrix.browser }}

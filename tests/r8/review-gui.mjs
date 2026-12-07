@@ -143,6 +143,16 @@ try{
  const mc=l('profile-discovery-conflicts').locator('[data-r8-kind="mc"][data-r8-question="MC3"]');
  const mcRow=mc.first();
  assert.equal(await mc.count(),1,'Expected uniquely labelled recovery for MC3');
+ if(process.argv.includes('--mirage')){
+   const help=mcRow.getByRole('button',{name:'Help check this question',exact:true});assert(await help.isVisible());await help.click();
+   const assist=l('mirage-assistance-panel');await assist.waitFor({state:'visible'});await assist.getByRole('button',{name:'Cancel local assistance'}).click();
+   assert.match(await assist.innerText(),/Canceled/);assert.equal(await layout(),before);assert.deepEqual(await counts(),totals);
+   await help.click();await page.waitForFunction(()=>document.querySelector('#mirage-assistance-panel button')?.hidden===true,null,{timeout:100000});
+   assert.doesNotMatch(await assist.innerText(),/unavailable|timed out/i,'Actual assistance must finish');
+   const assisted=page.locator('.r8-alternative-review');if(await assisted.count()){assert(await assisted.locator('canvas').isVisible());await assisted.getByRole('button',{name:'Cancel review'}).click();}else assert.match(await assist.innerText(),/existing mappings|several|change an existing/i);
+   assert.equal(await layout(),before);assert.deepEqual(await counts(),totals);assert.equal((await snapshot()).profiles.length,0);
+   console.log('MIRAGE_GUI_ASSISTANCE '+JSON.stringify({browser:name,cancelPreserved:true,localReadCompleted:true,layoutUnchanged:true}));
+ }
  await mcRow.getByRole('button',{name:'Review measured alternative'}).click();
  const panel=page.locator('.r8-alternative-review');
  assert(await panel.locator('canvas').isVisible());
