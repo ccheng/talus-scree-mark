@@ -7,7 +7,7 @@ import {planR8Review,confirmR8Locks} from './r8/review.js';
 import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
-import {startMirageAdvice} from './mirage/client.js';
+import {startAuthoringAdvice} from './ocr/adapter.js';
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
 const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';
 const r8FrameBinding=item=>JSON.stringify(item.slots.map(s=>[s.id,s.choices.map(c=>[c.symbol,c.x,c.y,c.radius])]));
@@ -1957,7 +1957,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const note=document.createElement('p'),cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel local assistance';note.setAttribute('role','status');
     note.textContent='Reading the printed question label locally. Nothing is sent off this device.';
     panel.hidden=false;panel.replaceChildren(note,cancel);
-    const job=startMirageAdvice(state.image,state.matrix,region);state.discoveryWorker=job;
+    const job=startAuthoringAdvice(state.image,state.matrix,region);state.discoveryWorker=job;
     cancel.onclick=()=>{if(state===owner&&state.discoveryWorker===job){stopDiscovery();note.textContent='Canceled. Your existing layout is unchanged.';cancel.hidden=true;renderSaveStatus();}};
     renderSaveStatus();panel.scrollIntoView({block:'nearest'});
     void job.result.then(({tokens})=>{

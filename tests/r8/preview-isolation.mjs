@@ -33,7 +33,7 @@ try{
  assert.equal(a.scope,root);assert.equal(b.scope,child);
  assert.equal(a.controller,root+'sw.js');assert.equal(b.controller,child+'sw.js');
  assert.equal(a.candidate,false);assert.equal(b.candidate,true);assert.equal(b.classroom,true);
- assert.notEqual(a.manifest,b.manifest);assert.match(b.title,/R8 Preview/);
+ assert.notEqual(a.manifest,b.manifest);assert.match(b.title,process.argv.includes('--tiny')?/Tiny OCR Preview/:/R8 Preview/);
  const mf=await (await context.request.get(b.manifest)).json();
  assert.equal(new URL(mf.start_url,b.manifest).href,child+'?classroom=1&cp29=preview');
  assert.equal(new URL(mf.id,b.manifest).href,child);

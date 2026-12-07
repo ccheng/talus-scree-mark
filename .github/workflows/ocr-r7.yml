@@ -1,0 +1,155 @@
+name: OCR R6-R7 isolated Tiny authoring qualification
+# Teacher-review completion: guided exclusion restoration and intended-question instructions.
+on:
+  push:
+    branches: [research/rapidocr-r1-r4]
+    paths: ['.github/workflows/ocr-r7.yml', 'app/src/ocr/**', 'tests/r8/tiny-*', 'scripts/build-r8-preview.mjs']
+  workflow_dispatch:
+concurrency:
+  group: r8-product-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate exact offline release and check all imports
+        run: |
+          npm run build
+          npm run check:release
+          for f in app/src/r8/*.js app/src/profile-editor.js app/src/cp29/worker.js; do node --check "$f"; done
+      - name: Native regression
+        run: npm test && node --test tests/r8/mirage-advice.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-release-metadata
+          path: |
+            app/index.html
+            app/precache.generated.js
+          retention-days: 14
+  stable-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8g-evidence
+          run-id: 47543548318
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r8g
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-stable-evidence
+          run-id: 47692083111
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/stable
+      - run: node tests/r8/stable-replay.mjs "$RUNNER_TEMP/r8g" "$RUNNER_TEMP/stable"
+  integrated-corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8m-provenance
+          run-id: 47675252690
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/historical
+      - name: Regenerate exact frozen fixture photographs
+        run: |
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 780fd5b5cc1336fe1932f591a1d066ab488f44b6
+          git worktree add --detach "$RUNNER_TEMP/reference" FETCH_HEAD
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          for script in psde-r1-r5/r8-fixtures.py psde-r1-r5/r8b-fixtures.py psde-r8c/fixtures.py psde-r8d/fixtures.py psde-r8e/fixtures.py psde-r8j/fixtures.py; do
+            python "$RUNNER_TEMP/reference/research/$script" "$PWD"
+          done
+          mkdir -p "$RUNNER_TEMP/product-evidence"
+      - name: Execute actual integrated runtime on all 41 frozen evaluation photos
+        run: node tests/r8/product-corpus.mjs "$RUNNER_TEMP/product-evidence/product-pages.json" "$RUNNER_TEMP/product-evidence/product-evidence.json"
+      - name: Score keyed and unkeyed physical geometry and review feasibility against historical reference
+        run: |
+          node "$RUNNER_TEMP/reference/research/psde-r8m/c-physical-reference.mjs" "$RUNNER_TEMP/product-evidence/product-pages.json" "$RUNNER_TEMP/product-evidence"
+          historical="$(find "$RUNNER_TEMP/historical" -name r8m-c-results.json)"
+          test -f "$historical"
+          python tests/r8/product-corpus-score.py "$RUNNER_TEMP/reference" "$RUNNER_TEMP/product-evidence" "$historical"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-product-corpus-evidence
+          path: ${{ runner.temp }}/product-evidence/
+          retention-days: 14
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm run build && npm run check:release
+      - run: python -m pip install onnx==1.19.1 PyYAML==6.0.2 && python research/rapidocr/assets.py tiny
+      - name: Frozen synthetic classroom fixtures
+        run: |
+          python -m pip install Pillow==11.3.0
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+      - name: Prepare browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2 onnxruntime-web@1.22.0
+          cp "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs" "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs" "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm" mirage-r1-runtime/
+          cp "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/LICENSE" mirage-r1-runtime/ORT-LICENSE
+          node scripts/build-r8-preview.mjs "$RUNNER_TEMP/tiny-ocr-preview" --tiny
+          du -h mirage-r1-runtime/{*.onnx,*.wasm,*.mjs}
+          "$RUNNER_TEMP/talus-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - name: Verify R8 data and offline isolation
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+        run: node tests/r8/preview-isolation.mjs "$RUNNER_TEMP/tiny-ocr-preview" --tiny
+      - name: Full real GUI authoring, photographed key, grading, recovery and offline reopen
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: |
+          node tests/r8/review-gui.mjs "$RUNNER_TEMP/tiny-ocr-preview" --mirage
+          node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/tiny-ocr-preview"
+          node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/tiny-ocr-preview"
+          node tests/r8/tiny-browser.mjs "$RUNNER_TEMP/tiny-ocr-preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tiny-ocr-preview-${{ matrix.browser }}
+          path: ${{ runner.temp }}/tiny-ocr-preview/
+          retention-days: 14
+
