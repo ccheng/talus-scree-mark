@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {project,invertProjective} from '../../app/src/projective.js';
+import {pageTransform} from '../../app/src/markerless-registration.js';
 import {openServer,projectPath} from '../acceptance/m1/server.mjs';
 const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright'),browser=await PW[process.env.CP29_BROWSER].launch({headless:true});
 const folder=resolve('tests/acceptance/m4/fixtures'),manifest=JSON.parse(await readFile(resolve(folder,'cp27b-registration-manifests.json'),'utf8')),fixture=manifest.find(m=>m.family==='fresh-2');
@@ -21,6 +23,23 @@ async function arm(dir,ita){
   const before=await snapshot();
   const dl=page.waitForEvent('download');await l('export-template-diagnostics').dispatchEvent('click');const download=await dl,diagnostic=JSON.parse(await readFile(await download.path(),'utf8'));
   if(ita){assert(diagnostic.discovery?.r8?.ita?.readCount>0,JSON.stringify(diagnostic.discovery?.r8));assert(!diagnostic.discovery.r8.ita.ocrFailure);assert.equal(diagnostic.discovery.r8.ita.remainingAlternatives,before.alternatives);}
+  // Score identities and geometry only after real discovery/export. Ground truth
+  // is never passed to the application beyond the teacher-entered totals.
+  const exact=pageTransform(diagnostic.page,fixture.blank.corners),inverse=invertProjective(diagnostic.matrix);
+  const choices=i=>i.choices??i.slots.flatMap(s=>s.choices);
+  const truth=fixture.components.flatMap(b=>b.items);
+  const actual=diagnostic.components.flatMap(b=>b.items);
+  const score={correct:0,wrong:0,missing:0};
+  for(const i of truth){
+   const a=actual.filter(q=>q.id===i.id&&q.kind===i.kind);
+   if(!a.length){score.missing++;continue;}
+   const cells=choices(i),observed=choices(a[0]);
+   const aligned=a.length===1&&cells.length===observed.length&&cells.every((c,j)=>{
+    const src=project(exact,c.x,c.y),p=project(inverse,src.x,src.y),q=observed[j];
+    return q.symbol===c.symbol&&Math.hypot(p.x-q.x,p.y-q.y)<=2;
+   });
+   score[aligned?'correct':'wrong']++;
+  }
   const candidate=queue.locator('[data-r8-kind=mc][data-r8-question=MC3]');
   assert.equal(await candidate.count(),1,'Nonvacuous comparison test requires existing MC3 alternative');
   const action=ita?/Compare bubble positions|Check missing bubble/:/Review measured alternative/;
@@ -38,7 +57,7 @@ async function arm(dir,ita){
   await panel.getByRole('button',{name:'Looks correct — confirm MC3'}).click();
   assert.equal(await panel.count(),0);assert.deepEqual(errors,[]);
   assert.equal(await l('mc-expected-count').inputValue(),'8');assert.equal(await l('nr-expected-count').inputValue(),'4');
-  return {before,after:await snapshot(),elapsed,diagnostic:ita?diagnostic.discovery.r8.ita:null,comparisonTested:true};
+  return {before,after:await snapshot(),elapsed,score,diagnostic:ita?diagnostic.discovery.r8.ita:null,comparisonTested:true};
  }finally{await context.close();await server.close();}
 }
-try{const baseline=await arm(process.argv[2],false),ita=await arm(process.argv[3],true);console.log('ITA_WORKLOAD '+JSON.stringify({browser:process.env.CP29_BROWSER,baseline,ita,delta:{alternatives:ita.before.alternatives-baseline.before.alternatives,numberReviews:ita.before.numberReviews-baseline.before.numberReviews},scope:'one frozen mixed synthetic GUI fixture; initial review opportunities and explicit correction path, not teacher time'}));assert(ita.before.alternatives<=baseline.before.alternatives);assert.equal(ita.before.coverage,baseline.before.coverage);}finally{await browser.close();}
+try{const baseline=await arm(process.argv[2],false),ita=await arm(process.argv[3],true);console.log('ITA_WORKLOAD '+JSON.stringify({browser:process.env.CP29_BROWSER,baseline,ita,delta:{alternatives:ita.before.alternatives-baseline.before.alternatives,numberReviews:ita.before.numberReviews-baseline.before.numberReviews},scope:'one frozen mixed synthetic GUI fixture; initial review opportunities and explicit correction path, not teacher time'}));assert(ita.before.alternatives<=baseline.before.alternatives);assert.equal(ita.before.coverage,baseline.before.coverage);assert(ita.score.correct>=baseline.score.correct&&ita.score.wrong<=baseline.score.wrong,JSON.stringify({baseline:baseline.score,ita:ita.score}));}finally{await browser.close();}

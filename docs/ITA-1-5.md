@@ -6,3 +6,5 @@ Provisional partial MC completion may be applied before teacher confirmation onl
 
 ## Corrective increment
 Independent OCR tokens are snapshotted before enrichment and derived references explicitly excluded from the independent agreement gate. Actual browser regression tests exercise comparison rendering, cancellation, duplicate rejection and correction; paired discovery records initial review opportunities and latency. Two-row isolated MC support is ITA-only, using two independent local print patches from blank enrollment, unique matching translation and held-out ring witnesses, in addition to existing global print/NR gates. One-row support deliberately not enabled. No student OCR. Qualification is not physical-device acceptance.
+
+The workload comparison downloads the exact deployed Tiny OCR qualification artifact (run 47787248860), not a reconstructed baseline. A separate full browser-engine test checks isolated two-row enrollment, ordinary marked recognition, missing printed label, shifted ring and wrong-form rejection. Truth geometry is used only after actual GUI discovery to score the paired draft.
