@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -1111,7 +1111,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const removed = replaceable.filter((block) => !replaced.includes(block));
       const mcSummary = state.scope ? ` MC mapping (${mcCount(state.blocks)} questions): preserved ${describe(kept)}; ` +
         `discovered ${describe(added)}; prior proposals replaced ${describe(replaced)}, removed ${describe(removed)}.` : '';
-      discoveryMessage(progress, instructions + mcSummary + (itaMode()?'':psaSummary) + (state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':'')+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+(itaMode()&&r8ReviewResult?.ita?.ocrFailure?' Local printed-label assistance could not finish; manual review remains available.':'')+
+      discoveryMessage(progress, instructions + mcSummary + (itaMode()?'':psaSummary) + (itaMode()?(state.structuredDiagnostics?.r8?.ita?.primaryAlternatives?' '+state.structuredDiagnostics.r8.ita.primaryAlternatives+' response correction option(s).':''):(state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':''))+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+(itaMode()&&r8ReviewResult?.ita?.ocrFailure?' Local printed-label assistance could not finish; manual review remains available.':'')+
         (state.discoveryIssues.length ? ' ' + describeIssues(state.discoveryIssues) : ''));
       show();
     }
@@ -2266,6 +2266,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(bounds.x);entry.dataset.regionWidth=String(bounds.width);if(printedLabel)entry.dataset.documentNr=String(printedLabel);
     });
     if(r8Mode()&&state.matrix){
+      let optionalList=null,optionalCount=0;
+      const refinementAudit=[];
+      let witnesses=[];
+      if(itaMode()&&state.r8Alternatives?.length)try{witnesses=inspectEnrollmentGeometry(toGrayImage(state.image),{page:page(),components:state.blocks},state.matrix,state.corners).blocks;}catch{/* remain in the primary review list */}
       const choicesFor=i=>i.choices??i.slots.flatMap(s=>s.choices);
       const entries=(state.r8Alternatives??[]).filter(a=>!state.exclusions.some(z=>intersects(z,a.bounds))).map(a=>{
         const hits=state.blocks.flatMap(b=>b.items.filter(i=>i.kind===a.kind&&intersects(i.bounds,a.bounds)).map(i=>({b,i})));
@@ -2299,10 +2303,23 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             recheckCoverage();lists();show('Response region excluded. Check the intended question totals.');
           }]);
         }
-        row=listEntry(conflictsList,name+description,actions);
+        const refinement=itaMode()?classifyRefinement({alternative:a,blocks:state.blocks,locks:state.semanticLocks,conflicts:state.conflictRegions,exclusions:state.exclusions,token:state.itaLabels?.[a.id],witness:witnesses.find(w=>w.id===match?.b.id),numberingReview:state.numberingReview}):{optional:false};
+        refinementAudit.push({id:a.id,...refinement});
+        if(refinement.optional){
+          if(!optionalList){
+            const item=document.createElement('li'),details=document.createElement('details'),summary=document.createElement('summary');
+            details.id='ita-optional-refinements';summary.textContent='Optional bubble-position refinements';
+            optionalList=document.createElement('ol');details.append(summary,optionalList);item.append(details);conflictsList.append(item);
+          }
+          optionalCount++;
+        }
+        row=listEntry(refinement.optional?optionalList:conflictsList,name+description,actions);
+        if(itaMode())row.dataset.itaOptional=String(refinement.optional);
         row.dataset.r8Alternative=a.id;row.dataset.r8Kind=a.kind;row.dataset.r8Priority=String(priority);
         if(match)row.dataset.r8Question=match.i.id;
       }
+      if(optionalList)optionalList.previousElementSibling.textContent=optionalCount+' optional bubble-position refinements — existing positions pass the blank check';
+      if(itaMode()&&state.structuredDiagnostics?.r8?.ita)Object.assign(state.structuredDiagnostics.r8.ita,{refinementAudit,optionalCount,primaryAlternatives:refinementAudit.length-optionalCount});
     }
     const zones = byId('profile-exclusions');
     zones.replaceChildren();

@@ -10,8 +10,8 @@ try{
  await page.goto(server.origin+projectPath);
  await page.waitForFunction(()=>/^Offline ready/.test(document.querySelector('#offline-status')?.textContent),null,{timeout:120000});
  const evidence=await page.evaluate(async()=>{
-  const {createEnrollment,readCandidate,prepareComponents}=await import('./src/cp29/adapter.js');
-  const {createBrowserEngine}=await import('./src/cp29/engine.js');
+  const {prepareComponents}=await import('./src/cp29/adapter.js');
+  const {requestCandidate}=await import('./src/cp29/local.js');
   const {pageTransform}=await import('./src/markerless-registration.js');
   const paper={width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},S=2.5,W=1530,H=1980;
   const corners=[{x:0,y:0},{x:W-1,y:0},{x:W-1,y:H-1},{x:0,y:H-1}],matrix=pageTransform(paper,corners);
@@ -31,12 +31,12 @@ try{
    }
    return {id:'synthetic',width:W,height:H,pixels:g.getImageData(0,0,W,H).data};
   };
-  const engine=await createBrowserEngine(),blank=draw();
+  const blank=draw();
   if(!prepareComponents(profile)[0].smallMc)throw Error('ITA adapter did not activate isolated registration');
-  const envelope=createEnrollment(engine,profile,{image:blank,corners,matrix});
+  const envelope=await requestCandidate('enroll-profile',{profile,reference:{image:blank,corners,matrix}});
   const batch={profileId:profile.id,revision:1};
-  const read=options=>readCandidate(engine,profile,envelope,draw(options),{corners,batch});
-  const good=read({filled:true}),bad=[read({filled:true,missing:true}),read({filled:true,displaced:true}),read({filled:true,wrong:true})];
+  const read=options=>requestCandidate('read-profile',{profile,envelope,image:draw(options),options:{corners,batch}});
+  const good=await read({filled:true}),bad=[];for(const options of [{filled:true,missing:true},{filled:true,displaced:true},{filled:true,wrong:true}])bad.push(await read(options));
   return {good:{status:good.status,items:good.items.map(i=>({id:i.id,answer:i.rawText,review:i.review}))},bad:bad.map(q=>({status:q.status,reasons:q.registration.reasons})),anchors:envelope.model.smallAnchors.two.length};
  });
  assert.equal(evidence.anchors,2);assert.equal(evidence.good.status,'read',JSON.stringify(evidence));assert.equal(evidence.good.items.length,2);

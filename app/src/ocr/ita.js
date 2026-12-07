@@ -57,7 +57,8 @@ export function reconcileITA({blocks,alternatives,conflicts=[],locks=[],reads=[]
   // evidence. OCR alone cannot dismiss a candidate outside known NR geometry.
   if(!locked&&nrRow(a,blocks,conflicts)){audit.push({id:a.id,decision:'nr-grid-sites',digitWitness:digits});continue;}
   const old=match.length===1?match[0]:null;
-  const labelConflict=old&&token&&token.key!=='number:'+old.id.replace(/^MC/,'');
+  const nativeIds=old?diagnostics.filter(d=>d.row===old.id&&d.decision==='confirmed'&&Number.isInteger(d.number)).map(d=>'number:'+d.number):[];
+  const labelConflict=old&&token&&((/^MC[1-9][0-9]*$/.test(old.id)&&token.key!=='number:'+old.id.slice(2))||nativeIds.some(k=>k!==token.key)||(!/^MC[1-9][0-9]*$/.test(old.id)&&!nativeIds.length));
   if(!locked&&old&&!labelConflict&&equivalentMC(a,old)){audit.push({id:a.id,decision:'equivalent-mc'});continue;}
   kept.push(a);audit.push({id:a.id,decision:'review',digitWitness:digits,optionalLetters:sites.join('')==='ABCDE'.slice(0,sites.length)&&sites.length>=4});
  }
@@ -99,4 +100,28 @@ export function eligibleMcRepair({alternative:a,blocks,kept,locks,conflicts,toke
 }
 export function allRingsVerified(witness){
  return !!witness?.verified&&witness.inFrame===true&&witness.checked>0&&witness.supported===witness.checked&&witness.sites?.length===witness.checked&&witness.sites.every(s=>!s.weak&&!s.spacingSuspect&&Number.isFinite(s.displacement)&&s.displacement<=.35*s.radius);
+}
+
+// Optional refinements never change the draft, discharge warnings or authorize
+// enrollment. A complete current mapping must have independently witnessed
+// outlines; alternatives must map the same ordered symbols to the same sites.
+// Keep all candidates accessible. Never downgrade missing, displaced, locked,
+// symbol-conflicting or genuinely different proposals to optional.
+export function classifyRefinement({alternative:a,blocks,locks=[],conflicts=[],exclusions=[],token=null,witness,numberingReview}){
+ const reject=reason=>({optional:false,reason});
+ if(a.locked||!mappingContract(a.mapping)||active(locks).some(l=>intersects(l.bounds,a.bounds))||exclusions.some(z=>intersects(z,a.bounds)))return reject('locked-or-excluded');
+ const hits=blocks.flatMap(b=>b.items.filter(i=>intersects(i.bounds,a.bounds)).map(i=>({b,i})));
+ if(hits.length!==1||hits[0].i.kind!==a.kind)return reject('unmatched-or-competing');
+ const {b,i}=hits[0],old=cells(i),p=a.mapping.points;
+ if(old.length!==p.length||!old.length)return reject('different-count');
+ const delta=old.map((q,j)=>d(pt(q),p[j])),radii=old.map((q,j)=>Math.abs(q.radius-p[j][2]));
+ const metrics={question:i.id,maxCenter:Math.max(...delta),maxRadius:Math.max(...radii)};
+ if(old.some((q,j)=>q.symbol!==a.mapping.symbols[j]||delta[j]>Math.min(1.5,.48*q.radius)||radii[j]>.5*q.radius))return {...reject('material-geometry-or-symbol-change'),...metrics};
+ if(token&&token.key!==(i.kind==='mc'?'number:':'nr:')+i.id.slice(2))return {...reject('contradictory-label'),...metrics};
+ if(numberingReview?.get(b.id)?.some(q=>q.id===i.id&&q.reason==='conflict'))return {...reject('numbering-conflict'),...metrics};
+ if(conflicts.some(c=>c.requiresResolution&&intersects(c.bounds,i.bounds)))return {...reject('unresolved-region'),...metrics};
+ if(!witness?.verified||witness.inFrame!==true)return {...reject('unverified-current-block'),...metrics};
+ const sites=witness.sites?.filter(s=>s.item===i.id)??[];
+ if(sites.length!==old.length||sites.some(s=>s.weak||s.spacingSuspect||!Number.isFinite(s.displacement)||s.displacement>.48*s.radius))return {...reject('unverified-current-sites'),...metrics};
+ return {optional:true,reason:'same-verified-sites',...metrics};
 }

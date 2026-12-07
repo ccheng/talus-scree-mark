@@ -36,3 +36,18 @@ test('Tiny-derived reference cannot corroborate itself',()=>{
  assert(independentNumber(t,[{...t,itaDerived:true},{...t,confidence:92}]));
  assert(!independentNumber(t,[{...t,itaDerived:true},{...t,key:'number:13',confidence:92}]));
 });
+
+import {classifyRefinement} from '../../app/src/ocr/ita.js';
+test('only same witnessed sites become optional; keep alternatives available without clearing any gate',()=>{
+ const a=structuredClone(same);a.mapping.points[0][0]+=.8;
+ const w={verified:true,inFrame:true,sites:mc.choices.map(c=>({item:mc.id,radius:c.radius,weak:false,spacingSuspect:false,displacement:.2}))};
+ const input={alternative:a,blocks,witness:w};
+ assert(classifyRefinement(input).optional);
+ assert(!classifyRefinement({...input,locks:[{bounds:mc.bounds}]}).optional);
+ assert(!classifyRefinement({...input,conflicts:[{bounds:mc.bounds,requiresResolution:true}]}).optional);
+ assert(!classifyRefinement({...input,token:{key:'number:13'}}).optional);
+ assert(!classifyRefinement({...input,witness:{...w,sites:w.sites.slice(1)}}).optional);
+ const different=structuredClone(a);different.mapping.points[0][0]+=2;assert(!classifyRefinement({...input,alternative:different}).optional);
+ assert(!classifyRefinement({...input,blocks:[{id:'m',items:[{...mc,choices:mc.choices.slice(0,3)}]}]}).optional);
+ assert.equal(mc.choices[0].x,100);
+});

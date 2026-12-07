@@ -19,10 +19,10 @@ async function arm(dir,ita){
   await page.waitForFunction(()=>['proposed','review','manual-review'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:180000});
   const elapsed=Date.now()-start;
   const queue=l('profile-discovery-conflicts'),all=queue.locator('[data-r8-alternative]');
-  const snapshot=async()=>({alternatives:await all.count(),mc:await queue.locator('[data-r8-kind=mc]').count(),nr:await queue.locator('[data-r8-kind=nr]').count(),numberReviews:await l('profile-blocks').getByRole('button',{name:'Review printed numbers'}).count(),nrReviews:await l('profile-blocks').getByRole('button',{name:'Review NR grid'}).count(),coverage:await l('layout-identity-summary').innerText()});
+  const snapshot=async()=>({alternatives:await all.count(),primary:await queue.locator('[data-r8-alternative]:not([data-ita-optional=true])').count(),optional:await queue.locator('[data-ita-optional=true]').count(),mc:await queue.locator('[data-r8-kind=mc]').count(),nr:await queue.locator('[data-r8-kind=nr]').count(),numberReviews:await l('profile-blocks').getByRole('button',{name:'Review printed numbers'}).count(),nrReviews:await l('profile-blocks').getByRole('button',{name:'Review NR grid'}).count(),coverage:await l('layout-identity-summary').innerText()});
   const before=await snapshot();
   const dl=page.waitForEvent('download');await l('export-template-diagnostics').dispatchEvent('click');const download=await dl,diagnostic=JSON.parse(await readFile(await download.path(),'utf8'));
-  if(ita){assert(diagnostic.discovery?.r8?.ita?.readCount>0,JSON.stringify(diagnostic.discovery?.r8));assert(!diagnostic.discovery.r8.ita.ocrFailure);assert.equal(diagnostic.discovery.r8.ita.remainingAlternatives,before.alternatives);}
+  if(ita){assert(diagnostic.discovery?.r8?.ita?.readCount>0,JSON.stringify(diagnostic.discovery?.r8));assert(!diagnostic.discovery.r8.ita.ocrFailure);assert.equal(diagnostic.discovery.r8.ita.remainingAlternatives,before.alternatives);assert.equal(diagnostic.discovery.r8.ita.primaryAlternatives,before.primary);assert.equal(diagnostic.discovery.r8.ita.optionalCount,before.optional);}
   // Score identities and geometry only after real discovery/export. Ground truth
   // is never passed to the application beyond the teacher-entered totals.
   const exact=pageTransform(diagnostic.page,fixture.blank.corners),inverse=invertProjective(diagnostic.matrix);
@@ -42,6 +42,7 @@ async function arm(dir,ita){
   }
   const candidate=queue.locator('[data-r8-kind=mc][data-r8-question=MC3]');
   assert.equal(await candidate.count(),1,'Nonvacuous comparison test requires existing MC3 alternative');
+  if(ita&&await candidate.getAttribute('data-ita-optional')==='true'){await l('ita-optional-refinements').locator('summary').click();assert(await candidate.isVisible());}
   const action=ita?/Compare bubble positions|Check missing bubble/:/Review measured alternative/;
   await candidate.getByRole('button',{name:action}).click();const panel=page.locator('.r8-alternative-review');
   assert(await panel.getByRole('button',{name:'Looks correct — confirm MC3'}).isVisible(),await panel.innerText());
@@ -60,4 +61,4 @@ async function arm(dir,ita){
   return {before,after:await snapshot(),elapsed,score,diagnostic:ita?diagnostic.discovery.r8.ita:null,comparisonTested:true};
  }finally{await context.close();await server.close();}
 }
-try{const baseline=await arm(process.argv[2],false),ita=await arm(process.argv[3],true);console.log('ITA_WORKLOAD '+JSON.stringify({browser:process.env.CP29_BROWSER,baseline,ita,delta:{alternatives:ita.before.alternatives-baseline.before.alternatives,numberReviews:ita.before.numberReviews-baseline.before.numberReviews},scope:'one frozen mixed synthetic GUI fixture; initial review opportunities and explicit correction path, not teacher time'}));assert(ita.before.alternatives<=baseline.before.alternatives);assert.equal(ita.before.coverage,baseline.before.coverage);assert(ita.score.correct>=baseline.score.correct&&ita.score.wrong<=baseline.score.wrong,JSON.stringify({baseline:baseline.score,ita:ita.score}));}finally{await browser.close();}
+try{const baseline=await arm(process.argv[2],false),ita=await arm(process.argv[3],true);console.log('ITA_WORKLOAD '+JSON.stringify({browser:process.env.CP29_BROWSER,baseline,ita,delta:{alternatives:ita.before.alternatives-baseline.before.alternatives,primary:ita.before.primary-baseline.before.primary,numberReviews:ita.before.numberReviews-baseline.before.numberReviews},scope:'one frozen mixed synthetic GUI fixture; initial review opportunities and explicit correction path, not teacher time'}));assert(ita.before.alternatives<=baseline.before.alternatives);assert(ita.before.primary<baseline.before.primary,'No measured reduction in default recovery queue');assert.equal(ita.before.coverage,baseline.before.coverage);assert(ita.score.correct>=baseline.score.correct&&ita.score.wrong<=baseline.score.wrong,JSON.stringify({baseline:baseline.score,ita:ita.score}));}finally{await browser.close();}
