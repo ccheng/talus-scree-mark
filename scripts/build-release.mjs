@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, access } from 'node:fs/promises';
 
 const app = new URL('../app/', import.meta.url);
 const index = new URL('index.html', app);
@@ -70,6 +70,7 @@ const staticFiles = [
   'src/omr-worker.js',
   'src/profile-authoring.js',
   'src/profile-editor.js',
+  'src/mirage/advice.js', 'src/mirage/client.js', 'src/mirage/worker.js',
   'src/profile-omr.js',
   'src/profile-store.js',
   'src/profile-workspace.js',
@@ -94,6 +95,8 @@ const staticFiles = [
   'src/cp29/joint-ring-fit.js',
   'styles.css',
 ];
+// Only the dedicated preview staging tree contains the model payload.
+try{await access(new URL('assets/mirage/provenance.json',app));staticFiles.push(...['cactus.js','cactus.wasm','mirage.cact','LICENSE','provenance.json','MODEL-CARD.md'].map(f=>'assets/mirage/'+f));}catch{}
 const releaseTag = /(<meta name="scree-release" content=")[^"]+(")/;
 const indexSource = await readFile(index, 'utf8');
 if (!releaseTag.test(indexSource)) throw new Error('index.html needs a scree-release meta tag.');
@@ -110,7 +113,7 @@ const assets = new Map(await Promise.all(staticFiles.map(async (file) => [
 ])));
 // Every relative JavaScript import in the shipped shell must also be cached.
 for (const [file, bytes] of assets) {
-  if (!file.endsWith('.js')||file.startsWith('assets/document-ocr/')) continue;
+  if (!file.endsWith('.js')||(file.startsWith('assets/document-ocr/')||file.startsWith('assets/mirage/'))) continue;
   const source = String(bytes);
   const pattern = /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+\.js)['"]/g;
   for (const [, dependency] of source.matchAll(pattern)) {
