@@ -7,6 +7,7 @@ import {execFileSync} from 'node:child_process';
 const root=resolve(new URL('..',import.meta.url).pathname);
 assert(process.argv[2],'Usage: node scripts/build-r8-preview.mjs /absolute/new-output-directory');
 const output=resolve(process.argv[2]);
+const mirage=process.argv.includes('--mirage');const suffix=mirage?'mirage-preview':'r8-preview';
 assert(!output.startsWith(join(root,'app'))&&output!==root,'Preview must not overwrite the source app');
 const stage=await mkdtemp(join(tmpdir(),'r8-preview-'));
 const app=join(stage,'app');
@@ -17,6 +18,11 @@ async function replace(path,old,next){
 }
 try{
  await cp(join(root,'app'),app,{recursive:true});
+ if(mirage){
+  await mkdir(join(app,'assets/mirage'),{recursive:true});
+  for(const f of ['cactus.js','cactus.wasm','mirage.cact','LICENSE','provenance.json','MODEL-CARD.md'])await cp(join(root,'mirage-r1-runtime',f),join(app,'assets/mirage',f));
+  await replace('src/profile-editor.js','const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview','const mirageMode=()=>true; // Dedicated Mirage preview');
+ }
  await mkdir(join(stage,'scripts'));
  await cp(join(root,'scripts/build-release.mjs'),join(stage,'scripts/build-release.mjs'));
  await writeFile(join(stage,'package.json'),'{"type":"module"}\n');
@@ -25,7 +31,7 @@ try{
   ['src/grading-store.js','talus-scree-mark-classroom'],
   ['src/cpas-recognition/reference-store.js','talus-scree-mark-cpas-blank-v1']
  ];
- for(const [file,name] of stores)await replace(file,"'"+name+"'","'"+name+"-r8-preview'");
+ for(const [file,name] of stores)await replace(file,"'"+name+"'","'"+name+"-"+suffix+"'");
  // Refuse to ship if an additional direct IndexedDB opening has appeared.
  const all=await readdir(join(app,'src'),{recursive:true});
  for(const path of all.filter(p=>p.endsWith('.js'))){
@@ -35,11 +41,11 @@ try{
  await replace('src/cp29/adapter.js',"export const candidateMode=()=>new URLSearchParams(globalThis.location?.search??'').get('cp29')==='preview';","export const candidateMode=()=>true; // Dedicated CP29 development preview");
  await replace('src/profile-editor.js',"const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';","const r8Mode=()=>true; // Dedicated R8 development preview");
  await replace('src/classroom.js',"export const classroomEnabled = new URLSearchParams(location.search).get('classroom') === '1';","export const classroomEnabled = new URLSearchParams(location.search).get('classroom') !== '0';");
- await replace('index.html','<title>Talus Scree Mark</title>','<title>Talus Scree Mark — R8 Preview</title>');
- await replace('index.html','</header>','<p role="note"><strong>R8 experimental preview — mock sheets only.</strong> Separate R8 local storage; measured structural alternatives and explicit teacher review; independent physical qualification outstanding. Letter portrait, multi-row MC and complete Alberta-style NR writing geometry only.</p>\n    </header>');
+ await replace('index.html','<title>Talus Scree Mark</title>',mirage?'<title>Talus Scree Mark — Mirage Preview</title>':'<title>Talus Scree Mark — R8 Preview</title>');
+ await replace('index.html','</header>',mirage?'<p role="note"><strong>Mirage experimental preview — mock sheets only.</strong> Optional on-device text assistance during blank authoring. Separate local storage. Physical qualification outstanding.</p>\n    </header>':'<p role="note"><strong>R8 experimental preview — mock sheets only.</strong> Separate R8 local storage; measured structural alternatives and explicit teacher review; independent physical qualification outstanding. Letter portrait, multi-row MC and complete Alberta-style NR writing geometry only.</p>\n    </header>');
  await replace('index.html','href="?cpas=preview"','href="?classroom=0&cp29=preview"');
  const mf=join(app,'manifest.webmanifest'),m=JSON.parse(await readFile(mf,'utf8'));
- Object.assign(m,{id:'./',name:'Talus Scree Mark R8 Preview',short_name:'R8 Preview',start_url:'./?classroom=1&cp29=preview',scope:'./'});
+ Object.assign(m,{id:'./',name:mirage?'Talus Scree Mark Mirage Preview':'Talus Scree Mark R8 Preview',short_name:mirage?'Mirage Preview':'R8 Preview',start_url:'./?classroom=1&cp29=preview',scope:'./'});
  await writeFile(mf,JSON.stringify(m,null,2)+'\n');
  execFileSync(process.execPath,[join(stage,'scripts/build-release.mjs')],{stdio:'inherit'});
  execFileSync(process.execPath,[join(stage,'scripts/build-release.mjs'),'--check'],{stdio:'inherit'});

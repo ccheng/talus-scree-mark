@@ -4,6 +4,11 @@ import {isolatedDigitBank} from './psa-mc/raster.js';
 import {candidateMode} from './cp29/adapter.js';
 import {requestCandidate,serializeImage} from './cp29/local.js';
 import {planR8Review,confirmR8Locks} from './r8/review.js';
+import {mappingContract} from './r8/association.js';
+import {boundsOf} from './r8/reconstruct.js';
+import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
+import {startMirageAdvice} from './mirage/client.js';
+const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
 const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';
 const r8FrameBinding=item=>JSON.stringify(item.slots.map(s=>[s.id,s.choices.map(c=>[c.symbol,c.x,c.y,c.radius])]));
 import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
@@ -604,7 +609,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(missing.length){
         const note=document.createElement('p');note.textContent='Not located automatically: '+missing.join(', ')+'. Select a question to locate its response grid.';panel.append(note);
         const controls=document.createElement('div');controls.className='controls';
-        for(const id of missing){const button=document.createElement('button');button.type='button';button.textContent='Locate '+id;button.disabled=busy;button.onclick=()=>{try{beginMissingNr(id);}catch(error){say(error.message);prompt.hidden=false;prompt.textContent=error.message;}};controls.append(button);}
+        for(const id of missing){const button=document.createElement('button');button.type='button';button.textContent='Locate '+id;button.disabled=busy;button.onclick=()=>{try{beginMissingNr(id);}catch(error){say(error.message);prompt.hidden=false;prompt.textContent=error.message;}};controls.append(button);if(mirageMode()){const assist=document.createElement('button');assist.type='button';assist.textContent='Help locate '+id;assist.disabled=busy;assist.onclick=()=>{try{assistMissingNr(id);}catch(error){say(error.message);}};controls.append(assist);}}
         panel.append(controls);
       }
     }
@@ -1610,6 +1615,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.draftValidation=undefined;state.draftComponents=undefined;
     const finishingGuidedNr = classroom && Boolean(state.recoveringNr);
     state.blocks = next;
+    if(state.miragePending?.pose===JSON.stringify(state.matrix)&&block.items.some(i=>i.id===state.miragePending.id))retainMirageLabel(state.miragePending.token,block.items.find(i=>i.id===state.miragePending.id));
+    state.miragePending=null;
     state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>id!==block.id);
     if(state.enrollmentCheck)state.enrollmentCheck={...state.enrollmentCheck,blocks:state.enrollmentCheck.blocks.filter(b=>b.id!==block.id)};
     if(!state.enrollmentFailed.length)state.enrollmentError='';
@@ -1941,18 +1948,79 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     say('Numbering and symbols updated. Check the overlay before saving.');
   }
 
-  function reviewR8Alternative(a,row){
+  // On-demand assistance, never on a student or key recognition path.
+  function localAssistance(region,onResult){
+    requireIdleRowEdit();if(!mirageMode()||!state.matrix)return;
+    const owner=state,pose=JSON.stringify(state.matrix),before=JSON.stringify([state.blocks,state.semanticLocks,state.exclusions,state.conflictRegions]);
+    let panel=byId('mirage-assistance-panel');
+    if(!panel){panel=document.createElement('section');panel.id='mirage-assistance-panel';byId('profile-discovery-conflicts').before(panel);}
+    const note=document.createElement('p'),cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel local assistance';note.setAttribute('role','status');
+    note.textContent='Reading the printed question label locally. Nothing is sent off this device.';
+    panel.hidden=false;panel.replaceChildren(note,cancel);
+    const job=startMirageAdvice(state.image,state.matrix,region);state.discoveryWorker=job;
+    cancel.onclick=()=>{if(state===owner&&state.discoveryWorker===job){stopDiscovery();note.textContent='Canceled. Your existing layout is unchanged.';cancel.hidden=true;renderSaveStatus();}};
+    renderSaveStatus();panel.scrollIntoView({block:'nearest'});
+    void job.result.then(({tokens})=>{
+      if(state!==owner||state.discoveryWorker!==job)return;
+      stopDiscovery();cancel.hidden=true;
+      if(pose!==JSON.stringify(state.matrix)||before!==JSON.stringify([state.blocks,state.semanticLocks,state.exclusions,state.conflictRegions])){note.textContent='The layout changed. Run assistance again.';return;}
+      try{onResult(tokens,panel,note);}catch(error){note.textContent=error.message+' Existing mappings and warnings remain unchanged.';}
+    }).catch(()=>{if(state===owner&&state.discoveryWorker===job){stopDiscovery();cancel.hidden=true;note.textContent='Local assistance unavailable. Continue with the ordinary visual review.';}})
+      .finally(()=>{if(state===owner)renderSaveStatus();});
+  }
+  function retainMirageLabel(token,item){
+    const r=confirmedReference(token,item,state.matrix);if(!r)return;
+    state.mirageConfirmed=(state.mirageConfirmed??[]).filter(q=>q.id!==r.id);state.mirageConfirmed.push(r);
+  }
+  function assistMissingNr(id){
+    if(!identityCoverage()[1].missing.includes(id))return;
+    localAssistance({x:0,y:0,width:page().width,height:page().height},(tokens,panel,note)=>{
+      const hit=locateMissingNr(tokens,id,page(),state.blocks,state.semanticLocks,state.exclusions);
+      if(!hit){note.textContent='Could not safely locate '+id+' from its printed label. Use Locate '+id+' to draw a box around the question.';return;}
+      const owner=state,pose=JSON.stringify(state.matrix),find=document.createElement('button');find.type='button';find.textContent='Search the displayed region for '+id;
+      note.textContent='Possible location for '+id+'. Check the printed label before searching for its bubbles.';
+      panel.append(reviewCrop(hit.bounds,[],[],true),find);
+      find.onclick=()=>{try{requireIdleRowEdit();if(state!==owner||pose!==JSON.stringify(state.matrix)||!identityCoverage()[1].missing.includes(id))throw Error('The layout changed. Run assistance again.');
+        const next=locateMissingNr([hit.token],id,page(),state.blocks,state.semanticLocks,state.exclusions);if(!next)throw Error('The proposed region now overlaps another response.');
+        const candidate={bounds:next.bounds,recovery:'nr',requiresResolution:true,documentLabel:next.token.key,reason:'Check the printed question and recover the grid.'};
+        state.conflictRegions.push(candidate);state.miragePending={token:next.token,id,pose};panel.hidden=true;recoverNr(candidate);
+      }catch(error){note.textContent=error.message;}};
+    });
+  }
+  function lockAlternative(lock){
+    const alternatives=state.r8Alternatives.filter(a=>a.kind==='nr'&&intersects(a.bounds,lock.bounds)&&mappingContract(a.mapping));
+    if(alternatives.length===1)return alternatives[0];
+    if(alternatives.length>1)return null;
+    const slots=lock.semanticBlocked?.structuralDraft?.mapping?.slots;if(!slots)return null;
+    const cells=slots.flatMap(s=>s.choices),points=cells.map(c=>[c.x,c.y,c.radius]),bounds=boundsOf(points,.25),mapping={kind:2,points,bounds,symbols:cells.map(c=>c.symbol),slotCounts:slots.map(s=>s.choices.length),slotIds:slots.map((s,i)=>'NR1.'+(i+1)),frames:[]};
+    if(!mappingContract(mapping)||state.exclusions.some(z=>intersects(z,bounds)))return null;
+    return {id:idFor('assisted-nr'),kind:'nr',mapping,bounds,original:{bounds:lock.bounds},locked:true,teacherSelectionRequired:true,automaticAcceptance:false};
+  }
+  function assistAlternative(a,row,lock=null){
+    const region=cropFor(a?.bounds??lock.bounds,page(),a?.kind??'nr');
+    localAssistance(region,(tokens,panel,note)=>{
+      const alternative=a??lockAlternative(lock);
+      if(!alternative){note.textContent='The printed label was checked, but no complete measured grid is available. Review the highlighted digits or use the ordinary grid correction.';return;}
+      const token=labelFor(tokens,alternative.bounds,alternative.kind);
+      note.textContent=token?'Possible printed number: '+(alternative.kind==='nr'?'NR':'MC')+token.key.split(':')[1]+'. Verify the original print.':'No unique printed number was read. Enter the actual number from the enlarged image.';
+      if(!state.r8Alternatives.includes(alternative))state.r8Alternatives.push(alternative);
+      reviewR8Alternative(alternative,row,{token,assisted:true});
+    });
+  }
+
+  function reviewR8Alternative(a,row,advice=null){
     requireIdleRowEdit();
     if(!r8Mode()||!state.r8Alternatives.includes(a))return;
     byId('profile-discovery-conflicts').querySelectorAll('.r8-alternative-review').forEach(panel=>panel.remove());
     const owner=state,section=document.createElement('section');section.className='r8-alternative-review';
     const fingerprint=()=>JSON.stringify([state.blocks,state.exclusions,state.semanticLocks,state.conflictRegions,state.matrix,[...state.kept],state.scope]);
-    const before=fingerprint(),mapping=a.mapping,choices=mapping.points.map(([x,y,radius],i)=>({x,y,radius,symbol:mapping.symbols[i],provenance:'observed'}));
+    const effective=advice?.assisted?preserveMappedSites(a,state.blocks):a;
+    const before=fingerprint(),mapping=effective.mapping,choices=mapping.points.map(([x,y,radius],i)=>({x,y,radius,symbol:mapping.symbols[i],provenance:'observed'}));
     const note=document.createElement('p');note.textContent='Check the printed question number and highlighted bubbles. This is an alternative, not an automatically included question.';
     const label=document.createElement('label'),numberInput=document.createElement('input');
     const prefix=a.kind==='nr'?'NR':'MC',near=state.blocks.flatMap(b=>b.items).filter(i=>i.kind===a.kind&&intersects(i.bounds,a.bounds));
     label.textContent='Printed question number '+prefix+' ';numberInput.type='number';numberInput.min='1';numberInput.max='1536';numberInput.step='1';numberInput.inputMode='numeric';
-    const suggested=a.kind==='nr'?documentNrLabel(a.bounds):null;
+    const suggested=advice?.token?Number(advice.token.key.split(':')[1]):a.kind==='nr'?documentNrLabel(a.bounds):null;
     if(suggested)numberInput.value=suggested;
     else if(near.length===1&&new RegExp('^'+prefix+'[1-9][0-9]*$').test(near[0].id))numberInput.value=near[0].id.slice(prefix.length);
     label.append(numberInput);
@@ -1961,23 +2029,25 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const accept=document.createElement('button');accept.type='button';accept.className='primary';accept.hidden=true;
     const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel review';cancel.onclick=()=>section.remove();
     const printed=document.createElement('label'),check=document.createElement('input');check.type='checkbox';printed.append(check,' I checked the printed digits and warning sites against the recovered grid.');printed.hidden=true;
-    let plan=null,boxes=[],boundNumber='';
+    let plan=null,boxes=[],boundNumber='',siteInputs=[];
+    const siteChecks=document.createElement('fieldset');siteChecks.hidden=true;
+    const printedSiteCrop=s=>{const f=page(),x=Math.max(0,s.x-7),y=Math.max(0,s.y-7),region={x,y,width:Math.min(14,f.width-x),height:Math.min(14,f.height-y)},r=rectifiedRegion(state.image,state.matrix,region,6),c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.style.width='72px';c.style.height='72px';c.setAttribute('aria-label','Enlarged printed digit');const g=c.getContext('2d'),im=g.createImageData(r.width,r.height);for(let i=0;i<r.pixels.length;i++){im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=r.pixels[i];im.data[4*i+3]=255;}g.putImageData(im,0,0);return c;};
     const crop=document.createElement('div');crop.append(reviewCrop(a.bounds,choices,state.semanticLocks.filter(l=>!l.reviewed&&intersects(l.bounds,a.bounds)).flatMap(l=>l.semanticBlocked?.sites??[]),a.kind==='nr',mapping.frames?.filter(Boolean)??[]));
-    function invalidate(){plan=null;accept.hidden=true;printed.hidden=true;check.checked=false;details.textContent='';}
+    function invalidate(){plan=null;accept.hidden=true;printed.hidden=true;check.checked=false;siteChecks.hidden=true;siteChecks.replaceChildren();siteInputs=[];details.textContent='';}
     numberInput.oninput=invalidate;
     inspect.onclick=()=>{try{
       requireIdleRowEdit();invalidate();
       if(state!==owner||fingerprint()!==before||!state.r8Alternatives.includes(a))throw Error('The layout changed. Reopen this recovery option.');
       const n=numberInput.valueAsNumber;if(!Number.isInteger(n)||n<1||n>1536)throw Error('Enter the printed question number.');
       boundNumber=prefix+n;
-      plan=planR8Review({alternative:a,blocks:state.blocks,kept:state.kept,locks:state.semanticLocks,exclusions:state.exclusions,page:page(),itemId:boundNumber,scope:state.scope,newBlockId:idFor('block')});
+      plan=planR8Review({alternative:effective,blocks:state.blocks,kept:state.kept,locks:state.semanticLocks,exclusions:state.exclusions,page:page(),itemId:boundNumber,scope:state.scope,newBlockId:idFor('block')});
       const gray=toGrayImage(state.image);
       if(a.kind==='nr'){
         const witness=inspectEnrollmentGeometry(gray,{page:page(),components:plan.next},state.matrix,state.corners).blocks.find(b=>b.id===plan.targetBlock.id);
         if(!witness?.verified||witness.inFrame===false)throw Error('The recovered grid does not pass blank-sheet alignment. Use the ordinary geometry correction for this question.');
         boxes=mapping.frames??[];
         if(boxes.length!==4||boxes.some(q=>!q||state.exclusions.some(z=>intersects(z,q)))){
-          const found=proposedWritingBoxes(gray,{page:page(),components:plan.next},{status:'registered',pageToSource:state.matrix},{extendedFrame:true});
+          const found=proposedWritingBoxes(gray,{page:page(),components:plan.next},{status:'registered',pageToSource:state.matrix},{extendedFrame:true,robustFrame:mirageMode()});
           boxes=plan.item.slots.map(s=>found?.[s.id]);
         }
         if(boxes.length!==4||boxes.some(q=>!q||state.exclusions.some(z=>intersects(z,q))))throw Error('All four writing boxes must be verified. Use ordinary NR correction for this question.');
@@ -1989,11 +2059,16 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const repaired=old.length===1&&a.kind==='mc'&&old[0].choices.length<choices.length;
       details.textContent=repaired?'Complete '+old[0].id+' ('+old[0].choices.length+' → '+choices.length+' bubbles) as '+boundNumber+'. All other rows remain.':plan.removed.length?'Replace '+plan.removed.join(', ')+' with '+boundNumber+'. All other mapped items remain.':'Add '+boundNumber+' to the assessment.';
       printed.hidden=!plan.requiresExplicitPrintedReview;
+      if(advice?.assisted&&plan.requiresExplicitPrintedReview){
+        siteChecks.hidden=false;const legend=document.createElement('legend');legend.textContent='Read each highlighted printed digit';siteChecks.append(legend);
+        for(const l of plan.relevant)for(const s of l.semanticBlocked.sites){const label=document.createElement('label'),select=document.createElement('select');label.textContent='Column '+(s.column+1)+', expected '+s.expected+(s.state==='contradictory'?' — conflicting evidence':' — unclear print')+' ';select.append(new Option('Select actual printed digit',''),...[...'0123456789.'].map(x=>new Option(x,x)));label.append(printedSiteCrop(s),select);siteChecks.append(label);siteInputs.push({lock:l,site:s,select});}
+      }
       accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;feedback.textContent='Verify the displayed print before confirming.';
     }catch(error){invalidate();feedback.textContent=error.message;}};
     accept.onclick=()=>{try{
       requireIdleRowEdit();
       if(!plan||state!==owner||fingerprint()!==before||prefix+numberInput.valueAsNumber!==boundNumber||!state.r8Alternatives.includes(a))throw Error('The layout changed. Review again.');
+      if(advice?.assisted&&plan.relevant.some(l=>!verifyPrintedSites(l,siteInputs.filter(s=>s.lock===l).map(s=>s.select.value))))throw Error('At least one printed digit has not been verified. Check the original print; no warning has been cleared.');
       const nextLocks=confirmR8Locks(state.semanticLocks,plan,check.checked),remaining=new Set(plan.next.map(b=>b.id));
       for(const id of plan.affectedBlocks){
         state.drafts.delete(id);
@@ -2001,7 +2076,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         if(pending.length&&remaining.has(id))state.numberingReview.set(id,pending);else state.numberingReview.delete(id);
         if(!remaining.has(id)){state.kept.delete(id);state.provisionalNr.delete(id);}
       }
-      state.blocks=plan.next;state.semanticLocks=nextLocks;state.provisionalNr.delete(plan.targetBlock.id);
+      state.blocks=plan.next;state.semanticLocks=nextLocks;if(advice?.token)retainMirageLabel(advice.token,plan.item);state.provisionalNr.delete(plan.targetBlock.id);
       if(plan.targetBlock.items.length===1){state.numberingReview.delete(plan.targetBlock.id);state.kept.add(plan.targetBlock.id);}
       if(a.kind==='nr'){state.validatedNr??=new WeakSet();state.validatedNr.add(plan.targetBlock);state.r8FrameEvidence.set(plan.item.id,{fingerprint:r8FrameBinding(plan.item),matrix:JSON.stringify(state.matrix),boxes:structuredClone(boxes)});}
       state.enrollmentFailed=(state.enrollmentFailed??[]).filter(id=>remaining.has(id)&&id!==plan.targetBlock.id);if(!state.enrollmentFailed.length)state.enrollmentError='';state.enrollmentCheck=undefined;
@@ -2015,7 +2090,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a&&!intersects(v.bounds,plan.item.bounds));
       recheckCoverage();lists();show(boundNumber+' confirmed from the displayed measured alternative. Other mappings preserved.');goToRemainingChecks();
     }catch(error){feedback.textContent=error.message;}};
-    section.append(note,crop,label,inspect,details,printed,accept,cancel,feedback);row.append(section);if(numberInput.value)inspect.click();section.scrollIntoView({block:'start'});
+    section.append(note,crop,label,inspect,details,siteChecks,printed,accept,cancel,feedback);row.append(section);if(numberInput.value)inspect.click();section.scrollIntoView({block:'start'});
   }
 
   function lists() {
@@ -2078,6 +2153,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const reviewImage=candidateMode()?reviewCrop(region,[],lock.semanticBlocked.sites,true):crop;
       if(guidedReviewEnabled())caption.textContent='Check the highlighted printed digits against the expected values: '+lock.semanticBlocked.sites.map(s=>s.expected).join(', ')+'. Confirm only if they match. The app will then check the remaining mapping.';
       reviewPanel.append(caption,reviewImage,accept,reject,inlineStatus);const entry=conflictsList.lastElementChild;entry.dataset.regionX=String(lock.bounds.x);entry.dataset.regionWidth=String(lock.bounds.width);if(label)entry.dataset.documentNr=String(label);entry.append(reviewPanel);
+      if(mirageMode()){
+        const assist=document.createElement('button');assist.type='button';assist.textContent='Help check this question';
+        assist.onclick=()=>{try{assistAlternative(null,entry,lock);}catch(error){say(error.message);}};entry.querySelector('.block-actions').prepend(assist);
+        if(lockAlternative(lock)){const direct=document.createElement('button');direct.type='button';direct.textContent='Check recovered grid';direct.onclick=()=>{try{requireIdleRowEdit();const a=lockAlternative(lock);if(!a)throw Error('No unique measured grid is available.');if(!state.r8Alternatives.includes(a))state.r8Alternatives.push(a);reviewR8Alternative(a,entry,{assisted:true,token:null});}catch(error){say(error.message);}};entry.querySelector('.block-actions').prepend(direct);}
+      }
     }
     state.conflictRegions.forEach((candidate, index) => {
       const { bounds, reason, requiresResolution, recovery } = candidate;
@@ -2133,6 +2213,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         const description=partial?' — complete '+choicesFor(match.i).length+' of '+a.mapping.points.length+' bubbles':a.locked?' — check printed digits':!match?' — possible missing response':' — refine detected mapping';
         const actions=[
           ['Review measured alternative',()=>reviewR8Alternative(a,row)],
+          ...(mirageMode()?[['Help check this question',()=>assistAlternative(a,row)]]:[]),
           [match?'Keep current mapping':'Dismiss recovery option',()=>{requireIdleRowEdit();state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a);lists();show('Alternative dismissed. Existing mappings and warnings are unchanged.');}]
         ];
         if(!state.blocks.some(b=>intersects(b.bounds,a.bounds))&&!state.semanticLocks.some(l=>!l.reviewed&&!l.omitted&&intersects(l.bounds,a.bounds))){
@@ -2522,6 +2603,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   });
   handle('apply-cell', applyCell);
   function clearBlockEdit() {
+    if(state)state.miragePending=null;
     state.nrReviewPending=null;
     state.draftValidation=undefined;state.draftComponents=undefined;
     state.recoveringNr = null;
@@ -2652,7 +2734,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           throw Error('CP29 could not verify all four printed writing boxes for '+missing.map(i=>i.id+' ('+(diagnostics.items.find(d=>d.id===i.id)?.reason??'geometry validation failed')+')').join(', ')+'. Check the blank, page corners and NR alignment. No template saved.');
         }
       }
-      const documentReferences=state.documentMap?.matrix.every((v,i)=>Math.abs(v-state.matrix[i])<1e-8)?enrollDocumentReferences(state.documentMap.tokens,page(),components):[];
+      const existingDocumentReferences=state.documentMap?.matrix.every((v,i)=>Math.abs(v-state.matrix[i])<1e-8)?enrollDocumentReferences(state.documentMap.tokens,page(),components):[];
+      const documentReferences=mirageMode()?mergeConfirmedReferences(existingDocumentReferences,state.mirageConfirmed,components,state.matrix):existingDocumentReferences;
       const profile = createMarkerlessProfile({
         printedLandmarks, semanticReferences, writingBoxes, documentReferences, id: state.prior?.id ?? idFor('layout'), revision: (state.prior?.revision ?? 0) + 1,
         name: value('profile-name'), page: page(), components, scope: state.scope, exclusions: state.exclusions,
@@ -2789,6 +2872,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   canvas.addEventListener('lostpointercapture', cancelDrag);
 
   function open(image, prior) {
+    byId('mirage-assistance-panel')?.remove();
     stopDiscovery();
     state = {
       image, prior, matrix: null, zoom: 1, pan: false, blocks: structuredClone(prior?.components ?? []),
@@ -2836,6 +2920,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
 
   function close() {
+    byId('mirage-assistance-panel')?.remove();
     stopDiscovery();
     closeMapping();
     state = null;
