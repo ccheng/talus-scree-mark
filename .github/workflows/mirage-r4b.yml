@@ -1,0 +1,45 @@
+name: Mirage R4B reference enrichment experiment
+on:
+  push:
+    branches: [research/mirage-r1-r4]
+    paths: ['research/mirage/r4b/**', '.github/workflows/mirage-r4b.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirage-r4-fresh-corpus
+          run-id: 47746730167
+          github-token: ${{ github.token }}
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirage-r4a-inference-chromium
+          run-id: 47746730167
+          github-token: ${{ github.token }}
+          path: ocr
+      - run: |
+          python -m pip install Pillow==11.3.0
+          node --check research/mirage/r4b/landmarks.mjs
+          node --check research/mirage/r4b/replay.mjs
+          file="$(find ocr -name mirage-r2-chromium-0.json)"
+          test -f "$file"
+          node research/mirage/r4b/replay.mjs "$file"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mirage-r4b-results
+          path: mirage-r4b-results.json
+          retention-days: 14
