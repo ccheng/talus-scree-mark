@@ -8,12 +8,11 @@ const all=(blocks)=>blocks.flatMap(b=>b.items);
 const d=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
 const active=locks=>locks.filter(l=>!l.reviewed&&!l.omitted);
 const near=(p,q)=>d(p,q)<=Math.max(1.25,.65*q[2]);
-const contains=(b,p)=>p[0]>=b.x&&p[0]<=b.x+b.width&&p[1]>=b.y&&p[1]<=b.y+b.height;
 export function equivalentMC(a,item){
  const old=cells(item);
  return a.kind==='mc'&&item.kind==='mc'&&mappingContract(a.mapping)&&old.length===a.mapping.points.length&&old.every((c,j)=>c.symbol===a.mapping.symbols[j]&&d(pt(c),a.mapping.points[j])<=.35&&Math.abs(c.radius-a.mapping.points[j][2])<=.35&&c.provenance!=='inferred');
 }
-export function nrRow(a,blocks,conflicts){
+export function nrRow(a,blocks,conflicts=[]){
  if(a.kind!=='mc'||!mappingContract(a.mapping))return false;
  const grids=[...all(blocks).filter(i=>i.kind==='nr').map(cells),...conflicts.filter(c=>c.recovery==='nr'&&c.semanticRecovery?.mapping?.semantic&&!c.semanticBlocked).map(c=>c.semanticRecovery.mapping.slots?.flatMap(s=>s.choices)??[])];
  return grids.some(g=>g.length===42&&a.mapping.points.every(p=>g.some(c=>near(p,pt(c))))&&new Set(a.mapping.points.map(p=>g.find(c=>near(p,pt(c)))?.symbol)).size===1);

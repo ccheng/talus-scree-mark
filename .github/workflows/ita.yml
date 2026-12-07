@@ -156,7 +156,7 @@ jobs:
         env:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
-        run: node tests/r8/preview-isolation.mjs "$RUNNER_TEMP/ita-preview" --tiny
+        run: node tests/r8/preview-isolation.mjs "$RUNNER_TEMP/ita-preview" --ita
       - name: Full real GUI authoring, photographed key, grading, recovery and offline reopen
         env:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
