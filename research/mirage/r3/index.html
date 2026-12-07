@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta name="scree-release" content="000000000000000000000003"><title>R3 production OCR comparison</title><script type="module">
+import {startDocumentOcr} from '/app/src/document-ocr.js';
+window.baselineOcr=async ({file,matrix})=>{
+ const scope=location.origin+'/app/',cache=await caches.open('scree-mark-shell:'+scope+':000000000000000000000003');
+ const names=['worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz'];
+ for(const name of names){const url=scope+'assets/document-ocr/'+name;if(!await cache.match(url)){const r=await fetch(url);if(!r.ok)throw Error('asset '+name);await cache.put(url,r)}}
+ const r=await fetch(file);if(!r.ok)throw Error('photo');
+ const im=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);im.close();
+ const image={width:c.width,height:c.height,pixels:g.getImageData(0,0,c.width,c.height).data};
+ const diagnostics=[],t=performance.now();const job=startDocumentOcr(image,matrix,{width:612,height:792,units:'pt',origin:'top-left',orientation:'portrait'},{onDiagnostic:d=>diagnostics.push(d)});
+ const tokens=await job.result;return {tokens,diagnostics,ms:performance.now()-t};
+};
+</script><p>Isolated baseline replay. Synthetic corpus only.</p>
