@@ -15,8 +15,8 @@ try{
   const c=document.createElement('canvas');c.width=612;c.height=792;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,612,792);g.fillStyle='black';g.font='bold 28px Arial';g.fillText('NR 4',170,80);
   const image={width:612,height:792,pixels:g.getImageData(0,0,612,792)},job=startMirageAdvice(image,[1,0,0,0,1,0,0,0,1],{x:100,y:20,width:220,height:120});return job.result;
  });
- await context.setOffline(true);const result=await run();assert(result.tokens.some(t=>t.key==='nr:4'),JSON.stringify(result));
+ if(process.env.CP29_BROWSER==='webkit'){await new Promise(r=>server.close(r));}else await context.setOffline(true);const result=await run();assert(result.tokens.some(t=>t.key==='nr:4'),JSON.stringify(result));
  // Reload offline and instantiate a new worker; not merely warm inference.
  await page.reload();const reopened=await run();assert(reopened.tokens.some(t=>t.key==='nr:4'),JSON.stringify(reopened));assert.deepEqual(external,[]);
  console.log('MIRAGE_E5_OFFLINE '+JSON.stringify({browser:process.env.CP29_BROWSER,first:result,reopened,external}));
-}finally{await browser.close();await new Promise(r=>server.close(r))}
+}finally{await browser.close();if(server.listening)await new Promise(r=>server.close(r))}

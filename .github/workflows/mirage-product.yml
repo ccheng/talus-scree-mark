@@ -150,3 +150,32 @@ jobs:
           name: mirage-preview-${{ matrix.browser }}
           path: ${{ runner.temp }}/mirage-preview/
           retention-days: 14
+
+  stage-preview:
+    needs: [native, stable-replay, integrated-corpus, browser]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirage-preview-chromium
+          path: ${{ runner.temp }}/mirage-chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirage-preview-webkit
+          path: ${{ runner.temp }}/mirage-webkit
+      - name: Stage isolated preview only
+        run: |
+          diff -qr "$RUNNER_TEMP/mirage-chromium" "$RUNNER_TEMP/mirage-webkit"
+          rm -rf mirage-preview
+          cp -a "$RUNNER_TEMP/mirage-chromium" mirage-preview
+          git add mirage-preview
+          test -z "$(git diff --cached --name-only | grep -v '^mirage-preview/' || true)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Stage qualified Mirage preview ${GITHUB_SHA}"
+          git push origin HEAD:refs/heads/deployment/mirage-preview-${GITHUB_SHA}
