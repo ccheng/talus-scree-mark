@@ -8,6 +8,9 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
+import {requestsFor,reconcileITA} from './ocr/ita.js';
+import {startTinyBatch} from './ocr/tiny-batch.js';
+const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
 const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';
 const r8FrameBinding=item=>JSON.stringify(item.slots.map(s=>[s.id,s.choices.map(c=>[c.symbol,c.x,c.y,c.radius])]));
@@ -933,8 +936,23 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
                 r8ReviewResult={status:'unavailable',reason:error.message,alternatives:[]};
               }
             }
+            if(itaMode()&&r8ReviewResult?.alternatives){
+              discoveryMessage('processing','Reading printed question numbers and checking competing bubble rows…');
+              let reads=[];
+              try{
+                const requests=requestsFor([...kept,...result.components],r8ReviewResult.alternatives,frame);
+                psaSearch=startTinyBatch(state.image,pose,requests);reads=await psaSearch.result;
+              }catch(error){if(state!==original||state.discoveryWorker!==job)return;}
+              if(state!==original||state.discoveryWorker!==job)return;
+              const q=reconcileITA({blocks:[...kept,...result.components],alternatives:r8ReviewResult.alternatives,conflicts:result.conflictRegions,locks:state.semanticLocks,reads,diagnostics:result.diagnostics});
+              r8ReviewResult={...r8ReviewResult,alternatives:q.alternatives,ita:{audit:q.audit,labels:q.labels,corroborated:q.corroborated,readCount:reads.length}};
+              // Persist only allowlisted, independently corroborated tokens;
+              // do not replace conflicting existing document observations.
+              const prior=state.documentMap.tokens;
+              for(const t of q.corroborated)if(!prior.some(p=>p.key===t.key))prior.push(t);
+            }
             state.structuredDiagnostics = {
-              summary: result.psa,documentSemantics:result.documentSummary,r8:r8ReviewResult?{status:r8ReviewResult.status,reason:r8ReviewResult.reason,counts:r8ReviewResult.counts,audit:r8ReviewResult.audit}:undefined,
+              summary: result.psa,documentSemantics:result.documentSummary,r8:r8ReviewResult?{status:r8ReviewResult.status,reason:r8ReviewResult.reason,counts:r8ReviewResult.counts,audit:r8ReviewResult.audit,ita:r8ReviewResult.ita?{audit:r8ReviewResult.ita.audit,readCount:r8ReviewResult.ita.readCount}:undefined}:undefined,
               mc: proposals.mc.rows.map(({ points, observed, number, decision, review_reasons, arbitration }) =>
                 ({ points: points.map(([x, y]) => ({ x: x / pageScale, y: y / pageScale })), observed, number, decision, review_reasons, arbitration })),
               nr: proposals.nr.proposals.map(({ path, decision, completeOutlines, evidence, centers, decimals }) => ({
@@ -970,7 +988,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         return;
       }
       state.matrix = matrix;
-      state.r8Alternatives=r8ReviewResult?.alternatives??[];state.r8ReviewStatus=r8ReviewResult?.status==='unavailable'?'Additional recovery unavailable: '+r8ReviewResult.reason:'';const retainedFrames=new Set(kept.flatMap(b=>b.items.map(i=>i.id)));state.r8FrameEvidence=new Map([...(state.r8FrameEvidence??[])].filter(([id,e])=>retainedFrames.has(id)&&e.matrix===JSON.stringify(matrix)));
+      state.itaLabels=r8ReviewResult?.ita?.labels??{};state.r8Alternatives=r8ReviewResult?.alternatives??[];state.r8ReviewStatus=r8ReviewResult?.status==='unavailable'?'Additional recovery unavailable: '+r8ReviewResult.reason:'';const retainedFrames=new Set(kept.flatMap(b=>b.items.map(i=>i.id)));state.r8FrameEvidence=new Map([...(state.r8FrameEvidence??[])].filter(([id,e])=>retainedFrames.has(id)&&e.matrix===JSON.stringify(matrix)));
       state.region = null;
       state.grid = null;
       state.editing = null;
@@ -2014,9 +2032,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('profile-discovery-conflicts').querySelectorAll('.r8-alternative-review').forEach(panel=>panel.remove());
     const owner=state,section=document.createElement('section');section.className='r8-alternative-review';
     const fingerprint=()=>JSON.stringify([state.blocks,state.exclusions,state.semanticLocks,state.conflictRegions,state.matrix,[...state.kept],state.scope]);
+    if(itaMode()&&!advice&&state.itaLabels?.[a.id])advice={token:state.itaLabels[a.id],assisted:false};
     const effective=advice?.assisted?preserveMappedSites(a,state.blocks):a;
     const before=fingerprint(),mapping=effective.mapping,choices=mapping.points.map(([x,y,radius],i)=>({x,y,radius,symbol:mapping.symbols[i],provenance:'observed'}));
-    const note=document.createElement('p');note.textContent='Check the printed question number and highlighted bubbles. This is an alternative, not an automatically included question.';
+    const note=document.createElement('p');note.textContent=itaMode()?'Check the highlighted bubbles. Change the printed number only if it is incorrect.':'Check the printed question number and highlighted bubbles. This is an alternative, not an automatically included question.';
     const label=document.createElement('label'),numberInput=document.createElement('input');
     const prefix=a.kind==='nr'?'NR':'MC',near=state.blocks.flatMap(b=>b.items).filter(i=>i.kind===a.kind&&intersects(i.bounds,a.bounds));
     label.textContent='Printed question number '+prefix+' ';numberInput.type='number';numberInput.min='1';numberInput.max='1536';numberInput.step='1';numberInput.inputMode='numeric';
@@ -2058,6 +2077,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const old=state.blocks.flatMap(b=>b.items).filter(i=>plan.removed.includes(i.id));
       const repaired=old.length===1&&a.kind==='mc'&&old[0].choices.length<choices.length;
       details.textContent=repaired?'Complete '+old[0].id+' ('+old[0].choices.length+' → '+choices.length+' bubbles) as '+boundNumber+'. All other rows remain.':plan.removed.length?'Replace '+plan.removed.join(', ')+' with '+boundNumber+'. All other mapped items remain.':'Add '+boundNumber+' to the assessment.';
+      if(itaMode()&&old.length===1&&a.kind==='mc'){
+        const originalTitle=document.createElement('p');originalTitle.textContent='Current bubble positions';
+        const newTitle=document.createElement('p');newTitle.textContent='Proposed bubble positions';
+        crop.replaceChildren(originalTitle,reviewCrop(plan.reviewRegion,choicesFor(old[0])),newTitle,reviewCrop(plan.reviewRegion,choices));
+        if(!repaired&&old[0].id===boundNumber)details.textContent='Compare the two sets of bubble positions for '+boundNumber+'. Other questions stay unchanged.';
+      }
       printed.hidden=!plan.requiresExplicitPrintedReview;
       if(advice?.assisted&&plan.requiresExplicitPrintedReview){
         siteChecks.hidden=false;const legend=document.createElement('legend');legend.textContent='Read each highlighted printed digit';siteChecks.append(legend);
@@ -2209,10 +2234,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         // an option that the transaction will necessarily refuse.
         if(confirmed)continue;
         let row;
-        const name=match?match.i.id:a.kind==='nr'?'NR region':'MC row';
+        const name=match?match.i.id:itaMode()&&state.itaLabels?.[a.id]?(a.kind==='nr'?'NR':'MC')+state.itaLabels[a.id].key.split(':')[1]:a.kind==='nr'?'NR region':'MC row';
         const description=partial?' — complete '+choicesFor(match.i).length+' of '+a.mapping.points.length+' bubbles':a.locked?' — check printed digits':!match?' — possible missing response':' — refine detected mapping';
         const actions=[
-          ['Review measured alternative',()=>reviewR8Alternative(a,row)],
+          [itaMode()?(partial?'Check missing bubble':match?'Compare bubble positions':'Check possible question'):'Review measured alternative',()=>reviewR8Alternative(a,row)],
           ...(mirageMode()?[['Help check this question',()=>assistAlternative(a,row)]]:[]),
           [match?'Keep current mapping':'Dismiss recovery option',()=>{requireIdleRowEdit();state.r8Alternatives=state.r8Alternatives.filter(v=>v!==a);lists();show('Alternative dismissed. Existing mappings and warnings are unchanged.');}]
         ];

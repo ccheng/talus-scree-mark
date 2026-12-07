@@ -71,7 +71,7 @@ const staticFiles = [
   'src/profile-authoring.js',
   'src/profile-editor.js',
   'src/mirage/advice.js', 'src/mirage/client.js', 'src/mirage/worker.js',
-  'src/ocr/adapter.js','src/ocr/tiny-client.js','src/ocr/tiny-worker.js','src/ocr/tiny-engine.js','src/ocr/evidence.js',
+  'src/ocr/adapter.js','src/ocr/tiny-client.js','src/ocr/tiny-worker.js','src/ocr/tiny-engine.js','src/ocr/evidence.js','src/ocr/ita.js','src/ocr/tiny-batch.js',
   'src/profile-omr.js',
   'src/profile-store.js',
   'src/profile-workspace.js',
