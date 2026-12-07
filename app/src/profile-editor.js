@@ -938,21 +938,22 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             }
             if(itaMode()&&r8ReviewResult?.alternatives){
               discoveryMessage('processing','Reading printed question numbers and checking competing bubble rows…');
-              let reads=[];
+              let reads=[],ocrFailure=null;
               try{
                 const requests=requestsFor([...kept,...result.components],r8ReviewResult.alternatives,frame);
                 psaSearch=startTinyBatch(state.image,pose,requests);reads=await psaSearch.result;
-              }catch(error){if(state!==original||state.discoveryWorker!==job)return;}
+              }catch(error){if(state!==original||state.discoveryWorker!==job)return;ocrFailure=String(error.message??error);}
               if(state!==original||state.discoveryWorker!==job)return;
               const q=reconcileITA({blocks:[...kept,...result.components],alternatives:r8ReviewResult.alternatives,conflicts:result.conflictRegions,locks:state.semanticLocks,reads,diagnostics:result.diagnostics});
-              r8ReviewResult={...r8ReviewResult,alternatives:q.alternatives,ita:{audit:q.audit,labels:q.labels,corroborated:q.corroborated,reads,readCount:reads.length}};
+              r8ReviewResult={...r8ReviewResult,alternatives:q.alternatives,ita:{audit:q.audit,labels:q.labels,corroborated:q.corroborated,reads,readCount:reads.length,ocrFailure}};
               // Persist only allowlisted, independently corroborated tokens;
               // do not replace conflicting existing document observations.
               const prior=state.documentMap.tokens;
-              for(const t of q.corroborated)if(!prior.some(p=>p.key===t.key))prior.push(t);
+              r8ReviewResult.ita.independentTokens=structuredClone(prior);
+              for(const t of q.corroborated)if(!prior.some(p=>p.key===t.key))prior.push({...t,itaDerived:true});
             }
             state.structuredDiagnostics = {
-              summary: result.psa,documentSemantics:result.documentSummary,r8:r8ReviewResult?{status:r8ReviewResult.status,reason:r8ReviewResult.reason,counts:r8ReviewResult.counts,audit:r8ReviewResult.audit,ita:r8ReviewResult.ita?{audit:r8ReviewResult.ita.audit,readCount:r8ReviewResult.ita.readCount}:undefined}:undefined,
+              summary: result.psa,documentSemantics:result.documentSummary,r8:r8ReviewResult?{status:r8ReviewResult.status,reason:r8ReviewResult.reason,counts:r8ReviewResult.counts,audit:r8ReviewResult.audit,ita:r8ReviewResult.ita?{audit:r8ReviewResult.ita.audit,readCount:r8ReviewResult.ita.readCount,ocrFailure:r8ReviewResult.ita.ocrFailure}:undefined}:undefined,
               mc: proposals.mc.rows.map(({ points, observed, number, decision, review_reasons, arbitration }) =>
                 ({ points: points.map(([x, y]) => ({ x: x / pageScale, y: y / pageScale })), observed, number, decision, review_reasons, arbitration })),
               nr: proposals.nr.proposals.map(({ path, decision, completeOutlines, evidence, centers, decimals }) => ({
@@ -1043,7 +1044,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         state.cornerRecheckRegions=[];state.cornerRecheckPending=false;
       }else state.conflictRegions.push(...carried);
       if(itaMode()&&r8ReviewResult?.ita){
-        const audit=r8ReviewResult.ita.audit,priorTokens=state.documentMap.tokens,expected=mcCoverage().expected;
+        const audit=r8ReviewResult.ita.audit,priorTokens=r8ReviewResult.ita.independentTokens??[],expected=mcCoverage().expected;
         const gray=toGrayImage(state.image);
         const initial=state.blocks;
         // Determine eligibility against the immutable original state. Recheck
@@ -1086,6 +1087,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         }
         // Diagnostic record contains outcomes, not image data or arbitrary text.
         state.structuredDiagnostics.r8.ita.audit=audit;
+        state.structuredDiagnostics.r8.ita.remainingAlternatives=state.r8Alternatives.length;
       }
       if (state.discoveryIssues.length) recheckCoverage();
       discoveryStatus.dataset.pose = result.pagePose ?? 'page-boundary';
@@ -1109,7 +1111,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const removed = replaceable.filter((block) => !replaced.includes(block));
       const mcSummary = state.scope ? ` MC mapping (${mcCount(state.blocks)} questions): preserved ${describe(kept)}; ` +
         `discovered ${describe(added)}; prior proposals replaced ${describe(replaced)}, removed ${describe(removed)}.` : '';
-      discoveryMessage(progress, instructions + mcSummary + (itaMode()?'':psaSummary) + (state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':'')+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+
+      discoveryMessage(progress, instructions + mcSummary + (itaMode()?'':psaSummary) + (state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':'')+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+(itaMode()&&r8ReviewResult?.ita?.ocrFailure?' Local printed-label assistance could not finish; manual review remains available.':'')+
         (state.discoveryIssues.length ? ' ' + describeIssues(state.discoveryIssues) : ''));
       show();
     }
@@ -2097,8 +2099,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const siteChecks=document.createElement('fieldset');siteChecks.hidden=true;
     const printedSiteCrop=s=>{const f=page(),x=Math.max(0,s.x-7),y=Math.max(0,s.y-7),region={x,y,width:Math.min(14,f.width-x),height:Math.min(14,f.height-y)},r=rectifiedRegion(state.image,state.matrix,region,6),c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.style.width='72px';c.style.height='72px';c.setAttribute('aria-label','Enlarged printed digit');const g=c.getContext('2d'),im=g.createImageData(r.width,r.height);for(let i=0;i<r.pixels.length;i++){im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=r.pixels[i];im.data[4*i+3]=255;}g.putImageData(im,0,0);return c;};
     const crop=document.createElement('div');crop.append(reviewCrop(a.bounds,choices,state.semanticLocks.filter(l=>!l.reviewed&&intersects(l.bounds,a.bounds)).flatMap(l=>l.semanticBlocked?.sites??[]),a.kind==='nr',mapping.frames?.filter(Boolean)??[]));
-    function invalidate(){plan=null;accept.hidden=true;printed.hidden=true;check.checked=false;siteChecks.hidden=true;siteChecks.replaceChildren();siteInputs=[];details.textContent='';}
-    numberInput.oninput=invalidate;
+    function invalidate(){plan=null;accept.hidden=true;inspect.hidden=false;printed.hidden=true;check.checked=false;siteChecks.hidden=true;siteChecks.replaceChildren();siteInputs=[];details.textContent='';}
+    numberInput.oninput=()=>{invalidate();if(itaMode()&&numberInput.valueAsNumber>0)inspect.click();};
     inspect.onclick=()=>{try{
       requireIdleRowEdit();invalidate();
       if(state!==owner||fingerprint()!==before||!state.r8Alternatives.includes(a))throw Error('The layout changed. Reopen this recovery option.');
@@ -2125,7 +2127,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(itaMode()&&old.length===1&&a.kind==='mc'){
         const originalTitle=document.createElement('p');originalTitle.textContent='Current bubble positions';
         const newTitle=document.createElement('p');newTitle.textContent='Proposed bubble positions';
-        crop.replaceChildren(originalTitle,reviewCrop(plan.reviewRegion,choicesFor(old[0])),newTitle,reviewCrop(plan.reviewRegion,choices));
+        crop.replaceChildren(originalTitle,reviewCrop(plan.reviewRegion,old[0].choices),newTitle,reviewCrop(plan.reviewRegion,choices));
         if(!repaired&&old[0].id===boundNumber)details.textContent='Compare the two sets of bubble positions for '+boundNumber+'. Other questions stay unchanged.';
       }
       printed.hidden=!plan.requiresExplicitPrintedReview;
@@ -2133,7 +2135,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         siteChecks.hidden=false;const legend=document.createElement('legend');legend.textContent='Read each highlighted printed digit';siteChecks.append(legend);
         for(const l of plan.relevant)for(const s of l.semanticBlocked.sites){const label=document.createElement('label'),select=document.createElement('select');label.textContent='Column '+(s.column+1)+', expected '+s.expected+(s.state==='contradictory'?' — conflicting evidence':' — unclear print')+' ';select.append(new Option('Select actual printed digit',''),...[...'0123456789.'].map(x=>new Option(x,x)));label.append(printedSiteCrop(s),select);siteChecks.append(label);siteInputs.push({lock:l,site:s,select});}
       }
-      accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;feedback.textContent='Verify the displayed print before confirming.';
+      accept.textContent='Looks correct — confirm '+boundNumber;accept.hidden=false;if(itaMode())inspect.hidden=true;feedback.textContent='Verify the displayed print before confirming.';
     }catch(error){invalidate();feedback.textContent=error.message;}};
     accept.onclick=()=>{try{
       requireIdleRowEdit();

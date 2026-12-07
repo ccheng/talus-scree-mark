@@ -3,3 +3,6 @@ Blank-only proactive OCR; conservative queue reconciliation; optional MC printed
 
 ## Next increment
 Provisional partial MC completion may be applied before teacher confirmation only if Tiny and existing document OCR agree spatially, the intended ID is already uniquely allocated, the current row is unconfirmed, all retained sites preserve symbol and position, at least two complete observed peers agree in choice count/spacing, the review transaction passes, every ring is independently witnessed, and no conflict or lock intersects. No automatic new IDs or NR repairs. Initial qualification passed all six jobs; the next increment requires fresh replay and workload scoring. 
+
+## Corrective increment
+Independent OCR tokens are snapshotted before enrichment and derived references explicitly excluded from the independent agreement gate. Actual browser regression tests exercise comparison rendering, cancellation, duplicate rejection and correction; paired discovery records initial review opportunities and latency. Two-row isolated MC support is ITA-only, using two independent local print patches from blank enrollment, unique matching translation and held-out ring witnesses, in addition to existing global print/NR gates. One-row support deliberately not enabled. No student OCR. Qualification is not physical-device acceptance.

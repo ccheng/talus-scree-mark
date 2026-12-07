@@ -27,7 +27,7 @@ try{
   await mkdir(join(app,'assets/tiny-ocr'),{recursive:true});
   for(const f of await readdir(join(root,'mirage-r1-runtime')))if(/^(?:det-|rec-)(?:inference\.(?:onnx|yml)|README\.md)$|^dict\.json$|^provenance\.json$|^ort.*\.(?:mjs|wasm)$|^ORT-(?:LICENSE|NOTICES|PROVENANCE\.json)$/.test(f))await cp(join(root,'mirage-r1-runtime',f),join(app,'assets/tiny-ocr',f));
   await replace('src/profile-editor.js','const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview','const mirageMode=()=>true; // Dedicated Tiny OCR preview');
-  if(ita)await replace('src/profile-editor.js','const itaMode=()=>false;','const itaMode=()=>true;');
+  if(ita){await replace('src/profile-editor.js','const itaMode=()=>false;','const itaMode=()=>true;');await replace('src/cp29/adapter.js','const smallMcMode=()=>false;','const smallMcMode=()=>true;');}
   await replace('src/ocr/adapter.js',"export const authoringBackend='mirage';","export const authoringBackend='tiny';");
  }
  await mkdir(join(stage,'scripts'));

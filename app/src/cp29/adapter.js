@@ -2,6 +2,7 @@
 import {createMarkerlessProfile,intersects} from '../profile-authoring.js';
 import {invertProjective} from '../projective.js';
 const version='cp29-reference-1';
+const smallMcMode=()=>false; // ITA preview only
 export const candidateMode=()=>new URLSearchParams(globalThis.location?.search??'').get('cp29')==='preview';
 export const binding=p=>JSON.stringify([p.id,p.revision,p.page,p.components,p.writingBoxes??null]);
 export const storageKey=p=>'cp29:'+binding(p);
@@ -9,7 +10,7 @@ export const storageKey=p=>'cp29:'+binding(p);
 // Reassemble only demonstrably adjacent fragments for the engine's existing
 // held-out-row geometry check. Do not change the teacher's profile, IDs,
 // bubble coordinates, answer order, exclusions, or acceptance policy.
-function mcRegistrationBlocks(p){
+function mcRegistrationBlocks(p,{smallMc=false}={}){
  const blocks=p.components;
  const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
  const y=i=>mean(i.choices.map(c=>c.y));
@@ -57,6 +58,9 @@ function mcRegistrationBlocks(p){
   // Reject ambiguous branching, gaps in identity, intervening/excluded
   // content, or insufficient neighbours. The engine still validates the
   // resulting geometry against the actual blank and each captured sheet.
+  if(smallMc&&members.length===1&&seed.items.length===2&&seed.items.every(i=>i.choices.length>=4)){
+   replacements.set(seed,{...seed,smallMc:true});consumed.add(seed);continue;
+  }
   if(!enough(rows)||rows.length>64||members.some((b,i)=>i>0&&!adjacent(members[i-1],b))||
      rows.some((r,i)=>i>0&&(!compatible(rows[i-1],r)||!number(r)||Number(number(r))!==Number(number(rows[i-1]))+1))||
      blocks.some(b=>!group.has(b)&&intersects(b.bounds,bounds))||(p.exclusions??[]).some(b=>intersects(b,bounds)))
@@ -67,10 +71,10 @@ function mcRegistrationBlocks(p){
  }
  return blocks.flatMap(b=>replacements.has(b)?[replacements.get(b)]:consumed.has(b)?[]:[b]);
 }
-export function prepareComponents(profile){
+export function prepareComponents(profile,{smallMc=smallMcMode()}={}){
  const p=createMarkerlessProfile(profile);
  if(p.page.width!==612||p.page.height!==792||p.page.orientation!=='portrait')throw Error('CP29 currently supports Letter portrait templates only.');
- return mcRegistrationBlocks(p).flatMap(b=>{
+ return mcRegistrationBlocks(p,{smallMc}).flatMap(b=>{
   if(b.kind==='mc'){
    if(b.items.length<2)throw Error('CP29 needs multiple MC rows per block. Combine the rows or use Established.');
    return [b];

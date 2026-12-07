@@ -39,7 +39,7 @@ jobs:
           npm run check:release
           for f in app/src/r8/*.js app/src/profile-editor.js app/src/cp29/worker.js; do node --check "$f"; done
       - name: Native regression
-        run: npm test && node --test tests/r8/mirage-advice.test.mjs tests/r8/ita.test.mjs
+        run: npm test && node --test tests/r8/mirage-advice.test.mjs tests/r8/ita.test.mjs tests/r8/ita-small-mc.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -118,7 +118,7 @@ jobs:
   browser:
     needs: packaging-preflight
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -150,6 +150,7 @@ jobs:
           cp verified-notices/ORT-* mirage-r1-runtime/
           python -c 'import hashlib,json,pathlib; p=pathlib.Path("mirage-r1-runtime"); q=json.loads((p/"ORT-PROVENANCE.json").read_text()); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==q[n]["sha256"] for n in ("ORT-LICENSE","ORT-NOTICES"))'
           node scripts/build-r8-preview.mjs "$RUNNER_TEMP/ita-preview" --ita
+          node scripts/build-r8-preview.mjs "$RUNNER_TEMP/tiny-baseline" --tiny
           du -h mirage-r1-runtime/{*.onnx,*.wasm,*.mjs}
           "$RUNNER_TEMP/talus-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
       - name: Verify R8 data and offline isolation
@@ -164,6 +165,7 @@ jobs:
           CP29_OFFLINE_MODE: server-stopped
         run: |
           node tests/r8/ita-browser.mjs "$RUNNER_TEMP/ita-preview"
+          node tests/r8/ita-workload.mjs "$RUNNER_TEMP/tiny-baseline" "$RUNNER_TEMP/ita-preview"
           node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/ita-preview"
           node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/ita-preview"
           node tests/r8/tiny-browser.mjs "$RUNNER_TEMP/ita-preview"

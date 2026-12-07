@@ -1,5 +1,6 @@
 // Browser-native port of frozen CP28. Candidate, not selected for grading.
 import * as E from './geometry.js';
+import {smallMcAnchors,smallMcEvidence} from './small-mc.js';
 import {pageTransform,proposePageCorners} from '../markerless-registration.js';
 import {project} from '../projective.js';
 import {toGrayImage,grayAt} from '../omr-image.js';
@@ -167,13 +168,14 @@ function mapsFor(components,geometry,m){
   const rm=referenceMatrix??pageTransform(page,corners);if(!Array.isArray(rm)||rm.length!==9||!rm.every(Number.isFinite))throw Error('Invalid blank transform');const gray=toGrayImage(reference),ref=rectify(reference,rm,gray),tiles=printTiles(ref,components),altTiles=alternate?printTiles(rectify(alternate,pageTransform(page,alternateCorners)),components):[];
   const calibrated=measureNumericalBlankInk(gray,rm,components);
   const nrBlocks=components.filter(b=>b.kind==='nr'),rasterRef=raster(ref),symbolic=new Map(nrBlocks.map(b=>[b.id,enrollSymbolic(ref,b,S,E,api,rasterRef)]));
-  return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs:groupDefs(components)};
+  const smallAnchors=Object.fromEntries(components.filter(b=>b.smallMc).map(b=>[b.id,smallMcAnchors(ref,b,components,S,E)]));
+  return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,smallAnchors,defs:groupDefs(components)};
  }
  function recognize(enrollment,photo,{corners=null,handwriting=false}={}){
   const {ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs}=enrollment;
   corners=corners??proposePageCorners(photo);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',items:[]};
-  const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
+  const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>b.smallMc?smallMcEvidence(ref,p,b,enrollment.smallAnchors?.[b.id],S,E):regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
   const geometry=geo.map(({predict,models,...g})=>g),provenance={identity,geometry,expected,other};
   if(identity.state!=='consistent')return {status:'retake',reason:identity.reason,provenance,items:[]};
   const symbolicAPI=handwriting?api:{...api,hand:()=>null};

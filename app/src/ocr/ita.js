@@ -78,7 +78,7 @@ export function reconcileITA({blocks,alternatives,conflicts=[],locks=[],reads=[]
 export function independentNumber(token,existing){
  if(!token||!existing)return false;
  const center=b=>[b.x+b.width/2,b.y+b.height/2];
- const hits=existing.filter(t=>/^number:/.test(t.key)&&d(center(t.bounds),center(token.bounds))<=5);
+ const hits=existing.filter(t=>!t.itaDerived&&/^number:/.test(t.key)&&d(center(t.bounds),center(token.bounds))<=5);
  return hits.length>0&&hits.every(t=>t.key===token.key&&t.confidence>=70);
 }
 export function eligibleMcRepair({alternative:a,blocks,kept,locks,conflicts,token,documentTokens,expected}){

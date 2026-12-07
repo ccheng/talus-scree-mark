@@ -29,3 +29,10 @@ test('physical gate requires every ring and no suspect position',()=>{
  const w={verified:true,inFrame:true,checked:4,supported:4,sites:Array.from({length:4},()=>({weak:false,spacingSuspect:false,radius:3,displacement:.2}))};
  assert(allRingsVerified(w));assert(!allRingsVerified({...w,supported:3}));assert(!allRingsVerified({...w,sites:[]}));assert(!allRingsVerified({...w,sites:w.sites.map(s=>({...s,displacement:2}))}));
 });
+
+test('Tiny-derived reference cannot corroborate itself',()=>{
+ const t={key:'number:12',bounds:b(60,15,12,10),confidence:99};
+ assert(!independentNumber(t,[{...t,itaDerived:true}]));
+ assert(independentNumber(t,[{...t,itaDerived:true},{...t,confidence:92}]));
+ assert(!independentNumber(t,[{...t,itaDerived:true},{...t,key:'number:13',confidence:92}]));
+});
