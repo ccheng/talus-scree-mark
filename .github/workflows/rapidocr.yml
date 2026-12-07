@@ -1,0 +1,90 @@
+name: RapidOCR R1-R4 frozen comparative qualification
+on:
+  push:
+    branches: [research/rapidocr-r1-r4]
+    paths: ['research/rapidocr/**', '.github/workflows/rapidocr.yml']
+permissions:
+  contents: read
+jobs:
+  inference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        shard: [0, 1]
+        variant: [tiny, small, v5]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-product-corpus-evidence
+          run-id: 47708453925
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r8-baseline
+      - name: Regenerate exact frozen evaluation photographs
+        run: |
+          python -m pip install Pillow==11.3.0 numpy==2.3.5 scipy==1.16.3 scikit-learn==1.8.0
+          git fetch --depth=1 origin 780fd5b5cc1336fe1932f591a1d066ab488f44b6
+          git worktree add --detach "$RUNNER_TEMP/reference" FETCH_HEAD
+          git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
+          git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+          for script in psde-r1-r5/r8-fixtures.py psde-r1-r5/r8b-fixtures.py psde-r8c/fixtures.py psde-r8d/fixtures.py psde-r8e/fixtures.py psde-r8j/fixtures.py; do
+            python "$RUNNER_TEMP/reference/research/$script" "$PWD"
+          done
+      - name: Prepare pinned model and label-blind crops
+        run: |
+          python -m pip install onnx==1.19.1 PyYAML==6.0.2
+          python research/rapidocr/assets.py ${{ matrix.variant }}
+          python research/rapidocr/prepare.py "$RUNNER_TEMP/r8-baseline"
+          cp research/rapidocr/ocr.html research/rapidocr/browser.mjs mirage-r1-runtime/
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mirage-browser" --no-save --package-lock=false playwright@1.58.2 onnxruntime-web@1.22.0
+          cp "$RUNNER_TEMP/mirage-browser/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs" "$RUNNER_TEMP/mirage-browser/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded"* mirage-r1-runtime/
+          "$RUNNER_TEMP/mirage-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - name: Execute frozen inference arms
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/mirage-browser/node_modules/playwright/index.mjs
+        run: node research/rapidocr/runner.mjs ${{ matrix.browser }} ${{ matrix.variant }} ${{ matrix.shard }} 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapidocr-${{ matrix.variant }}-${{ matrix.browser }}-${{ matrix.shard }}
+          path: |
+            ocr-*.json
+            mirage-r2-truth.json
+            mirage-r1-runtime/r2-inputs.json
+            mirage-r1-runtime/provenance.json
+          retention-days: 14
+  score:
+    needs: inference
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rapidocr-*
+          path: evidence
+      - run: |
+          python -m pip install numpy==2.3.5
+          python research/rapidocr/score.py evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapidocr-scored
+          path: rapidocr-summary.json
+          retention-days: 14
