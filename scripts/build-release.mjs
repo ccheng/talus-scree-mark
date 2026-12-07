@@ -98,7 +98,7 @@ const staticFiles = [
 ];
 // Only the dedicated preview staging tree contains the model payload.
 try{await access(new URL('assets/mirage/provenance.json',app));staticFiles.push(...['cactus.js','cactus.wasm','mirage.cact','LICENSE','provenance.json','MODEL-CARD.md'].map(f=>'assets/mirage/'+f));}catch{}
-try{await access(new URL('assets/tiny-ocr/provenance.json',app));const names=await readdir(new URL('assets/tiny-ocr/',app));for(const f of ['det-inference.onnx','rec-inference.onnx','dict.json','ort.wasm.min.mjs','ort-wasm-simd-threaded.wasm','ort-wasm-simd-threaded.mjs','ORT-LICENSE'])if(!names.includes(f))throw Error('Missing Tiny OCR asset '+f);staticFiles.push(...names.sort().map(f=>'assets/tiny-ocr/'+f));}catch(e){if(e.code!=='ENOENT')throw e;}
+try{await access(new URL('assets/tiny-ocr/provenance.json',app));const names=await readdir(new URL('assets/tiny-ocr/',app));for(const f of ['det-inference.onnx','rec-inference.onnx','dict.json','ort.wasm.min.mjs','ort-wasm-simd-threaded.wasm','ort-wasm-simd-threaded.mjs','ORT-LICENSE','ORT-NOTICES'])if(!names.includes(f))throw Error('Missing Tiny OCR asset '+f);staticFiles.push(...names.sort().map(f=>'assets/tiny-ocr/'+f));}catch(e){if(e.code!=='ENOENT')throw e;}
 const releaseTag = /(<meta name="scree-release" content=")[^"]+(")/;
 const indexSource = await readFile(index, 'utf8');
 if (!releaseTag.test(indexSource)) throw new Error('index.html needs a scree-release meta tag.');
