@@ -24,7 +24,7 @@ jobs:
       - name: Await actual comparative qualification, fail closed
         run: |
           set -eu
-          gh run watch "$RUN_ID" --exit-status --interval 30
+          test "$(gh run view "$RUN_ID" --json conclusion --jq .conclusion)" = success
       - uses: actions/download-artifact@v4
         with:
           name: mirage-r3-comparison
