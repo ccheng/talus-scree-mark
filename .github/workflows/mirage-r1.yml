@@ -1,0 +1,44 @@
+name: Mirage R1 isolated runtime feasibility
+on:
+  push:
+    branches: [research/mirage-r1-r4]
+    paths: ['research/mirage/**', '.github/workflows/mirage-r1.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and verify pinned official runtime and model
+        run: |
+          python research/mirage/prepare.py
+          cp research/mirage/index.html research/mirage/probe.js mirage-r1-runtime/
+      - name: Install browser test environment
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mirage-browser" --no-save --package-lock=false playwright@1.58.2
+          "$RUNNER_TEMP/mirage-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - name: Run local-only synthetic inference
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/mirage-browser/node_modules/playwright/index.mjs
+        run: node research/mirage/probe.mjs ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mirage-r1-${{ matrix.browser }}
+          path: |
+            mirage-r1-*.json
+            mirage-r1-runtime/provenance.json
+            mirage-r1-runtime/upstream-manifest.json
+          retention-days: 14
