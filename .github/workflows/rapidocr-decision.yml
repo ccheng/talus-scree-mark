@@ -1,0 +1,24 @@
+name: RapidOCR R4 paired decision
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/rapidocr-r1-r4]
+    paths: ['research/rapidocr/decision.py','.github/workflows/rapidocr-decision.yml']
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirage-r3-comparison
+          run-id: 47735507718
+          github-token: ${{ github.token }}
+          path: prior
+      - name: Record comparison procedure
+        run: python -m py_compile research/rapidocr/decision.py
+      - name: Do not decide until comparative execution has completed
+        run: echo 'R4 paired decision runs on the completed comparative artifact; no automatic product changes.'
