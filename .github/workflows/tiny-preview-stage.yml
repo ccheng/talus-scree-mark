@@ -1,0 +1,44 @@
+name: Deploy qualified Tiny OCR preview staging
+on:
+  push:
+    branches: [research/rapidocr-r1-r4]
+    paths: ['.github/workflows/tiny-preview-stage.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - run: |
+          test "$(gh run view 47787248860 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 47787248860 --json headSha --jq .headSha)" = c21d95d4e439360f2e755491c04fe7b60193905a
+      - uses: actions/download-artifact@v4
+        with:
+          name: tiny-ocr-preview-chromium
+          run-id: 47787248860
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/tiny-chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: tiny-ocr-preview-webkit
+          run-id: 47787248860
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/tiny-webkit
+      - name: Stage exact qualified artifact
+        run: |
+          diff -qr "$RUNNER_TEMP/tiny-chromium" "$RUNNER_TEMP/tiny-webkit"
+          test -f "$RUNNER_TEMP/tiny-chromium/index.html"
+          rm -rf tiny-ocr-preview
+          cp -a "$RUNNER_TEMP/tiny-chromium" tiny-ocr-preview
+          git add tiny-ocr-preview
+          test -z "$(git diff --cached --name-only | grep -v '^tiny-ocr-preview/' || true)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Stage qualified Tiny OCR preview c21d95d4e439360f2e755491c04fe7b60193905a"
+          git push origin HEAD:refs/heads/deployment/tiny-ocr-preview-c21d95d4e439360f2e755491c04fe7b60193905a
