@@ -1,24 +1,45 @@
 name: RapidOCR R4 paired decision
 on:
   workflow_dispatch:
+    inputs:
+      comparative_run:
+        description: Completed comparative workflow run ID
+        required: true
+        default: '47776912301'
   push:
     branches: [research/rapidocr-r1-r4]
-    paths: ['research/rapidocr/decision.py','.github/workflows/rapidocr-decision.yml']
+    paths: ['.github/workflows/rapidocr-decision.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   paired:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 75
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.comparative_run || '47776912301' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Await actual comparative qualification, fail closed
+        run: |
+          set -eu
+          gh run watch "$RUN_ID" --exit-status --interval 30
       - uses: actions/download-artifact@v4
         with:
           name: mirage-r3-comparison
           run-id: 47735507718
           github-token: ${{ github.token }}
           path: prior
-      - name: Record comparison procedure
-        run: python -m py_compile research/rapidocr/decision.py
-      - name: Do not decide until comparative execution has completed
-        run: echo 'R4 paired decision runs on the completed comparative artifact; no automatic product changes.'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rapidocr-scored
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: comparison
+      - run: python research/rapidocr/decision.py comparison/rapidocr-summary.json prior
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapidocr-r4-decision
+          path: rapidocr-decision.json
+          retention-days: 14
