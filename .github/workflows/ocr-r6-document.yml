@@ -1,0 +1,65 @@
+name: OCR R6 document adapter substitution assessment
+on:
+  push:
+    branches: [research/rapidocr-r1-r4]
+    paths: ['research/rapidocr/r6/**','.github/workflows/ocr-r6-document.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify R5 execution
+        run: |
+          set -eu
+          for i in $(seq 1 90); do
+            s=$(gh run view 47780890173 --json status,conclusion --jq '.status + ":" + .conclusion')
+            if [ "$s" = 'completed:success' ]; then exit 0; fi
+            if [[ "$s" = completed:* ]]; then exit 1; fi
+            sleep 20
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ocr-r5-*
+          run-id: 47780890173
+          github-token: ${{ github.token }}
+          path: inference
+      - uses: actions/download-artifact@v4
+        with:
+          name: r8-product-corpus-evidence
+          run-id: 47708453925
+          github-token: ${{ github.token }}
+          path: historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: mirage-r4-fresh-corpus
+          run-id: 47746730167
+          github-token: ${{ github.token }}
+          path: fresh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mirage-r3-baseline-*
+          run-id: 47735507718
+          github-token: ${{ github.token }}
+          path: prior/historical
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mirage-r4a-inference-*
+          run-id: 47746730167
+          github-token: ${{ github.token }}
+          path: prior/fresh
+      - run: node research/rapidocr/r6/document-replay.mjs inference historical fresh prior
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocr-r6-document-evidence
+          path: ocr-r6-document.json
+          retention-days: 14
