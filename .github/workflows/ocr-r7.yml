@@ -11,6 +11,20 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  packaging-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python research/rapidocr/verify-ort-notices.py verified-notices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-ort-notices
+          path: verified-notices/
+          retention-days: 14
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -102,6 +116,7 @@ jobs:
           path: ${{ runner.temp }}/product-evidence/
           retention-days: 14
   browser:
+    needs: packaging-preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     strategy:
@@ -124,15 +139,16 @@ jobs:
           git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
           git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
           python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-ort-notices
+          path: verified-notices
       - name: Prepare browser
         run: |
           npm install --prefix "$RUNNER_TEMP/talus-browser" --no-save --package-lock=false playwright@1.58.2 onnxruntime-web@1.22.0
           cp "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs" "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs" "$RUNNER_TEMP/talus-browser/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm" mirage-r1-runtime/
-          # npm does not include the upstream licence in this release.
-          curl --fail --retry 3 --location https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/LICENSE -o mirage-r1-runtime/ORT-LICENSE
-          grep -q 'MIT License' mirage-r1-runtime/ORT-LICENSE
-          curl --fail --retry 3 --location https://raw.githubusercontent.com/microsoft/onnxruntime/v1.22.0/ThirdPartyNotices.txt -o mirage-r1-runtime/ORT-NOTICES
-          test -s mirage-r1-runtime/ORT-NOTICES
+          cp verified-notices/ORT-* mirage-r1-runtime/
+          python -c 'import hashlib,json,pathlib; p=pathlib.Path("mirage-r1-runtime"); q=json.loads((p/"ORT-PROVENANCE.json").read_text()); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==q[n]["sha256"] for n in ("ORT-LICENSE","ORT-NOTICES"))'
           node scripts/build-r8-preview.mjs "$RUNNER_TEMP/tiny-ocr-preview" --tiny
           du -h mirage-r1-runtime/{*.onnx,*.wasm,*.mjs}
           "$RUNNER_TEMP/talus-browser/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
