@@ -12,3 +12,20 @@ test('suppress only same-symbol measured NR sites and genuinely equivalent MC',(
 test('preserve material changes, locks and candidates outside measured NR',()=>{const moved=structuredClone(same);moved.mapping.points[0][0]+=.8;assert(!equivalentMC(moved,mc));assert.equal(reconcileITA({blocks,alternatives:[moved,nrAlt],locks:[{bounds:nr.bounds}]}).alternatives.length,2);assert(!nrRow(alt('other',row('MC7',190)),blocks,[]));});
 test('confident printed number prefilled, conflicting labels not dismissed, no identity mutation',()=>{const reads=[{id:'alt:same',role:'label',region:b(60,10,30,20),text:[{string:'13',score:.99,bbox:[0,0,1000,1000]}]}];const q=reconcileITA({blocks,alternatives:[same],reads});assert.equal(q.labels.same.key,'number:13');assert.equal(q.alternatives.length,1);assert.equal(mc.id,'MC12');assert.equal(readLabel([...reads,...reads],'alt:same','mc'),null);});
 test('label crops outside bubbles; MC letters optional; digits alone cannot suppress',()=>{const a=alt('other',row('MC7',190));const req=requestsFor(blocks,[a],{width:612,height:792});assert(req.find(r=>r.id==='item:m:MC12').region.x+req.find(r=>r.id==='item:m:MC12').region.width<97);const reads=Array.from({length:4},(_,j)=>({id:'alt:other',role:'site:'+j,text:[{string:'4',score:.99}]}));assert.equal(reconcileITA({blocks,alternatives:[a],reads}).alternatives.length,1);});
+
+import {eligibleMcRepair,independentNumber,allRingsVerified} from '../../app/src/ocr/ita.js';
+test('automatic provisional completion requires independent label, same choice symbols, peers and no conflict',()=>{
+ const short={...mc,choices:mc.choices.slice(0,3)},a=alt('repair',mc),token={key:'number:12',bounds:b(60,15,12,10),confidence:99};
+ const input={alternative:a,blocks:[{id:'m',items:[short,row('MC10',180),row('MC11',200)]}],kept:new Set(),locks:[],conflicts:[],token,documentTokens:[{...token,confidence:90}],expected:14};
+ assert(eligibleMcRepair(input));
+ assert.equal(eligibleMcRepair({...input,documentTokens:[]}),null);
+ assert.equal(eligibleMcRepair({...input,kept:new Set(['m'])}),null);
+ assert.equal(eligibleMcRepair({...input,conflicts:[{bounds:mc.bounds,requiresResolution:true}]}),null);
+ assert.equal(eligibleMcRepair({...input,expected:10}),null);
+ assert.equal(eligibleMcRepair({...input,documentTokens:[{...token,key:'number:13'}]}),null);
+ assert(!independentNumber(token,[{...token,bounds:b(600,15,12,10)}]));
+});
+test('physical gate requires every ring and no suspect position',()=>{
+ const w={verified:true,inFrame:true,checked:4,supported:4,sites:Array.from({length:4},()=>({weak:false,spacingSuspect:false,radius:3,displacement:.2}))};
+ assert(allRingsVerified(w));assert(!allRingsVerified({...w,supported:3}));assert(!allRingsVerified({...w,sites:[]}));assert(!allRingsVerified({...w,sites:w.sites.map(s=>({...s,displacement:2}))}));
+});

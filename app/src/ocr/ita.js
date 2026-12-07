@@ -71,3 +71,32 @@ export function reconcileITA({blocks,alternatives,conflicts=[],locks=[],reads=[]
  }
  return {alternatives:kept,audit,labels,corroborated};
 }
+
+// Promote only a provisional MC completion backed by two spatially associated
+// independent label readers, all physical ring witnesses, and the existing
+// review transaction. The teacher still confirms the entire blank layout.
+export function independentNumber(token,existing){
+ if(!token||!existing)return false;
+ const center=b=>[b.x+b.width/2,b.y+b.height/2];
+ const hits=existing.filter(t=>/^number:/.test(t.key)&&d(center(t.bounds),center(token.bounds))<=5);
+ return hits.length>0&&hits.every(t=>t.key===token.key&&t.confidence>=70);
+}
+export function eligibleMcRepair({alternative:a,blocks,kept,locks,conflicts,token,documentTokens,expected}){
+ if(a.kind!=='mc'||a.locked||!mappingContract(a.mapping)||!independentNumber(token,documentTokens))return null;
+ if(active(locks).some(l=>intersects(l.bounds,a.bounds))||conflicts.some(c=>c.requiresResolution&&intersects(c.bounds,a.bounds)))return null;
+ const hits=blocks.flatMap(b=>b.items.filter(i=>intersects(i.bounds,a.bounds)).map(i=>({b,i})));
+ if(hits.length!==1)return null;
+ const {b,i}=hits[0],n=Number(token.key.slice(7));
+ if(i.kind!=='mc'||kept.has(b.id)||i.id!=='MC'+n||!Number.isInteger(expected)||n<1||n>expected||i.choices.length>=a.mapping.points.length||i.choices.length<2)return null;
+ if(blocks.flatMap(b=>b.items).filter(q=>q.id===i.id).length!==1)return null;
+ if(!i.choices.every(c=>c.provenance==='observed'&&a.mapping.points.filter((p,j)=>near(pt(c),p)&&a.mapping.symbols[j]===c.symbol).length===1))return null;
+ // At least two distinct independently mapped complete rows of the same
+ // choice count/spacing must exist. Do not infer the intended choice count.
+ const pitch=a.mapping.points[1][0]-a.mapping.points[0][0];
+ const peers=blocks.flatMap(b=>b.items).filter(q=>q!==i&&q.kind==='mc'&&q.choices.length===a.mapping.points.length&&q.choices.every((c,j)=>c.provenance==='observed'&&c.symbol===a.mapping.symbols[j]&&Math.abs(c.x-q.choices[0].x-j*pitch)<=1.5));
+ if(new Set(peers.map(q=>q.id)).size<2)return null;
+ return {block:b,item:i};
+}
+export function allRingsVerified(witness){
+ return !!witness?.verified&&witness.inFrame===true&&witness.checked>0&&witness.supported===witness.checked&&witness.sites?.length===witness.checked&&witness.sites.every(s=>!s.weak&&!s.spacingSuspect&&Number.isFinite(s.displacement)&&s.displacement<=.35*s.radius);
+}

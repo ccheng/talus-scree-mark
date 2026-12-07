@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -945,7 +945,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
               }catch(error){if(state!==original||state.discoveryWorker!==job)return;}
               if(state!==original||state.discoveryWorker!==job)return;
               const q=reconcileITA({blocks:[...kept,...result.components],alternatives:r8ReviewResult.alternatives,conflicts:result.conflictRegions,locks:state.semanticLocks,reads,diagnostics:result.diagnostics});
-              r8ReviewResult={...r8ReviewResult,alternatives:q.alternatives,ita:{audit:q.audit,labels:q.labels,corroborated:q.corroborated,readCount:reads.length}};
+              r8ReviewResult={...r8ReviewResult,alternatives:q.alternatives,ita:{audit:q.audit,labels:q.labels,corroborated:q.corroborated,reads,readCount:reads.length}};
               // Persist only allowlisted, independently corroborated tokens;
               // do not replace conflicting existing document observations.
               const prior=state.documentMap.tokens;
@@ -1042,6 +1042,51 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         for(const id of checked.review)state.provisionalNr.add(id);
         state.cornerRecheckRegions=[];state.cornerRecheckPending=false;
       }else state.conflictRegions.push(...carried);
+      if(itaMode()&&r8ReviewResult?.ita){
+        const audit=r8ReviewResult.ita.audit,priorTokens=state.documentMap.tokens,expected=mcCoverage().expected;
+        const gray=toGrayImage(state.image);
+        const initial=state.blocks;
+        // Determine eligibility against the immutable original state. Recheck
+        // every transaction against the current draft before applying it.
+        const candidates=state.r8Alternatives.filter(a=>eligibleMcRepair({alternative:a,blocks:initial,kept:state.kept,locks:state.semanticLocks,conflicts:state.conflictRegions,token:state.itaLabels[a.id],documentTokens:priorTokens,expected}));
+        for(const a of candidates){
+          try{
+            const gate=eligibleMcRepair({alternative:a,blocks:state.blocks,kept:state.kept,locks:state.semanticLocks,conflicts:state.conflictRegions,token:state.itaLabels[a.id],documentTokens:priorTokens,expected});
+            if(!gate)continue;
+            const effective=preserveMappedSites(a,state.blocks);
+            const p=planR8Review({alternative:effective,blocks:state.blocks,kept:state.kept,locks:state.semanticLocks,exclusions:state.exclusions,page:page(),itemId:gate.item.id,scope:state.scope,newBlockId:idFor('block')});
+            if(p.relevant.length||p.removed.length!==1||p.targetBlock.id!==gate.block.id)continue;
+            const w=inspectEnrollmentGeometry(gray,{page:page(),components:p.next},matrix,state.corners).blocks.find(b=>b.id===p.targetBlock.id);
+            if(!allRingsVerified(w))continue;
+            state.blocks=p.next;state.drafts.delete(p.targetBlock.id);
+            state.r8Alternatives=state.r8Alternatives.filter(q=>q!==a);
+            audit.push({id:a.id,decision:'provisional-mc-completed',question:p.item.id});
+          }catch{/* Keep original review route if any witness is unavailable. */}
+        }
+        // Resolve MC numbering only where native and Tiny agree on actual
+        // printed number and the existing allocated identity. NR verification
+        // remains entirely on the existing semantic and writing-frame path.
+        for(const b of added.filter(b=>b.kind==='mc')){
+          const raw=result.components.find(q=>blockIds[result.components.indexOf(q)]===b.id);
+          if(!raw)continue;
+          const pending=state.numberingReview.get(b.id);
+          if(!pending?.length)continue;
+          const remaining=pending.filter(p=>{
+            if(p.reason==='conflict')return true;
+            const i=b.items.find(q=>q.id===p.id),old=raw.items[b.items.indexOf(i)];
+            if(!i||!old)return true;
+            const t=readLabel(r8ReviewResult.ita.reads,'item:'+raw.id+':'+old.id,'mc');
+            const native=result.diagnostics.filter(d=>d.id===raw.id&&d.row===old.id&&Number.isInteger(d.number));
+            if(!t||t.key!=='number:'+i.id.slice(2)||!native.length||native.some(d=>d.number!==Number(i.id.slice(2)))||!independentNumber(t,priorTokens)||state.semanticLocks.some(l=>!l.reviewed&&!l.omitted&&intersects(l.bounds,i.bounds)))return true;
+            const w=inspectEnrollmentGeometry(gray,{page:page(),components:state.blocks},matrix,state.corners).blocks.find(q=>q.id===b.id);
+            if(!allRingsVerified(w))return true;
+            audit.push({decision:'mc-number-corroborated',question:i.id});return false;
+          });
+          if(remaining.length)state.numberingReview.set(b.id,remaining);else state.numberingReview.delete(b.id);
+        }
+        // Diagnostic record contains outcomes, not image data or arbitrary text.
+        state.structuredDiagnostics.r8.ita.audit=audit;
+      }
       if (state.discoveryIssues.length) recheckCoverage();
       discoveryStatus.dataset.pose = result.pagePose ?? 'page-boundary';
       canvas.dataset.pose = discoveryStatus.dataset.pose;
@@ -1064,7 +1109,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const removed = replaceable.filter((block) => !replaced.includes(block));
       const mcSummary = state.scope ? ` MC mapping (${mcCount(state.blocks)} questions): preserved ${describe(kept)}; ` +
         `discovered ${describe(added)}; prior proposals replaced ${describe(replaced)}, removed ${describe(removed)}.` : '';
-      discoveryMessage(progress, instructions + mcSummary + psaSummary + (state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':'')+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+
+      discoveryMessage(progress, instructions + mcSummary + (itaMode()?'':psaSummary) + (state.r8Alternatives?.length?' '+state.r8Alternatives.length+' additional recovery option(s) available.':'')+(state.r8ReviewStatus?' '+state.r8ReviewStatus:'')+
         (state.discoveryIssues.length ? ' ' + describeIssues(state.discoveryIssues) : ''));
       show();
     }
