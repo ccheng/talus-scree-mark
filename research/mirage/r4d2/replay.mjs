@@ -155,7 +155,7 @@ for(const f of all){
    trials.push({window:win,status,...(z.g?{candidate:z.g,score:score(z.g,p.truth,p.invalidPrint)}:{})});
   }
   // Revoke all mutually inconsistent proposals; no selection by truth.
-  for(const t of trials.filter(t=>t.status==='review-proposal'))if(trials.some(u=>u!==t&&u.status==='review-proposal'&&candidateConflict(u.candidate,t.candidate)))t.status='competing-new-proposals';
+  const proposed=trials.filter(t=>t.status==='review-proposal');const competing=proposed.filter(t=>proposed.some(u=>u!==t&&candidateConflict(u.candidate,t.candidate)));for(const t of competing)t.status='competing-new-proposals';
   const gains=[...new Set(trials.filter(t=>t.status==='review-proposal'&&t.score.status==='complete-correct'&&!baseline.has(t.score.id)).map(t=>t.score.id))];
   arms[arm]={trials,gains,ms:performance.now()-start};
  }
