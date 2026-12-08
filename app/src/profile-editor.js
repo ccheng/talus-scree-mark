@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval,reopenNrAfterSurplusRemoval,reopenedNrSearchWindow} from './ocr/ita.js';
+import {activeAuthoringEdits,requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval,reopenNrAfterSurplusRemoval,reopenedNrSearchWindow} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -134,15 +134,6 @@ function rectifiedOnCanvas(canvas, image, matrix, page, virtual = false) {
 
 // Shared description for edit guards, save gating and diagnostic export.
 // Empty endpoint arrays are active tap sequences; exclusion index zero is valid.
-export function activeAuthoringEdits(s){
- if(!s)return [];
- return [
-  [s.nrReviewPending,'nr-confirmation'],[s.grid,'response-grid'],[s.editing,'response-edit'],
-  [s.rowTarget,'mc-row-edit'],[s.mappingBlock,'symbol-mapping'],[s.renumberBlock,'renumbering'],
-  [s.exclusionEdit!==undefined,'exclusion-edit'],[s.endpoints,'bubble-placement'],
-  [s.recoveringNr,'nr-recovery'],[s.manualNrTarget,'manual-nr-location']
- ].filter(([v])=>Boolean(v)).map(([,name])=>name);
-}
 export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const panel = byId('profile-editor');
   const cpas = new URLSearchParams(location.search).get('cpas') === 'preview';
@@ -247,7 +238,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
   function showNrConfirmation(candidate,finish,frameReview){
     let panel=byId('guided-nr-review');
-    if(!panel){panel=document.createElement('section');panel.id='guided-nr-review';byId('block-confirm-status').before(panel);}
+    if(!panel){panel=document.createElement('section');panel.id='guided-nr-review';byId('profile-discovery-conflicts').before(panel);}
     const owner=state,item=candidate.items[0],pending={fingerprint:nrReviewFingerprint(),frameVerified:!frameReview.reason};
     state.nrReviewPending=pending;
     const title=document.createElement('h4');title.textContent='Check '+item.id;
@@ -333,6 +324,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     back.onclick=()=>{if(state!==owner)return;clearBlockEdit();openResponseTools(false);lists();show('Review canceled. Previously confirmed questions are unchanged.');goToRemainingChecks();};
     panel.replaceChildren(title,imageBox,note,...(pending.frameVerified?[accept]:[]),fix,repair,back,feedback);
     openResponseTools(false);
+    updateNumericalControls();pending.fingerprint=nrReviewFingerprint();
     panel.hidden=false;renderSaveStatus();panel.scrollIntoView({block:'start'});
   }
   function reviewPrintedNumbers(block,row,pending){
@@ -2819,8 +2811,6 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.endpoints = null;
     state.region = null;
     state.drag=null;
-    byId('guided-nr-review')?.replaceChildren();
-    if(byId('guided-nr-review'))byId('guided-nr-review').hidden=true;
     byId('cell-selector').replaceChildren();
     byId('block-confirm-status').textContent = '';
   }
@@ -3129,7 +3119,6 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function close() {
     byId('mirage-assistance-panel')?.remove();
     byId('active-authoring-edit')?.remove();
-    byId('guided-nr-review')?.remove();
     stopDiscovery();
     closeMapping();
     state = null;

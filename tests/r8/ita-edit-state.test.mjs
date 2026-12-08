@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {activeAuthoringEdits} from '../../app/src/profile-editor.js';
+import {activeAuthoringEdits} from '../../app/src/ocr/ita.js';
 test('one shared edit predicate includes zero index, empty taps and pending confirmation',()=>{
  assert.deepEqual(activeAuthoringEdits({}),[]);
  assert.deepEqual(activeAuthoringEdits({exclusionEdit:0,endpoints:[],nrReviewPending:{}}),['nr-confirmation','exclusion-edit','bubble-placement']);
