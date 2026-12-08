@@ -1,8 +1,8 @@
-name: ITA initial authoring reconciliation qualification
+name: ITA missing NR bounded rectangle investigation
 # Teacher-review completion: guided exclusion restoration and intended-question instructions.
 on:
   push:
-    branches: [development/ita-1-5]
+    branches: [development/ita-nr-rectangle]
     paths: ['.github/workflows/ita.yml', 'app/**', 'tests/**', 'scripts/**']
   workflow_dispatch:
 concurrency:

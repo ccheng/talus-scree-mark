@@ -227,3 +227,33 @@ export function planSurplusMcRemoval({blocks,kept,expected,authorized,selected})
  });
  return {next,changed:[...changed],removed:removed.map(q=>q.i)};
 }
+
+// Three compatible, measured NR grids can suggest a fourth search window.
+// Never manufacture a mapping or infer an identity from the fourth corner.
+// Return blocked hypotheses for diagnostics only; no search across locks,
+// unresolved localized regions, other mappings or exclusions.
+export function rectangularNrSearch({blocks,page,locks=[],conflicts=[],exclusions=[],expected}){
+ const grids=blocks.filter(b=>b.kind==='nr'&&b.items.length===1&&cells(b.items[0]).length===42).map(b=>b.bounds);
+ const result={windows:[],blocked:[]};
+ if(!Number.isInteger(expected)||expected!==grids.length+1||grids.length<3||grids.length>20)return result;
+ const valid=b=>b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.width>12&&b.height>36&&b.width<=185&&b.height<=250;
+ const center=b=>[b.x+b.width/2,b.y+b.height/2];
+ const same=(a,b)=>Math.abs(a.width-b.width)<=.22*Math.max(a.width,b.width)&&Math.abs(a.height-b.height)<=.22*Math.max(a.height,b.height);
+ const obstacles=[...blocks.map(b=>b.bounds),...active(locks).map(l=>l.bounds),...conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds),...exclusions];
+ const hypotheses=[];
+ for(const a of grids.filter(valid))for(const b of grids.filter(q=>q!==a&&valid(q)&&same(a,q)))for(const c of grids.filter(q=>q!==a&&q!==b&&valid(q)&&same(a,q))){
+  const A=center(a),B=center(b),C=center(c),dx=B[0]-A[0],dy=C[1]-A[1];
+  if(Math.abs(B[1]-A[1])>.13*Math.max(a.height,b.height)||Math.abs(C[0]-A[0])>.25*Math.max(a.width,c.width))continue;
+  if(Math.abs(dx)<1.1*a.width||Math.abs(dx)>3.5*a.width||Math.abs(dy)<1.1*a.height||Math.abs(dy)>3.0*a.height)continue;
+  const x=B[0]+C[0]-A[0],y=B[1]+C[1]-A[1],w=Math.max(a.width,b.width,c.width)+20,h=Math.max(a.height,b.height,c.height)+20;
+  const r={x:x-w/2,y:y-h/2,width:w,height:h};
+  if(r.x<0||r.y<0||r.x+r.width>page.width||r.y+r.height>page.height||r.width>205||r.height>280)continue;
+  if(hypotheses.some(q=>d(center(q),center(r))<.25*Math.min(w,h)))continue;
+  hypotheses.push(r);
+ }
+ // Multiple plausible holes are ambiguous, not a basis for picking one.
+ if(hypotheses.length!==1)return {...result,ambiguous:hypotheses.length};
+ const r=hypotheses[0],hit=obstacles.filter(b=>intersects(b,r));
+ if(hit.length)result.blocked.push({bounds:r,obstacles:hit.length});else result.windows.push(r);
+ return result;
+}

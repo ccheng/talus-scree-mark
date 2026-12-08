@@ -60,6 +60,47 @@ async function arm(dir,ita,fixture,exerciseComparison){
   console.log('ITA_WORKLOAD_ARM '+JSON.stringify({ita,...evidence}));
   if(!exerciseComparison){
    if(ita&&fixture.family==='fresh-3'){
+    // Isolated, read-only investigation. The post-removal copy models the
+    // teacher's explicit selection; the actual application state is untouched.
+    const encoded=(await readFile(resolve(folder,fixture.blank.file))).toString('base64');
+    const trial=await page.evaluate(async({diagnostic,encoded,expected})=>{
+      const {rectangularNrSearch,planSurplusMcRemoval}=await import('./src/ocr/ita.js');
+      const {startPsaDiscovery}=await import('./src/psa-nr-discovery.js');
+      const {semanticRecoveryRegion}=await import('./src/semantic-page-recovery.js');
+      const {inspectEnrollmentGeometry}=await import('./src/markerless-registration.js');
+      const {toGrayImage}=await import('./src/omr-image.js');
+      const raw=diagnostic.components;
+      const authorized=raw.filter(b=>b.kind==='mc').flatMap(b=>b.items.filter(i=>Number(i.id.slice(2))>8).map(i=>({id:i.id,block:b.id,binding:JSON.stringify(i)})));
+      const next=planSurplusMcRemoval({blocks:raw,kept:new Set(),expected:8,authorized,selected:authorized.map(a=>a.id)}).next;
+      const opts={page:diagnostic.page,locks:diagnostic.semanticLocks??[],conflicts:diagnostic.conflictRegions??[],exclusions:diagnostic.exclusions??[],expected};
+      const before=rectangularNrSearch({...opts,blocks:raw}),after=rectangularNrSearch({...opts,blocks:next});
+      const out={before,after,attempted:0,mapping:null};
+      if(after.windows.length!==1)return out;
+      const obstacles=[...next.map(b=>b.bounds),...opts.exclusions,...opts.locks.filter(l=>!l.reviewed&&!l.omitted).map(l=>l.bounds),...opts.conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)];
+      const region=semanticRecoveryRegion(after.windows[0],opts.page,obstacles);if(!region)return {...out,reason:'padded-window-blocked'};
+      const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));
+      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();
+      const image={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
+      out.attempted++;
+      try{
+       const q=await startPsaDiscovery(image,diagnostic.matrix,region,opts.page,{referenceBlocks:next}).result;
+       if(q?.hard||q?.semanticBlocked)return {...out,reason:'printed-symbol-lock',hard:true};
+       const slots=Array.isArray(q)?q:q?.slots;
+       const cells=slots?.flatMap(s=>s.choices)??[];
+       if(cells.length!==42)return {...out,reason:'no-complete-grid'};
+       const x=Math.min(...cells.map(c=>c.x-c.radius)),y=Math.min(...cells.map(c=>c.y-c.radius)),X=Math.max(...cells.map(c=>c.x+c.radius)),Y=Math.max(...cells.map(c=>c.y+c.radius));
+       const item={id:'trial',kind:'nr',bounds:{x,y,width:X-x,height:Y-y},slots};
+       const b={id:'trial',kind:'nr',bounds:item.bounds,items:[item]};
+       const w=inspectEnrollmentGeometry(toGrayImage(image),{page:opts.page,components:[...next,b]},diagnostic.matrix).blocks.find(b=>b.id==='trial');
+       return {...out,reason:'measured-grid-review-only',mapping:{item,witness:w,headerVerified:q?.headerVerified??false,numberSuggestion:q?.numberSuggestion??null}};
+      }catch(error){return {...out,reason:'bounded-search-error',error:String(error.message??error)};}
+    },{diagnostic,encoded,expected:Number(totals.nr)});
+    if(trial.mapping){
+     const measured=choices(trial.mapping.item),match=truth.filter(i=>i.kind==='nr').map(i=>({id:i.id,max:Math.max(...choices(i).map((c,j)=>{const q=measured[j],src=project(exact,c.x,c.y),p=project(inverse,src.x,src.y);return q.symbol===c.symbol?Math.hypot(q.x-p.x,q.y-p.y):Infinity;}))})).sort((a,b)=>a.max-b.max)[0];
+     trial.truthComparison=match;
+    }
+    console.log('ITA_NR_RECTANGLE_TRIAL '+JSON.stringify(trial));
+    evidence.rectangleTrial=trial;
     const group=l('ita-surplus-review');
     assert(await group.isVisible(),'Expected a grouped extra-row review');
     await group.getByRole('button',{name:'Review extra MC rows together'}).click();

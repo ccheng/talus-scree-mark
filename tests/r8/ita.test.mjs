@@ -100,3 +100,19 @@ test('explicit surplus removal preserves valid rows in a mixed block and adjacen
  assert.throws(()=>planSurplusMcRemoval({...input,expected:3}));assert.throws(()=>planSurplusMcRemoval({...input,authorized:[]}));assert.throws(()=>planSurplusMcRemoval({...input,selected:[]}));
  const partial=planSurplusMcRemoval({...input,selected:['MC4']});assert.equal(partial.next[0],block);
 });
+
+import {rectangularNrSearch} from '../../app/src/ocr/ita.js';
+test('three NR corners predict only a bounded fourth search region',()=>{
+ const grid=(id,x,y)=>({id,kind:'nr',bounds:b(x,y,70,140),items:[{...nr,id}]});
+ const blocks=[grid('n2',430,150),grid('n3',270,420),grid('n4',430,420)];
+ const input={blocks,page:{width:612,height:792},expected:4};
+ const q=rectangularNrSearch(input);
+ assert.equal(q.windows.length,1,JSON.stringify(q));assert.deepEqual(q.windows[0],b(260,140,90,160));
+ assert.equal(rectangularNrSearch({...input,expected:5}).windows.length,0);
+ assert.equal(rectangularNrSearch({...input,blocks:blocks.slice(1)}).windows.length,0);
+ assert.equal(rectangularNrSearch({...input,exclusions:[b(270,150,20,20)]}).blocked.length,1);
+ assert.equal(rectangularNrSearch({...input,locks:[{bounds:b(270,150,20,20)}]}).blocked.length,1);
+ assert.equal(rectangularNrSearch({...input,conflicts:[{bounds:b(270,150,20,20),requiresResolution:true}]}).blocked.length,1);
+ assert.equal(rectangularNrSearch({...input,blocks:[...blocks,{kind:'mc',bounds:b(280,160,20,10),items:[mc]}]}).blocked.length,1);
+ assert.equal(rectangularNrSearch({...input,blocks:[...blocks,grid('n1',270,150)]}).windows.length,0);
+});
