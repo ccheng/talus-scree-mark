@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f4f8">
+<title>Talus Scree Mark · Layout review prototype</title>
+<style>
+:root{color-scheme:light;font:100%/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#162337;background:#e9edf5;--blue:#0755c1;--muted:#4d6278;--line:#d7dfe9}
+*{box-sizing:border-box}body{margin:0}button,select{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #176ad7;outline-offset:3px}
+.app{max-width:560px;min-height:100dvh;margin:auto;background:#f5f7fa;border-inline:1px solid #dae2ee}
+header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:white}
+.brand{font-size:.95rem;font-weight:750;letter-spacing:-.025em}.label{font-size:.78rem;color:var(--muted);text-align:right}
+main{padding:18px 20px 8px}h1,h2,p{margin:0}h1{font-size:clamp(1.55rem,6vw,2rem);letter-spacing:-.04em;line-height:1.12;margin:7px 0}h2{font-size:1.04rem}.muted{color:var(--muted)}.intro{margin:0 0 15px}.small{font-size:.875rem}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.back,.link{border:0;background:transparent;color:var(--blue);padding:6px 0;min-height:44px;font-weight:650;text-align:left}.back{margin-top:-6px}
+.paper{background:#fff;border:1px solid #ccd6e2;border-radius:12px;padding:12px;box-shadow:0 4px 9px #1c355414;margin-bottom:13px;color:#273344}
+.paper-title{font-weight:730;font-size:.9rem;padding-bottom:6px;border-bottom:1px solid #c8d1dc}.paper-note{font-size:.77rem;color:var(--muted);margin:5px 0 8px}
+.mc{display:grid;grid-template-columns:1fr 1fr;gap:5px}.mc-block{border:1px solid #d5dfe9;border-radius:7px;background:#f8fafc;padding:6px 4px;color:inherit;width:100%;text-align:center;min-height:44px}
+.mc-row{display:flex;align-items:center;justify-content:center;gap:clamp(3px,1.9vw,10px);font-size:.71rem;white-space:nowrap;line-height:1.24}.qno{width:1.25em;text-align:right}.ring{display:inline-grid;place-items:center;border:1px solid #76879a;border-radius:50%;width:1.08em;height:1.08em;font-size:.72rem;color:#445871}
+.nr-overview{margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tile{background:#f2f8f5;border:1px solid #a9cabc;color:#215640;border-radius:7px;padding:7px 2px;min-height:47px;font-size:.82rem;font-weight:700}.tile.check{background:#fff5dc;border-color:#d7aa50;color:#704700}.tile.missing{background:#fff;border:1px dashed #8295aa;color:#425970}
+.status{border:1px solid #c7d8ed;border-radius:11px;background:#eaf2fd;padding:11px 12px;margin-bottom:10px}.status strong{display:block}.status p{font-size:.9rem;margin-top:3px}.success{background:#e8f5ee;border-color:#b6d8c3}
+.actions{padding:8px 20px max(15px,env(safe-area-inset-bottom));background:#f5f7fa;position:sticky;bottom:0;border-top:1px solid var(--line)}
+.primary{display:block;width:100%;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:730;padding:11px;min-height:46px}.primary:disabled{background:#d4dde9;color:#43566d;cursor:default}
+footer{padding:4px 20px 15px;color:var(--muted);font-size:.83rem}.demo{border-top:1px solid var(--line);padding-top:4px}summary{cursor:pointer;min-height:44px;display:list-item;padding-top:11px}.demo button{margin-right:12px}
+.crop{max-width:410px;margin-inline:auto}.crop .paper-title{text-align:center}.nr-grid{width:min(100%,235px);margin:7px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 9px;text-align:center}
+.write-box{height:22px;border:1.5px solid #8393a7;outline:1px solid #85b7ec;outline-offset:1px;border-radius:2px}.digit{width:17px;height:17px;line-height:15px;border:1px solid #617184;outline:1px solid #69b69a;outline-offset:1px;border-radius:50%;font-size:.65rem;justify-self:center}
+.candidate{outline:2px dashed #ae7000;background:#fff2d2}.uncertain{outline:2px dashed #ae7000;background:#fff2d2}.empty{visibility:hidden}.crop-actions{display:flex;gap:8px;justify-content:center}.pick{background:#fff;border:1px solid #8197b2;border-radius:8px;color:#1e4b80;padding:7px;min-height:44px;flex:1}.pick[aria-pressed=true]{background:#deedff;border:2px solid #0755c1;font-weight:700}
+@media(min-width:600px){.app{box-shadow:0 0 40px #253b5c15}}
+</style>
+</head>
+<body><div class="app" id="app"></div>
+<script>
+'use strict';
+const root = document.querySelector('#app');
+const storageKey = 'talus-ux-e1-demo-v1';
+const questionIds = ['NR1','NR2','NR3','NR4'];
+const scenarioNames = {repair:'Two questions to check',clean:'Clean sheet',missing:'Missing question'};
+const blank = scenario => ({scenario, confirmed:[], saved:false});
+let draft = blank('repair');
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey));
+  if (stored && Object.hasOwn(scenarioNames, stored.scenario) && Array.isArray(stored.confirmed)) draft = stored;
+} catch {}
+let view = draft.saved ? 'saved' : 'overview';
+let selected = null;
+let choice = null;
+let notice = '';
+let storageAvailable = true;
+function persist() {
+  try { localStorage.setItem(storageKey, JSON.stringify(draft)); storageAvailable = true; }
+  catch { storageAvailable = false; }
+}
+const needsReview = () => {
+  const required = {repair:['NR1','NR2'],clean:[],missing:['NR3']}[draft.scenario];
+  return required.filter(id => !draft.confirmed.includes(id));
+};
+const isPartial = id => draft.scenario === 'repair' && id === 'NR2' && !draft.confirmed.includes(id);
+const isMissing = id => draft.scenario === 'missing' && id === 'NR3' && !draft.confirmed.includes(id);
+function button(label, action, cls='link', attrs='') {
+  return '<button type="button" class="'+cls+'" data-action="'+action+'" '+attrs+'>'+label+'</button>';
+}
+function paperSheet() {
+  const mc = [1,8].map(first => {
+    const rows = Array.from({length:7}, (_,i) => '<div class="mc-row"><span class="qno">'+(first+i)+'</span>'+['A','B','C','D'].map(symbol => '<span class="ring">'+symbol+'</span>').join('')+'</div>').join('');
+    return button(rows,'mc-'+first,'mc-block','aria-label="Inspect multiple choice '+first+' to '+(first+6)+'"');
+  }).join('');
+  const nr = questionIds.map(id => {
+    const tag = isMissing(id) ? 'Missing' : needsReview().includes(id) ? 'Check' : 'Ready';
+    return button(id+' · '+tag,'open-'+id,'tile '+(tag==='Missing'?'missing':tag==='Check'?'check':''));
+  }).join('');
+  return '<section class="paper" aria-label="Mock Physics answer sheet"><p class="paper-title">Physics — Motion</p><p class="paper-note">Multiple choice</p><div class="mc">'+mc+'</div><p class="paper-note">Numerical response</p><div class="nr-overview">'+nr+'</div></section>';
+}
+function grid(id, repairing, partial) {
+  const boxes = '<span class="write-box"></span>'.repeat(4);
+  let digits = '<span class="digit empty"></span><span class="digit">.</span><span class="digit">.</span><span class="digit empty"></span>';
+  for (let n=0;n<10;n++) for (let col=1;col<=4;col++) {
+    const target = n===6 && col===3;
+    const pending = partial && target && !choice;
+    const misplaced = repairing && n===7 && col===3 && choice==='below';
+    digits += '<span class="digit'+(pending?' uncertain':misplaced?' candidate':'')+'">'+n+'</span>';
+  }
+  return '<section class="paper crop" aria-label="'+id+' sample grid"><p class="paper-title">Numerical Response '+id.slice(2)+'</p><div class="nr-grid" aria-hidden="true">'+boxes+digits+'</div></section>';
+}
+function render(focus=false) {
+  const pending = needsReview();
+  let content = '', action = '';
+  if (view === 'overview') {
+    const status = pending.length
+      ? '<div class="status"><strong>'+pending.length+' '+(pending.length===1?'question needs':'questions need')+' review</strong><p>'+pending.join(' and ')+'</p></div>'
+      : '<div class="status success"><strong>All 18 questions are ready</strong><p>Check the highlighted locations on the sheet, then save the layout.</p></div>';
+    content = '<h1 tabindex="-1">Review answer sheet</h1><p class="intro muted">Physics — Motion · 18 expected questions</p>'+paperSheet()+status;
+    const next = pending[0];
+    action = next ? button(isMissing(next)?'Add missing question':'Review '+next,'open-'+next,'primary') : button('Save layout','save','primary');
+  }
+  if (view === 'nr' || view === 'repair' || view === 'add') {
+    const repairing = view === 'repair', adding = view === 'add', partial = isPartial(selected), missing = isMissing(selected);
+    const heading = repairing ? 'Finish '+selected+' grid' : adding ? 'Locate '+selected : 'Check question '+selected;
+    const message = repairing ? 'Look at digit 6 in the third column. Which position matches the printed bubble?'
+      : adding ? 'Select the printed Numerical Response 3 grid on the sample sheet.'
+      : missing ? 'We expected '+selected+' on this sheet. Select its location to add it.'
+      : partial ? 'We found '+selected+'. One bubble position still needs checking.'
+      : 'Check that the highlighted grid matches the printed question.';
+    const detail = missing ? (adding ? grid(selected,false,false)+button('Select this printed grid','choose-printed','pick','aria-pressed="'+(choice==='printed')+'"') : paperSheet()) : grid(selected,repairing,partial);
+    const options = repairing ? '<div class="crop-actions">'+button('On the printed 6','choose-printed','pick','aria-pressed="'+(choice==='printed')+'"')+button('Below the printed 6','choose-below','pick','aria-pressed="'+(choice==='below')+'"')+'</div>' : '';
+    content = button('Back to answer sheet','overview','back')+'<h1 tabindex="-1">'+heading+'</h1><p class="intro muted">'+message+'</p>'+detail+options;
+    if (repairing && choice==='below') content += '<p class="small" role="status">That position misses the printed bubble. Select the position on the printed 6.</p>';
+    if (repairing || adding) action = button(repairing?'Apply correction':'Add NR3','confirm','primary',choice==='printed'?'':'disabled')+button(repairing?'Cancel correction':'Cancel selection','cancel-edit');
+    else if (missing) action = button('Locate NR3','add','primary');
+    else if (partial) action = button('Finish grid','repair','primary');
+    else action = pending.includes(selected) ? button('Confirm '+selected,'confirm','primary') : button('Done','overview','primary');
+  }
+  if (view === 'mc') {
+    content = button('Back to answer sheet','overview','back')+'<h1 tabindex="-1">Check multiple choice</h1><p class="intro muted">Questions '+selected+'–'+(selected+6)+' are mapped on the sample sheet.</p>'+paperSheet();
+    action = button('Done','overview','primary');
+  }
+  if (view === 'saved') {
+    content = '<h1 tabindex="-1">Layout saved</h1><p class="intro muted">Physics — Motion · 18 questions</p><div class="status success"><strong>Ready for an answer key</strong><p>This walkthrough ends with the saved layout.</p></div>';
+    action = button('Review saved layout','review-saved','primary');
+  }
+  const demo = '<footer><details class="demo"><summary>Try another demo case</summary>'+Object.entries(scenarioNames).map(([key,name]) => button(name,'demo-'+key)).join('')+button('Restart current case','demo-'+draft.scenario)+'</details></footer>';
+  root.innerHTML = '<header><span class="brand">Talus Scree Mark</span><span class="label">Prototype · mock sheet</span></header><main>'+content+'<p class="small muted" role="status">'+(storageAvailable?notice:'Local storage is unavailable. Progress lasts until this page closes.')+'</p></main><div class="actions">'+action+'</div>'+demo;
+  if (focus) { window.scrollTo(0,0); root.querySelector('h1').focus({preventScroll:true}); }
+}
+root.addEventListener('click', event => {
+  const control = event.target.closest('[data-action]');
+  if (!control) return;
+  const action = control.dataset.action;
+  let focus = true;
+  if (action.startsWith('demo-')) {
+    draft = blank(action.slice(5)); view = 'overview'; notice = ''; selected = null; choice = null; persist();
+  } else if (action.startsWith('open-')) {
+    selected = action.slice(5); view = 'nr'; choice = null; notice = '';
+  } else if (action.startsWith('mc-')) {
+    selected = Number(action.slice(3)); view = 'mc'; notice = '';
+  } else if (action.startsWith('choose-')) {
+    choice = action.slice(7); focus = false;
+  } else if (action === 'repair' || action === 'add') {
+    view = action; choice = null;
+  } else if (action === 'cancel-edit') {
+    view = 'nr'; choice = null; notice = 'Edit cancelled.';
+  } else if (action === 'confirm') {
+    if (!needsReview().includes(selected) || ((view==='repair' || view==='add') && choice!=='printed') || (view==='nr' && (isPartial(selected) || isMissing(selected)))) return;
+    draft.confirmed.push(selected); notice = selected+' confirmed.'; persist();
+    selected = needsReview()[0] ?? null; view = selected ? 'nr' : 'overview'; choice = null;
+  } else if (action === 'save' && needsReview().length===0) {
+    draft.saved = true; persist(); view = 'saved'; notice = '';
+  } else if (action==='overview' || action==='review-saved') {
+    view = 'overview'; choice = null;
+  }
+  render(focus);
+  if (!focus) root.querySelector('[data-action="'+action+'"]').focus({preventScroll:true});
+});
+render();
+</script>
+</body>
+</html>
