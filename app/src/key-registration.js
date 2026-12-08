@@ -29,6 +29,13 @@ export function describeKeyRegistration(observation,profile){
   const issues=[b.missingRows&&b.missingRows+' missing row(s)',b.missingSlots&&b.missingSlots+' missing NR column(s)',b.missingColumns&&b.missingColumns+' missing MC choice column(s)',b.extraRows&&b.extraRows+' unexpected row(s)',b.spacingMismatch&&'spacing mismatch',b.relocatedChoices&&b.relocatedChoices+' displaced bubble(s)'].filter(Boolean);
   return labels(b.id)+': '+b.supported+'/'+b.checked+' outlines supported'+(issues.length?' — '+issues.join(', '):'')+'.';
  });
+ for(const {questions,rows} of d.cp29Outlines??[]){
+  if(!questions.length)continue;
+  const label=questions.join(', ');
+  const measurements=rows.filter(row=>row.expected>0).map(row=>
+   'row '+row.row+' ('+(row.verified??0)+' of '+row.expected+' outlines verified'+(row.displaced?', shifted':'')+')');
+  details.push(label+': '+(measurements.length?measurements.join('; '):'response alignment could not be verified')+'.');
+ }
  for(const b of d.semanticIdentity?.blocks??[])if(['incompatible','uncertain'].includes(b.status))details.push(labels(b.id)+': '+b.status+' printed digit evidence.');
  for(const b of d.localNrRecovery?.proposals??[])details.push(labels(b.id)+': a local offset was found but is not authorized for grading.');
  if(d.progressiveKey&&!d.progressiveKey.ids?.length)details.push('Other responses withheld: '+d.progressiveKey.reason+'.');
