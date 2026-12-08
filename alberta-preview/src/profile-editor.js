@@ -178,7 +178,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       ...queue.querySelectorAll('#review-discovery:not([hidden])'),
     ];
     const next=blocked&&!editing&&!state.discoveryWorker?candidates.find(button=>!button.disabled):null;
-    const status=document.createElement('p');status.setAttribute('role','status');
+    const status=document.createElement('p');status.setAttribute('role','status');status.tabIndex=-1;
     status.textContent=blocked||state.enrollmentError||'Compare the highlighted questions with your sheet before continuing.';
     const title=document.createElement('h4');title.textContent='Review answer sheet';
     const coverage=document.createElement('p');coverage.textContent=identityCoverage().map((group,index)=>{
@@ -191,7 +191,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if(state.saving||state.discoveryWorker||editing)return;
     const action=document.createElement('button');action.type='button';action.className='primary';
     if (!blocked) {
-      action.textContent='Confirm layout & continue to answer key';
+      action.textContent=state.enrollmentError?'Retry saving layout':'Confirm layout & continue to answer key';
       action.onclick=()=>saveTemplate.click();
     } else if (next) {
       const question=next.dataset.question;
@@ -3040,7 +3040,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       });
       const draft = state;
       draft.saving = true;
-      saveTemplate.disabled = true;
+      renderSaveStatus();
       const acceptedBoxes = cpas && state.cpasProposals?.binding === boxBinding()
         ? state.cpasProposals.items.filter(item => state.cpasConfirmed.has(item.id)).flatMap(item => item.boxes) : [];
       const evidence = (cpas || candidateMode()) ? {
@@ -3062,7 +3062,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
           if(sheetReviewEnabled())byId('sheet-review-details').open=true;
           byId('guided-layout-review').scrollIntoView({block:'start'});
         }
-        else byId('template-save-status').scrollIntoView({block:'center'});
+        else if(sheetReviewEnabled()){
+          const feedback=byId('sheet-review-next')?.querySelector('[role="status"]');
+          feedback?.focus();
+        }else byId('template-save-status').scrollIntoView({block:'center'});
       }
     }
   });

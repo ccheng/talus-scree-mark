@@ -2,7 +2,6 @@
 import {createMarkerlessProfile,intersects} from '../profile-authoring.js';
 import {invertProjective} from '../projective.js';
 const version='cp29-reference-1';
-const smallMcMode=()=>false; // ITA preview only
 export const candidateMode=()=>true; // Alberta physical-test preview
 export const binding=p=>JSON.stringify([p.id,p.revision,p.page,p.components,p.writingBoxes??null]);
 export const storageKey=p=>'cp29:'+binding(p);
@@ -104,14 +103,14 @@ function mcRegistrationBlocks(p,{smallMc=false}={}){
   if(!enough(rows)||rows.length>64||members.some((b,i)=>i>0&&!connected(members[i-1],b))||
      rows.some((r,i)=>i>0&&(!compatible(rows[i-1],r)||!number(r)||Number(number(r))!==Number(number(rows[i-1]))+1))||
      blocks.some(b=>!group.has(b)&&intersects(b.bounds,bounds))||(p.exclusions??[]).some(b=>intersects(b,bounds)))
-   throw Error('CP29 cannot corroborate the isolated MC row or undersized MC block '+seed.items.map(i=>i.id).join(', ')+' with nearby aligned questions. Check its mapping or combine the physical rows.');
+   throw Error('Could not save the layout. An isolated MC row or undersized MC block ('+seed.items.map(i=>i.id).join(', ')+') could not be aligned. Check those bubbles and the neighbouring rows, or try a straighter blank photo.');
   const first=members[0];
   replacements.set(first,{...first,bounds,items:rows});
   for(const b of members)consumed.add(b);
  }
  return blocks.flatMap(b=>replacements.has(b)?[replacements.get(b)]:consumed.has(b)?[]:[b]);
 }
-export function prepareComponents(profile,{smallMc=smallMcMode()}={}){
+export function prepareComponents(profile,{smallMc=true}={}){
  const p=createMarkerlessProfile(profile);
  if(p.page.width!==612||p.page.height!==792||p.page.orientation!=='portrait')throw Error('CP29 currently supports Letter portrait templates only.');
  return mcRegistrationBlocks(p,{smallMc}).flatMap(b=>{
