@@ -53,3 +53,20 @@ test('only same witnessed sites become optional; keep alternatives available wit
 });
 
 test('same-site NR alternatives retain writing-frame review',()=>{assert.equal(classifyRefinement({alternative:{...same,kind:'nr'},blocks}).reason,'nr-frame-review');});
+
+import {printedIdentityClaims} from '../../app/src/ocr/ita.js';
+import {planDiscoveryIds} from '../../app/src/discovery-numbering.js';
+test('dual OCR may allocate an otherwise unclaimed draft ID but never override native claims',()=>{
+ const item={...mc,id:'raw-row'},blocks=[{id:'raw-block',kind:'mc',items:[item]}],region=b(65,15,30,10);
+ const reads=[{id:'item:raw-block:raw-row',role:'label',region,text:[{string:'12',score:.99,bbox:[100,100,300,900]}]}];
+ const token=readLabel(reads,'item:raw-block:raw-row','mc'),input={blocks,reads,documentTokens:[token],expected:{mc:14,nr:0}};
+ const q=printedIdentityClaims(input);assert.equal(q.claims.length,1,JSON.stringify(q));
+ const plan=planDiscoveryIds([],blocks,[],[],[],q.claims).get('raw-block').get('raw-row');
+ assert.equal(plan.id,'MC12');assert.equal(plan.reason,'unverified');
+ assert.equal(printedIdentityClaims({...input,documentTokens:[{...token,itaDerived:true}]}).claims.length,0);
+ assert.equal(printedIdentityClaims({...input,diagnostics:[{id:'raw-block',row:'raw-row',number:11,decision:'confirmed'}]}).claims.length,0);
+ assert.equal(printedIdentityClaims({...input,diagnostics:[{id:'elsewhere',row:'other',number:12,decision:'confirmed'}]}).claims.length,0);
+ assert.equal(printedIdentityClaims({...input,expected:{mc:8,nr:0}}).claims.length,0);
+ assert.equal(printedIdentityClaims({...input,locks:[{bounds:item.bounds}]}).claims.length,0);
+ assert.equal(printedIdentityClaims({...input,kept:[{items:[mc]}]}).claims.length,0);
+});

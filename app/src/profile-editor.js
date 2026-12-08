@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -1002,7 +1002,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         return id;
       });
       const reservedNr=candidateMode()?recoveryNrReservations(result.conflictRegions??[],[...kept,...result.components],page(),state.exclusions,state.semanticLocks):[];
-      const plan = planDiscoveryIds(kept, result.components, result.psa ? result.diagnostics ?? [] : [], ids,reservedNr);
+      const itaIdentity=itaMode()&&r8ReviewResult?.ita?printedIdentityClaims({blocks:result.components,reads:r8ReviewResult.ita.reads,documentTokens:r8ReviewResult.ita.independentTokens??[],diagnostics:result.diagnostics??[],locks:state.semanticLocks,conflicts:result.conflictRegions??[],kept,expected:{mc:mcCoverage().expected,nr:identityCoverage()[1].expected}}):{claims:[],audit:[]};
+      if(itaMode()&&state.structuredDiagnostics?.r8?.ita)state.structuredDiagnostics.r8.ita.identityAudit=itaIdentity.audit;
+      const plan = planDiscoveryIds(kept, result.components, result.psa ? result.diagnostics ?? [] : [], ids,reservedNr,itaIdentity.claims);
       // Keep explicit review requirements when a draft block is preserved on rediscovery.
       state.provisionalNr = new Set([...state.provisionalNr].filter(id => state.kept.has(id)));
       state.numberingReview = new Map([...state.numberingReview].filter(([id]) => state.kept.has(id)));

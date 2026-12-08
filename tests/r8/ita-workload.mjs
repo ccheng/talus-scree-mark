@@ -41,8 +41,22 @@ async function arm(dir,ita,fixture,exerciseComparison){
    });
    identities[i.id]=aligned?'correct':'wrong';score[identities[i.id]]++;
   }
+  // Diagnostic attribution: distinguish physical mapping from identity.
+  // Compare in source-photo space as well as the estimated page frame.
+  const geometry=truth.map(i=>{
+    const expectedCells=choices(i).map(c=>({...c,point:project(exact,c.x,c.y)}));
+    const matches=actual.filter(a=>a.kind===i.kind).map(a=>{
+      const observed=choices(a),errors=expectedCells.map(c=>{
+        const same=observed.filter(q=>q.symbol===c.symbol);
+        return Math.min(Infinity,...same.map(q=>{const p=project(diagnostic.matrix,q.x,q.y);return p?Math.hypot(p.x-c.point.x,p.y-c.point.y):Infinity;}));
+      });
+      return {id:a.id,siteCount:observed.length,mean:errors.reduce((s,v)=>s+v,0)/errors.length,max:Math.max(...errors)};
+    }).sort((a,b)=>a.mean-b.mean);
+    return {id:i.id,expectedSites:expectedCells.length,best:matches[0]??null,assigned:matches.find(a=>a.id===i.id)??null};
+  });
+  const poseErrors=fixture.blank.corners.map((c,j)=>Math.hypot(c.x-diagnostic.corners[j].x,c.y-diagnostic.corners[j].y));
   const rows=await queue.locator('[data-r8-kind=mc][data-r8-question]').evaluateAll(es=>es.map(e=>({question:e.dataset.r8Question,id:e.dataset.r8Alternative,optional:e.dataset.itaOptional})));
-  const evidence={family:fixture.family,before,elapsed,score,identities,rows,diagnostic:ita?diagnostic.discovery.r8.ita:null};
+  const evidence={family:fixture.family,before,elapsed,score,identities,poseErrors,geometry,rows,diagnostic:ita?diagnostic.discovery.r8.ita:null};
   console.log('ITA_WORKLOAD_ARM '+JSON.stringify({ita,...evidence}));
   if(!exerciseComparison){assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};}
   // MC3 is the historical comparison regression. Prefer it, but if a

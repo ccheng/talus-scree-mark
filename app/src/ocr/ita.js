@@ -128,3 +128,40 @@ export function classifyRefinement({alternative:a,blocks,locks=[],conflicts=[],e
  if(sites.length!==old.length||sites.some(s=>s.weak||s.spacingSuspect||!Number.isFinite(s.displacement)||s.displacement>.48*s.radius))return {...reject('unverified-current-sites'),...metrics};
  return {optional:true,reason:'same-verified-sites',...metrics};
 }
+
+// Before ID allocation, propose a printed identity only when two independent
+// OCR observations agree at this physical row. Native claims are never
+// overridden. The allocation remains a draft requiring final confirmation.
+export function printedIdentityClaims({blocks,reads,documentTokens,diagnostics=[],locks=[],conflicts=[],kept=[],expected={}}){
+ const proposed=[],audit=[];
+ const point=b=>[b.x+b.width/2,b.y+b.height/2];
+ const fits=(t,i)=>{
+  const [x,y]=point(t.bounds);
+  if(i.kind==='mc'){const c=i.choices[0];return c&&x<c.x-c.radius&&x>c.x-40&&Math.abs(y-c.y)<=Math.max(3,c.radius*1.5);}
+  const b=i.bounds;return Math.abs(x-b.x-b.width/2)<=b.width*.42&&y>=b.y-58&&y<b.y;
+ };
+ const items=blocks.flatMap(b=>b.items.map(i=>({b,i})));
+ for(const {b,i} of items){
+  const t=readLabel(reads,'item:'+b.id+':'+i.id,i.kind);
+  const record={block:b.id,row:i.id,kind:i.kind,key:t?.key??null};
+  const refuse=reason=>audit.push({...record,reason});
+  if(!t){refuse('no-local-label');continue;}
+  const n=Number(t.key.split(':')[1]),id=i.kind.toUpperCase()+n;
+  if(!Number.isInteger(expected[i.kind])||n<1||n>expected[i.kind]){refuse('outside-intended-inventory');continue;}
+  if(active(locks).some(l=>intersects(l.bounds,i.bounds))||conflicts.some(c=>c.requiresResolution&&intersects(c.bounds,i.bounds))){refuse('unresolved-structure');continue;}
+  if(!fits(t,i)||items.some(q=>q.i!==i&&q.i.kind===i.kind&&fits(t,q.i))){refuse('ambiguous-association');continue;}
+  const near=documentTokens.filter(q=>!q.itaDerived&&q.key.startsWith(i.kind==='mc'?'number:':'nr:')&&fits(q,i)&&d(point(q.bounds),point(t.bounds))<=5);
+  if(!near.length||near.some(q=>q.key!==t.key||q.confidence<70)){refuse('independent-label-unavailable');continue;}
+  const native=diagnostics.filter(q=>q.id===b.id&&(i.kind==='mc'?q.row===i.id:Number.isInteger(q.numberSuggestion))).flatMap(q=>i.kind==='mc'?[q.number,q.ocrNumberSuggestion]:[q.numberSuggestion]).filter(Number.isInteger);
+  if(native.some(k=>k!==n)){refuse('contradictory-native-label');continue;}
+  if(kept.some(b=>b.items.some(i=>i.id===id))){refuse('already-kept');continue;}
+  proposed.push({...record,number:n,identity:id});
+ }
+ const claims=proposed.filter(p=>{
+  if(proposed.some(q=>q!==p&&q.identity===p.identity)){audit.push({...p,reason:'duplicate-claim'});return false;}
+  // Never displace an independent confirmed native claim elsewhere.
+  if(diagnostics.some(q=>(q.id!==p.block||p.kind==='mc'&&q.row!==p.row)&&(p.kind==='mc'?q.decision==='confirmed'&&q.number===p.number:q.numberSuggestion===p.number))){audit.push({...p,reason:'native-identity-reserved'});return false;}
+  audit.push({...p,reason:'dual-ocr-draft-claim'});return true;
+ });
+ return {claims,audit};
+}

@@ -18,7 +18,7 @@ export function recoveryNrReservations(conflicts,components,page,exclusions=[],l
  // Ambiguous competing recovery claims must remain explicit review problems.
  return candidates.filter(a=>!candidates.some(b=>a!==b&&(a.number===b.number||overlap(a.region,b.region)))).map(a=>'NR'+a.number);
 }
-export function planDiscoveryIds(kept, components, diagnostics, blockIds, reservedNr=[]) {
+export function planDiscoveryIds(kept, components, diagnostics, blockIds, reservedNr=[], printedClaims=[]) {
   const held = new Set([...blockIds, ...kept.flatMap(block => block.items.flatMap(item =>
     [item.id, ...(item.slots ?? []).map(slot => slot.id)]))]);
   const byBlock = new Map();
@@ -36,6 +36,12 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds, reserv
     block: block.id, item: item.id, kind: item.kind, geometry:item,
     claims: item.kind === 'mc' ? [...(byBlock.get(block.id)?.get(item.id) ?? [])] : nrSuggestions.has(block.id)&&block.items.length===1 ? ['NR'+nrSuggestions.get(block.id)] : [],
   })));
+  // Only fill an otherwise unclaimed identity; preserve native precedence.
+  // Dual OCR remains draft evidence, not an automatic teacher confirmation.
+  for(const r of requests){
+    const q=printedClaims.filter(p=>p.block===r.block&&p.row===r.item&&p.kind===r.kind&&p.identity===r.kind.toUpperCase()+p.number);
+    if(!r.claims.length&&q.length===1){r.claims=[q[0].identity];r.itaClaim=true;}
+  }
   for (const { claims } of requests) {
     for (const id of claims) counts.set(id, (counts.get(id) ?? 0) + 1);
   }
@@ -71,9 +77,9 @@ export function planDiscoveryIds(kept, components, diagnostics, blockIds, reserv
   for(const id of contextual.values())used.add(id);
   const next = { mc: 1, nr: 1 };
   const result = new Map();
-  for (const { block, item, kind, claims, geometry } of requests) {
+  for (const { block, item, kind, claims, geometry,itaClaim } of requests) {
     let id = claims.length === 1 && counts.get(claims[0]) === 1 && !held.has(claims[0]) && (kind!=='nr'||[1,2,3,4].every(i=>!held.has(claims[0]+'.'+i))) ? claims[0] : null;
-    let reason=kind==='nr'?(id?'unverified':claims.length?'conflict':'unverified'):undefined;
+    let reason=kind==='nr'?(id?'unverified':claims.length?'conflict':'unverified'):id&&itaClaim?'unverified':undefined;
     if (!id && contextual.has(geometry)) {id=contextual.get(geometry);reason='contextual';}
     if (!id) {
       if (kind === 'mc') reason = claims.length ? 'conflict' : 'unverified';
