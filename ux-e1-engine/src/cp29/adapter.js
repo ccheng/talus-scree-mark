@@ -144,15 +144,29 @@ export function createEnrollment(engine,profile,reference){
  }
  return {version,binding:binding(profile),model};
 }
-function failure(image,p,reason){
- return {captureId:image.id,profile:{id:p.id,revision:p.revision},algorithmVersion:'cp29-reference-1',thresholdVersion:'cp28-fixed-0.95',registrationThresholdVersion:'cp28-geometry',status:'retake',registration:{status:'retake',strategy:'cp29',reasons:[reason],canSetCorners:!['batch-not-confirmed','cp29-reference-required','cp29-mapping-error'].includes(reason)},items:[]};
+function failure(image,p,reason,details){
+ return {captureId:image.id,profile:{id:p.id,revision:p.revision},algorithmVersion:'cp29-reference-1',thresholdVersion:'cp28-fixed-0.95',registrationThresholdVersion:'cp28-geometry',status:'retake',registration:{status:'retake',strategy:'cp29',reasons:[reason],canSetCorners:!['batch-not-confirmed','cp29-reference-required','cp29-mapping-error'].includes(reason),...details},items:[]};
 }
 export function readCandidate(engine,profile,envelope,image,options={}){
  if(options.batch?.profileId!==profile.id||options.batch?.revision!==profile.revision)return failure(image,profile,'batch-not-confirmed');
  if(envelope?.version!==version||envelope.binding!==binding(profile))return failure(image,profile,'cp29-reference-required');
  try{
   const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false});
-  if(q.status!=='research-read')return failure(image,profile,q.reason??'cp29-engine-error');
+  if(q.status!=='research-read'){
+   const components=envelope.model.components;
+   const outlines=(q.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{
+    const block=components.find(b=>b.id===g.id);
+    return {
+     questions:block?.items.map(item=>item.id)??[],
+     reason:g.reason,
+     rows:[...new Set([...g.unobserved,...g.displaced])].map(row=>{
+      const evidence=g.rows.find(r=>r.row===row);
+      return {row:row+1,expected:evidence?.expected,observed:evidence?.strong,verified:evidence?.baseSupported,displaced:g.displaced.includes(row)};
+     }),
+    };
+   });
+   return failure(image,profile,q.reason??'cp29-engine-error',{diagnostics:{cp29Outlines:outlines}});
+  }
   const byId=new Map(q.items.map(i=>[i.id,i]));
   const original=profile.components.flatMap(b=>b.items);
   if(byId.size!==original.length||q.items.length!==original.length||original.some(i=>!byId.has(i.id)))return failure(image,profile,'cp29-mapping-error');

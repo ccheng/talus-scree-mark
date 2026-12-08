@@ -689,7 +689,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
           } catch (error) { finish(error); }
         });
       }
-      let usedFallback=false;
+      let usedFallback=false, retryEvidence;
       let observation=useCandidate
         ?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},...(corners?{corners}:{})}},signal)
         :await readRegisteredKey();
@@ -698,6 +698,11 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         say('Checking the photographed key against the saved layout again…');
         try{
           const retry=await readRegisteredKey();
+          if(retry.captureId===image.id){
+            const {registration}=registrationDiagnostic(retry.registration,profile,image,'key');
+            retryEvidence={status:retry.status,registration,suggestions:retry.items.filter(item=>
+              item.status==='single'&&!item.review&&typeof item.rawText==='string'&&item.rawText.trim()).length};
+          }else retryEvidence={status:'stale'};
           if(retry.captureId===image.id&&['read','partial'].includes(retry.status)&&retry.items.some(item=>
               item.status==='single'&&!item.review&&typeof item.rawText==='string'&&item.rawText.trim())){
             observation=retry;
@@ -705,16 +710,24 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
           }
         }catch(error){
           if(signal.aborted)throw error;
+          retryEvidence={status:'error'};
         }
       }
       if (!current()) return;
       if(observation.captureId!==image.id)throw Error('The key read returned a stale photograph. No answers were imported.');
       keyDiagnostic=registrationDiagnostic(observation.registration,profile,image,'key');keyDownload.hidden=false;
+      if(retryEvidence)keyDiagnostic.keyRetry=retryEvidence;
       if(observation.status!=='read'&&observation.status!=='partial'){
         keyFailure=describeKeyRegistration(observation,profile);
         if(!corners&&keyFailure.corners.length===4)keyAutoCorners=copyCorners(keyFailure.corners);
         keyManual=false;keyCorners=copyCorners(corners??keyAutoCorners??[]);keyRecovery.hidden=false;keyPlace.hidden=!keyFailure.canSetCorners;
-        keyDetails.replaceChildren(node('p',keyFailure.message),...keyFailure.details.map(d=>node('p',d)));
+        const retryMessage=retryEvidence?.registration?describeKeyRegistration({registration:retryEvidence.registration},profile):null;
+        const details=[...keyFailure.details];
+        if(retryMessage)details.push(retryEvidence.status==='read'
+          ?'The second alignment check passed, but it did not produce any clear marks.'
+          :'Second alignment check: '+retryMessage.message,...retryMessage.details);
+        else if(retryEvidence)details.push('The second alignment check could not complete.');
+        keyDetails.replaceChildren(node('p',keyFailure.message),...details.map(d=>node('p',d)));
         paintKeyCapture();renderKeyRegionReview(observation,profile);
         if(!keyFailure.canSetCorners)keyHint.textContent='Choose another photograph or enter answers directly.';
         say('Key not registered. No answers imported. '+keyFailure.message);
