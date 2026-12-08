@@ -1,0 +1,7 @@
+UX-E1 engine development preview
+Build: 81ac50e2c82445ebc29a2217
+Source: 8275b44e9781556dc31335276c9034400c956ce5
+Native tests: 173 passed.
+Chrome: mixed fixture mapped 16 MC and 4 NR; printed-number confirmation advanced to NR1. NR1 writing frames remained unverified and blocked confirmation.
+Chrome: MC-only fixture mapped 24 MC, saved and opened answer-key setup.
+Physical iPhone verification is outstanding. Use synthetic sheets only.
