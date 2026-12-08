@@ -116,3 +116,22 @@ test('three NR corners predict only a bounded fourth search region',()=>{
  assert.equal(rectangularNrSearch({...input,blocks:[...blocks,{kind:'mc',bounds:b(280,160,20,10),items:[mc]}]}).blocked.length,1);
  assert.equal(rectangularNrSearch({...input,blocks:[...blocks,grid('n1',270,150)]}).windows.length,0);
 });
+
+test('NR heading variants are one reader; duplicate physical label allowed, conflicting labels refused',()=>{
+ const region=b(200,100,90,50),text=[{string:'NR2',score:.96,bbox:[100,100,300,300]}];
+ const a={id:'n',role:'label',region,text},same={...a,role:'label-upper'};
+ assert.equal(readLabel([a,same],'n','nr').key,'nr:2');
+ assert.equal(readLabel([same],'n','nr').key,'nr:2');
+ assert.equal(readLabel([a,{...same,text:[{...text[0],string:'NR3'}]}],'n','nr'),null);
+ assert.equal(readLabel([a,{...same,region:b(200,125,90,50)}],'n','nr'),null);
+});
+import {nrWarningDiagnosticWindow} from '../../app/src/ocr/ita.js';
+test('warning-region rerun is diagnostic only and never crosses mapped blocks or exclusions',()=>{
+ const region=b(260,140,90,160),warning={type:'printed-lock',bounds:b(270,150,70,140)};
+ const q={windows:[],blocked:[{bounds:region,details:[warning]}]},page={width:612,height:792};
+ assert.equal(nrWarningDiagnosticWindow(q,page,[]).diagnosticOnly,true);
+ assert.equal(nrWarningDiagnosticWindow(q,page,[],[region]),null);
+ assert.equal(nrWarningDiagnosticWindow(q,page,[{bounds:region}]),null);
+ assert.equal(nrWarningDiagnosticWindow({...q,blocked:[{bounds:region,details:[warning,warning]}]},page,[]),null);
+ assert.equal(nrWarningDiagnosticWindow({...q,blocked:[{bounds:region,details:[{...warning,type:'exclusion'}]}]},page,[]),null);
+});

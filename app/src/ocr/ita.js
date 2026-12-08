@@ -26,7 +26,12 @@ export function requestsFor(blocks,alternatives,page){
    const p=points[0];if(!p)return;
    const right=p[0]-p[2]-1,h=Math.max(10,p[2]*3);
    add(id,'label',box(page,right-32,p[1]-h/2,32,h));
-  }else add(id,'label',box(page,b.x-8,b.y-60,b.width+16,Math.min(58,b.y)), 'full');
+  }else {
+   add(id,'label',box(page,b.x-8,b.y-60,b.width+16,Math.min(58,b.y)), 'full');
+   // R5 upper heading crop, wider and taller, to include labels above
+   // writing boxes. A second crop is not an independent OCR reader.
+   add(id,'label-upper',box(page,b.x-20,b.y-90,b.width+40,Math.min(78,b.y)), 'full');
+  }
  };
  for(const b of blocks)for(const i of b.items)label('item:'+b.id+':'+i.id,i.kind,i.bounds,cells(i).map(pt));
  for(const a of alternatives){
@@ -39,10 +44,19 @@ export function requestsFor(blocks,alternatives,page){
  return out;
 }
 export function readLabel(reads,id,kind){
- const rows=reads.filter(r=>r.id===id&&r.role==='label').flatMap(r=>r.text.map(t=>({...t,region:r.region}))).filter(t=>t.score>=.90);
+ const rows=reads.filter(r=>r.id===id&&(r.role==='label'||kind==='nr'&&r.role==='label-upper')).flatMap(r=>r.text.map(t=>({...t,region:r.region}))).filter(t=>t.score>=.90);
  const re=kind==='mc'?/^\s*([1-9][0-9]{0,2})[.)]?\s*$/:/^\s*(?:NR|Response|Numeric)\s*([1-9][0-9]{0,2})[.)]?\s*$/i;
  const hits=rows.flatMap(t=>{const m=re.exec(t.string);if(!m)return [];const [x,y,X,Y]=t.bbox,b=t.region;return [{key:(kind==='mc'?'number:':'nr:')+m[1],bounds:{x:b.x+x*b.width/1000,y:b.y+y*b.height/1000,width:(X-x)*b.width/1000,height:(Y-y)*b.height/1000},confidence:t.score*100}];});
- return hits.length===1?hits[0]:null;
+ if(kind==='mc')return hits.length===1?hits[0]:null;
+ // Same physical label may be read from both crops. Deduplicate only the
+ // same number at the same location, never a competing printed observation.
+ const unique=[];
+ for(const t of hits){
+  const center=b=>[b.x+b.width/2,b.y+b.height/2];
+  const j=unique.findIndex(q=>q.key===t.key&&d(center(q.bounds),center(t.bounds))<=3);
+  if(j<0)unique.push(t);else if(t.confidence>unique[j].confidence)unique[j]=t;
+ }
+ return unique.length===1?unique[0]:null;
 }
 export function reconcileITA({blocks,alternatives,conflicts=[],locks=[],reads=[],diagnostics=[]}){
  const kept=[],audit=[],labels={},items=all(blocks);
@@ -138,7 +152,7 @@ export function printedIdentityClaims({blocks,reads,documentTokens,diagnostics=[
  const fits=(t,i)=>{
   const [x,y]=point(t.bounds);
   if(i.kind==='mc'){const c=i.choices[0];return c&&x<c.x-c.radius&&x>c.x-40&&Math.abs(y-c.y)<=Math.max(3,c.radius*1.5);}
-  const b=i.bounds;return Math.abs(x-b.x-b.width/2)<=b.width*.42&&y>=b.y-58&&y<b.y;
+  const b=i.bounds;return Math.abs(x-b.x-b.width/2)<=b.width*.42&&y>=b.y-75&&y<b.y;
  };
  const items=blocks.flatMap(b=>b.items.map(i=>({b,i})));
  for(const {b,i} of items){
@@ -239,7 +253,11 @@ export function rectangularNrSearch({blocks,page,locks=[],conflicts=[],exclusion
  const valid=b=>b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.width>12&&b.height>36&&b.width<=185&&b.height<=250;
  const center=b=>[b.x+b.width/2,b.y+b.height/2];
  const same=(a,b)=>Math.abs(a.width-b.width)<=.22*Math.max(a.width,b.width)&&Math.abs(a.height-b.height)<=.22*Math.max(a.height,b.height);
- const obstacles=[...blocks.map(b=>b.bounds),...active(locks).map(l=>l.bounds),...conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds),...exclusions];
+ const obstacles=[
+  ...blocks.map(b=>({type:'mapped-block',id:b.id,kind:b.kind,bounds:b.bounds})),
+  ...active(locks).map(l=>({type:'printed-lock',reason:l.reason??l.semanticBlocked?.reason??null,bounds:l.bounds,sites:(l.sites??l.semanticBlocked?.sites??[]).length})),
+  ...conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>({type:'localized-conflict',kind:c.recovery??null,reason:c.reason,bounds:c.bounds})),
+  ...exclusions.map(b=>({type:'exclusion',bounds:b}))];
  const hypotheses=[];
  for(const a of grids.filter(valid))for(const b of grids.filter(q=>q!==a&&valid(q)&&same(a,q)))for(const c of grids.filter(q=>q!==a&&q!==b&&valid(q)&&same(a,q))){
   const A=center(a),B=center(b),C=center(c),dx=B[0]-A[0],dy=C[1]-A[1];
@@ -253,7 +271,23 @@ export function rectangularNrSearch({blocks,page,locks=[],conflicts=[],exclusion
  }
  // Multiple plausible holes are ambiguous, not a basis for picking one.
  if(hypotheses.length!==1)return {...result,ambiguous:hypotheses.length};
- const r=hypotheses[0],hit=obstacles.filter(b=>intersects(b,r));
- if(hit.length)result.blocked.push({bounds:r,obstacles:hit.length});else result.windows.push(r);
+ const r=hypotheses[0],hit=obstacles.filter(b=>intersects(b.bounds,r));
+ if(hit.length)result.blocked.push({bounds:r,obstacles:hit.length,details:hit});else result.windows.push(r);
  return result;
+}
+
+// Read-only diagnostic rerun of a localized warning; does not authorize
+// a product mapping, alter a lock, or bypass any enrollment requirement.
+// Reject competing blocks/exclusions and multiple warning hypotheses.
+export function nrWarningDiagnosticWindow(search,page,blocks,exclusions=[]){
+ if(search.windows.length||search.blocked.length!==1)return null;
+ const h=search.blocked[0],hits=h.details??[];
+ if(hits.length!==1||!['printed-lock','localized-conflict'].includes(hits[0].type)||hits[0].type==='localized-conflict'&&hits[0].kind!=='nr')return null;
+ const w=hits[0].bounds,r=h.bounds;
+ const overlapWidth=Math.min(w.x+w.width,r.x+r.width)-Math.max(w.x,r.x),overlapHeight=Math.min(w.y+w.height,r.y+r.height)-Math.max(w.y,r.y);
+ if(overlapWidth*overlapHeight<.5*Math.min(w.width*w.height,r.width*r.height))return null;
+ const x=Math.max(0,Math.min(r.x,w.x)-6),y=Math.max(0,Math.min(r.y,w.y)-30),X=Math.min(page.width,Math.max(r.x+r.width,w.x+w.width)+6),Y=Math.min(page.height,Math.max(r.y+r.height,w.y+w.height)+6);
+ const region={x,y,width:X-x,height:Y-y};
+ if(region.width>205||region.height>310||region.width<12||region.height<36||[...blocks.map(b=>b.bounds),...exclusions].some(b=>intersects(b,region)))return null;
+ return {region,warning:hits[0],diagnosticOnly:true};
 }

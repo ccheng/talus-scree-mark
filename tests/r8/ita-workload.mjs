@@ -64,7 +64,7 @@ async function arm(dir,ita,fixture,exerciseComparison){
     // teacher's explicit selection; the actual application state is untouched.
     const encoded=(await readFile(resolve(folder,fixture.blank.file))).toString('base64');
     const trial=await page.evaluate(async({diagnostic,encoded,expected})=>{
-      const {rectangularNrSearch,planSurplusMcRemoval}=await import('./src/ocr/ita.js');
+      const {rectangularNrSearch,planSurplusMcRemoval,nrWarningDiagnosticWindow}=await import('./src/ocr/ita.js');
       const {startPsaDiscovery}=await import('./src/psa-nr-discovery.js');
       const {semanticRecoveryRegion}=await import('./src/semantic-page-recovery.js');
       const {inspectEnrollmentGeometry}=await import('./src/markerless-registration.js');
@@ -75,24 +75,26 @@ async function arm(dir,ita,fixture,exerciseComparison){
       const opts={page:diagnostic.page,locks:diagnostic.semanticLocks??[],conflicts:diagnostic.conflictRegions??[],exclusions:diagnostic.exclusions??[],expected};
       const before=rectangularNrSearch({...opts,blocks:raw}),after=rectangularNrSearch({...opts,blocks:next});
       const out={before,after,attempted:0,mapping:null};
-      if(after.windows.length!==1)return out;
+      const warning=nrWarningDiagnosticWindow(after,opts.page,next,opts.exclusions);
+      if(after.windows.length!==1&&!warning)return out;
+      out.warningTrial=warning??null;
       const obstacles=[...next.map(b=>b.bounds),...opts.exclusions,...opts.locks.filter(l=>!l.reviewed&&!l.omitted).map(l=>l.bounds),...opts.conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)];
-      const region=semanticRecoveryRegion(after.windows[0],opts.page,obstacles);if(!region)return {...out,reason:'padded-window-blocked'};
+      const region=warning?.region??semanticRecoveryRegion(after.windows[0],opts.page,obstacles);if(!region)return {...out,reason:'padded-window-blocked'};
       const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/jpeg'}));
       const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();
       const image={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data};
       out.attempted++;
       try{
        const q=await startPsaDiscovery(image,diagnostic.matrix,region,opts.page,{referenceBlocks:next}).result;
-       if(q?.hard||q?.semanticBlocked)return {...out,reason:'printed-symbol-lock',hard:true};
-       const slots=Array.isArray(q)?q:q?.slots;
+       const hard=Boolean(q?.hard||q?.semanticBlocked);out.hard=hard;out.blockedReason=hard?q.reason:null;out.warningSites=hard?q.sites??[]:[];
+       const slots=hard?q.structuralDraft?.mapping?.slots:Array.isArray(q)?q:q?.slots;
        const cells=slots?.flatMap(s=>s.choices)??[];
-       if(cells.length!==42)return {...out,reason:'no-complete-grid'};
+       if(cells.length!==42)return {...out,reason:hard?'printed-symbol-lock-no-complete-draft':'no-complete-grid'};
        const x=Math.min(...cells.map(c=>c.x-c.radius)),y=Math.min(...cells.map(c=>c.y-c.radius)),X=Math.max(...cells.map(c=>c.x+c.radius)),Y=Math.max(...cells.map(c=>c.y+c.radius));
        const item={id:'trial',kind:'nr',bounds:{x,y,width:X-x,height:Y-y},slots};
        const b={id:'trial',kind:'nr',bounds:item.bounds,items:[item]};
        const w=inspectEnrollmentGeometry(toGrayImage(image),{page:opts.page,components:[...next,b]},diagnostic.matrix).blocks.find(b=>b.id==='trial');
-       return {...out,reason:'measured-grid-review-only',mapping:{item,witness:w,headerVerified:q?.headerVerified??false,numberSuggestion:q?.numberSuggestion??null}};
+       return {...out,reason:hard?'locked-structural-draft-diagnostic-only':'measured-grid-review-only',mapping:{item,witness:w,headerVerified:q?.headerVerified??false,numberSuggestion:q?.numberSuggestion??null}};
       }catch(error){return {...out,reason:'bounded-search-error',error:String(error.message??error)};}
     },{diagnostic,encoded,expected:Number(totals.nr)});
     if(trial.mapping){
