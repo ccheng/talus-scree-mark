@@ -70,3 +70,21 @@ test('dual OCR may allocate an otherwise unclaimed draft ID but never override n
  assert.equal(printedIdentityClaims({...input,locks:[{bounds:item.bounds}]}).claims.length,0);
  assert.equal(printedIdentityClaims({...input,kept:[{items:[mc]}]}).claims.length,0);
 });
+
+import {completeMcLabelHypothesis} from '../../app/src/ocr/ita.js';
+test('complete printed MC inventory reserves real IDs before surplus rows without removing them',()=>{
+ const items=[row('raw0',10),row('raw1',30),row('raw2',50),row('raw3',70)];
+ const blocks=[{id:'raw',kind:'mc',items}],reads=[1,2,3].map((n,j)=>({id:'item:raw:raw'+(j+1),role:'label',region:b(65,25+j*20,30,10),text:[{string:String(n),score:.99,bbox:[100,100,300,900]}]}));
+ const witnesses=items.slice(1).map(i=>({block:'raw',row:i.id,witness:{verified:true,inFrame:true,checked:4,supported:4,sites:i.choices.map(c=>({radius:c.radius,weak:false,spacingSuspect:false,displacement:.1}))}}));
+ const input={blocks,reads,expected:3,witnesses};
+ const h=completeMcLabelHypothesis(input);assert.equal(h.claims.length,3,JSON.stringify(h));
+ const plan=planDiscoveryIds([],blocks,[],[],[],h.claims).get('raw');
+ assert.deepEqual(items.map(i=>plan.get(i.id).id),['MC4','MC1','MC2','MC3']);
+ assert(items.every(i=>plan.get(i.id).reason==='unverified'));
+ assert.equal(completeMcLabelHypothesis({...input,reads:reads.slice(0,2)}).claims.length,0);
+ assert.equal(completeMcLabelHypothesis({...input,witnesses:witnesses.slice(1)}).claims.length,0);
+ assert.equal(completeMcLabelHypothesis({...input,diagnostics:[{id:'raw',row:'raw1',decision:'confirmed',number:2}]}).claims.length,0);
+ assert.equal(completeMcLabelHypothesis({...input,locks:[{bounds:items[1].bounds}]}).claims.length,0);
+ assert.equal(completeMcLabelHypothesis({...input,reads:reads.map((r,j)=>j===2?{...r,text:[{...r.text[0],string:'2'}]}:r)}).claims.length,0);
+ assert.equal(blocks[0].items.length,4);
+});

@@ -165,3 +165,42 @@ export function printedIdentityClaims({blocks,reads,documentTokens,diagnostics=[
  });
  return {claims,audit};
 }
+
+// Whole-inventory MC hypothesis: Tiny may propose the draft numbering when
+// every intended number is uniquely located beside a measured physical row.
+// This is NOT independent OCR confirmation. Retain unverified number review,
+// every surplus row, every unresolved region and all original bubble geometry.
+export function completeMcLabelHypothesis({blocks,reads,diagnostics=[],locks=[],conflicts=[],kept=[],expected,witnesses=[]}){
+ const fail=(reason,audit=[])=>({claims:[],reason,audit});
+ if(!Number.isInteger(expected)||expected<2||expected>999||kept.some(b=>b.kind==='mc'))return fail('inventory-unavailable-or-kept');
+ const rows=blocks.filter(b=>b.kind==='mc').flatMap(b=>b.items.map(i=>({b,i})));
+ const audit=[],proposals=[];
+ const loc=t=>[t.bounds.x+t.bounds.width/2,t.bounds.y+t.bounds.height/2];
+ const associated=(t,i)=>{const [x,y]=loc(t),p=i.choices[0];return p&&x<p.x-p.radius&&x>p.x-40&&Math.abs(y-p.y)<=Math.max(3,p.radius*1.5);};
+ for(const {b,i} of rows){
+  const t=readLabel(reads,'item:'+b.id+':'+i.id,'mc');
+  if(!t)continue;
+  const number=Number(t.key.slice(7));
+  if(!Number.isInteger(number)||number<1||number>expected)continue;
+  const rec={block:b.id,row:i.id,kind:'mc',number,identity:'MC'+number,source:'complete-local-ocr-inventory'};
+  if(t.confidence<95||!associated(t,i)||rows.some(q=>q.i!==i&&associated(t,q.i)))return fail('weak-or-ambiguous-label',[...audit,rec]);
+  if(active(locks).some(l=>intersects(l.bounds,i.bounds))||conflicts.some(c=>c.requiresResolution&&intersects(c.bounds,i.bounds)))return fail('unresolved-row',[...audit,rec]);
+  const native=diagnostics.filter(q=>q.id===b.id&&q.row===i.id&&q.decision==='confirmed'&&Number.isInteger(q.number));
+  if(native.some(q=>q.number!==number))return fail('native-contradiction',[...audit,rec]);
+  if(i.choices.length<2||i.choices.some((q,j)=>q.symbol!==String.fromCharCode(65+j)))return fail('unsupported-choice-sequence',[...audit,rec]);
+  const w=witnesses.find(q=>q.block===b.id&&q.row===i.id)?.witness;
+  if(!allRingsVerified(w))return fail('row-geometry-unverified',[...audit,rec]);
+  proposals.push({...rec,geometry:i});audit.push(rec);
+ }
+ if(proposals.length!==expected||new Set(proposals.map(p=>p.number)).size!==expected)return fail('incomplete-or-duplicate-inventory',audit);
+ if(proposals.some(p=>diagnostics.some(q=>q.decision==='confirmed'&&q.number===p.number&&(q.id!==p.block||q.row!==p.row))))return fail('native-identity-reserved',audit);
+ // Ensure complete rows have no overlapping physical sites, and corroborate
+ // each by at least one similarly spaced peer in the same physical column.
+ for(const p of proposals){
+  const a=p.geometry.choices;
+  if(proposals.some(q=>q!==p&&intersects(p.geometry.bounds,q.geometry.bounds)))return fail('overlapping-rows',audit);
+  const peer=proposals.some(q=>q!==p&&q.geometry.choices.length===a.length&&a.every((c,j)=>Math.abs(c.x-q.geometry.choices[j].x)<=Math.min(c.radius,q.geometry.choices[j].radius)&&Math.max(c.radius,q.geometry.choices[j].radius)<=1.6*Math.min(c.radius,q.geometry.choices[j].radius)));
+  if(!peer)return fail('uncorroborated-row-layout',audit);
+ }
+ return {claims:proposals.map(({geometry,...p})=>p),reason:'complete-provisional-inventory',audit};
+}

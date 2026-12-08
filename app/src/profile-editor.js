@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -1004,7 +1004,18 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const reservedNr=candidateMode()?recoveryNrReservations(result.conflictRegions??[],[...kept,...result.components],page(),state.exclusions,state.semanticLocks):[];
       const itaIdentity=itaMode()&&r8ReviewResult?.ita?printedIdentityClaims({blocks:result.components,reads:r8ReviewResult.ita.reads,documentTokens:r8ReviewResult.ita.independentTokens??[],diagnostics:result.diagnostics??[],locks:state.semanticLocks,conflicts:result.conflictRegions??[],kept,expected:{mc:mcCoverage().expected,nr:identityCoverage()[1].expected}}):{claims:[],audit:[]};
       if(itaMode()&&state.structuredDiagnostics?.r8?.ita)state.structuredDiagnostics.r8.ita.identityAudit=itaIdentity.audit;
-      const plan = planDiscoveryIds(kept, result.components, result.psa ? result.diagnostics ?? [] : [], ids,reservedNr,itaIdentity.claims);
+      let mcHypothesis={claims:[],reason:'not-attempted',audit:[]};
+      if(itaMode()&&r8ReviewResult?.ita&&Number.isInteger(mcCoverage().expected)&&result.components.filter(b=>b.kind==='mc').flatMap(b=>b.items).length>mcCoverage().expected){
+        try{
+          const rawRows=result.components.filter(b=>b.kind==='mc').flatMap(b=>b.items.map(i=>({block:b.id,row:i.id,component:{...b,id:b.id+'::'+i.id,bounds:i.bounds,items:[i]}})));
+          const checked=inspectEnrollmentGeometry(toGrayImage(state.image),{page:page(),components:rawRows.map(r=>r.component)},matrix,state.corners).blocks;
+          const witnesses=rawRows.map(r=>({block:r.block,row:r.row,witness:checked.find(w=>w.id===r.component.id)}));
+          mcHypothesis=completeMcLabelHypothesis({blocks:result.components,reads:r8ReviewResult.ita.reads,diagnostics:result.diagnostics??[],locks:state.semanticLocks,conflicts:result.conflictRegions??[],kept,expected:mcCoverage().expected,witnesses});
+        }catch(error){mcHypothesis={claims:[],reason:'geometry-check-unavailable',audit:[]};}
+      }
+      if(itaMode()&&state.structuredDiagnostics?.r8?.ita)state.structuredDiagnostics.r8.ita.mcHypothesis=mcHypothesis;
+      const claims=[...itaIdentity.claims.filter(q=>!mcHypothesis.claims.some(p=>p.block===q.block&&p.row===q.row)),...mcHypothesis.claims];
+      const plan = planDiscoveryIds(kept, result.components, result.psa ? result.diagnostics ?? [] : [], ids,reservedNr,claims);
       // Keep explicit review requirements when a draft block is preserved on rediscovery.
       state.provisionalNr = new Set([...state.provisionalNr].filter(id => state.kept.has(id)));
       state.numberingReview = new Map([...state.numberingReview].filter(([id]) => state.kept.has(id)));

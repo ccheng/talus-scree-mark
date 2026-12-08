@@ -96,6 +96,7 @@ try{
   assert(ita.before.alternatives<=baseline.before.alternatives,'New recovery alternatives on '+fixture.family);
   assert(ita.score.correct>=baseline.score.correct&&ita.score.wrong<=baseline.score.wrong,JSON.stringify({family:fixture.family,baseline:baseline.score,ita:ita.score}));
   for(const [id,state] of Object.entries(baseline.identities))if(state==='correct')assert.equal(ita.identities[id],'correct','Lost previously correct mapping '+fixture.family+' '+id);
+  if(fixture.family==='fresh-3')console.log('ITA_DIFFICULT_HYPOTHESIS '+JSON.stringify({before:baseline.score,after:ita.score,hypothesis:ita.diagnostic.mcHypothesis}));
  }
  const sum=(arm,key)=>pairs.reduce((n,p)=>n+p[arm].before[key],0);
  const summary={browser:process.env.CP29_BROWSER,fixtures:pairs.map(p=>p.family),baseline:{primary:sum('baseline','primary'),alternatives:sum('baseline','alternatives')},ita:{primary:sum('ita','primary'),alternatives:sum('ita','alternatives')},pairs,scope:'three frozen synthetic assessments; initial review opportunities, not total teacher time'};
