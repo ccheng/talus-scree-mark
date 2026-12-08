@@ -59,7 +59,7 @@ export function reconcileITA({blocks,alternatives,conflicts=[],locks=[],reads=[]
   const old=match.length===1?match[0]:null;
   const nativeIds=old?diagnostics.filter(d=>d.row===old.id&&d.decision==='confirmed'&&Number.isInteger(d.number)).map(d=>'number:'+d.number):[];
   const labelConflict=old&&token&&((/^MC[1-9][0-9]*$/.test(old.id)&&token.key!=='number:'+old.id.slice(2))||nativeIds.some(k=>k!==token.key)||(!/^MC[1-9][0-9]*$/.test(old.id)&&!nativeIds.length));
-  if(!locked&&old&&!labelConflict&&equivalentMC(a,old)){audit.push({id:a.id,decision:'equivalent-mc'});continue;}
+  if(!locked&&old&&!labelConflict&&equivalentMC(a,old)){kept.push(a);audit.push({id:a.id,decision:'equivalent-mc-pending-verification',bounds:a.bounds});continue;}
   kept.push(a);audit.push({id:a.id,decision:'review',digitWitness:digits,optionalLetters:sites.join('')==='ABCDE'.slice(0,sites.length)&&sites.length>=4});
  }
  // Only preserve label evidence that agrees with an independent, confirmed
@@ -109,6 +109,9 @@ export function allRingsVerified(witness){
 // symbol-conflicting or genuinely different proposals to optional.
 export function classifyRefinement({alternative:a,blocks,locks=[],conflicts=[],exclusions=[],token=null,witness,numberingReview}){
  const reject=reason=>({optional:false,reason});
+ // An NR alternative may change writing-frame evidence even with identical rings.
+ // Keep it in primary review until frame equivalence is independently verified.
+ if(a.kind!=='mc')return reject('nr-frame-review');
  if(a.locked||!mappingContract(a.mapping)||active(locks).some(l=>intersects(l.bounds,a.bounds))||exclusions.some(z=>intersects(z,a.bounds)))return reject('locked-or-excluded');
  const hits=blocks.flatMap(b=>b.items.filter(i=>intersects(i.bounds,a.bounds)).map(i=>({b,i})));
  if(hits.length!==1||hits[0].i.kind!==a.kind)return reject('unmatched-or-competing');

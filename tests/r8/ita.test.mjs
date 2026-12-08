@@ -8,7 +8,7 @@ const mc=row('MC12',20),same=alt('same',mc);
 const nr={id:'NR1',kind:'nr',bounds:b(97,47,42,114),slots:Array.from({length:4},(_,j)=>({choices:[...(j===1||j===2?'.':'')+'0123456789'].map(s=>p(100+j*12,s==='.'?48:60+Number(s)*10,s))}))};
 const nrAlt=alt('nr-slice',row('false',100));
 const blocks=[{id:'m',kind:'mc',items:[mc]},{id:'n',kind:'nr',items:[nr]}];
-test('suppress only same-symbol measured NR sites and genuinely equivalent MC',()=>{const q=reconcileITA({blocks,alternatives:[same,nrAlt]});assert.deepEqual(q.alternatives,[]);assert.deepEqual(q.audit.map(a=>a.decision),['equivalent-mc','nr-grid-sites']);});
+test('suppress measured NR slices but retain equivalent MC until final verification',()=>{const q=reconcileITA({blocks,alternatives:[same,nrAlt]});assert.deepEqual(q.alternatives,[same]);assert.deepEqual(q.audit.map(a=>a.decision),['equivalent-mc-pending-verification','nr-grid-sites']);});
 test('preserve material changes, locks and candidates outside measured NR',()=>{const moved=structuredClone(same);moved.mapping.points[0][0]+=.8;assert(!equivalentMC(moved,mc));assert.equal(reconcileITA({blocks,alternatives:[moved,nrAlt],locks:[{bounds:nr.bounds}]}).alternatives.length,2);assert(!nrRow(alt('other',row('MC7',190)),blocks,[]));});
 test('confident printed number prefilled, conflicting labels not dismissed, no identity mutation',()=>{const reads=[{id:'alt:same',role:'label',region:b(60,10,30,20),text:[{string:'13',score:.99,bbox:[0,0,1000,1000]}]}];const q=reconcileITA({blocks,alternatives:[same],reads});assert.equal(q.labels.same.key,'number:13');assert.equal(q.alternatives.length,1);assert.equal(mc.id,'MC12');assert.equal(readLabel([...reads,...reads],'alt:same','mc'),null);});
 test('label crops outside bubbles; MC letters optional; digits alone cannot suppress',()=>{const a=alt('other',row('MC7',190));const req=requestsFor(blocks,[a],{width:612,height:792});assert(req.find(r=>r.id==='item:m:MC12').region.x+req.find(r=>r.id==='item:m:MC12').region.width<97);const reads=Array.from({length:4},(_,j)=>({id:'alt:other',role:'site:'+j,text:[{string:'4',score:.99}]}));assert.equal(reconcileITA({blocks,alternatives:[a],reads}).alternatives.length,1);});
@@ -51,3 +51,5 @@ test('only same witnessed sites become optional; keep alternatives available wit
  assert(!classifyRefinement({...input,blocks:[{id:'m',items:[{...mc,choices:mc.choices.slice(0,3)}]}]}).optional);
  assert.equal(mc.choices[0].x,100);
 });
+
+test('same-site NR alternatives retain writing-frame review',()=>{assert.equal(classifyRefinement({alternative:{...same,kind:'nr'},blocks}).reason,'nr-frame-review');});

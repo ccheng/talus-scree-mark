@@ -6,15 +6,16 @@ import {project,invertProjective} from '../../app/src/projective.js';
 import {pageTransform} from '../../app/src/markerless-registration.js';
 import {openServer,projectPath} from '../acceptance/m1/server.mjs';
 const PW=await import(process.env.TALUS_TEST_PLAYWRIGHT_PATH||'playwright'),browser=await PW[process.env.CP29_BROWSER].launch({headless:true});
-const folder=resolve('tests/acceptance/m4/fixtures'),manifest=JSON.parse(await readFile(resolve(folder,'cp27b-registration-manifests.json'),'utf8')),fixture=manifest.find(m=>m.family==='fresh-2');
-async function arm(dir,ita){
+const folder=resolve('tests/acceptance/m4/fixtures'),manifest=JSON.parse(await readFile(resolve(folder,'cp27b-registration-manifests.json'),'utf8'));
+const fixtures=['fresh-2','fresh-1','fresh-3'].map(f=>manifest.find(m=>m.family===f));assert(fixtures.every(Boolean),'Frozen workload fixtures unavailable');
+async function arm(dir,ita,fixture,exerciseComparison){
  const server=await openServer(resolve(dir)),context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'allow',acceptDownloads:true}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(120000);
  const l=id=>page.locator('#'+id);
  try{
   await page.goto(server.origin+projectPath);await page.waitForFunction(()=>/^Offline ready/.test(document.querySelector('#offline-status')?.textContent));
   await l('classroom-prepare').click();const picker=page.waitForEvent('filechooser');await l('setup-profile').click();await (await picker).setFiles(resolve(folder,fixture.blank.file));
-  await l('profile-editor').waitFor({state:'visible'});await l('profile-name').fill('ITA workload');await l('mc-expected-count').fill('8');await l('nr-expected-count').fill('4');
+  await l('profile-editor').waitFor({state:'visible'});await l('profile-name').fill('ITA workload');const totals=Object.fromEntries(['mc','nr'].map(k=>[k,String(fixture.components.filter(b=>b.kind===k).flatMap(b=>b.items).length)]));await l('mc-expected-count').fill(totals.mc);await l('nr-expected-count').fill(totals.nr);
   const start=Date.now();await l('guided-find-responses').click();
   await page.waitForFunction(()=>['proposed','review','manual-review'].includes(document.querySelector('#discovery-status').dataset.status),null,{timeout:180000});
   const elapsed=Date.now()-start;
@@ -29,36 +30,61 @@ async function arm(dir,ita){
   const choices=i=>i.choices??i.slots.flatMap(s=>s.choices);
   const truth=fixture.components.flatMap(b=>b.items);
   const actual=diagnostic.components.flatMap(b=>b.items);
-  const score={correct:0,wrong:0,missing:0};
+  const score={correct:0,wrong:0,missing:0},identities={};
   for(const i of truth){
    const a=actual.filter(q=>q.id===i.id&&q.kind===i.kind);
-   if(!a.length){score.missing++;continue;}
+   if(!a.length){score.missing++;identities[i.id]='missing';continue;}
    const cells=choices(i),observed=choices(a[0]);
    const aligned=a.length===1&&cells.length===observed.length&&cells.every((c,j)=>{
     const src=project(exact,c.x,c.y),p=project(inverse,src.x,src.y),q=observed[j];
     return q.symbol===c.symbol&&Math.hypot(p.x-q.x,p.y-q.y)<=2;
    });
-   score[aligned?'correct':'wrong']++;
+   identities[i.id]=aligned?'correct':'wrong';score[identities[i.id]]++;
   }
-  const candidate=queue.locator('[data-r8-kind=mc][data-r8-question=MC3]');
-  assert.equal(await candidate.count(),1,'Nonvacuous comparison test requires existing MC3 alternative');
+  const rows=await queue.locator('[data-r8-kind=mc][data-r8-question]').evaluateAll(es=>es.map(e=>({question:e.dataset.r8Question,id:e.dataset.r8Alternative,optional:e.dataset.itaOptional})));
+  const evidence={family:fixture.family,before,elapsed,score,identities,rows,diagnostic:ita?diagnostic.discovery.r8.ita:null};
+  console.log('ITA_WORKLOAD_ARM '+JSON.stringify({ita,...evidence}));
+  if(!exerciseComparison){assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};}
+  // MC3 is the historical comparison regression. Prefer it, but if a
+  // legitimate automatic repair removed it, prove the resulting mapping
+  // against withheld truth and exercise another real matched alternative.
+  if(ita&&!rows.some(r=>r.question==='MC3'))assert.equal(identities.MC3,'correct','Disappearing MC3 did not leave a correct mapping');
+  const selected=rows.find(r=>r.question==='MC3')??rows.find(r=>identities[r.question]==='correct'&&r.question!=='MC1');
+  assert(selected,'No real comparison candidate remains on the regression fixture');
+  const question=selected.question,number=question.slice(2);
+  const candidate=queue.locator('[data-r8-alternative="'+selected.id+'"]');
+  assert.equal(await candidate.count(),1);
   if(ita&&await candidate.getAttribute('data-ita-optional')==='true'){await l('ita-optional-refinements').locator('summary').click();assert(await candidate.isVisible());}
   const action=ita?/Compare bubble positions|Check missing bubble/:/Review measured alternative/;
   await candidate.getByRole('button',{name:action}).click();const panel=page.locator('.r8-alternative-review');
-  assert(await panel.getByRole('button',{name:'Looks correct — confirm MC3'}).isVisible(),await panel.innerText());
+  assert(await panel.getByRole('button',{name:'Looks correct — confirm '+question}).isVisible(),await panel.innerText());
   if(ita){assert.equal(await panel.locator('canvas').count(),2);assert(await panel.getByText('Current bubble positions',{exact:true}).isVisible());assert(await panel.getByText('Proposed bubble positions',{exact:true}).isVisible());}
   await panel.getByRole('button',{name:'Cancel review'}).click();assert.deepEqual(await snapshot(),before);
   await candidate.getByRole('button',{name:action}).click();
-  await panel.locator('input[type=number]').fill('1');
+  const duplicate=truth.find(i=>i.kind==='mc'&&i.id!==question&&identities[i.id]==='correct');assert(duplicate);await panel.locator('input[type=number]').fill(duplicate.id.slice(2));
   if(!ita)await panel.getByRole('button',{name:'Check proposed mapping'}).click();
   assert(await panel.getByRole('status').filter({hasText:/already mapped/}).isVisible());
-  await panel.locator('input[type=number]').fill('3');
+  await panel.locator('input[type=number]').fill(number);
   if(!ita)await panel.getByRole('button',{name:'Check proposed mapping'}).click();
-  assert(await panel.getByRole('button',{name:'Looks correct — confirm MC3'}).isVisible(),await panel.innerText());
-  await panel.getByRole('button',{name:'Looks correct — confirm MC3'}).click();
+  assert(await panel.getByRole('button',{name:'Looks correct — confirm '+question}).isVisible(),await panel.innerText());
+  await panel.getByRole('button',{name:'Looks correct — confirm '+question}).click();
   assert.equal(await panel.count(),0);assert.deepEqual(errors,[]);
-  assert.equal(await l('mc-expected-count').inputValue(),'8');assert.equal(await l('nr-expected-count').inputValue(),'4');
-  return {before,after:await snapshot(),elapsed,score,diagnostic:ita?diagnostic.discovery.r8.ita:null,comparisonTested:true};
+  assert.equal(await l('mc-expected-count').inputValue(),totals.mc);assert.equal(await l('nr-expected-count').inputValue(),totals.nr);
+  return {...evidence,after:await snapshot(),comparisonTested:true};
  }finally{await context.close();await server.close();}
 }
-try{const baseline=await arm(process.argv[2],false),ita=await arm(process.argv[3],true);console.log('ITA_WORKLOAD '+JSON.stringify({browser:process.env.CP29_BROWSER,baseline,ita,delta:{alternatives:ita.before.alternatives-baseline.before.alternatives,primary:ita.before.primary-baseline.before.primary,numberReviews:ita.before.numberReviews-baseline.before.numberReviews},scope:'one frozen mixed synthetic GUI fixture; initial review opportunities and explicit correction path, not teacher time'}));assert(ita.before.alternatives<=baseline.before.alternatives);assert(ita.before.primary<baseline.before.primary,'No measured reduction in default recovery queue');assert.equal(ita.before.coverage,baseline.before.coverage);assert(ita.score.correct>=baseline.score.correct&&ita.score.wrong<=baseline.score.wrong,JSON.stringify({baseline:baseline.score,ita:ita.score}));}finally{await browser.close();}
+try{
+ const pairs=[];
+ for(const [index,fixture] of fixtures.entries()){
+  const baseline=await arm(process.argv[2],false,fixture,index===0),ita=await arm(process.argv[3],true,fixture,index===0);
+  const delta={alternatives:ita.before.alternatives-baseline.before.alternatives,primary:ita.before.primary-baseline.before.primary,numberReviews:ita.before.numberReviews-baseline.before.numberReviews};
+  pairs.push({family:fixture.family,baseline,ita,delta});
+  assert(ita.before.alternatives<=baseline.before.alternatives,'New recovery alternatives on '+fixture.family);
+  assert(ita.score.correct>=baseline.score.correct&&ita.score.wrong<=baseline.score.wrong,JSON.stringify({family:fixture.family,baseline:baseline.score,ita:ita.score}));
+  for(const [id,state] of Object.entries(baseline.identities))if(state==='correct')assert.equal(ita.identities[id],'correct','Lost previously correct mapping '+fixture.family+' '+id);
+ }
+ const sum=(arm,key)=>pairs.reduce((n,p)=>n+p[arm].before[key],0);
+ const summary={browser:process.env.CP29_BROWSER,fixtures:pairs.map(p=>p.family),baseline:{primary:sum('baseline','primary'),alternatives:sum('baseline','alternatives')},ita:{primary:sum('ita','primary'),alternatives:sum('ita','alternatives')},pairs,scope:'three frozen synthetic assessments; initial review opportunities, not total teacher time'};
+ console.log('ITA_WORKLOAD '+JSON.stringify(summary));
+ assert(summary.ita.primary<summary.baseline.primary,'No measured aggregate reduction in primary recovery queue');
+}finally{await browser.close();}

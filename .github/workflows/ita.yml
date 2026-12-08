@@ -163,16 +163,45 @@ jobs:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
         run: node tests/r8/preview-isolation.mjs "$RUNNER_TEMP/ita-preview" --ita
-      - name: Full real GUI authoring, photographed key, grading, recovery and offline reopen
+      - name: Proactive local OCR
+        if: ${{ !cancelled() }}
         env:
           TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
           CP29_BROWSER: ${{ matrix.browser }}
           CP29_OFFLINE_MODE: server-stopped
         run: |
           node tests/r8/ita-browser.mjs "$RUNNER_TEMP/ita-preview"
+      - name: Paired GUI workload and comparison regression
+        if: ${{ !cancelled() }}
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: |
           node tests/r8/ita-workload.mjs "$RUNNER_TEMP/tiny-baseline" "$RUNNER_TEMP/ita-preview"
+      - name: Isolated MC actual worker qualification
+        if: ${{ !cancelled() }}
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: |
           node tests/r8/ita-small-mc-engine.mjs "$RUNNER_TEMP/ita-preview"
+      - name: Ordinary classroom GUI and photographed key
+        if: ${{ !cancelled() }}
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: |
           node tests/cp29/classroom-gui.mjs "$RUNNER_TEMP/ita-preview"
+      - name: Recognition and offline regression
+        if: ${{ !cancelled() }}
+        env:
+          TALUS_TEST_PLAYWRIGHT_PATH: ${{ runner.temp }}/talus-browser/node_modules/playwright/index.mjs
+          CP29_BROWSER: ${{ matrix.browser }}
+          CP29_OFFLINE_MODE: server-stopped
+        run: |
           node tests/cp29/browser-smoke.mjs "$RUNNER_TEMP/ita-preview"
           node tests/r8/tiny-browser.mjs "$RUNNER_TEMP/ita-preview"
       - uses: actions/upload-artifact@v4
