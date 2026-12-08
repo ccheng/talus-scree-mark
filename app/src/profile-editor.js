@@ -283,9 +283,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   function showNrConfirmation(candidate,finish,frameReview){
     let panel=byId('guided-nr-review');
     if(!panel){panel=document.createElement('section');panel.id='guided-nr-review';byId('profile-discovery-conflicts').before(panel);}
+    if(sheetReviewEnabled())byId('profile-editor').prepend(panel);
     const owner=state,item=candidate.items[0],pending={fingerprint:nrReviewFingerprint(),frameVerified:!frameReview.reason};
     state.nrReviewPending=pending;
-    const title=document.createElement('h4');title.textContent='Check '+item.id;
+    const title=document.createElement('h4');title.textContent=(sheetReviewEnabled()?'Check question ':'Check ')+item.id;
     const note=document.createElement('p');
     note.textContent=frameReview.reason
       ? (frameReview.reason==='unsupported-column-geometry'
@@ -364,9 +365,15 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       note.textContent='Adjust a highlighted bubble if needed, then recheck. The writing boxes still require independent image verification.';
       redraw();repair.scrollIntoView({block:'nearest'});
     };
-    const back=document.createElement('button');back.type='button';back.textContent='Return to remaining checks';
+    const back=document.createElement('button');back.type='button';back.textContent=sheetReviewEnabled()?'Back to answer sheet':'Return to remaining checks';
     back.onclick=()=>{if(state!==owner)return;clearBlockEdit();openResponseTools(false);lists();show('Review canceled. Previously confirmed questions are unchanged.');goToRemainingChecks();};
-    panel.replaceChildren(title,imageBox,note,...(pending.frameVerified?[accept]:[]),fix,repair,back,feedback);
+    if(sheetReviewEnabled()){
+      back.className='sheet-review-back';
+      const controls=document.createElement('div');controls.className='sheet-review-actions';
+      if(!pending.frameVerified)fix.classList.add('primary');
+      controls.append(...(pending.frameVerified?[accept]:[]),fix);
+      panel.replaceChildren(back,title,note,imageBox,repair,feedback,controls);
+    }else panel.replaceChildren(title,imageBox,note,...(pending.frameVerified?[accept]:[]),fix,repair,back,feedback);
     openResponseTools(false);
     updateNumericalControls();pending.fingerprint=nrReviewFingerprint();
     panel.hidden=false;renderSaveStatus();panel.scrollIntoView({block:'start'});

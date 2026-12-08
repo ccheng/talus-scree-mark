@@ -277,3 +277,39 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 #sheet-review-next h4 { margin: 0; font-size: 1.14rem; }
 #sheet-review-next p { margin: .4rem 0; }
 #sheet-review-next button { width: 100%; min-height: 44px; margin-top: .45rem; }
+
+/* The engine preview uses the assessment-first design from the walkthrough. */
+:root:has(.ux-e1) {
+  background: #e9edf5; color: #162337;
+  --ink: #162337; --muted: #4d6278; --line: #d7dfe9; --primary: #0755c1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.ux-e1 .app { max-width: 560px; min-height: 100dvh; padding: 0 18px 24px; background: #f5f7fa; }
+.ux-e1 .heading { margin: 0 -18px 14px; padding: 14px 18px; background: white; border-bottom: 1px solid var(--line); }
+.ux-e1 .heading h1 { font-weight: 760; }
+.ux-e1 .capture-panel, .ux-e1 .profile-card { background: transparent; border: 0; padding: 0; }
+.ux-e1 button { min-height: 44px; border-color: #a6b6ca; background: white; border-radius: 10px; }
+.ux-e1 button:not(:disabled):hover { background: #e9f1fb; }
+.ux-e1 button.primary, .ux-e1 #enroll-profile, .ux-e1 #setup-profile { background: var(--primary); border-color: var(--primary); color: white; }
+.ux-e1 button.primary:not(:disabled):hover { background: #06459d; }
+.ux-e1 #guided-question-counts, .ux-e1 #sheet-review-next, .ux-e1 .profile-viewport {
+  background: white; border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+}
+.ux-e1 #guided-question-counts label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-block: 8px; }
+.ux-e1 #guided-question-counts input { min-height: 44px; max-width: 6rem; }
+.ux-e1 #guided-find-responses { width: 100%; }
+.ux-e1 #guided-layout-review { border: none; padding: 0; }
+.ux-e1 #sheet-review-next h4, .ux-e1 #profile-editor-heading, .ux-e1 #guided-nr-review h4 {
+  font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.12; font-weight: 760; letter-spacing: -.035em;
+}
+.ux-e1 #profile-editor:has(> #guided-nr-review:not([hidden])) > :not(#guided-nr-review) { display: none; }
+.ux-e1 #profile-editor > #guided-nr-review { background: transparent; border: none; padding: 0; }
+.ux-e1 #guided-nr-review > div:not(.sheet-review-actions) {
+  margin: 14px 0; padding: 12px; background: white; border: 1px solid var(--line); border-radius: 14px;
+}
+.ux-e1 #guided-nr-review .guided-layout-crop { background: white; max-height: none; object-fit: contain; }
+.ux-e1 #guided-nr-review .sheet-review-back {
+  min-height: 44px; color: var(--primary); background: none; border: 0; text-align: left; padding-left: 0;
+}
+.ux-e1 .sheet-review-actions { position: sticky; bottom: 0; padding: 6px 0 max(8px, env(safe-area-inset-bottom)); background: #f5f7fa; }
+.ux-e1 .sheet-review-actions button { margin: 5px 0; }

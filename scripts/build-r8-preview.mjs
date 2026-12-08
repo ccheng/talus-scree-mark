@@ -54,6 +54,7 @@ try{
  await replace('index.html','</header>',ita?'<p role="note"><strong>ITA experimental preview — mock sheets only.</strong> Local automatic label checks; separate storage; physical qualification outstanding.</p>\n    </header>':tiny?'<p role="note"><strong>Tiny OCR experimental preview — mock sheets only.</strong> Optional on-device OCR assistance during blank authoring. Separate local storage. Physical qualification outstanding.</p>\n    </header>':mirage?'<p role="note"><strong>Mirage experimental preview — mock sheets only.</strong> Optional on-device text assistance during blank authoring. Separate local storage. Physical qualification outstanding.</p>\n    </header>':'<p role="note"><strong>R8 experimental preview — mock sheets only.</strong> Separate R8 local storage; measured structural alternatives and explicit teacher review; independent physical qualification outstanding. Letter portrait, multi-row MC and complete Alberta-style NR writing geometry only.</p>\n    </header>');
  await replace('index.html','href="?cpas=preview"','href="?classroom=0&cp29=preview"');
  if(ux){
+  await replace('index.html','<body>','<body class="ux-e1">');
   await replace('src/profile-editor.js',"new URLSearchParams(location.search).get('ux')==='e1'","true /* Dedicated UX-E1 preview */");
   await replace('index.html','Talus Scree Mark — ITA Preview','Talus Scree Mark — UX-E1 Engine Preview');
   await replace('index.html','ITA experimental preview — mock sheets only.','UX-E1 engine preview — mock sheets only.');
