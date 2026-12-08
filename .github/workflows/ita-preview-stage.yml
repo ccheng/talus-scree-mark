@@ -16,18 +16,18 @@ jobs:
         with:
           ref: gh-pages
       - run: |
-          test "$(gh run view 47981405467 --json conclusion --jq .conclusion)" = success
-          test "$(gh run view 47981405467 --json headSha --jq .headSha)" = e708201ec21a539c9ed17134f7139695f3002af4
+          test "$(gh run view 47986003772 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 47986003772 --json headSha --jq .headSha)" = e7bf07d9f6de1652b04336e97fb9a9ac4315e516
       - uses: actions/download-artifact@v4
         with:
           name: ita-preview-chromium
-          run-id: 47981405467
+          run-id: 47986003772
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/ita-chromium
       - uses: actions/download-artifact@v4
         with:
           name: ita-preview-webkit
-          run-id: 47981405467
+          run-id: 47986003772
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/ita-webkit
       - name: Stage exact qualified artifacts
@@ -40,5 +40,5 @@ jobs:
           test -z "$(git diff --cached --name-only | grep -v '^ita-preview/' || true)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Stage qualified ITA preview e708201ec21a539c9ed17134f7139695f3002af4"
-          git push origin HEAD:refs/heads/deployment/ita-preview-e708201ec21a539c9ed17134f7139695f3002af4
+          git commit -m "Stage qualified ITA preview e7bf07d9f6de1652b04336e97fb9a9ac4315e516"
+          git push origin HEAD:refs/heads/deployment/ita-preview-e7bf07d9f6de1652b04336e97fb9a9ac4315e516
