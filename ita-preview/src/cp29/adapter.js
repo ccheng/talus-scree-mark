@@ -42,8 +42,48 @@ function mcRegistrationBlocks(p,{smallMc=false}={}){
   if(blocks.some(c=>c!==a&&c!==b&&intersects(c.bounds,bounds))||(p.exclusions??[]).some(c=>intersects(c,bounds)))return false;
   return true;
  };
+ // ITA: a chain of individually authored rows can corroborate its own
+ // physical pitch. The chain must contain at least two independently
+ // measured nominal intervals; one double-height gap is not a missing
+ // question when printed identities remain consecutive. No virtual rings.
+ const singletonEdges=new Map(mc.map(b=>[b,new Set()]));
+ if(smallMc){
+  const singles=mc.filter(b=>b.items.length===1&&number(b.items[0])&&b.items[0].choices.length>=4&&b.items[0].choices.every(c=>c.provenance!=='inferred'));
+  const ids=new Map(singles.map(b=>[Number(number(b.items[0])),b]));
+  const horizontal=i=>{const xs=i.choices.map(c=>c.x).sort((a,b)=>a-b);return (xs.at(-1)-xs[0])/(xs.length-1);};
+  const successor=new Map(),predecessor=new Map();
+  for(const a of singles){
+   const i=a.items[0],b=ids.get(Number(number(i))+1),j=b?.items[0];
+   if(!j||i.choices.length!==j.choices.length||i.choices.some((c,k)=>c.symbol!==j.choices[k].symbol)||!compatible(i,j))continue;
+   const gap=y(j)-y(i),h=Math.min(horizontal(i),horizontal(j));
+   if(h<=0||gap<Math.max(i.bounds.height,j.bounds.height)||gap>4*h)continue;
+   const bounds=union(a.bounds,b.bounds);
+   if(blocks.some(c=>c!==a&&c!==b&&intersects(c.bounds,bounds))||(p.exclusions??[]).some(c=>intersects(c,bounds)))continue;
+   successor.set(a,b);predecessor.set(b,a);
+  }
+  for(const start of singles.filter(b=>!predecessor.has(b))){
+   const chain=[start];while(successor.has(chain.at(-1)))chain.push(successor.get(chain.at(-1)));
+   if(chain.length<3)continue;
+   const rows=chain.map(b=>b.items[0]),gaps=rows.slice(1).map((r,i)=>y(r)-y(rows[i]));
+   const smallest=Math.min(...gaps),nominal=gaps.filter(g=>Math.abs(g-smallest)<=.15*smallest);
+   if(nominal.length<2)continue;
+   const typical=mean(nominal);
+   if(gaps.some(g=>Math.min(Math.abs(g-typical),Math.abs(g-2*typical))>.18*typical))continue;
+   // Reject bends in a nominal column, while admitting mild rectification
+   // drift. Require each symbol to follow a single straight x-versus-y trend.
+   const ys=rows.map(y),ym=mean(ys),variance=ys.reduce((s,v)=>s+(v-ym)**2,0);
+   if(!variance||rows[0].choices.some((_,k)=>{
+    const xs=rows.map(r=>r.choices[k].x),xm=mean(xs),slope=xs.reduce((s,x,j)=>s+(x-xm)*(ys[j]-ym),0)/variance;
+    return Math.abs(slope)>.12||rows.some((r,j)=>Math.abs(xs[j]-xm-slope*(ys[j]-ym))>Math.min(1.5,.5*r.choices[k].radius));
+   }))continue;
+   const bounds=chain.map(b=>b.bounds).reduce(union),members=new Set(chain);
+   if(blocks.some(b=>!members.has(b)&&intersects(b.bounds,bounds))||(p.exclusions??[]).some(b=>intersects(b,bounds)))continue;
+   for(let k=1;k<chain.length;k++)singletonEdges.get(chain[k-1]).add(chain[k]);
+  }
+ }
+ const connected=(a,b)=>adjacent(a,b)||singletonEdges.get(a).has(b);
  const edges=new Map(mc.map(b=>[b,new Set()]));
- for(const a of mc)for(const b of mc)if(a!==b&&adjacent(a,b)){edges.get(a).add(b);edges.get(b).add(a);}
+ for(const a of mc)for(const b of mc)if(a!==b&&connected(a,b)){edges.get(a).add(b);edges.get(b).add(a);}
  // The frozen model needs eight independent supporting sites after
  // holding out ANY whole row, not merely two nominal questions.
  const enough=rows=>rows.length>=2&&rows.reduce((n,r)=>n+r.choices.length,0)-Math.max(...rows.map(r=>r.choices.length))>=8;
@@ -61,7 +101,7 @@ function mcRegistrationBlocks(p,{smallMc=false}={}){
   if(smallMc&&members.length===1&&seed.items.length===2&&seed.items.every(i=>i.choices.length>=4)){
    replacements.set(seed,{...seed,smallMc:true});consumed.add(seed);continue;
   }
-  if(!enough(rows)||rows.length>64||members.some((b,i)=>i>0&&!adjacent(members[i-1],b))||
+  if(!enough(rows)||rows.length>64||members.some((b,i)=>i>0&&!connected(members[i-1],b))||
      rows.some((r,i)=>i>0&&(!compatible(rows[i-1],r)||!number(r)||Number(number(r))!==Number(number(rows[i-1]))+1))||
      blocks.some(b=>!group.has(b)&&intersects(b.bounds,bounds))||(p.exclusions??[]).some(b=>intersects(b,bounds)))
    throw Error('CP29 cannot corroborate the isolated MC row or undersized MC block '+seed.items.map(i=>i.id).join(', ')+' with nearby aligned questions. Check its mapping or combine the physical rows.');
