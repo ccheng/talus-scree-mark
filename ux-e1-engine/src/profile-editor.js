@@ -164,7 +164,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     let summary=byId('sheet-review-next');
     if (!summary) {
       summary=document.createElement('section');summary.id='sheet-review-next';
-      queue.before(summary);
+      const details=document.createElement('details');details.id='sheet-review-details';
+      const label=document.createElement('summary');label.textContent='Other layout checks';
+      queue.before(summary,details);details.append(label,queue);
     }
     summary.hidden=state.awaitingInitialDiscovery||!state.matrix||Boolean(state.cornerEdit);
     if (summary.hidden) return;
@@ -183,6 +185,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       return group.expected===null?kind+': '+group.mapped+' found':kind+': '+group.mapped+' of '+group.expected+' mapped';
     }).join(' · ');
     summary.replaceChildren(title,coverage,status);
+    const details=byId('sheet-review-details');
+    if(details)details.hidden=Boolean(editing||state.discoveryWorker);
     if(state.saving||state.discoveryWorker||editing)return;
     const action=document.createElement('button');action.type='button';action.className='primary';
     if (!blocked) {
@@ -191,10 +195,18 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     } else if (next) {
       const question=next.dataset.question;
       action.textContent=question?next.textContent.replace(/NR grid|printed numbers|printed digits/i,question):next.textContent;
-      action.onclick=()=>next.click();
+      action.onclick=()=>{
+        const details=byId('sheet-review-details');
+        // Existing printed-number and region reports live inside the disclosure.
+        if (!next.closest('[data-block-kind="nr"]')&&next.dataset.action==='sheet-review')details.open=true;
+        next.click();
+      };
     } else {
       action.textContent='Show remaining checks';
-      action.onclick=()=>queue.scrollIntoView({block:'start'});
+      action.onclick=()=>{
+        const details=byId('sheet-review-details');
+        details.open=true;details.scrollIntoView({block:'start'});
+      };
     }
     summary.append(action);
   }
@@ -240,6 +252,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
   function goToRemainingChecks(){
     if(!guidedReviewEnabled())return;
+    if(sheetReviewEnabled()&&byId('sheet-review-details'))byId('sheet-review-details').open=false;
     const target=(sheetReviewEnabled()&&!byId('sheet-review-next')?.hidden?byId('sheet-review-next'):null)??(saveBlocker()?byId('guided-layout-review'):saveTemplate);
     target.scrollIntoView({block:'start'});
   }
@@ -312,7 +325,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const instruction=document.createElement('p');
     instruction.textContent='Select a bubble below, then tap its actual printed center in the enlarged image above. Other bubbles stay in place.';
     const label=document.createElement('label');label.textContent='Bubble to adjust ';label.append(choose);
-    const check=document.createElement('button');check.type='button';check.textContent='Recheck this NR question';
+    const check=document.createElement('button');check.type='button';check.textContent=sheetReviewEnabled()?'Check corrected grid':'Recheck this NR question';
     const refit=document.createElement('button');refit.type='button';refit.textContent='Use detailed bubble correction';
     const cells=()=>state.grid?.cells??[];
     function redraw(){
@@ -324,12 +337,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         if(Math.hypot(point.x-target.x,point.y-target.y)>target.radius*1.25){feedback.textContent='Tap closer to the selected printed bubble. Select another bubble if needed.';return;}
         const prior={...target};
         Object.assign(target,point,{missing:false,provenance:'manual'});
-        try{validateAlbertaMapping(numericalSlots(state.grid),inputRegion());}
+        try{validateAlbertaMapping(numericalSlots(state.grid),nrConfirmationBounds(inputRegion()));}
         catch(error){Object.assign(target,prior);feedback.textContent=error.message;return;}
         state.draftValidation=undefined;state.draftComponents=undefined;
         pending.fingerprint=nrReviewFingerprint();pending.frameVerified=false;
         updateCellSelector();paint();renderSaveStatus();redraw();
-        feedback.textContent='Bubble position adjusted. Recheck this question before confirming.';
+        feedback.textContent='Bubble moved. Check the corrected grid to continue.';
       }));
     }
     choose.onchange=redraw;
@@ -337,7 +350,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(state!==owner||state.nrReviewPending!==pending||state.saving||state.discoveryWorker||state.cornerEdit)return;
       if(pending.fingerprint!==nrReviewFingerprint()){feedback.textContent='The draft changed. Reopen this question from setup.';return;}
       try{confirmBlock();}
-      catch(error){feedback.textContent=error.message;say(error.message);}
+      catch(error){
+        if(state===owner&&state.nrReviewPending===pending)redraw();
+        feedback.textContent=error.message;say(error.message);
+      }
       finally{if(state===owner)renderSaveStatus();}
     };
     refit.onclick=()=>{
@@ -372,6 +388,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       const controls=document.createElement('div');controls.className='sheet-review-actions';
       if(!pending.frameVerified)fix.classList.add('primary');
       controls.append(...(pending.frameVerified?[accept]:[]),fix);
+      check.className='primary';check.hidden=true;controls.append(check);
+      // Keep the current step's action below the photo while editing the crop.
+      fix.addEventListener('click',()=>{check.hidden=false;check.focus({preventScroll:true});});
+      refit.hidden=true;
       panel.replaceChildren(back,title,note,imageBox,repair,feedback,controls);
     }else panel.replaceChildren(title,imageBox,note,...(pending.frameVerified?[accept]:[]),fix,repair,back,feedback);
     openResponseTools(false);
@@ -1726,6 +1746,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
             if(choice)Object.assign(cell,choice);
           }
           updateCellSelector();
+          if(state.nrReviewPending)state.nrReviewPending.fingerprint=nrReviewFingerprint();
         }
         state.draftComponents=[candidate];state.draftValidation={...check,blocks:check.blocks.filter(b=>b.id===block.id)};
         byId('block-confirm-status').textContent='NR grid not confirmed. '+enrollmentDetails(state.draftValidation,[candidate]).map(d=>d.summary).join(' ')+' Adjust the highlighted bubbles or refit this question.';
@@ -1738,6 +1759,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       // the pre-existing draft if the teacher cancels.
       if(state.grid.alberta){
         for(const cell of state.grid.cells){const choice=candidate.items[0].slots[cell.column]?.choices.find(c=>c.symbol===cell.symbol);if(choice)Object.assign(cell,choice);}
+        if(state.nrReviewPending)state.nrReviewPending.fingerprint=nrReviewFingerprint();
         paint();
       }
       if(state.grid.alberta&&!guidedReviewEnabled()&&(classroom||candidateMode()||state.grid.structural)&&!confirm(`Confirm ${prefix}${start}: the printed question number, 0–9 row order, two decimals and writing boxes match. Bubble geometry passed the blank-sheet check. Confirm the recovered mapping?`))throw Error('NR verification canceled; the proposal is still open.');
@@ -3017,7 +3039,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if (state) {
         state.enrollmentError=error.message;renderSaveStatus();paint();
         say(error.message);
-        if(guidedReviewEnabled()&&state.enrollmentFailed?.length)byId('guided-layout-review').scrollIntoView({block:'start'});
+        if(guidedReviewEnabled()&&state.enrollmentFailed?.length){
+          if(sheetReviewEnabled())byId('sheet-review-details').open=true;
+          byId('guided-layout-review').scrollIntoView({block:'start'});
+        }
         else byId('template-save-status').scrollIntoView({block:'center'});
       }
     }
@@ -3114,7 +3139,21 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         try{if(state.blocks.some(b=>intersects(b.bounds,region))||state.exclusions.some(b=>intersects(b,region)))throw Error('Keep the box clear of other mapped questions and exclusions.');fitAlberta(region);}
         catch(error){say(error.message);byId('missing-nr-prompt').textContent=error.message;}
       }else say('Region selected. Find bubbles or place a grid.');
-    } else paint();
+    } else {
+      if(sheetReviewEnabled()&&!activeAuthoringEdits(state).length&&!state.discoveryWorker){
+        const block=state.blocks.find(block=>block.items.some(({bounds})=>
+          end.x>=bounds.x&&end.x<=bounds.x+bounds.width&&end.y>=bounds.y&&end.y<=bounds.y+bounds.height));
+        const row=block&&[...blocksList.children].find(row=>row.dataset.profileBlock===block.id);
+        if(row){
+          const check=row.querySelector('[data-action="sheet-review"]');
+          const details=byId('sheet-review-details');details.open=true;
+          if(check)check.click();
+          else row.scrollIntoView({block:'center'});
+          return;
+        }
+      }
+      paint();
+    }
   });
   function cancelDrag(event) {
     if (state?.drag?.pointerId !== event.pointerId) return;

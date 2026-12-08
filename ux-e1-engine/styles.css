@@ -313,3 +313,5 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 }
 .ux-e1 .sheet-review-actions { position: sticky; bottom: 0; padding: 6px 0 max(8px, env(safe-area-inset-bottom)); background: #f5f7fa; }
 .ux-e1 .sheet-review-actions button { margin: 5px 0; }
+.ux-e1 #sheet-review-details > summary { min-height: 44px; padding-block: 10px; color: var(--primary); cursor: pointer; }
+.ux-e1 #guided-nr-review select { width: 100%; min-height: 44px; margin-block: .4rem; }
