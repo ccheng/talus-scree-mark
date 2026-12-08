@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -1035,6 +1035,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       });
       for (const id of state.drafts.keys()) if (!state.kept.has(id)) state.drafts.delete(id);
       state.blocks = [...kept, ...added];
+      // Bind the grouped review to this exact discovery and allocated geometry.
+      state.itaSurplus=itaMode()&&mcHypothesis.claims.length===mcCoverage().expected?added.filter(b=>b.kind==='mc').flatMap(b=>b.items.filter(i=>Number(i.id.slice(2))>mcCoverage().expected).map(i=>({id:i.id,block:b.id,binding:JSON.stringify(i)}))):[];
       state.enrollmentCheck=undefined;state.enrollmentFailed=[];state.enrollmentError='';state.draftValidation=undefined;state.draftComponents=undefined;state.validatedNr=undefined;
       state.discoveryStale = false;
       if (state.scope) byId('mc-completeness').value = '';
@@ -2178,6 +2180,57 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     section.append(note,crop,label,inspect,details,siteChecks,printed,accept,cancel,feedback);row.append(section);if(numberInput.value)inspect.click();section.scrollIntoView({block:'start'});
   }
 
+  function showSurplusMcReview(list){
+    if(!itaMode()||!guidedReviewEnabled()||!state.itaSurplus?.length||!state.matrix)return;
+    const expected=mcCoverage().expected;
+    const candidates=state.itaSurplus.filter(a=>state.blocks.some(b=>b.id===a.block&&!state.kept.has(b.id)&&b.items.some(i=>i.id===a.id&&JSON.stringify(i)===a.binding))&&Number(a.id.slice(2))>expected);
+    if(!candidates.length)return;
+    try{planSurplusMcRemoval({blocks:state.blocks,kept:state.kept,expected,authorized:state.itaSurplus,selected:candidates.map(a=>a.id)});}catch{return;}
+    const entry=document.createElement('li');entry.id='ita-surplus-review';
+    const title=document.createElement('strong');title.textContent=candidates.length+' extra MC rows need checking';
+    const note=document.createElement('p');note.textContent='All intended MC numbers have been located. These additional rows may be other printed material. Check the crops before removing them from the draft.';
+    const open=document.createElement('button');open.type='button';open.textContent='Review extra MC rows together';
+    const panel=document.createElement('section');panel.hidden=true;
+    open.onclick=()=>{
+      try{requireIdleRowEdit();
+       panel.replaceChildren();
+       const choices=[];
+       for(const a of candidates){
+        const i=state.blocks.find(b=>b.id===a.block)?.items.find(i=>i.id===a.id);
+        if(!i||JSON.stringify(i)!==a.binding)throw Error('The mapping changed. Review again.');
+        const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=false;
+        check.dataset.surplusId=a.id;label.append(check,document.createTextNode(' This row is not an intended MC question'));
+        panel.append(reviewCrop(i.bounds,i.choices),label);choices.push(check);
+       }
+       const apply=document.createElement('button');apply.type='button';apply.className='primary';apply.textContent='Remove selected extra rows';apply.disabled=true;
+       const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel extra-row review';
+       const feedback=document.createElement('p');feedback.setAttribute('role','status');
+       choices.forEach(c=>c.onchange=()=>{apply.disabled=!choices.some(q=>q.checked);});
+       const owner=state,fingerprint=JSON.stringify([state.blocks,state.matrix,state.exclusions,state.semanticLocks,state.conflictRegions,[...state.kept],expected]);
+       cancel.onclick=()=>{panel.hidden=true;panel.replaceChildren();};
+       apply.onclick=()=>{try{
+        requireIdleRowEdit();
+        if(state!==owner||fingerprint!==JSON.stringify([state.blocks,state.matrix,state.exclusions,state.semanticLocks,state.conflictRegions,[...state.kept],mcCoverage().expected]))throw Error('The layout changed. Review again.');
+        const selected=choices.filter(c=>c.checked).map(c=>c.dataset.surplusId);
+        const p=planSurplusMcRemoval({blocks:state.blocks,kept:state.kept,expected,authorized:state.itaSurplus,selected});
+        state.blocks=p.next;
+        for(const id of p.changed){
+         state.drafts.delete(id);
+         const pending=(state.numberingReview.get(id)??[]).filter(q=>!selected.includes(q.id));
+         if(pending.length)state.numberingReview.set(id,pending);else state.numberingReview.delete(id);
+        }
+        state.discoveryDiagnostics=state.discoveryDiagnostics.filter(q=>!selected.includes(q.row)&&state.blocks.some(b=>b.id===q.id));
+        state.r8Alternatives=state.r8Alternatives.filter(a=>!(a.kind==='mc'&&!a.locked&&p.removed.some(i=>intersects(i.bounds,a.bounds))&&!state.blocks.some(b=>b.items.some(i=>intersects(i.bounds,a.bounds)))&&!state.semanticLocks.some(l=>!l.reviewed&&!l.omitted&&intersects(l.bounds,a.bounds))));
+        state.itaSurplus=state.itaSurplus.filter(a=>!selected.includes(a.id));
+        state.enrollmentCheck=undefined;state.enrollmentFailed=[];state.enrollmentError='';state.draftValidation=undefined;state.draftComponents=undefined;state.validatedNr=undefined;
+        if(state.structuredDiagnostics?.r8?.ita)state.structuredDiagnostics.r8.ita.surplusReview={removed:[...(state.structuredDiagnostics.r8.ita.surplusReview?.removed??[]),...selected],remaining:state.itaSurplus.length};
+        recheckCoverage();lists();show('Selected extra MC rows removed. Existing questions, exclusions and unresolved warnings are unchanged.');goToRemainingChecks();
+       }catch(error){feedback.textContent=error.message;}};
+       panel.append(apply,cancel,feedback);panel.hidden=false;
+      }catch(error){say(error.message);}
+    };
+    entry.append(title,note,open,panel);list.append(entry);
+  }
   function lists() {
     const conflicts = conflictingResponseIds(state.blocks);
     conflictStatus.hidden = conflicts.size === 0;
@@ -2185,6 +2238,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     renderSaveStatus();
     const conflictsList = byId('profile-discovery-conflicts');
     conflictsList.replaceChildren();
+    showSurplusMcReview(conflictsList);
     for(const lock of state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted)){
       let reviewPanel;
       const label=documentNrLabel(lock.semanticBlocked.structuralDraft?.region??lock.bounds);

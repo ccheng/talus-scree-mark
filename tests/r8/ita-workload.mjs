@@ -58,7 +58,34 @@ async function arm(dir,ita,fixture,exerciseComparison){
   const rows=await queue.locator('[data-r8-kind=mc][data-r8-question]').evaluateAll(es=>es.map(e=>({question:e.dataset.r8Question,id:e.dataset.r8Alternative,optional:e.dataset.itaOptional})));
   const evidence={family:fixture.family,before,elapsed,score,identities,poseErrors,geometry,rows,diagnostic:ita?diagnostic.discovery.r8.ita:null};
   console.log('ITA_WORKLOAD_ARM '+JSON.stringify({ita,...evidence}));
-  if(!exerciseComparison){assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};}
+  if(!exerciseComparison){
+   if(ita&&fixture.family==='fresh-3'){
+    const group=l('ita-surplus-review');
+    assert(await group.isVisible(),'Expected a grouped extra-row review');
+    await group.getByRole('button',{name:'Review extra MC rows together'}).click();
+    const checks=group.locator('[data-surplus-id]');
+    assert.equal(await checks.count(),3);
+    const apply=group.getByRole('button',{name:'Remove selected extra rows'});
+    assert(!await apply.isEnabled(),'Removal must require explicit selections');
+    await checks.first().check();
+    await group.getByRole('button',{name:'Cancel extra-row review'}).click();
+    assert.deepEqual(await snapshot(),before);
+    await group.getByRole('button',{name:'Review extra MC rows together'}).click();
+    for(let j=0;j<await checks.count();j++)await checks.nth(j).check();
+    await apply.click();
+    assert.equal(await group.count(),0);
+    const dl2=page.waitForEvent('download');await l('export-template-diagnostics').dispatchEvent('click');const after=JSON.parse(await readFile(await (await dl2).path(),'utf8'));
+    const real=diagnostic.components.flatMap(b=>b.items).filter(i=>i.kind==='nr'||/^MC[1-8]$/.test(i.id));
+    assert.deepEqual(after.components.flatMap(b=>b.items),real,'Existing mapped question geometry changed');
+    assert.deepEqual(after.semanticLocks,diagnostic.semanticLocks);
+    assert.deepEqual(after.conflictRegions,diagnostic.conflictRegions);
+    assert.deepEqual(after.exclusions,diagnostic.exclusions);
+    assert.equal(await l('enroll-profile').isEnabled(),false,'Outstanding NR problem must still block enrollment');
+    evidence.surplusReview={removed:3,remainingMC:after.components.flatMap(b=>b.items).filter(i=>i.kind==='mc').length,after:await snapshot()};
+    console.log('ITA_SURPLUS_REVIEW '+JSON.stringify(evidence.surplusReview));
+   }
+   assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};
+  }
   // MC3 is the historical comparison regression. Prefer it, but if a
   // legitimate automatic repair removed it, prove the resulting mapping
   // against withheld truth and exercise another real matched alternative.

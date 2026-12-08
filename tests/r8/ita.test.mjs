@@ -88,3 +88,15 @@ test('complete printed MC inventory reserves real IDs before surplus rows withou
  assert.equal(completeMcLabelHypothesis({...input,reads:reads.map((r,j)=>j===2?{...r,text:[{...r.text[0],string:'2'}]}:r)}).claims.length,0);
  assert.equal(blocks[0].items.length,4);
 });
+
+import {planSurplusMcRemoval} from '../../app/src/ocr/ita.js';
+test('explicit surplus removal preserves valid rows in a mixed block and adjacent NR',()=>{
+ const a=row('MC1',10),b=row('MC2',30),c=row('MC3',50),d=row('MC4',70);
+ const block={id:'mix',kind:'mc',bounds:{x:97,y:7,width:42,height:66},items:[c,a,b]},other={id:'extra',kind:'mc',bounds:d.bounds,items:[d]},nrBlock={id:'nr',kind:'nr',bounds:nr.bounds,items:[nr]};
+ const blocks=[block,other,nrBlock],authorized=[{id:c.id,block:block.id,binding:JSON.stringify(c)},{id:d.id,block:other.id,binding:JSON.stringify(d)}];
+ const input={blocks,kept:new Set(),expected:2,authorized,selected:['MC3','MC4']};
+ const p=planSurplusMcRemoval(input);assert.deepEqual(p.next[0].items,[a,b]);assert.equal(p.next[1],nrBlock);assert.equal(p.next.length,2);assert.equal(block.items.length,3);
+ assert.throws(()=>planSurplusMcRemoval({...input,selected:['MC1']}));assert.throws(()=>planSurplusMcRemoval({...input,kept:new Set(['mix'])}));
+ assert.throws(()=>planSurplusMcRemoval({...input,expected:3}));assert.throws(()=>planSurplusMcRemoval({...input,authorized:[]}));assert.throws(()=>planSurplusMcRemoval({...input,selected:[]}));
+ const partial=planSurplusMcRemoval({...input,selected:['MC4']});assert.equal(partial.next[0],block);
+});

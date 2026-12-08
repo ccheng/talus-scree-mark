@@ -204,3 +204,26 @@ export function completeMcLabelHypothesis({blocks,reads,diagnostics=[],locks=[],
  }
  return {claims:proposals.map(({geometry,...p})=>p),reason:'complete-provisional-inventory',audit};
 }
+
+// A teacher-authorized surplus-row transaction, not an exclusion zone.
+// Retain neighboring questions, NR geometry, and all independent warnings.
+export function planSurplusMcRemoval({blocks,kept,expected,authorized,selected}){
+ if(!Number.isInteger(expected)||expected<1||!Array.isArray(authorized)||!Array.isArray(selected)||!selected.length||new Set(selected).size!==selected.length)throw Error('Select surplus rows to remove.');
+ const rows=blocks.flatMap(b=>b.kind==='mc'?b.items.map(i=>({b,i})):[]);
+ const intended=new Set(Array.from({length:expected},(_,j)=>'MC'+(j+1)));
+ if([...intended].some(id=>rows.filter(q=>q.i.id===id).length!==1))throw Error('The intended MC mapping is incomplete or duplicated.');
+ const removed=selected.map(id=>{
+  const matches=rows.filter(q=>q.i.id===id),a=authorized.filter(q=>q.id===id);
+  if(intended.has(id)||matches.length!==1||a.length!==1||kept.has(matches[0].b.id)||a[0].block!==matches[0].b.id||a[0].binding!==JSON.stringify(matches[0].i))throw Error('The surplus mapping changed. Review again.');
+  return matches[0];
+ });
+ const changed=new Set(removed.map(q=>q.b.id)),set=new Set(removed.map(q=>q.i));
+ const next=blocks.flatMap(b=>{
+  if(!changed.has(b.id))return [b];
+  const items=b.items.filter(i=>!set.has(i));if(!items.length)return [];
+  const x=Math.min(...items.map(i=>i.bounds.x)),y=Math.min(...items.map(i=>i.bounds.y));
+  const right=Math.max(...items.map(i=>i.bounds.x+i.bounds.width)),bottom=Math.max(...items.map(i=>i.bounds.y+i.bounds.height));
+  return [{...b,items,bounds:{x,y,width:right-x,height:bottom-y}}];
+ });
+ return {next,changed:[...changed],removed:removed.map(q=>q.i)};
+}
