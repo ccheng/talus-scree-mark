@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval,reopenNrAfterSurplusRemoval} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -2213,7 +2213,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         if(state!==owner||fingerprint!==JSON.stringify([state.blocks,state.matrix,state.exclusions,state.semanticLocks,state.conflictRegions,[...state.kept],mcCoverage().expected]))throw Error('The layout changed. Review again.');
         const selected=choices.filter(c=>c.checked).map(c=>c.dataset.surplusId);
         const p=planSurplusMcRemoval({blocks:state.blocks,kept:state.kept,expected,authorized:state.itaSurplus,selected});
+        const reopened=reopenNrAfterSurplusRemoval({conflicts:state.conflictRegions,removed:p.removed,blocks:p.next,page:page(),locks:state.semanticLocks,exclusions:state.exclusions});
         state.blocks=p.next;
+        state.conflictRegions=reopened.conflicts;
         for(const id of p.changed){
          state.drafts.delete(id);
          const pending=(state.numberingReview.get(id)??[]).filter(q=>!selected.includes(q.id));
@@ -2223,8 +2225,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
         state.r8Alternatives=state.r8Alternatives.filter(a=>!(a.kind==='mc'&&!a.locked&&p.removed.some(i=>intersects(i.bounds,a.bounds))&&!state.blocks.some(b=>b.items.some(i=>intersects(i.bounds,a.bounds)))&&!state.semanticLocks.some(l=>!l.reviewed&&!l.omitted&&intersects(l.bounds,a.bounds))));
         state.itaSurplus=state.itaSurplus.filter(a=>!selected.includes(a.id));
         state.enrollmentCheck=undefined;state.enrollmentFailed=[];state.enrollmentError='';state.draftValidation=undefined;state.draftComponents=undefined;state.validatedNr=undefined;
-        if(state.structuredDiagnostics?.r8?.ita)state.structuredDiagnostics.r8.ita.surplusReview={removed:[...(state.structuredDiagnostics.r8.ita.surplusReview?.removed??[]),...selected],remaining:state.itaSurplus.length};
-        recheckCoverage();lists();show('Selected extra MC rows removed. Existing questions, exclusions and unresolved warnings are unchanged.');goToRemainingChecks();
+        if(state.structuredDiagnostics?.r8?.ita)state.structuredDiagnostics.r8.ita.surplusReview={removed:[...(state.structuredDiagnostics.r8.ita.surplusReview?.removed??[]),...selected],remaining:state.itaSurplus.length,reopenedNr:reopened.reopened};
+        recheckCoverage();lists();show(reopened.reopened.length?'Selected extra MC rows removed. A previously blocked NR region is ready for recovery; select Finish NR grid.':'Selected extra MC rows removed. Existing questions, exclusions and unresolved warnings are unchanged.');goToRemainingChecks();
        }catch(error){feedback.textContent=error.message;}};
        panel.append(apply,cancel,feedback);panel.hidden=false;
       }catch(error){say(error.message);}

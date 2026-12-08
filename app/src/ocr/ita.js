@@ -256,7 +256,7 @@ export function rectangularNrSearch({blocks,page,locks=[],conflicts=[],exclusion
  const obstacles=[
   ...blocks.map(b=>({type:'mapped-block',id:b.id,kind:b.kind,bounds:b.bounds})),
   ...active(locks).map(l=>({type:'printed-lock',reason:l.reason??l.semanticBlocked?.reason??null,bounds:l.bounds,sites:(l.sites??l.semanticBlocked?.sites??[]).length})),
-  ...conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>({type:'localized-conflict',kind:c.recovery??null,reason:c.reason,bounds:c.bounds})),
+  ...conflicts.filter(c=>c.requiresResolution&&!c.unlocalized).map(c=>({type:'localized-conflict',kind:c.recovery??(c.nrMcOverlap===true?'nr':null),reason:c.reason,bounds:c.bounds})),
   ...exclusions.map(b=>({type:'exclusion',bounds:b}))];
  const hypotheses=[];
  for(const a of grids.filter(valid))for(const b of grids.filter(q=>q!==a&&valid(q)&&same(a,q)))for(const c of grids.filter(q=>q!==a&&q!==b&&valid(q)&&same(a,q))){
@@ -290,4 +290,20 @@ export function nrWarningDiagnosticWindow(search,page,blocks,exclusions=[]){
  const region={x,y,width:X-x,height:Y-y};
  if(region.width>205||region.height>310||region.width<12||region.height<36||[...blocks.map(b=>b.bounds),...exclusions].some(b=>intersects(b,region)))return null;
  return {region,warning:hits[0],diagnosticOnly:true};
+}
+
+// Reopen only an NR proposal withheld exclusively by MC interpretations,
+// after explicit removal of those interpretations. Preserve its unresolved
+// warning; never create a mapping or discharge a printed-symbol lock here.
+export function reopenNrAfterSurplusRemoval({conflicts,removed,blocks,page,locks=[],exclusions=[]}){
+ const valid=b=>b&&[b.x,b.y,b.width,b.height].every(Number.isFinite)&&b.width>0&&b.height>0&&b.x>=0&&b.y>=0&&b.x+b.width<=page.width&&b.y+b.height<=page.height;
+ const reopened=[];
+ const next=conflicts.map(c=>{
+  if(c.nrMcOverlap!==true||!c.requiresResolution||c.recovery||c.unlocalized||c.semanticBlocked||!valid(c.bounds)||!removed.some(i=>intersects(i.bounds,c.bounds)))return c;
+  const obstacles=[...blocks.map(b=>b.bounds),...locks.filter(l=>!l.reviewed&&!l.omitted).map(l=>l.bounds),...exclusions,...conflicts.filter(q=>q!==c&&q.requiresResolution&&!q.unlocalized).map(q=>q.bounds)];
+  if(obstacles.some(b=>!valid(b)||intersects(b,c.bounds)))return c;
+  reopened.push(c.bounds);
+  return {...c,recovery:'nr',reopenedAfterMcRemoval:true};
+ });
+ return {conflicts:next,reopened};
 }

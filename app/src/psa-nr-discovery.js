@@ -141,7 +141,8 @@ export function reconcilePsaPage(result, psa, exclusions) {
       continue;
     }
     if (competing || overlap.length !== equivalents.length || equivalents.length > 1) {
-      conflictRegions.push({ bounds: block.bounds, reason: 'The PSA NR grid overlaps another interpretation', requiresResolution: true });
+      conflictRegions.push({ bounds: block.bounds, reason: 'The PSA NR grid overlaps another interpretation', requiresResolution: true,
+        ...( !competing && equivalents.length===0 && overlap.length>0 && overlap.every(b=>b.kind==='mc') ? {nrMcOverlap:true} : {}) });
       continue;
     }
     equivalents.forEach((existing) => matched.add(existing));

@@ -121,10 +121,15 @@ async function arm(dir,ita,fixture,exerciseComparison){
     const real=diagnostic.components.flatMap(b=>b.items).filter(i=>i.kind==='nr'||/^MC[1-8]$/.test(i.id));
     assert.deepEqual(after.components.flatMap(b=>b.items),real,'Existing mapped question geometry changed');
     assert.deepEqual(after.semanticLocks,diagnostic.semanticLocks);
-    assert.deepEqual(after.conflictRegions,diagnostic.conflictRegions);
+    const reopened=after.conflictRegions.filter(c=>c.reopenedAfterMcRemoval);
+    assert.equal(reopened.length,1,'Original NR overlap should become actionable');
+    assert(reopened[0].requiresResolution&&reopened[0].recovery==='nr');
+    assert.deepEqual(after.conflictRegions.map(c=>{if(!c.reopenedAfterMcRemoval)return c;const {reopenedAfterMcRemoval,recovery,...old}=c;return old;}),diagnostic.conflictRegions);
+    const finish=queue.locator('li').filter({has:page.getByRole('button',{name:'Finish NR grid',exact:true})}).filter({hasText:'Numerical-response question needs a grid.'});
+    assert(await finish.count()>=1,'Reopened conflict must offer bounded recovery');
     assert.deepEqual(after.exclusions,diagnostic.exclusions);
     assert.equal(await l('enroll-profile').isEnabled(),false,'Outstanding NR problem must still block enrollment');
-    evidence.surplusReview={removed:3,remainingMC:after.components.flatMap(b=>b.items).filter(i=>i.kind==='mc').length,after:await snapshot()};
+    evidence.surplusReview={removed:3,reopenedNR:reopened.length,remainingMC:after.components.flatMap(b=>b.items).filter(i=>i.kind==='mc').length,after:await snapshot()};
     console.log('ITA_SURPLUS_REVIEW '+JSON.stringify(evidence.surplusReview));
    }
    assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};

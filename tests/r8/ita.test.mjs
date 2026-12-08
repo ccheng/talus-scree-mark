@@ -135,3 +135,12 @@ test('warning-region rerun is diagnostic only and never crosses mapped blocks or
  assert.equal(nrWarningDiagnosticWindow({...q,blocked:[{bounds:region,details:[warning,warning]}]},page,[]),null);
  assert.equal(nrWarningDiagnosticWindow({...q,blocked:[{bounds:region,details:[{...warning,type:'exclusion'}]}]},page,[]),null);
 });
+
+import {reopenNrAfterSurplusRemoval} from '../../app/src/ocr/ita.js';
+test('removed false MC interpretation reopens only its own NR warning, never clears it',()=>{
+ const region=b(260,140,90,160),candidate={bounds:region,nrMcOverlap:true,requiresResolution:true,reason:'The PSA NR grid overlaps another interpretation'};
+ const other={bounds:b(400,140,90,160),requiresResolution:true,nrMcOverlap:true};
+ const input={conflicts:[candidate,other],removed:[{bounds:b(270,150,40,10)}],blocks:[],page:{width:612,height:792}};
+ const p=reopenNrAfterSurplusRemoval(input);assert.equal(p.reopened.length,1);assert.deepEqual(p.conflicts[0],{...candidate,recovery:'nr',reopenedAfterMcRemoval:true});assert.equal(p.conflicts[1],other);assert.equal(candidate.recovery,undefined);
+ for(const extra of [{locks:[{bounds:region}]},{exclusions:[region]},{blocks:[{bounds:region}]},{removed:[]},{conflicts:[{...candidate,nrMcOverlap:false}]},{conflicts:[{...candidate,semanticBlocked:{hard:true}}]},{conflicts:[candidate,{bounds:region,requiresResolution:true}]}])assert.equal(reopenNrAfterSurplusRemoval({...input,...extra}).reopened.length,0);
+});
