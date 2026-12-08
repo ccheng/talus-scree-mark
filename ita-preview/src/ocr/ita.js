@@ -320,3 +320,13 @@ export function reopenedNrSearchWindow({candidate,blocks,page,locks=[],conflicts
  if(others.some(b=>intersects(b,trial.region)))return null;
  return trial.region;
 }
+
+export function activeAuthoringEdits(s){
+ if(!s)return [];
+ return [
+  [s.nrReviewPending,'nr-confirmation'],[s.grid,'response-grid'],[s.editing,'response-edit'],
+  [s.rowTarget,'mc-row-edit'],[s.mappingBlock,'symbol-mapping'],[s.renumberBlock,'renumbering'],
+  [s.exclusionEdit!==undefined,'exclusion-edit'],[s.endpoints,'bubble-placement'],
+  [s.recoveringNr,'nr-recovery'],[s.manualNrTarget,'manual-nr-location']
+ ].filter(([v])=>Boolean(v)).map(([,name])=>name);
+}
