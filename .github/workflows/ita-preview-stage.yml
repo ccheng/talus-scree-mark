@@ -1,0 +1,44 @@
+name: Deploy qualified ITA preview staging
+on:
+  push:
+    branches: [development/ita-nr-rectangle]
+    paths: ['.github/workflows/ita-preview-stage.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - run: |
+          test "$(gh run view 47981405467 --json conclusion --jq .conclusion)" = success
+          test "$(gh run view 47981405467 --json headSha --jq .headSha)" = e708201ec21a539c9ed17134f7139695f3002af4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ita-preview-chromium
+          run-id: 47981405467
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ita-chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: ita-preview-webkit
+          run-id: 47981405467
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ita-webkit
+      - name: Stage exact qualified artifacts
+        run: |
+          diff -qr "$RUNNER_TEMP/ita-chromium" "$RUNNER_TEMP/ita-webkit"
+          test -f "$RUNNER_TEMP/ita-chromium/index.html"
+          rm -rf ita-preview
+          cp -a "$RUNNER_TEMP/ita-chromium" ita-preview
+          git add ita-preview
+          test -z "$(git diff --cached --name-only | grep -v '^ita-preview/' || true)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Stage qualified ITA preview e708201ec21a539c9ed17134f7139695f3002af4"
+          git push origin HEAD:refs/heads/deployment/ita-preview-e708201ec21a539c9ed17134f7139695f3002af4
