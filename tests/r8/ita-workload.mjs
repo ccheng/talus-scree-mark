@@ -163,6 +163,29 @@ async function arm(dir,ita,fixture,exerciseComparison){
     assert.equal(measured.length,42);assert(Math.max(...errorsNR)<=2);
     evidence.liveNrRecovery={id:'NR1',frameVerified:true,cancellationPreserved:true,siteCount:measured.length,maxCenterError:Math.max(...errorsNR),coverage:await snapshot()};
     console.log('ITA_LIVE_NR_RECOVERY '+JSON.stringify(evidence.liveNrRecovery));
+    // No intermediate editor reset: exercise a second actual NR question.
+    assert.deepEqual(accepted.activeEdits,[],'Successful confirmation leaked an active edit');
+    const nextRow=l('profile-blocks').locator('[data-block-kind="nr"]').filter({has:page.getByRole('button',{name:'Review NR grid',exact:true})}).first();
+    assert(await nextRow.count(),'Expected a second outstanding NR review');
+    const nextBlock=await nextRow.getAttribute('data-profile-block');
+    const nextId=accepted.components.find(b=>b.id===nextBlock).items[0].id;
+    await nextRow.getByRole('button',{name:'Review NR grid',exact:true}).click();
+    await review.getByRole('heading',{name:'Check '+nextId,exact:true}).waitFor({state:'visible',timeout:120000});
+    const banner=l('active-authoring-edit');
+    assert(await banner.isVisible(),'Open edit needs an accessible cancellation route');
+    await banner.getByRole('button',{name:'Cancel current edit — keep confirmed questions',exact:true}).click();
+    const snap=async()=>{const dl=page.waitForEvent('download');await l('export-template-diagnostics').dispatchEvent('click');return JSON.parse(await readFile(await (await dl).path(),'utf8'));};
+    const cancelSecond=await snap();assert.deepEqual(cancelSecond.activeEdits,[]);
+    for(const key of ['components','semanticLocks','conflictRegions','exclusions'])assert.deepEqual(cancelSecond[key],accepted[key],'Cancel changed '+key);
+    assert(!await banner.isVisible());assert(!await review.isVisible());
+    await nextRow.getByRole('button',{name:'Review NR grid',exact:true}).click();
+    await review.getByRole('heading',{name:'Check '+nextId,exact:true}).waitFor({state:'visible',timeout:120000});
+    assert.equal(await review.getAttribute('data-frame-verified'),'true','Second question frame verification');
+    await review.getByRole('button',{name:'Looks correct — confirm '+nextId,exact:true}).click();
+    const confirmedSecond=await snap();assert.deepEqual(confirmedSecond.activeEdits,[]);
+    assert.deepEqual(confirmedSecond.components.filter(b=>b.id!==nextBlock),accepted.components.filter(b=>b.id!==nextBlock));
+    assert.deepEqual(confirmedSecond.semanticLocks,accepted.semanticLocks);assert.deepEqual(confirmedSecond.exclusions,accepted.exclusions);
+    console.log('ITA_CONSECUTIVE_NR '+JSON.stringify({first:'NR1',second:nextId,cancelPreserved:true,activeEdits:confirmedSecond.activeEdits,coverage:confirmedSecond.coverage}));
    }
    assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};
   }

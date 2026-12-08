@@ -132,6 +132,17 @@ function rectifiedOnCanvas(canvas, image, matrix, page, virtual = false) {
   ctx.putImageData(output, 0, 0);
 }
 
+// Shared description for edit guards, save gating and diagnostic export.
+// Empty endpoint arrays are active tap sequences; exclusion index zero is valid.
+export function activeAuthoringEdits(s){
+ if(!s)return [];
+ return [
+  [s.nrReviewPending,'nr-confirmation'],[s.grid,'response-grid'],[s.editing,'response-edit'],
+  [s.rowTarget,'mc-row-edit'],[s.mappingBlock,'symbol-mapping'],[s.renumberBlock,'renumbering'],
+  [s.exclusionEdit!==undefined,'exclusion-edit'],[s.endpoints,'bubble-placement'],
+  [s.recoveringNr,'nr-recovery'],[s.manualNrTarget,'manual-nr-location']
+ ].filter(([v])=>Boolean(v)).map(([,name])=>name);
+}
 export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const panel = byId('profile-editor');
   const cpas = new URLSearchParams(location.search).get('cpas') === 'preview';
@@ -447,8 +458,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     if (state.discoveryStale) return 'Exclusions or scope changed. Find blocks again, or clear replaceable proposals and finish manually.';
     const conflicts = duplicateDetails(state.blocks);
     if (conflicts) return `Duplicate identifiers. ${conflicts}. Renumber the affected block before saving.`;
-    if (state.grid || state.editing || state.rowTarget || state.mappingBlock || state.renumberBlock ||
-        state.exclusionEdit !== undefined || state.endpoints || state.recoveringNr || state.manualNrTarget) {
+    if (activeAuthoringEdits(state).length) {
       return 'Confirm or cancel the open response, numbering, or exclusion edit.';
     }
     if (state.blocks.some(block => state.provisionalNr.has(block.id))) {
@@ -547,6 +557,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       if(panel)panel.hidden=!state.nrReviewPending;
     }
     updateNumericalControls();
+    renderActiveEditRecovery();
     const blocked = saveBlocker();
     saveTemplate.disabled = Boolean(blocked);
     if(guidedReviewEnabled()){
@@ -603,7 +614,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function renderMissingNrActions(coverage){
     const panel=byId('missing-nr-actions'),prompt=byId('missing-nr-prompt');
-    const busy=Boolean(state.saving||state.discoveryWorker||state.cornerEdit||state.grid||state.editing||state.rowTarget||state.mappingBlock||state.renumberBlock||state.exclusionEdit!==undefined||state.endpoints||state.recoveringNr||state.manualNrTarget);
+    const busy=Boolean(state.saving||state.discoveryWorker||state.cornerEdit||activeAuthoringEdits(state).length);
     const known=new Set([...state.conflictRegions.filter(c=>c.recovery==='nr').map(c=>documentNrLabel(c.semanticRecovery?.region??c.bounds)??Number(c.documentLabel?.slice(3))),...state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted).map(l=>documentNrLabel(l.bounds))].filter(Boolean).map(n=>'NR'+n));
     const missing=candidateMode()&&!state.scope&&state.matrix&&coverage.expected!==null&&!coverage.invalid?coverage.missing.filter(id=>!known.has(id)):[];
     const signature=JSON.stringify([missing,busy]);
@@ -1729,10 +1740,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       ].map((id) => [id, value(id)])), reverse: byId('reverse-grid-order').checked,
     });
     if(kind==='nr')state.drafts.delete(block.id); // restore exact validated geometry on later edits
-    state.editing = null;
-    state.grid = null;
-    state.region = null;
-    state.endpoints=null;
+    clearBlockEdit();
     recheckCoverage();
     byId('block-confirm-status').textContent = kind==='nr'?itemLabel(block)+' confirmed — blank geometry checked.':'Block confirmed.';
     write('item-start', start + items.length);
@@ -1799,12 +1807,12 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       setRegion(block.bounds);
       updateCellSelector();
       show('Edit the box, grid or individual bubbles, then confirm this block again.');
-    } catch (error) { state.editing = null; say(error.message); }
+    } catch (error) { clearBlockEdit();show(error.message); }
   }
 
   function requireIdleRowEdit() {
-    if (state.saving || state.cornerEdit || state.discoveryWorker || state.grid || state.editing || state.rowTarget || state.mappingBlock ||
-        state.renumberBlock || state.exclusionEdit !== undefined || state.endpoints || state.recoveringNr || state.manualNrTarget) {
+    if (state.saving || state.cornerEdit || state.discoveryWorker || activeAuthoringEdits(state).length) {
+      if(guidedReviewEnabled()&&!state.saving&&!state.cornerEdit&&(!state.discoveryWorker||state.psaJob&&!state.pagePsaJob))byId('active-authoring-edit')?.scrollIntoView({block:'center'});
       throw new Error('Finish or cancel the current edit first.');
     }
   }
@@ -2575,6 +2583,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     semanticLocks:state.semanticLocks.map(l=>({bounds:l.bounds,reviewed:l.reviewed,omitted:l.omitted,reason:l.semanticBlocked?.reason,sites:l.semanticBlocked?.sites})),
     coverage:identityCoverage(),
     enrollment:state.enrollmentCheck, draftValidation:state.draftValidation,
+    activeEdits: activeAuthoringEdits(state),
     draft: state.grid && { region: state.region, cells: state.grid.cells },
   }));
   handle('cancel-psa-page', () => {
@@ -2765,6 +2774,38 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     assignGrid(state.grid);
   });
   handle('apply-cell', applyCell);
+  function renderActiveEditRecovery(){
+    if(!guidedReviewEnabled())return;
+    let banner=byId('active-authoring-edit');
+    if(!banner){
+      banner=document.createElement('section');banner.id='active-authoring-edit';
+      const note=document.createElement('p');note.setAttribute('role','status');
+      const resume=document.createElement('button');resume.type='button';resume.textContent='Return to current edit';
+      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel current edit — keep confirmed questions';
+      resume.onclick=()=>{
+        if(!state||state.saving)return;
+        if(state.nrReviewPending){byId('guided-nr-review')?.scrollIntoView({block:'start'});return;}
+        if(state.mappingBlock||state.renumberBlock){
+          const target=state.mappingBlock?mappingPanel:renumberPanel;target.hidden=false;target.scrollIntoView({block:'start'});return;
+        }
+        openResponseTools();byId('cancel-block-edit').scrollIntoView({block:'center'});
+      };
+      cancel.onclick=()=>{
+        if(!state||state.saving||state.cornerEdit||state.pagePsaJob||state.discoveryWorker&&!state.psaJob)return;
+        if(state.psaJob)stopDiscovery();
+        clearBlockEdit();closeMapping();state.exclusionEdit=undefined;
+        openResponseTools(false);lists();show('Current edit canceled. Confirmed questions, exclusions and unresolved warnings are unchanged.');goToRemainingChecks();
+      };
+      banner.append(note,resume,cancel);byId('profile-discovery-conflicts').before(banner);
+    }
+    const active=activeAuthoringEdits(state),busy=Boolean(state.saving||state.cornerEdit||state.pagePsaJob||state.discoveryWorker&&!state.psaJob);
+    banner.hidden=!active.length||busy;
+    banner.dataset.activeEdits=active.join(',');
+    const target=state.blocks.find(b=>b.id===(state.editing||state.rowTarget||state.mappingBlock||state.renumberBlock));
+    const label=target?itemLabel(target):state.manualNrTarget|| (state.recoveringNr?'NR recovery':state.exclusionEdit!==undefined?'exclusion':state.grid?'response grid':'response edit');
+    banner.querySelector('p').textContent='Open edit: '+label+'. Finish it or cancel only this edit to continue.';
+  }
+
   function clearBlockEdit() {
     if(state)state.miragePending=null;
     state.nrReviewPending=null;
@@ -2777,6 +2818,9 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     state.rowTarget = null;
     state.endpoints = null;
     state.region = null;
+    state.drag=null;
+    byId('guided-nr-review')?.replaceChildren();
+    if(byId('guided-nr-review'))byId('guided-nr-review').hidden=true;
     byId('cell-selector').replaceChildren();
     byId('block-confirm-status').textContent = '';
   }
@@ -3084,6 +3128,8 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
 
   function close() {
     byId('mirage-assistance-panel')?.remove();
+    byId('active-authoring-edit')?.remove();
+    byId('guided-nr-review')?.remove();
     stopDiscovery();
     closeMapping();
     state = null;

@@ -39,7 +39,7 @@ jobs:
           npm run check:release
           for f in app/src/r8/*.js app/src/profile-editor.js app/src/cp29/worker.js; do node --check "$f"; done
       - name: Native regression
-        run: npm test && node --test tests/r8/mirage-advice.test.mjs tests/r8/ita.test.mjs tests/r8/ita-small-mc.test.mjs tests/r8/ita-fragment.test.mjs
+        run: npm test && node --test tests/r8/mirage-advice.test.mjs tests/r8/ita.test.mjs tests/r8/ita-small-mc.test.mjs tests/r8/ita-fragment.test.mjs tests/r8/ita-edit-state.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
