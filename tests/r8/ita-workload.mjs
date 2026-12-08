@@ -131,6 +131,38 @@ async function arm(dir,ita,fixture,exerciseComparison){
     assert.equal(await l('enroll-profile').isEnabled(),false,'Outstanding NR problem must still block enrollment');
     evidence.surplusReview={removed:3,reopenedNR:reopened.length,remainingMC:after.components.flatMap(b=>b.items).filter(i=>i.kind==='mc').length,after:await snapshot()};
     console.log('ITA_SURPLUS_REVIEW '+JSON.stringify(evidence.surplusReview));
+    // Nonvacuous diagnostic result; now exercise the actual application
+    // recovery button. No diagnostic coordinates or scoring truth are injected.
+    assert.equal(trial.attempted,1);assert(!trial.hard);assert.equal(trial.truthComparison?.id,'NR1');assert(trial.truthComparison.max<=2);
+    assert.equal(trial.mapping.witness.supported,42);assert(trial.mapping.witness.verified);
+    const action=queue.locator('li[data-region-x="'+String(reopened[0].bounds.x)+'"]').getByRole('button',{name:'Finish NR grid',exact:true});
+    assert.equal(await action.count(),1);
+    const review=l('guided-nr-review');
+    await action.click();
+    await review.getByRole('heading',{name:'Check NR1',exact:true}).waitFor({state:'visible',timeout:120000});
+    const frameVerified=await review.getAttribute('data-frame-verified');
+    console.log('ITA_NR_LIVE_FRAME '+JSON.stringify({frameVerified,review:await review.innerText()}));
+    assert.equal(frameVerified,'true','Recovered rings alone are insufficient: writing boxes must pass');
+    await review.getByRole('button',{name:'Return to remaining checks'}).click();
+    assert.equal(await review.isVisible(),false);
+    const canceledDownload=page.waitForEvent('download');await l('export-template-diagnostics').dispatchEvent('click');
+    const canceled=JSON.parse(await readFile(await (await canceledDownload).path(),'utf8'));
+    assert.deepEqual(canceled.components,after.components);assert.deepEqual(canceled.conflictRegions,after.conflictRegions);
+    await action.click();
+    await review.getByRole('button',{name:'Looks correct — confirm NR1',exact:true}).waitFor({state:'visible',timeout:120000});
+    await review.getByRole('button',{name:'Looks correct — confirm NR1',exact:true}).click();
+    const acceptedDownload=page.waitForEvent('download');await l('export-template-diagnostics').dispatchEvent('click');
+    const accepted=JSON.parse(await readFile(await (await acceptedDownload).path(),'utf8'));
+    const mapped=accepted.components.flatMap(b=>b.items),newNr=mapped.find(i=>i.id==='NR1');
+    assert(newNr,'NR1 not confirmed');
+    assert.deepEqual(mapped.filter(i=>i.id!=='NR1'),after.components.flatMap(b=>b.items),'Other mappings changed');
+    assert.deepEqual(accepted.semanticLocks,after.semanticLocks);
+    assert.deepEqual(accepted.exclusions,after.exclusions);
+    assert.deepEqual(accepted.conflictRegions,after.conflictRegions.filter(c=>!c.reopenedAfterMcRemoval));
+    const nrTruth=truth.find(i=>i.id==='NR1'),measured=choices(newNr),errorsNR=choices(nrTruth).map((c,j)=>{const src=project(exact,c.x,c.y),p=project(inverse,src.x,src.y),q=measured[j];return q.symbol===c.symbol?Math.hypot(q.x-p.x,q.y-p.y):Infinity;});
+    assert.equal(measured.length,42);assert(Math.max(...errorsNR)<=2);
+    evidence.liveNrRecovery={id:'NR1',frameVerified:true,cancellationPreserved:true,siteCount:measured.length,maxCenterError:Math.max(...errorsNR),coverage:await snapshot()};
+    console.log('ITA_LIVE_NR_RECOVERY '+JSON.stringify(evidence.liveNrRecovery));
    }
    assert.deepEqual(errors,[]);return {...evidence,comparisonTested:false};
   }

@@ -144,3 +144,16 @@ test('removed false MC interpretation reopens only its own NR warning, never cle
  const p=reopenNrAfterSurplusRemoval(input);assert.equal(p.reopened.length,1);assert.deepEqual(p.conflicts[0],{...candidate,recovery:'nr',reopenedAfterMcRemoval:true});assert.equal(p.conflicts[1],other);assert.equal(candidate.recovery,undefined);
  for(const extra of [{locks:[{bounds:region}]},{exclusions:[region]},{blocks:[{bounds:region}]},{removed:[]},{conflicts:[{...candidate,nrMcOverlap:false}]},{conflicts:[{...candidate,semanticBlocked:{hard:true}}]},{conflicts:[candidate,{bounds:region,requiresResolution:true}]}])assert.equal(reopenNrAfterSurplusRemoval({...input,...extra}).reopened.length,0);
 });
+
+import {reopenedNrSearchWindow} from '../../app/src/ocr/ita.js';
+test('expanded live recovery requires exact reopened warning and no other obstacle',()=>{
+ const grid=(id,x,y)=>({id,kind:'nr',bounds:b(x,y,70,140),items:[{...nr,id}]});
+ const blocks=[grid('n2',430,150),grid('n3',270,420),grid('n4',430,420)];
+ const candidate={bounds:b(270,150,70,140),requiresResolution:true,recovery:'nr',nrMcOverlap:true,reopenedAfterMcRemoval:true};
+ const input={candidate,blocks,page:{width:612,height:792},expected:4,conflicts:[candidate]};
+ assert.deepEqual(reopenedNrSearchWindow(input),b(254,110,102,196));
+ assert.equal(reopenedNrSearchWindow({...input,conflicts:[]}),null);
+ assert.equal(reopenedNrSearchWindow({...input,locks:[{bounds:b(255,112,3,5)}]}),null);
+ assert.equal(reopenedNrSearchWindow({...input,exclusions:[b(255,112,3,5)]}),null);
+ assert.equal(reopenedNrSearchWindow({...input,conflicts:[candidate,{bounds:b(255,112,3,5),requiresResolution:true}]}),null);
+});

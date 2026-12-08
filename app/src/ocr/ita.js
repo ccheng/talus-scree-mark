@@ -307,3 +307,16 @@ export function reopenNrAfterSurplusRemoval({conflicts,removed,blocks,page,locks
  });
  return {conflicts:next,reopened};
 }
+
+// A reopened conflict is already a localized NR search target. Reuse the
+// qualified expanded rectangle only if it is uniquely associated with that
+// exact warning and no other obstacle or unresolved digit lock.
+export function reopenedNrSearchWindow({candidate,blocks,page,locks=[],conflicts=[],exclusions=[],expected}){
+ if(!candidate?.reopenedAfterMcRemoval||candidate.nrMcOverlap!==true||candidate.recovery!=='nr'||!candidate.requiresResolution||candidate.semanticBlocked||!conflicts.includes(candidate))return null;
+ const search=rectangularNrSearch({blocks,page,locks,conflicts,exclusions,expected});
+ const trial=nrWarningDiagnosticWindow(search,page,blocks,exclusions);
+ if(!trial||trial.warning.type!=='localized-conflict'||trial.warning.kind!=='nr'||JSON.stringify(trial.warning.bounds)!==JSON.stringify(candidate.bounds))return null;
+ const others=[...blocks.map(b=>b.bounds),...locks.filter(l=>!l.reviewed&&!l.omitted).map(l=>l.bounds),...exclusions,...conflicts.filter(c=>c!==candidate&&c.requiresResolution&&!c.unlocalized).map(c=>c.bounds)];
+ if(others.some(b=>intersects(b,trial.region)))return null;
+ return trial.region;
+}

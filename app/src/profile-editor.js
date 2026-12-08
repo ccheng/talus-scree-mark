@@ -8,7 +8,7 @@ import {mappingContract} from './r8/association.js';
 import {boundsOf} from './r8/reconstruct.js';
 import {cropFor,labelFor,locateMissingNr,preserveMappedSites,confirmedReference,mergeConfirmedReferences} from './mirage/advice.js';
 import {startAuthoringAdvice} from './ocr/adapter.js';
-import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval,reopenNrAfterSurplusRemoval} from './ocr/ita.js';
+import {requestsFor,reconcileITA,eligibleMcRepair,allRingsVerified,independentNumber,readLabel,classifyRefinement,printedIdentityClaims,completeMcLabelHypothesis,planSurplusMcRemoval,reopenNrAfterSurplusRemoval,reopenedNrSearchWindow} from './ocr/ita.js';
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
@@ -1359,9 +1359,14 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     requireIdleRowEdit();
     if (state.scope || !state.matrix || state.discoveryWorker) return;
     const obstacles = [...state.blocks.map(block => block.bounds), ...state.exclusions];
-    openResponseTools();
+    if(itaMode()&&candidate.reopenedAfterMcRemoval){
+      obstacles.push(...state.semanticLocks.filter(l=>!l.reviewed&&!l.omitted).map(l=>l.bounds),...state.conflictRegions.filter(c=>c!==candidate&&c.requiresResolution&&!c.unlocalized).map(c=>c.bounds));
+    }
     const cached = candidate.semanticRecovery;
-    const safe = cached && !obstacles.some(b=>intersects(b,cached.region)) ? cached.region : semanticRecoveryRegion(candidate.bounds,page(),obstacles);
+    const expanded=itaMode()?reopenedNrSearchWindow({candidate,blocks:state.blocks,page:page(),locks:state.semanticLocks,conflicts:state.conflictRegions,exclusions:state.exclusions,expected:identityCoverage()[1].expected}):null;
+    const safe = cached && !obstacles.some(b=>intersects(b,cached.region)) ? cached.region : expanded??semanticRecoveryRegion(candidate.bounds,page(),obstacles);
+    if(safe&&semanticLockAt(state.semanticLocks,safe))throw Error('Review printed digits before recovering this grid.');
+    openResponseTools();
     if (!safe) throw new Error('Narrow the box to one numerical-response question without crossing another block or exclusion.');
     const region = setRegion(safe);
     byId('block-kind').value = 'nr';
