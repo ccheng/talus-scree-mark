@@ -16,6 +16,6 @@ test('fragment grouping refuses excluded gap, insufficient peers, wrong numberin
  assert.throws(()=>prepareComponents({...p,exclusions:[{x:215,y:175,width:8,height:5}]},{smallMc:true}),/isolated/);
  const edit=(id,fn)=>({...p,components:p.components.map(b=>b.items[0].id===id?fn(structuredClone(b)):b)});
  assert.throws(()=>prepareComponents(edit('MC12',b=>{b.items[0].id='MC20';return b;}),{smallMc:true}),/isolated/);
- assert.throws(()=>prepareComponents(edit('MC13',b=>{b.bounds.y+=8;b.items[0].bounds.y+=8;b.items[0].choices.forEach(c=>c.y+=8);return b;}),{smallMc:true}),/isolated/);
- assert.throws(()=>prepareComponents(edit('MC12',b=>{b.bounds.x+=8;b.items[0].bounds.x+=8;b.items[0].choices.forEach(c=>c.x+=8);return b;}),{smallMc:true}),/isolated/);
+ assert.throws(()=>prepareComponents(edit('MC13',b=>{b.bounds={...b.bounds,y:b.bounds.y+8};b.items[0].bounds={...b.items[0].bounds,y:b.items[0].bounds.y+8};b.items[0].choices.forEach(c=>c.y+=8);return b;}),{smallMc:true}),/isolated/);
+ assert.throws(()=>prepareComponents(edit('MC12',b=>{b.bounds={...b.bounds,x:b.bounds.x+8};b.items[0].bounds={...b.items[0].bounds,x:b.items[0].bounds.x+8};b.items[0].choices.forEach(c=>c.x+=8);return b;}),{smallMc:true}),/isolated/);
 });
