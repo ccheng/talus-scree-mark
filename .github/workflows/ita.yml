@@ -48,9 +48,26 @@ jobs:
           python -m pip install Pillow==11.3.0
           git fetch --depth=1 origin 9156b8cda7d0a020240741fd0e68caa78ae56cf2
           git worktree add --detach "$RUNNER_TEMP/cp28" FETCH_HEAD
+          python -B "$RUNNER_TEMP/cp28/research/rre/generate-rre-cp27b-symbolic.py" "$PWD"
           git fetch --depth=1 origin 780fd5b5cc1336fe1932f591a1d066ab488f44b6
           git worktree add --detach "$RUNNER_TEMP/reference" FETCH_HEAD
           for script in psde-r8j/fixtures.py psde-r8e/fixtures.py; do python "$RUNNER_TEMP/reference/research/$script" "$PWD"; done
+      - name: Validate all qualification fixture dependencies
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("tests/acceptance/m4/fixtures")
+          m={n:json.loads((p/n).read_text()) for n in ("cp27b-registration-manifests.json","r8j-layouts.json","r8e-layouts.json")}
+          assert any(f["family"]=="fresh-2" for f in m["cp27b-registration-manifests.json"])
+          selected=[f for f in m["r8j-layouts.json"] if any(b["kind"]=="mc" for b in f["components"]) and any(b["kind"]=="nr" for b in f["components"])]
+          selected += [f for f in m["r8e-layouts.json"] if f["family"] in ("r8e-fresh-3","r8e-fresh-4")]
+          assert len(selected)==9, len(selected)
+          assert len({f["family"] for f in selected})==9
+          for f in selected:
+              assert (p/f["blank"]["file"]).is_file(),f["family"]
+          print("ITA_EXIT_FIXTURE_PREFLIGHT", [f["family"] for f in selected])
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: verified-ort-notices
