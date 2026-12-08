@@ -155,6 +155,50 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const saveTemplate = byId('enroll-profile');
   const say = (msg) => { status.textContent = msg; };
   const guidedReviewEnabled=()=>classroom&&candidateMode();
+  const sheetReviewEnabled=()=>guidedReviewEnabled()&&new URLSearchParams(location.search).get('ux')==='e1';
+
+  function renderSheetReview(blocked) {
+    if (!sheetReviewEnabled()) return;
+    const queue=byId('guided-layout-review');
+    if (!queue) return;
+    let summary=byId('sheet-review-next');
+    if (!summary) {
+      summary=document.createElement('section');summary.id='sheet-review-next';
+      queue.before(summary);
+    }
+    summary.hidden=state.awaitingInitialDiscovery||!state.matrix||Boolean(state.cornerEdit);
+    if (summary.hidden) return;
+    const editing=activeAuthoringEdits(state).length;
+    const candidates=[
+      ...byId('profile-blocks').querySelectorAll('[data-action="sheet-review"]'),
+      ...byId('profile-discovery-conflicts').querySelectorAll('[data-action="sheet-review"]'),
+      ...byId('missing-nr-actions').querySelectorAll('button'),
+    ];
+    const next=blocked&&!editing&&!state.discoveryWorker?candidates.find(button=>!button.disabled):null;
+    const status=document.createElement('p');status.setAttribute('role','status');
+    status.textContent=blocked||state.enrollmentError||'Compare the highlighted questions with your sheet before continuing.';
+    const title=document.createElement('h4');title.textContent='Review answer sheet';
+    const coverage=document.createElement('p');coverage.textContent=identityCoverage().map((group,index)=>{
+      const kind=index?'NR':'MC';
+      return group.expected===null?kind+': '+group.mapped+' found':kind+': '+group.mapped+' of '+group.expected+' mapped';
+    }).join(' · ');
+    summary.replaceChildren(title,coverage,status);
+    if(state.saving||state.discoveryWorker||editing)return;
+    const action=document.createElement('button');action.type='button';action.className='primary';
+    if (!blocked) {
+      action.textContent='Confirm layout & continue to answer key';
+      action.onclick=()=>saveTemplate.click();
+    } else if (next) {
+      const question=next.dataset.question;
+      action.textContent=question?next.textContent.replace(/NR grid|printed numbers|printed digits/i,question):next.textContent;
+      action.onclick=()=>next.click();
+    } else {
+      action.textContent='Show remaining checks';
+      action.onclick=()=>queue.scrollIntoView({block:'start'});
+    }
+    summary.append(action);
+  }
+
   // Original local photo. Show printed labels and writing boxes, not just digits.
   function reviewCrop(bounds,choices=[],sites=[],nr=false,writingBoxes=[],onPoint=null){
     const frame=page(),digits=choices.filter(c=>c.symbol!=='.'),ys=digits.map(c=>c.y);
@@ -196,7 +240,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   }
   function goToRemainingChecks(){
     if(!guidedReviewEnabled())return;
-    const target=saveBlocker()?byId('guided-layout-review'):saveTemplate;
+    const target=(sheetReviewEnabled()&&!byId('sheet-review-next')?.hidden?byId('sheet-review-next'):null)??(saveBlocker()?byId('guided-layout-review'):saveTemplate);
     target.scrollIntoView({block:'start'});
   }
   // R3 fallback is search only: freeze all actual bubble positions.
@@ -602,6 +646,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('refit-enrollment-nr').disabled=Boolean(state.discoveryWorker||state.saving||state.cornerEdit||state.editing||state.grid||state.endpoints);
     byId('cancel-block-edit').hidden = !(state.recoveringNr || state.manualNrTarget || state.grid || state.editing || state.rowTarget || state.endpoints);
     byId('cancel-profile-editor').disabled=Boolean(state.saving);
+    renderSheetReview(blocked);
   }
 
   function renderMissingNrActions(coverage){
@@ -1917,6 +1962,11 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       button.type = 'button';
       button.textContent = label;
       if (action) button.dataset.action = action;
+      if (sheetReviewEnabled()&&['Review NR grid','Review printed numbers','Review printed digits','Finish NR grid','Review recovered NR grid'].includes(label)) {
+        button.dataset.action='sheet-review';
+        const question=caption.match(/^(?:Provisional · |Needs geometry correction · )*((?:NR|MC)\d+)/)?.[1];
+        if (question) button.dataset.question=question;
+      }
       button.addEventListener('click', () => {
         feedback.hidden=true;feedback.textContent='';
         try {
@@ -2527,6 +2577,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
       row.dataset.numberingConflict = String(conflicts.has(block.id) || block.items.some(({ id, slots }) =>
         conflicts.has(id) || slots?.some((slot) => conflicts.has(slot.id))));
     }
+    if(sheetReviewEnabled())renderSheetReview(saveBlocker());
   }
 
   function handle(id, action) {

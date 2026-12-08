@@ -271,3 +271,9 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 #guided-question-counts h4 { margin-top:0; }
 #guided-find-responses { width:100%; }
 #guided-nr-review[data-frame-verified="false"] { border-color:#b3261e; }
+
+/* Sheet review development preview */
+#sheet-review-next { margin: 1rem 0; padding: .9rem; border: 1px solid var(--line); border-radius: .8rem; }
+#sheet-review-next h4 { margin: 0; font-size: 1.14rem; }
+#sheet-review-next p { margin: .4rem 0; }
+#sheet-review-next button { width: 100%; min-height: 44px; margin-top: .45rem; }
