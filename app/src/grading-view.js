@@ -617,7 +617,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
     }
     if(keyManual)keyHint.textContent=keyCorners.length===4?'Drag a numbered corner, or select one and tap its correct position. Then retry.':'Tap '+['top-left','top-right','bottom-right','bottom-left'][keyCorners.length]+' paper corner ('+(keyCorners.length+1)+'/4).';
-    else keyHint.textContent=(keySubmittedCorners?'Your corrected paper corners are retained; response overlays show the selected content fit. ':'')+(keyFailure?.bestAttempt?'Best content alignment (green supported blocks; red unresolved blocks). Set paper corners only if the paper outline is wrong.':'Inspect the detected page outline. Set the four paper corners if the outline is incorrect.');
+    else keyHint.textContent=(keySubmittedCorners?'Your corrected paper corners are retained. ':'')+(keyFailure?.bestAttempt?'Best content alignment (green supported blocks; red unresolved blocks). Set paper corners only if the paper outline is wrong.':'Inspect the detected page outline. Set the four paper corners if the outline is incorrect.');
     keyTools.hidden=!keyManual;byId('classroom-key-reset-auto').disabled=keyAutoCorners?.length!==4||Boolean(keyRead);keyTarget.disabled=keyCorners.length!==4||Boolean(keyRead);byId('classroom-key-undo').disabled=!keyUndo.length||Boolean(keyRead);keyPlace.hidden=keyManual||!keyFailure?.canSetCorners;
     keyRetry.hidden=!keyManual;keyRetry.disabled=!validKeyCorners(keyCorners,image.width,image.height)||Boolean(keyRead);
   }
@@ -664,28 +664,49 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       if(file){keyAutoCorners=proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
       const useCandidate=candidateMode();
       const textSeed=corners??keyAutoCorners;
-      const documentEvidence=!useCandidate&&profile.documentReferences?.length>=6&&textSeed?.length===4?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
-      signal.throwIfAborted();if(!current())return;
-      const observation = useCandidate?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},...(corners?{corners}:{})}},signal):await new Promise((resolve, reject) => {
+      async function readRegisteredKey(){
+        const documentEvidence=profile.documentReferences?.length>=6&&textSeed?.length===4
+          ?await documentSourceEvidence(image,pageTransform(profile.page,textSeed),profile,signal):[];
         signal.throwIfAborted();
-        const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
-        function finish(error, result) {
-          signal.removeEventListener('abort', abort);worker.terminate();
-          if (error) reject(error);else resolve(result);
+        return new Promise((resolve, reject) => {
+          signal.throwIfAborted();
+          const worker = new Worker(new URL('./omr-worker.js', import.meta.url), { type: 'module' });
+          function finish(error, result) {
+            signal.removeEventListener('abort', abort);worker.terminate();
+            if (error) reject(error);else resolve(result);
+          }
+          function abort() { finish(signal.reason); }
+          signal.addEventListener('abort', abort, { once: true });
+          worker.onmessage = ({ data }) => finish(data?.result ? null : new Error('The key could not be read.'), data?.result);
+          worker.onerror = worker.onmessageerror = () => finish(new Error('The key could not be read.'));
+          try {
+            // Retain only a local in-memory working copy for same-photo retry.
+            const pixels=image.pixels.data.slice();
+            worker.postMessage({ type: 'read-profile', jobId: 1, profile,
+              options: { batch: { profileId: profile.id, revision: profile.revision },allowPartialKey:true,documentEvidence,...(corners?{corners}:{}) },
+              image: { id: image.id, width: image.width, height: image.height, pixels },
+            }, [pixels.buffer]);
+          } catch (error) { finish(error); }
+        });
+      }
+      let usedFallback=false;
+      let observation=useCandidate
+        ?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},...(corners?{corners}:{})}},signal)
+        :await readRegisteredKey();
+      if(current()&&useCandidate&&observation.captureId===image.id&&
+          observation.status==='retake'&&observation.registration.reasons.includes('unobserved-geometry')){
+        say('Checking the photographed key against the saved layout again…');
+        try{
+          const retry=await readRegisteredKey();
+          if(retry.captureId===image.id&&['read','partial'].includes(retry.status)&&retry.items.some(item=>
+              item.status==='single'&&!item.review&&typeof item.rawText==='string'&&item.rawText.trim())){
+            observation=retry;
+            usedFallback=true;
+          }
+        }catch(error){
+          if(signal.aborted)throw error;
         }
-        function abort() { finish(signal.reason); }
-        signal.addEventListener('abort', abort, { once: true });
-        worker.onmessage = ({ data }) => finish(data?.result ? null : new Error('The key could not be read.'), data?.result);
-        worker.onerror = worker.onmessageerror = () => finish(new Error('The key could not be read.'));
-        try {
-          // Retain only a local in-memory working copy for same-photo retry.
-          const pixels=image.pixels.data.slice();
-          worker.postMessage({ type: 'read-profile', jobId: 1, profile,
-            options: { batch: { profileId: profile.id, revision: profile.revision },allowPartialKey:true,documentEvidence,...(corners?{corners}:{}) },
-            image: { id: image.id, width: image.width, height: image.height, pixels },
-          }, [pixels.buffer]);
-        } catch (error) { finish(error); }
-      });
+      }
       if (!current()) return;
       if(observation.captureId!==image.id)throw Error('The key read returned a stale photograph. No answers were imported.');
       keyDiagnostic=registrationDiagnostic(observation.registration,profile,image,'key');keyDownload.hidden=false;
@@ -714,7 +735,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       if (!count&&!writingReview.length&&!partialKey) throw new Error('The layout registered, but no unambiguous answers were read. Enter the answers or photograph a clearly marked key.');
       // Preserve manually entered answers for unresolved responses.
       const provisional=observation.registration.authorization==='key-provisional-review';
-      const apply=()=>guidedKey?mergeKeyDraft(answers,{replace:Boolean(!partialKey&&file)}):(()=>{let filled=0;for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&((!partialKey&&file)||!input.value)){input.value=answers[input.name];filled++;}return {filled,preserved:0};})();
+      const apply=()=>guidedKey?mergeKeyDraft(answers,{replace:Boolean(!partialKey&&file&&!usedFallback)}):(()=>{let filled=0;for(const input of byId('grading-key-inputs').querySelectorAll('input, select'))if(Object.hasOwn(answers,input.name)&&((!partialKey&&file&&!usedFallback)||!input.value)){input.value=answers[input.name];filled++;}return {filled,preserved:0};})();
       if(provisional){
         keyProvisionalPending=true;
         const panel=node('section');panel.className='classroom-review-card';
@@ -725,7 +746,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
       const {preserved}=apply();
       const missing = template.items.length - count;
-      say(`${useCandidate?'CP29 — ':''}${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}${preserved?preserved+' conflicting existing answers preserved. ':''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
+      say(`${partialKey?'Partial key — ':''}${count} suggested answers. ${missing ? `Check the ${missing} unresolved or blank answers; existing entries were preserved. ` : ''}${preserved?preserved+' conflicting existing answers preserved. ':''}Review the key before confirming.${corroborated||partial?' Writing boxes corroborate '+corroborated+' complete NR answer(s) and part of '+partial+' more.':''}${writingReview.length?' Check handwriting suggestions (not imported): '+writingReview.join('; ')+'.':''}`);
     } catch (error) {
       if ((!signal.aborted || error.name === 'TimeoutError') && current()) {
         say(error.name === 'TimeoutError' ? 'Reading the key timed out. Choose another photo or enter the answers directly.' : error.message);
