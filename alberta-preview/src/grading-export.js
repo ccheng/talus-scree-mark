@@ -120,6 +120,8 @@ function consistentObservation(item, raw) {
   if (raw?.kind !== item.kind || typeof raw.review !== 'boolean') return false;
   const unresolved = unresolvedStatuses.includes(raw.status);
   if (unresolved && (!raw.review || raw.rawText !== null)) return false;
+  if (raw.inferred !== undefined && (item.kind !== 'mc' || raw.status !== 'ambiguous' ||
+      !item.choices.includes(raw.inferred))) return false;
   if (item.kind === 'mc') {
     if (unresolved || raw.status === 'blank') return raw.rawText === null && (raw.symbol ?? null) === null;
     return raw.status === 'single' && item.choices.includes(raw.rawText) &&

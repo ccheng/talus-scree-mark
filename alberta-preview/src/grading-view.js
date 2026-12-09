@@ -257,7 +257,9 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const card = node('article');
       card.className = 'classroom-review-card';card.dataset.reviewQuestion=flag.id;
       const raw=scan.observation.items.find(i=>i.id===flag.id);
-      card.append(node('strong', flag.id),node('p',raw?.reasons?.includes('insufficient-region-evidence')?'Alignment not verified. Check the original photograph; this crop is approximate. Enter the answer manually.':'Check the marks for this question.'));
+      card.append(node('strong', flag.id),node('p',flag.status==='inferred'
+        ? `${flag.effective} counted provisionally (${flag.points} point${flag.points===1?'':'s'}). Check the possible double mark.`
+        : raw?.reasons?.includes('insufficient-region-evidence')?'Alignment not verified. Check the original photograph; this crop is approximate. Enter the answer manually.':'Check the marks for this question.'));
       const crop = node('canvas');
       crop.hidden = true;
       crop.setAttribute('role', 'img');
@@ -279,6 +281,13 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
         button.disabled = writing || isDraft(scan) || busy;
         button.onclick = () => act(() => applyDecision(scan.id,flag.id,kind,input.value));
         controls.append(button);
+      }
+      if (flag.status === 'inferred') {
+        const accept = node('button', `Confirm ${flag.effective}`);
+        accept.type = 'button';
+        accept.disabled = writing || isDraft(scan) || busy;
+        accept.onclick = () => act(() => applyDecision(scan.id, flag.id, 'correct', flag.effective));
+        controls.prepend(accept);
       }
       card.append(label, controls);
       reviewCards.append(card);

@@ -105,15 +105,17 @@ export function gradeScan(scan, key) {
     const events = decisions.get(item.id) ?? [];
     const correction = events.findLast(({ kind }) => kind === 'correct');
     const override = events.at(-1);
-    const effective = correction ? correction.value : raw?.rawText;
+    const inferred = !correction && item.kind === 'mc' && raw?.review && raw.status === 'ambiguous' &&
+      raw.rawText === null && item.choices.includes(raw.inferred);
+    const effective = correction ? correction.value : inferred ? raw.inferred : raw?.rawText;
     const parsed = normalizeAnswer(item, effective);
     const needsReview = !correction && (!raw || raw.review || !['single', 'blank'].includes(raw.status)) ||
       parsed.status === 'invalid';
     const adjudicated = override?.kind === 'award' || override?.kind === 'deny';
     const pending = needsReview && !adjudicated;
-    const points = !keyed || pending ? 0 : adjudicated ? Number(override.kind === 'award')
+    const points = !keyed || (pending && !inferred) ? 0 : adjudicated ? Number(override.kind === 'award')
       : Number(parsed.status === 'valid' && parsed.value === normalizeAnswer(item, key.answers[item.id]).value);
-    const status = !keyed ? 'unkeyed' : pending ? 'pending' : points ? 'correct' : 'incorrect';
+    const status = !keyed ? 'unkeyed' : pending ? inferred ? 'inferred' : 'pending' : points ? 'correct' : 'incorrect';
     tally.score += points;
     tally.denominator += Number(keyed);
     tally.pending += Number(pending);

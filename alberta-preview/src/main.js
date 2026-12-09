@@ -323,7 +323,7 @@ async function markScannerPdf(file) {
           await grading.stageCapture(profile, image, { corners: image.pdfCorners, label });
           signal.throwIfAborted();
           const observation = await requestCandidate('read-profile-local', {
-            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true },
+            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true, inferCompetingMc: true },
           }, signal);
           if (observation.captureId !== id || observation.status !== 'read') {
             const reasons = observation.registration?.reasons?.join(', ');
@@ -334,7 +334,7 @@ async function markScannerPdf(file) {
         }
         graded++;
         if (grade.pending) review++;
-        row.textContent = `${grade.score}/${grade.denominator}${grade.pending ? ` · ${grade.pending} to review` : ''}`;
+        row.textContent = `${grade.score}/${grade.denominator}${grade.pending ? ` provisional · ${grade.pending} to review` : ''}`;
         const open = document.createElement('button');
         open.type = 'button';
         open.textContent = 'Open result';

@@ -150,7 +150,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  if(options.batch?.profileId!==profile.id||options.batch?.revision!==profile.revision)return failure(image,profile,'batch-not-confirmed');
  if(envelope?.version!==version||envelope.binding!==binding(profile))return failure(image,profile,'cp29-reference-required');
  try{
-  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true,scannerPdf:options.scannerPdf===true});
+  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true,scannerPdf:options.scannerPdf===true,inferCompetingMc:options.inferCompetingMc===true&&options.scannerPdf===true&&options.allowPartialKey!==true});
   if(q.status!=='research-read'){
    const components=envelope.model.components;
    const outlines=(q.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{
@@ -180,7 +180,9 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    });
    if(i.kind==='mc'){
     if(rawText!==null&&!i.choices.some(c=>c.symbol===rawText))throw Error('Unknown MC answer');
-    return {...fields,status:review?'ambiguous':rawText===null?'blank':'single',symbol:rawText,choices:choices(i,0)};
+    const inferred=review&&i.choices.some(c=>c.symbol===v.inferred)?v.inferred:undefined;
+    return {...fields,status:review?'ambiguous':rawText===null?'blank':'single',symbol:rawText,choices:choices(i,0),
+     ...(inferred?{inferred,reasons:['Possible double mark. Darker choice used provisionally.']}:{})};
    }
    if(!review&&(typeof rawText!=='string'||rawText.length!==4))throw Error('Invalid NR result');
    const slots=i.slots.map((s,j)=>{

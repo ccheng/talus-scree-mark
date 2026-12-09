@@ -208,7 +208,7 @@ function mapsFor(components,geometry,m){
   const smallAnchors=Object.fromEntries(components.filter(b=>b.smallMc).map(b=>[b.id,smallMcAnchors(ref,b,components,S,E)]));
   return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,smallAnchors,defs:groupDefs(components)};
  }
- function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false}={}){
+ function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false,inferCompetingMc=false}={}){
   const {ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs}=enrollment;
   corners=corners??proposePageCorners(photo);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',items:[]};
@@ -217,7 +217,7 @@ function mapsFor(components,geometry,m){
   if(scannerPdf&&identity.state!=='consistent'&&['unobserved-geometry','printed-content'].includes(identity.reason)){
    const corrected=scannerCorners(m,expected);
    if(corrected){
-    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false});
+    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false,inferCompetingMc});
     if(retry.status==='research-read')return {...retry,scannerAligned:true};
    }
   }
@@ -237,16 +237,26 @@ function mapsFor(components,geometry,m){
    const groups=defs.map(g=>{const geom=geo.find(x=>x.id===g.block),pred=geom.models[k===0?geom.degree-1:2-geom.degree]??geom.predict;
     return {id:g.id,kind:g.kind,features:g.choices.map(c=>causalObserve(ref,p,c,pred(c.x,c.y),E.sample))};});
    const fitted=['mc','nr'].map(kind=>groups.some(g=>g.kind===kind)?causalFit(groups.filter(g=>g.kind===kind),true,true):null);
-   return {prob:new Map(fitted.filter(Boolean).flatMap(f=>[...f.prob])),weights:fitted.map(f=>f?.weights),noise:fitted.map(f=>f?.noise)};
+   return {prob:new Map(fitted.filter(Boolean).flatMap(f=>[...f.prob])),
+    mcInk:inferCompetingMc?new Map(groups.filter(g=>g.kind==='mc').map(g=>[g.id,g.features.map(f=>f.scalar)])):null,
+    weights:fitted.map(f=>f?.weights),noise:fitted.map(f=>f?.noise)};
   });
   const nr=items.filter(i=>i.kind==='nr');
   const structured=physical.map(model=>{const es=nr.map(i=>nrEvidence(i,i.groups.map(g=>model.prob.get(g.id)),model.weights[1]));return {prior:nrFitPrior(es,false),byId:new Map(es.map(e=>[e.id,e]))};});
-  provenance.models=physical.map(({prob,...v})=>v);
+  provenance.models=physical.map(({prob,mcInk,...v})=>v);
   return {status:'research-read',keyReview,provenance,pageToSource:m,corners,items:items.map(item=>{
    let q;
    if(item.kind==='mc'){
     const ps=physical.map(f=>f.prob.get(item.groups[0].id)),[a,b]=ps.map(p=>p.indexOf(Math.max(...p))),conf=Math.min(ps[0][a],ps[1][b]),review=!item.groups[0].frames.every(f=>f.observable)||a!==b||conf<.95||a===ps[0].length-1;
     q={answer:review||a===0?null:item.groups[0].choices[a-1].symbol,review,p:conf,poses:ps};
+    if(inferCompetingMc&&review&&item.groups[0].frames.every(f=>f.observable)){
+     const dominant=physical.map(f=>{
+      const ranked=f.mcInk.get(item.id).map((ink,index)=>({ink,index})).sort((a,b)=>b.ink-a.ink);
+      const [first,second]=ranked;
+      return second&&first.ink>=.20&&second.ink>=.12&&second.ink<=.55*first.ink?first.index:null;
+     });
+     if(dominant[0]!==null&&dominant[0]===dominant[1])q.inferred=item.groups[0].choices[dominant[0]].symbol;
+    }
    }else q=nrDecision(item,structured.map(x=>nrDecode(x.byId.get(item.id),x.prior)),.95);
    const advisory=handwriting&&item.kind==='nr'?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
