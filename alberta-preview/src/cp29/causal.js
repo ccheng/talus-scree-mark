@@ -7,13 +7,53 @@ const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(q*(s.len
 const lse=a=>{const m=Math.max(...a);return m===-Infinity?m:m+Math.log(a.reduce((s,x)=>s+Math.exp(x-m),0));};
 const sm=a=>{const z=lse(a);return a.map(x=>Math.exp(x-z));};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function observe(ref,photo,b,t,sample){
+// Examine connected added ink inside the printed rim. Dark reference pixels
+// cannot provide reliable evidence of additional pencil.
+function inkShape(sites, whiteRef, whitePhoto, radius) {
+ const side=2*Math.ceil(radius)+1,center=Math.floor(side/2);
+ const mask=new Uint8Array(side*side),quadrants=[0,0,0,0],dark=[0,0,0,0];
+ let count=0,ink=0,largest=0;
+ for(const {a,p,i,j,d} of sites){
+  if(d>=.84||a/whiteRef<.65)continue;
+  const quadrant=(i<0?0:1)+(j<0?0:2);
+  quadrants[quadrant]++;count++;
+  if(clamp(a/whiteRef,0,1)-clamp(p/whitePhoto,0,1)<.16)continue;
+  dark[quadrant]++;ink++;
+  mask[(j+center)*side+i+center]=1;
+ }
+ // The support stays at least one pixel inside the mask's outer border.
+ for(let k=0;k<mask.length;k++){
+  if(!mask[k])continue;
+  let size=0;
+  const stack=[k];
+  mask[k]=0;
+  while(stack.length){
+   const index=stack.pop();
+   size++;
+   for(const next of [index-1,index+1,index-side,index+side]){
+    if(mask[next]){mask[next]=0;stack.push(next);}
+   }
+  }
+  largest=Math.max(largest,size);
+ }
+ return {coverage:ink/Math.max(1,count),connected:largest/Math.max(1,count),
+  quadrant:Math.min(...dark.map((v,i)=>v/Math.max(1,quadrants[i])))};
+}
+
+function withBlankControl(groups, control) {
+ return groups.map(group=>({...group,features:group.features.map((feature,index)=>{
+  const background=control[group.id][index];
+  return {...feature,scalar:feature.scalar-background.scalar,zones:feature.zones.map((value,zone)=>value-background.zones[zone])};
+ })}));
+}
+
+function observe(ref,photo,b,t,sample,shape=false){
  const sites=[],rw=[],pw=[];
  for(let j=-Math.ceil(b.r*1.8);j<=Math.ceil(b.r*1.8);j++)for(let i=-Math.ceil(b.r*1.8);i<=Math.ceil(b.r*1.8);i++){
   const r=Math.hypot(i,j)/b.r;if(r>1.8)continue;
   const a=sample(ref,b.x+i,b.y+j),p=sample(photo,b.x+i+t.dx,b.y+j+t.dy);
   if(r>1.25&&a>.78){rw.push(a);pw.push(p);}
-  if(r<.94)sites.push({a,p,k:r<.64?0:1});
+  if(r<.94)sites.push({a,p,k:r<.64?0:1,i,j,d:r});
  }
  const wr=Math.max(.5,quant(rw,.8)),wp=Math.max(.4,quant(pw,.8)),num=[0,0],den=[0,0];
  for(const {a,p,k} of sites){
@@ -22,7 +62,8 @@ function observe(ref,photo,b,t,sample){
   // Printed dark glyphs contribute less information, not negative evidence.
   num[k]+=r*(r-q);den[k]+=r*r;
  }
- return {zones:num.map((v,k)=>v/Math.max(1e-8,den[k])),scalar:num.reduce((a,b)=>a+b,0)/Math.max(1e-8,den.reduce((a,b)=>a+b,0)),weights:den.map(v=>v/Math.max(1e-8,den[0]+den[1]))};
+ return {zones:num.map((v,k)=>v/Math.max(1e-8,den[k])),scalar:num.reduce((a,b)=>a+b,0)/Math.max(1e-8,den.reduce((a,b)=>a+b,0)),weights:den.map(v=>v/Math.max(1e-8,den[0]+den[1])),
+  ...(shape?{shape:inkShape(sites,wr,wp,b.r)}:{})};
 }
 function fitNoise(groups,rich){
  const d=rich?2:1,vec=f=>rich?f.zones:[f.scalar],lower=groups.flatMap(g=>[...g.features].sort((a,b)=>a.scalar-b.scalar).slice(0,Math.max(1,g.features.length-2))),a=lower.map(vec);
@@ -73,4 +114,4 @@ function fitSheet(groups,rich,adapt=true){
  }
  return {noise,weights:w,prob:new Map(rows.map(r=>[r.id,posterior(r.logs,w)]))};
 }
-export {observe,fitSheet};
+export {observe,fitSheet,withBlankControl};

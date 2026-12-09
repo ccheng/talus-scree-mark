@@ -146,11 +146,27 @@ export function createEnrollment(engine,profile,reference){
 function failure(image,p,reason,details){
  return {captureId:image.id,profile:{id:p.id,revision:p.revision},algorithmVersion:'cp29-reference-1',thresholdVersion:'cp28-fixed-0.95',registrationThresholdVersion:'cp28-geometry',status:'retake',registration:{status:'retake',strategy:'cp29',reasons:[reason],canSetCorners:!['batch-not-confirmed','cp29-reference-required','cp29-mapping-error'].includes(reason),...details},items:[]};
 }
+export function prepareScannerBlank(engine,profile,envelope,image,corners){
+ if(envelope?.version!==version||envelope.binding!==binding(profile))throw Error('Confirm the assessment layout before adding a scanner blank.');
+ const q=engine.recognize(envelope.model,image,{corners,scannerPdf:true,scannerPhotometry:true,measureBlank:true});
+ if(q.status!=='research-read')throw Error('Scanner blank does not align with this assessment ('+q.reason+').');
+ const ink=q.blankControl.flatMap(pose=>Object.values(pose).flat());
+ if(q.items.some(item=>!item.observability.every(group=>group.every(Boolean)))||
+    ink.some(mark=>!Number.isFinite(mark.scalar)||Math.abs(mark.scalar)>.15)){
+  throw Error('The scanner blank has marks or unreadable bubbles. Use an unmarked scan of this assessment.');
+ }
+ if(q.items.some(item=>!item.review&&item.answer!==null&&item.answer.trim())){
+  throw Error('The scanner blank contains an apparent answer. Use an unmarked scan.');
+ }
+ return q.blankControl;
+}
 export function readCandidate(engine,profile,envelope,image,options={}){
  if(options.batch?.profileId!==profile.id||options.batch?.revision!==profile.revision)return failure(image,profile,'batch-not-confirmed');
  if(envelope?.version!==version||envelope.binding!==binding(profile))return failure(image,profile,'cp29-reference-required');
  try{
-  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true,scannerPdf:options.scannerPdf===true,inferCompetingMc:options.inferCompetingMc===true&&options.scannerPdf===true&&options.allowPartialKey!==true});
+  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true,scannerPdf:options.scannerPdf===true,inferCompetingMc:options.inferCompetingMc===true&&options.scannerPdf===true&&options.allowPartialKey!==true,
+   scannerPhotometry:options.scannerPdf===true&&options.scannerPhotometry===true&&options.allowPartialKey!==true,
+   scannerBlank:options.scannerPdf===true&&options.allowPartialKey!==true?options.scannerBlank??null:null});
   if(q.status!=='research-read'){
    const components=envelope.model.components;
    const outlines=(q.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{
@@ -173,7 +189,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    const v=byId.get(i.id),review=v.review;
    if(typeof review!=='boolean'||!Number.isFinite(v.p)||v.p<0||v.p>1)throw Error('Invalid response confidence');
    const rawText=review?null:v.answer;
-   const fields={id:i.id,kind:i.kind,bounds:i.bounds,rawText,review,confidence:v.p,reasons:review?['cp29-uncertain']:[]};
+   const fields={id:i.id,kind:i.kind,bounds:i.bounds,rawText,review,confidence:v.p,reasons:review?[v.reviewCause??'cp29-uncertain']:[]};
    const choices=(group,index)=>group.choices.map((c,j)=>{
     const evidence=v.evidence[index][j];if(evidence.symbol!==c.symbol)throw Error('Choice mismatch');
     return {symbol:c.symbol,score:null,evidence:{source:evidence.source,sourceRadius:evidence.sourceRadius}};
@@ -182,7 +198,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
     if(rawText!==null&&!i.choices.some(c=>c.symbol===rawText))throw Error('Unknown MC answer');
     const inferred=review&&i.choices.some(c=>c.symbol===v.inferred)?v.inferred:undefined;
     return {...fields,status:review?'ambiguous':rawText===null?'blank':'single',symbol:rawText,choices:choices(i,0),
-     ...(inferred?{inferred,reasons:['Possible double mark. Darker choice used provisionally.']}:{})};
+     ...(inferred?{inferred,reasons:[v.reviewCause??'Possible double mark. Darker choice used provisionally.']}:{})};
    }
    if(!review&&(typeof rawText!=='string'||rawText.length!==4))throw Error('Invalid NR result');
    const slots=i.slots.map((s,j)=>{

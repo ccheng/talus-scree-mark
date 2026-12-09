@@ -18,6 +18,9 @@ const picker = byId('image-picker');
 const blankPicker = byId('blank-image-picker');
 const choosePdf = byId('choose-student-pdf');
 const pdfPicker = byId('student-pdf-picker');
+const scannerBlankPicker = byId('scanner-blank-picker');
+const clearScannerBlank = byId('clear-scanner-blank');
+clearScannerBlank.onclick = () => { scannerBlankPicker.value = ''; };
 const pdfPanel = byId('pdf-batch');
 const pdfStatus = byId('pdf-batch-status');
 const pdfPages = byId('pdf-batch-pages');
@@ -87,7 +90,10 @@ const workspace = createProfileWorkspace({
   canAdvance: id => !(classroomEnabled||candidateMode()) || grading.canAdvance(id),
   sessionKey: profile => (classroomEnabled||candidateMode()) ? grading.keyFor(profile)?.id : undefined,
   canResume: (profile,id)=>grading.hasCompatibleKey(profile,id),
-  onBatchChanged: grading.setBatch,
+  onBatchChanged(batch) {
+    scannerBlankPicker.value = '';
+    grading.setBatch(batch);
+  },
   onChanged({ clearImage = false } = {}) {
     grading.select(workspace.selectedProfile, clearImage);
     recognition.refreshReference();
@@ -150,6 +156,8 @@ function updatePreview() {
   }
   choosePdf.hidden = !candidateMode() || !workspace.activeBatch?.keyId;
   const locked = Boolean(pdfJob);
+  byId('scanner-blank-options').hidden = choosePdf.hidden;
+  scannerBlankPicker.disabled = clearScannerBlank.disabled = locked;
   choosePdf.disabled = locked || Boolean(importOperation || pickerPending || captureOperation ||
     grading.rescanPending || workspace.editing || byId('recognition-status').dataset.status === 'processing');
   for (const control of [start, choose, clear]) control.disabled = locked;
@@ -307,6 +315,15 @@ async function markScannerPdf(file) {
     signal.throwIfAborted();
     if (!isPdf(file)) throw new ImageInputError('Choose a scanner PDF.');
     if (!grading.hasCompatibleKey(profile, batch.keyId)) throw new Error('The confirmed answer key is unavailable.');
+    const controlFile = scannerBlankPicker.files[0];
+    let scannerBlank;
+    if (controlFile) {
+      pdfStatus.textContent = 'Checking scanner blank…';
+      const blank = await importPdfSheet(controlFile, signal);
+      scannerBlank = await requestCandidate('prepare-scanner-blank', {
+        profile, image: serializeImage(blank), corners: blank.pdfCorners,
+      }, signal);
+    }
     pdf = await openPdf(file, signal, { identify: true });
     for (let page = 1; page <= pdf.count && !job.stop; page++) {
       signal.throwIfAborted();
@@ -323,7 +340,7 @@ async function markScannerPdf(file) {
           await grading.stageCapture(profile, image, { corners: image.pdfCorners, label });
           signal.throwIfAborted();
           const observation = await requestCandidate('read-profile-local', {
-            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true, inferCompetingMc: true },
+            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true, inferCompetingMc: true, scannerPhotometry: true, scannerBlank },
           }, signal);
           if (observation.captureId !== id || observation.status !== 'read') {
             const reasons = observation.registration?.reasons?.join(', ');

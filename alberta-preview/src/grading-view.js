@@ -259,7 +259,8 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       const raw=scan.observation.items.find(i=>i.id===flag.id);
       card.append(node('strong', flag.id),node('p',flag.status==='inferred'
         ? `${flag.effective} counted provisionally (${flag.points} point${flag.points===1?'':'s'}). Check the possible double mark.`
-        : raw?.reasons?.includes('insufficient-region-evidence')?'Alignment not verified. Check the original photograph; this crop is approximate. Enter the answer manually.':'Check the marks for this question.'));
+        : raw?.reasons?.includes('insufficient-region-evidence')?'Alignment not verified. Check the original photograph; this crop is approximate. Enter the answer manually.'
+        : raw?.reasons?.find(reason=>/^Faint ink|^The scanner blank/.test(reason)) ?? 'Check the marks for this question.'));
       const crop = node('canvas');
       crop.hidden = true;
       crop.setAttribute('role', 'img');
