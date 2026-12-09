@@ -5,6 +5,7 @@ import {compareQuestionIds} from './discovery-numbering.js';
 import { addDecision, gradeScan, normalizeAnswer, sameTemplate, templateSnapshot, validateCategories, validateKey } from './grading.js';
 import { completeCapture, deletePendingCapture, deleteScans, loadGrading, loadPendingCaptures, restoreGrading, saveKey, savePendingCapture, saveScan, updatePendingCorners } from './grading-store.js';
 import { importWorkingImage } from './image.js';
+import { importPdfSheet, isPdf } from './pdf-input.js';
 import {describeKeyRegistration,validKeyCorners} from './key-registration.js';
 import { nearestCorner, paintCornerMarkers, insetCorners, sourceOnCanvas } from './profile-editor.js';
 import { documentSourceEvidence } from './document-ocr.js';
@@ -113,7 +114,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     showPending();
   }
 
-  async function stageCapture(profile, image, { corners } = {}) {
+  async function stageCapture(profile, image, { corners, label } = {}) {
     const prior = stored.scans.find((scan) => scan.id === image.id);
     if (prior && !corners) throw new Error('This sheet is already saved. Use Scan next sheet or Rescan this sheet.');
     say('Saving the captured sheet locally…');
@@ -135,7 +136,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
       say('Reading recovered capture using its original answer key…');return image;
     }
-    const queued = rescan && sameTemplate(rescan.scan.template, template) ? rescan : undefined;
+    const queued = !label && rescan && sameTemplate(rescan.scan.template, template) ? rescan : undefined;
     const source = prior ? { scan: prior, reuse: false } : queued;
     // Consume the explicit rescan intent only after durable journaling.
     const key = source ? keyOf(source.scan.keyId) : context.keyId ? keyOf(context.keyId) : latest(template);
@@ -145,7 +146,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     const entry = {
       id: stagedImage.id, corners, scope, sessionId: context.id, batchId: source?.scan.batchId ?? context.id,
       profileId: profile.id, revision: profile.revision, templateName: template.name, capturedAt: now(), keyId: key?.id ?? null,
-      rescanOf: source?.scan.id ?? null, label: source ? `Rescan of ${source.scan.label}` : `Sheet ${++sequence} · ${stagedImage.id.slice(0, 6)}`,
+      rescanOf: source?.scan.id ?? null, label: source ? `Rescan of ${source.scan.label}` : label ?? `Sheet ${++sequence} · ${stagedImage.id.slice(0, 6)}`,
       history: source?.reuse ? structuredClone(source.scan.history) : [], reusedCorrections: Boolean(source?.reuse), photo: await photoOf(image),
     };
     await savePendingCapture(entry);
@@ -380,7 +381,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     scan.grade = gradeScan(scan, keyOf(scan.keyId));
     inSession.set(scan.id, scan);
     active = scan.id;
-    try { await persist(scan); }
+    try { await persist(scan); return scan.grade; }
     catch (error) {
       try {
         const live = await loadPendingCaptures(scope);
@@ -658,10 +659,13 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     const current=()=>!keyPanel.hidden&&template===keyTemplate&&controller===keyRead;
     say('Reading the photographed key. You’ll confirm every suggested answer.');
     try {
-      const image = file ? await importWorkingImage(file, signal) : keyCapture?.image;
+      const image = file
+        ? await (isPdf(file) ? importPdfSheet(file, signal) : importWorkingImage(file, signal))
+        : keyCapture?.image;
+      corners ??= file ? image?.pdfCorners : undefined;
       signal.throwIfAborted();if(!image||!current())return;
       keyCapture={image,template};
-      if(file){keyAutoCorners=proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
+      if(file){keyAutoCorners=image.pdfCorners??proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
       const useCandidate=candidateMode();
       const textSeed=corners??keyAutoCorners;
       async function readRegisteredKey(){
@@ -691,7 +695,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
       let usedFallback=false, retryEvidence;
       let observation=useCandidate
-        ?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},allowPartialKey:true,...(corners?{corners}:{})}},signal)
+        ?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},allowPartialKey:true,scannerPdf:Boolean(file&&image.pdfCorners),...(corners?{corners}:{})}},signal)
         :await readRegisteredKey();
       if(current()&&useCandidate&&observation.captureId===image.id&&
           observation.status==='retake'&&observation.registration.reasons.includes('unobserved-geometry')){
@@ -986,6 +990,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   });
   ready.catch((error) => say(`Saved results unavailable. ${error.message}`));
   return { select, observe, ready, stageCapture, setBatch, openKey(){showKey(selected);}, get keySaving(){return keySaving;},
+    savedGrade(id){return stored.scans.find(scan=>scan.id===id)?.grade;},
     focusResult(id) { if (id && id !== active && records().some(r=>r.id===id)&&!busy) { active = id; render(); } },
     hasCompatibleKey(profile,id){return Boolean(id&&profile&&sameTemplate(keyOf(id)?.template,templateSnapshot(profile)));},
     get selectedResult(){const scan=current();return scan?{id:scan.id,batchId:scan.batchId,pending:scan.grade.pending,draft:isDraft(scan)}:null;},

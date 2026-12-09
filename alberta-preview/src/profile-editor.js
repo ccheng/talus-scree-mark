@@ -3221,7 +3221,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     byId('editor-pan').setAttribute('aria-pressed', 'false');
     resetCorners();
     if (prior) {
-      state.corners = proposePageCorners(image) ?? [];
+      state.corners = image.pdfCorners ?? proposePageCorners(image) ?? [];
       if (state.corners.length === 4) confirmCorners();
       else say('Place four page corners in sheet order, starting at top left.');
     } else if(state.awaitingInitialDiscovery){

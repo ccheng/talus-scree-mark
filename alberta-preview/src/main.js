@@ -1,4 +1,6 @@
 import { classroomEnabled, createClassroom } from './classroom.js';
+import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
+import { requestCandidate, serializeImage } from './cp29/local.js';
 import { candidateMode } from './cp29/adapter.js';
 import { createGradingView } from './grading-view.js';
 import { createCamera } from './camera.js';
@@ -14,6 +16,13 @@ const cancel = byId('cancel-camera');
 const choose = byId('choose-image');
 const picker = byId('image-picker');
 const blankPicker = byId('blank-image-picker');
+const choosePdf = byId('choose-student-pdf');
+const pdfPicker = byId('student-pdf-picker');
+const pdfPanel = byId('pdf-batch');
+const pdfStatus = byId('pdf-batch-status');
+const pdfPages = byId('pdf-batch-pages');
+const stopPdf = byId('stop-student-pdf');
+let pdfJob;
 const clear = byId('clear-image');
 const status = byId('capture-status');
 const retryCheckpoint = byId('retry-checkpoint');
@@ -31,10 +40,10 @@ let classroom;
 const grading = createGradingView({ scope, classroom: classroomEnabled, onUpdate: () => {classroom?.update();if(candidateMode()&&!classroomEnabled)workspace.refreshControls();},
   onKeySaved: () => {classroom?.saved();workspace.refreshControls();},
   onRescanRequested(){
-    if(captureOperation||importOperation||byId('recognition-status').dataset.status==='processing'){showStatus('Finish the current capture before rescanning.');return false;}
+    if(pdfJob||captureOperation||importOperation||byId('recognition-status').dataset.status==='processing'){showStatus('Finish the current capture before rescanning.');return false;}
     return workspace.requestRescan();
   }, async recover(entry) {
-  if(captureOperation||importOperation||byId('recognition-status').dataset.status==='processing')throw Error('Finish the current capture before reopening a pending sheet.');
+  if(pdfJob||captureOperation||importOperation||byId('recognition-status').dataset.status==='processing')throw Error('Finish the current capture before reopening a pending sheet.');
   if(candidateMode()){
     if(!await workspace.resumeCapture(entry))return;
   }else if (workspace.activeBatch?.profileId !== entry.profileId || workspace.activeBatch?.revision !== entry.revision) {
@@ -83,6 +92,8 @@ const workspace = createProfileWorkspace({
     grading.select(workspace.selectedProfile, clearImage);
     recognition.refreshReference();
     if (clearImage) {
+      pdfJob?.controller.abort();
+      pdfPanel.hidden = true;
       cancelImport();
       camera.close();
       workingImage = undefined;
@@ -110,7 +121,7 @@ const workspace = createProfileWorkspace({
     workingImage = undefined;
     workspace.resetCapture();
     recognition.reset();
-    showStatus('Open the camera or choose a completed sheet.');
+    showStatus(candidateMode() ? 'Choose a scanner PDF or capture a completed sheet.' : 'Open the camera or choose a completed sheet.');
     updatePreview();
     classroom?.mark();
     if (continueCamera) camera.open();
@@ -137,6 +148,11 @@ function updatePreview() {
     caption.textContent = '';
     if (focused === clear) start.focus();
   }
+  choosePdf.hidden = !candidateMode() || !workspace.activeBatch?.keyId;
+  const locked = Boolean(pdfJob);
+  choosePdf.disabled = locked || Boolean(importOperation || pickerPending || captureOperation ||
+    grading.rescanPending || workspace.editing || byId('recognition-status').dataset.status === 'processing');
+  for (const control of [start, choose, clear]) control.disabled = locked;
   classroom?.update();
 }
 
@@ -174,6 +190,7 @@ function cancelImport() {
   pickerPending = undefined;
   picker.value = '';
   blankPicker.value = '';
+  pdfPicker.value = '';
 }
 
 start.addEventListener('click', () => {
@@ -207,7 +224,16 @@ choose.addEventListener('click', () => {
   if (classroomEnabled && !workspace.activeBatch) return showStatus('Select an assessment and start marking first.');
   openPicker(picker, 'scan');
 });
-for (const input of [blankPicker, picker]) {
+choosePdf.onclick = () => {
+  if (pdfJob || !workspace.activeBatch?.keyId || !workspace.selectedProfile) return;
+  openPicker(pdfPicker, 'pdf');
+};
+stopPdf.onclick = () => {
+  if (!pdfJob) return;
+  pdfJob.stop = true;
+  stopPdf.disabled = true;
+};
+for (const input of [blankPicker, picker, pdfPicker]) {
   input.addEventListener('cancel', () => {
     if (pickerPending?.input !== input) return;
     cancelImport();
@@ -223,6 +249,10 @@ for (const input of [blankPicker, picker]) {
     cancelImport();
     updatePreview();
     if (!file) return;
+    if (intent.purpose === 'pdf') {
+      await markScannerPdf(file);
+      return;
+    }
     recognition.reset();
     workspace.resetCapture();
     const operation = new AbortController();
@@ -231,14 +261,15 @@ for (const input of [blankPicker, picker]) {
     showStatus(intent.purpose === 'blank' ? 'Opening blank answer sheet…' : 'Reading the selected image…');
     let loaded = false;
     try {
-      const imported = await importWorkingImage(file, operation.signal);
+      const imported = await (intent.purpose === 'blank' && isPdf(file)
+        ? importPdfSheet(file, operation.signal) : importWorkingImage(file, operation.signal));
       if (importOperation !== operation) return;
       showWorkingImage(imported, intent);
       loaded = true;
       showStatus(intent.purpose === 'blank' ? 'Blank ready. Check the answer-sheet layout.' : 'Image ready to review.');
     } catch (error) {
       if (importOperation === operation) {
-        showStatus(error instanceof ImageInputError ? error.message : 'Could not read the image. Choose another JPEG or PNG.');
+        showStatus(error instanceof ImageInputError ? error.message : 'Could not open the selected file.');
       }
     } finally {
       if (importOperation === operation) {
@@ -250,8 +281,95 @@ for (const input of [blankPicker, picker]) {
   });
 }
 
+async function markScannerPdf(file) {
+  const batch = workspace.activeBatch;
+  const profile = workspace.selectedProfile;
+  if (pdfJob || !batch?.keyId || !profile || captureOperation || grading.rescanPending ||
+      byId('recognition-status').dataset.status === 'processing') return;
+  const job = { controller: new AbortController(), stop: false };
+  const { signal } = job.controller;
+  pdfJob = job;
+  workingImage = undefined;
+  workspace.resetCapture();
+  recognition.reset();
+  pdfPanel.hidden = false;
+  pdfPages.replaceChildren();
+  pdfStatus.textContent = 'Opening scanner PDF…';
+  stopPdf.hidden = false;
+  stopPdf.disabled = false;
+  updatePreview();
+  let pdf;
+  let graded = 0;
+  let review = 0;
+  let failed = 0;
+  try {
+    await grading.ready;
+    signal.throwIfAborted();
+    if (!isPdf(file)) throw new ImageInputError('Choose a scanner PDF.');
+    if (!grading.hasCompatibleKey(profile, batch.keyId)) throw new Error('The confirmed answer key is unavailable.');
+    pdf = await openPdf(file, signal, { identify: true });
+    for (let page = 1; page <= pdf.count && !job.stop; page++) {
+      signal.throwIfAborted();
+      pdfStatus.textContent = `Marking page ${page} of ${pdf.count}…`;
+      const row = document.createElement('li');
+      row.value = page;
+      pdfPages.append(row);
+      const id = `pdf-${batch.id}-${pdf.fingerprint}-${page}`;
+      try {
+        let grade = grading.savedGrade(id);
+        if (!grade) {
+          const image = { ...await pdf.render(page), id };
+          const label = `PDF page ${page} · ${file.name}`;
+          await grading.stageCapture(profile, image, { corners: image.pdfCorners, label });
+          signal.throwIfAborted();
+          const observation = await requestCandidate('read-profile-local', {
+            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true },
+          }, signal);
+          if (observation.captureId !== id || observation.status !== 'read') {
+            const reasons = observation.registration?.reasons?.join(', ');
+            throw new Error(reasons ? `Page could not be aligned (${reasons}).` : 'Page could not be read.');
+          }
+          grade = await grading.observe(observation, profile, image);
+          if (!grade) throw new Error('Grade could not be saved.');
+        }
+        graded++;
+        if (grade.pending) review++;
+        row.textContent = `${grade.score}/${grade.denominator}${grade.pending ? ` · ${grade.pending} to review` : ''}`;
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.textContent = 'Open result';
+        open.setAttribute('aria-label', `Open result for PDF page ${page}`);
+        open.onclick = () => {
+          if (pdfJob) return;
+          byId('classroom-results').click();
+          grading.focusResult(id);
+          byId('grading-result').scrollIntoView({ block: 'start' });
+        };
+        row.append(' ', open);
+      } catch (error) {
+        signal.throwIfAborted();
+        failed++;
+        row.textContent = error.name === 'QuotaExceededError'
+          ? 'Local storage is full. This page was not graded.'
+          : `${error.message} See Results and backup for any retained capture.`;
+        if (error.name === 'QuotaExceededError') job.stop = true;
+      }
+    }
+    const remaining = pdf.count - graded - failed;
+    pdfStatus.textContent = `${graded} of ${pdf.count} pages saved · ${review} need answer review · ${failed} could not be graded` +
+      (remaining ? ` · ${remaining} not processed` : '');
+  } catch (error) {
+    if (!signal.aborted) pdfStatus.textContent = error.message;
+  } finally {
+    await pdf?.close();
+    if (pdfJob === job) pdfJob = undefined;
+    stopPdf.hidden = true;
+    updatePreview();
+  }
+}
+
 async function runRecognition() {
-  if (workspace.editing || pickerPending || importOperation || !workspace.canRead || !workingImage) return;
+  if (pdfJob || workspace.editing || pickerPending || importOperation || !workspace.canRead || !workingImage) return;
   const image = workingImage;
   const request = workspace.scanOptions();
   if (!request) {
@@ -300,6 +418,7 @@ clear.addEventListener('click', () => {
 });
 
 function resetPage() {
+  pdfJob?.controller.abort();
   recognition.reset();
   cancelImport();
   camera.close();
@@ -323,7 +442,7 @@ if (classroomEnabled) classroom = createClassroom({
   state: () => ({ profile: workspace.selectedProfile, batch: workspace.activeBatch, image: workingImage,
     canAdvance: grading.canAdvance(workingImage?.id), hasKey: grading.keyFor(workspace.selectedProfile),
     editing: workspace.editing, keySaving:grading.keySaving, captureFailed: !retryCheckpoint.hidden,
-    selectedResult:grading.selectedResult, resultBusy:grading.resultBusy,rescanPending:grading.rescanPending }),
+    selectedResult:grading.selectedResult, pdfBusy:Boolean(pdfJob), resultBusy:grading.resultBusy,rescanPending:grading.rescanPending }),
   closeCamera: () => { if (camera.state !== 'closed') camera.close(); },
   focusResult: grading.focusResult,
 });

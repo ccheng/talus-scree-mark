@@ -150,7 +150,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  if(options.batch?.profileId!==profile.id||options.batch?.revision!==profile.revision)return failure(image,profile,'batch-not-confirmed');
  if(envelope?.version!==version||envelope.binding!==binding(profile))return failure(image,profile,'cp29-reference-required');
  try{
-  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true});
+  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true,scannerPdf:options.scannerPdf===true});
   if(q.status!=='research-read'){
    const components=envelope.model.components;
    const outlines=(q.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{
@@ -189,7 +189,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    });
    return {...fields,status:review?'ambiguous':rawText==='    '?'blank':'single',slots};
   });
-  const registration={status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:options.corners?'manual-corners':'page-edges'};
+  const registration={status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:q.scannerAligned?'scanner-print':options.scannerPdf?'pdf-page':options.corners?'manual-corners':'page-edges'};
   if(q.keyReview){
    if(options.allowPartialKey!==true)return failure(image,profile,'printed-content');
    return {...failure(image,profile,'unused'),status:'partial',items,registration:{...registration,status:'partial',

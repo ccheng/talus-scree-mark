@@ -137,6 +137,30 @@ function tileEvidence(tiles,photo){
  const matched=rows.filter(r=>r.state==='matched'),missing=rows.filter(r=>r.state==='missing'),contradicted=rows.filter(r=>r.state==='contradicted');
  return {total:rows.length,matched:matched.length,missing:missing.length,contradicted:contradicted.length,loss:mean(rows.map(r=>r.state==='missing'?1:1-r.ncc)),bands:[...new Set(rows.map(r=>r.band))].map(b=>({band:b,total:rows.filter(r=>r.band===b).length,matched:matched.filter(r=>r.band===b).length,missing:missing.filter(r=>r.band===b).length,contradicted:contradicted.filter(r=>r.band===b).length})),rows};
 }
+// Scanner PDFs supply page bounds. Register small feeder drift against
+// blank-template print patches outside the response areas before retrying.
+function scannerCorners(matrix, evidence) {
+ const sites=evidence.rows.filter(t=>t.state==='matched'&&t.ncc>=.83)
+  .map(t=>({...t,w:t.ncc}));
+ if(sites.length<8||new Set(sites.map(t=>t.band)).size<2)return null;
+ if(Math.max(...sites.map(t=>t.x))-Math.min(...sites.map(t=>t.x))<W*.18)return null;
+ const initial=fit(sites,1);
+ if(!initial)return null;
+ const error=(t,model)=>{const v=model(t.x,t.y);return Math.hypot(t.dx-v.dx,t.dy-v.dy);};
+ const reliable=sites.filter(t=>error(t,initial)<=2.5);
+ if(reliable.length<8||new Set(reliable.map(t=>t.band)).size<2)return null;
+ const model=fit(reliable,1);
+ if(!model)return null;
+ const before=rms(reliable.map(t=>Math.hypot(t.dx,t.dy)));
+ const after=rms(reliable.map(t=>error(t,model)));
+ if(before<1||after>Math.min(1.75,before*.65))return null;
+ const frame=[[0,0],[W,0],[W,H],[0,H]];
+ const offsets=frame.map(([x,y])=>model(x,y));
+ if(offsets.some(({dx,dy})=>Math.hypot(dx,dy)>18))return null;
+ const corrected=frame.map(([x,y],i)=>project(matrix,(x+offsets[i].dx)/S,(y+offsets[i].dy)/S));
+ return corrected.every(Boolean)?corrected:null;
+}
+
 function decide(geometry,expected,alternate,duplicate=false){
  // Fixed research-only characterization thresholds. No training or calibration.
  const badGeometry=geometry.some(b=>b.displaced.length),missingGeometry=geometry.some(b=>!b.available||b.unobserved.length);
@@ -184,12 +208,19 @@ function mapsFor(components,geometry,m){
   const smallAnchors=Object.fromEntries(components.filter(b=>b.smallMc).map(b=>[b.id,smallMcAnchors(ref,b,components,S,E)]));
   return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,smallAnchors,defs:groupDefs(components)};
  }
- function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false}={}){
+ function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false}={}){
   const {ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs}=enrollment;
   corners=corners??proposePageCorners(photo);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',items:[]};
   const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>b.smallMc?smallMcEvidence(ref,p,b,enrollment.smallAnchors?.[b.id],S,E):regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
   const geometry=geo.map(({predict,models,...g})=>g),provenance={identity,geometry,expected,other};
+  if(scannerPdf&&identity.state!=='consistent'&&['unobserved-geometry','printed-content'].includes(identity.reason)){
+   const corrected=scannerCorners(m,expected);
+   if(corrected){
+    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false});
+    if(retry.status==='research-read')return {...retry,scannerAligned:true};
+   }
+  }
   const keyReview=allowPartialKey===true&&canReviewKeyPrint(identity,expected,other,components,S);
   if(identity.state!=='consistent'&&!keyReview)return {status:'retake',reason:identity.reason,provenance,items:[]};
   const symbolicAPI=handwriting?api:{...api,hand:()=>null};

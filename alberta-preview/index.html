@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="4f96520fcd6e73df239d3a12">
+  <meta name="scree-release" content="bcff79efa35ddd09869108d1">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark Alberta Preview</title>
@@ -51,11 +51,19 @@
         <button id="shutter" type="button" class="primary" hidden disabled>Take photo</button>
         <button id="cancel-camera" type="button" hidden>Cancel camera</button>
         <button id="choose-image" type="button">Choose image</button>
-        <input id="image-picker" type="file" hidden>
+        <input id="image-picker" type="file" accept="image/jpeg,image/png" hidden>
+        <button id="choose-student-pdf" type="button" hidden>Mark scanner PDF</button>
+        <input id="student-pdf-picker" type="file" accept="application/pdf,.pdf" hidden>
         <button id="read-bubbles" type="button" hidden>Read bubbles</button>
         <button id="clear-image" type="button" hidden>Clear preview</button>
       </div>
       <p id="capture-status" class="capture-status" role="status"></p>
+      <section id="pdf-batch" class="profile-card" aria-labelledby="pdf-batch-heading" hidden>
+        <h3 id="pdf-batch-heading">Scanner PDF results</h3>
+        <p id="pdf-batch-status" role="status"></p>
+        <button id="stop-student-pdf" type="button" hidden>Stop after current page</button>
+        <ol id="pdf-batch-pages"></ol>
+      </section>
       <button id="retry-checkpoint" type="button" hidden>Retry saving captured sheet</button>
       <button id="classroom-retry-read" type="button" hidden>Retry reading this sheet</button>
       <div id="camera-preview" class="preview" hidden>
@@ -129,7 +137,7 @@
         <p id="profile-pin" class="hint" role="status">Coded reference sheet selected.</p>
         <div class="controls">
           <button id="setup-profile" type="button" class="primary">Import blank sheet</button>
-          <input id="blank-image-picker" type="file" accept="image/jpeg,image/png" hidden>
+          <input id="blank-image-picker" type="file" accept="image/jpeg,image/png,application/pdf,.pdf" hidden>
           <button id="scan-completed" type="button" class="primary" hidden>Scan completed sheet</button>
           <button id="scan-next" type="button" class="primary" hidden>Scan next sheet</button>
         </div>
@@ -366,7 +374,7 @@
         <h3 id="grading-key-title"></h3>
         <div id="classroom-key-import" hidden>
           <label>Import answers from JSON <input id="classroom-key-file" type="file" accept=".json,application/json"></label>
-          <label>Read a photographed answer key <input id="classroom-key-photo" type="file" accept="image/jpeg,image/png"></label>
+          <label>Read a marked answer key <input id="classroom-key-photo" type="file" accept="image/jpeg,image/png,application/pdf,.pdf"></label>
           <p class="hint">Use question IDs and answers, such as {"MC1":"A","NR1":"1.25"}. Check the answers before confirming.</p>
           <button type="button" id="download-key-registration" hidden>Download key registration diagnostics (no photo)</button>
           <section id="classroom-key-recovery" hidden aria-label="Photographed key alignment">
