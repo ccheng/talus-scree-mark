@@ -667,12 +667,12 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     const timeout = setTimeout(() => controller.abort(new DOMException('Key read timed out.', 'TimeoutError')), 75_000);
     const template = keyTemplate, profile = selectedProfile;
     const current=()=>!keyPanel.hidden&&template===keyTemplate&&controller===keyRead;
-    say('Reading the photographed key. You’ll confirm every suggested answer.');
+    say('Reading the marked answer key. You’ll confirm the suggested answers.');
     try {
       const image = file
         ? await (isPdf(file) ? importPdfSheet(file, signal) : importWorkingImage(file, signal))
         : keyCapture?.image;
-      corners ??= file ? image?.pdfCorners : undefined;
+      corners ??= image?.pdfCorners;
       signal.throwIfAborted();if(!image||!current())return;
       keyCapture={image,template};
       if(file){keyAutoCorners=image.pdfCorners??proposePageCorners(image)??undefined;sourceOnCanvas(keyBackground,image);}
@@ -705,11 +705,11 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
       }
       let usedFallback=false, retryEvidence;
       let observation=useCandidate
-        ?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},allowPartialKey:true,scannerPdf:Boolean(file&&image.pdfCorners),...(corners?{corners}:{})}},signal)
+        ?await requestCandidate('read-profile-local',{profile,image:serializeImage(image),options:{batch:{profileId:profile.id,revision:profile.revision},allowPartialKey:true,scannerPdf:Boolean(image.pdfCorners),...(corners?{corners}:{})}},signal)
         :await readRegisteredKey();
       if(current()&&useCandidate&&observation.captureId===image.id&&
           observation.status==='retake'&&observation.registration.reasons.includes('unobserved-geometry')){
-        say('Checking the photographed key against the saved layout again…');
+        say('Checking the key against the saved layout again…');
         try{
           const retry=await readRegisteredKey();
           if(retry.captureId===image.id){

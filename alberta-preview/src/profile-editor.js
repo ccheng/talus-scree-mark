@@ -12,7 +12,7 @@ import {activeAuthoringEdits,requestsFor,reconcileITA,eligibleMcRepair,allRingsV
 import {startTinyBatch} from './ocr/tiny-batch.js';
 const itaMode=()=>false; // Enabled only in dedicated ITA preview
 const mirageMode=()=>false; // Enabled only in the dedicated Mirage preview
-const r8Mode=()=>candidateMode();
+const r8Mode=()=>candidateMode()&&new URLSearchParams(globalThis.location?.search??'').get('r8')==='preview';
 const r8FrameBinding=item=>JSON.stringify(item.slots.map(s=>[s.id,s.choices.map(c=>[c.symbol,c.x,c.y,c.radius])]));
 import {startCandidateDiscovery,reconcileCandidateRegions} from './cp29/discovery.js';
 import { planDiscoveryIds, recoveryNrReservations, compareQuestionIds, questionCoverage, coverageSignature, contextualCorrection } from './discovery-numbering.js';
@@ -155,7 +155,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
   const saveTemplate = byId('enroll-profile');
   const say = (msg) => { status.textContent = msg; };
   const guidedReviewEnabled=()=>classroom&&candidateMode();
-  const sheetReviewEnabled=()=>guidedReviewEnabled();
+  const sheetReviewEnabled=()=>guidedReviewEnabled()&&new URLSearchParams(location.search).get('ux')==='e1';
 
   function renderSheetReview(blocked) {
     if (!sheetReviewEnabled()) return;
@@ -961,7 +961,10 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     const job = { terminate() { worker.terminate(); psaSearch?.terminate(); } };
     state.discoveryWorker = job;
     if (usePsa) state.pagePsaJob = { progress: discoveryStatus.dataset.status, message: discoveryStatus.textContent };
-    discoveryMessage('processing', 'Finding page corners and bubble blocks…');
+    const suppliedCorners = useExistingCorners && canvas.dataset.pose !== 'virtual-corners'
+      ? state.corners : state.image.pdfCorners;
+    discoveryMessage('processing', suppliedCorners?.length === 4
+      ? 'Finding bubble blocks…' : 'Finding page corners and bubble blocks…');
     say('');
     show();
     async function finish(result) {
@@ -1213,7 +1216,7 @@ export function createProfileEditor({ onSave, onClose, classroom = false }) {
     try {
       worker.postMessage({
         type: 'discover-layout', jobId, page: page(),
-        corners: useExistingCorners && canvas.dataset.pose !== 'virtual-corners' ? state.corners : undefined,
+        corners: suppliedCorners,
         options: { scope: state.scope, exclusions },
         image: { id: state.image.id, width: state.image.width, height: state.image.height, pixels: state.image.pixels.data },
       });

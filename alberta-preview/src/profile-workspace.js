@@ -182,7 +182,7 @@ export function createProfileWorkspace({ image, onChanged, requestBlank, read, o
     resetCapture();
     onChanged({ clearImage: true });
     requestBlank(prior);
-    profileStatus.textContent = 'Choose a blank JPEG or PNG to set up this profile.';
+    profileStatus.textContent = 'Choose a one-page blank PDF, JPEG or PNG to set up this profile.';
   }
 
   function acceptImage(next, intent) {

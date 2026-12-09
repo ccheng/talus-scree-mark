@@ -5,9 +5,8 @@ import {resolveSemanticOutput,semanticConflict} from '../semantic-review.js';
 import {applySemanticRecovery} from '../semantic-page-recovery.js';
 
 export function startCandidateDiscovery(image,matrix,page,corners,mcOnly){
- if(page.width!==612||page.height!==792||page.orientation!=='portrait')throw Error('CP29 discovery currently requires Letter portrait.');
  const controller=new AbortController();
- const result=requestCandidate('discover',{image:serializeImage(image),corners,options:{matrix}},controller.signal).then(q=>{
+ const result=requestCandidate('discover',{image:serializeImage(image),corners,page,options:{matrix}},controller.signal).then(q=>{
   if(q.status!=='review'||!q.mc||q.nr?.status!=='ok'||q.automaticAcceptance!==false)throw Error('CP29 discovery incomplete');
   return {...q,nr:mcOnly?{proposals:[]}:q.nr,regions:mcOnly?[]:q.regions};
  });

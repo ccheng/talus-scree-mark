@@ -27,8 +27,8 @@ export function validatedWritingBoxes(raw,page,components){
  for(const i of known){const n=i.slots.filter(s=>Object.hasOwn(result,s.id)).length;if(n!==0&&n!==4)throw Error('Numerical writing boxes must be a complete group of four');}
  return entries.length?Object.fromEntries(Object.entries(result)):undefined;
 }
-export function proposedWritingBoxes(gray,profile,registration,{allowInk=false,extendedFrame=false,robustFrame=false}={}){
- const found=proposeHandwritingBoxes(gray,profile,registration,{allowInk,extendedFrame,robustFrame});
+export function proposedWritingBoxes(gray,profile,registration,{allowInk=false,extendedFrame=false,robustFrame=false,stableInterior=false}={}){
+ const found=proposeHandwritingBoxes(gray,profile,registration,{allowInk,extendedFrame,robustFrame,stableInterior});
  const result={};
  for(const item of found.items.filter(i=>i.status==='proposed')){
   const group=Object.fromEntries(item.boxes.map(({id,x,y,width,height})=>[id,{x:x+.35,y:y+.35,width:width-.7,height:height-.7}]));

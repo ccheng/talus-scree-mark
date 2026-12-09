@@ -1,3 +1,4 @@
+import { setupQuickScanner } from './scanner-quick-view.js';
 import { classroomEnabled, createClassroom } from './classroom.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { requestCandidate, serializeImage } from './cp29/local.js';
@@ -10,6 +11,7 @@ import { createRecognitionView } from './recognition-view.js';
 import { createProfileWorkspace } from './profile-workspace.js';
 
 const byId = (id) => document.getElementById(id);
+if (classroomEnabled && candidateMode()) setupQuickScanner();
 const start = byId('start-camera');
 const shutter = byId('shutter');
 const cancel = byId('cancel-camera');

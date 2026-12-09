@@ -2,14 +2,23 @@ import {discoverR8} from '../r8/discovery.js';
 import {createBrowserEngine} from './engine.js';
 import {createEnrollment,prepareScannerBlank,readCandidate,storageKey} from './adapter.js';
 import {blankReference} from '../cpas-recognition/reference-store.js';
-let pending, enrollment=null;
-const engine=()=>pending??=createBrowserEngine().catch(error=>{pending=null;throw error;});
+let enrollment=null;
+const engines=new Map();
+function engine(orientation='portrait'){
+ if(!engines.has(orientation)){
+  engines.set(orientation,createBrowserEngine({orientation}).catch(error=>{
+   engines.delete(orientation);
+   throw error;
+  }));
+ }
+ return engines.get(orientation);
+}
 let queue=Promise.resolve();
 async function dispatch(m){
  const {id,type}=m??{};
  try{
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
-  const e=await engine();let result;
+  const e=await engine((m.profile?.page??m.page)?.orientation);let result;
   if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
   else if(type==='read-profile')result=readCandidate(e,m.profile,m.envelope,m.image,m.options);
   else if(type==='prepare-scanner-blank')result=prepareScannerBlank(e,m.profile,await blankReference(storageKey(m.profile),'get'),m.image,m.corners);

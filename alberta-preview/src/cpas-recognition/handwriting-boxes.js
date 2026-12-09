@@ -8,7 +8,23 @@ function peaks(samples){
   const flush=()=>{if(!cluster.length)return;const best=Math.max(...cluster.map(q=>q.score));const ties=cluster.filter(q=>q.score>=best-.015);out.push({at:ties.reduce((n,q)=>n+q.at,0)/ties.length,score:best});cluster=[]};
   for(const q of samples){if(q.score>=.72)cluster.push(q);else flush()}flush();return out;
 }
-export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=false,extendedFrame=false,robustFrame=false}={}){
+function commonInterior(configurations) {
+  if (configurations.length < 2 || configurations.some(boxes => !boxes)) return null;
+  const limit = 1.35;
+  const spread = edges => Math.max(...edges) - Math.min(...edges);
+  const interior = configurations[0].map(({ id }, column) => {
+    const options = configurations.map(boxes => boxes[column]);
+    const edges = [
+      options.map(box => box.x), options.map(box => box.y),
+      options.map(box => box.x + box.width), options.map(box => box.y + box.height),
+    ];
+    if (edges.some(values => spread(values) > limit)) return null;
+    const [x, y, right, bottom] = edges.map((values, i) => i < 2 ? Math.max(...values) : Math.min(...values));
+    return right - x >= 6 && bottom - y >= 6 ? { id, x, y, width: right - x, height: bottom - y } : null;
+  });
+  return interior.every(Boolean) ? interior : null;
+}
+export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=false,extendedFrame=false,robustFrame=false,stableInterior=false}={}){
  if(registration?.status!=='registered')return {status:'unavailable',items:[]};
  const allBubbles=profile.components.flatMap(b=>b.items.flatMap(i=>i.choices??i.slots.flatMap(s=>s.choices)));
  const results=[];
@@ -50,6 +66,7 @@ export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=fals
   const horizontal=peaks(rows);
   if(horizontal.length>10){results.push(unavailable('too-many-lines'));continue}
   const possibilities=[];
+  const configurationLimit=stableInterior?32:1;
   for(const top of horizontal)for(const bottom of horizontal){
    const height=bottom.at-top.at;if(height<6||height>(extendedFrame?32:26))continue;
    const candidates=[];let failed=false;
@@ -93,7 +110,7 @@ export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=fals
    // configurations, with bounded work even on noisy or adversarial images.
    const complete=[];let visits=0,overflow=false;
    function search(chosen){
-     if(overflow||complete.length>1)return;
+     if(overflow||complete.length>configurationLimit)return;
      if(++visits>4096){overflow=true;return}
      if(chosen.length===4){complete.push(chosen.map(q=>q.box));return}
      for(const next of candidates[chosen.length]){
@@ -104,16 +121,21 @@ export function proposeHandwritingBoxes(gray,profile,registration,{allowInk=fals
          if((prior.ambiguousRight||next.ambiguousLeft)&&Math.abs(gap)>.6)continue;
        }
        search([...chosen,next]);
-       if(overflow||complete.length>1)return;
+       if(overflow||complete.length>configurationLimit)return;
      }
    }
    search([]);
    // More than one complete configuration anywhere is a hard ambiguity.
-   if(overflow||complete.length>1){possibilities.push(null,null);break;}
+   if(overflow||complete.length>configurationLimit){possibilities.push(null,null);break;}
    possibilities.push(...complete);
   }
-  if(possibilities.length!==1){results.push(unavailable(possibilities.length?'competing-box-rows':'no-complete-frame'));continue}
-  results.push({id:item.id,status:'proposed',boxes:possibilities[0],teacherConfirmationRequired:true});
+  // Auto batch grading may use the shared interior when nearby outlines
+  // disagree only on which of two close printed strokes defines an edge.
+  // Competing rows or materially different frames remain unresolved.
+  const boxes = possibilities.length === 1 ? possibilities[0] :
+    stableInterior && possibilities.length <= configurationLimit ? commonInterior(possibilities) : null;
+  if(!boxes){results.push(unavailable(possibilities.length?'competing-box-rows':'no-complete-frame'));continue}
+  results.push({id:item.id,status:'proposed',boxes,teacherConfirmationRequired:true});
  }
  return {status:'evaluated',items:results};
 }

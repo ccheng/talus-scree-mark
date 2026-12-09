@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="1578642898058fca0c691042">
+  <meta name="scree-release" content="31a4c67da7c99e8973b3a5a4">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark Alberta Preview</title>
@@ -32,7 +32,26 @@
     <section id="classroom-start" hidden aria-labelledby="classroom-start-heading">
       <h2 id="classroom-start-heading">Classroom marking</h2>
       <p>Physical-test preview for multiple choice and Alberta numerical-response bubbles. Use mock sheets only.</p>
-      <p>Prepare a blank sheet and answer key, or mark sheets for a saved assessment.</p>
+      <section id="quick-scanner" hidden aria-labelledby="quick-scanner-heading">
+        <h3 id="quick-scanner-heading">Mark two PDFs</h3>
+        <p>Choose a marked answer key and a stack of completed sheets from the same form. The PDFs are processed on this device.</p>
+        <form id="quick-scanner-form">
+          <div class="editor-fields">
+            <label>Answer key PDF <input name="key" type="file" accept=".pdf,application/pdf" required></label>
+            <label>Student stack PDF <input name="stack" type="file" accept=".pdf,application/pdf" required></label>
+          </div>
+          <div class="controls">
+            <button class="primary" type="submit">Mark stack</button>
+            <button id="quick-scanner-cancel" type="button" hidden>Cancel</button>
+            <button id="quick-scanner-csv" type="button" hidden>Download results CSV</button>
+          </div>
+        </form>
+        <p id="quick-scanner-status" role="status"></p>
+        <details id="quick-scanner-review" hidden>
+          <summary>Pages to review</summary>
+          <ul id="quick-scanner-pages"></ul>
+        </details>
+      </section>
       <a href="?classroom=0&cp29=preview">Advanced and research workspace</a>
     </section>
     <h2 id="classroom-heading" tabindex="-1" hidden></h2>
