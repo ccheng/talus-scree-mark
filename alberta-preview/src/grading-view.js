@@ -1001,6 +1001,7 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
   ready.catch((error) => say(`Saved results unavailable. ${error.message}`));
   return { select, observe, ready, stageCapture, setBatch, openKey(){showKey(selected);}, get keySaving(){return keySaving;},
     savedGrade(id){return stored.scans.find(scan=>scan.id===id)?.grade;},
+    closeResult() { if (active) { active = undefined; render(); } },
     focusResult(id) { if (id && id !== active && records().some(r=>r.id===id)&&!busy) { active = id; render(); } },
     hasCompatibleKey(profile,id){return Boolean(id&&profile&&sameTemplate(keyOf(id)?.template,templateSnapshot(profile)));},
     get selectedResult(){const scan=current();return scan?{id:scan.id,batchId:scan.batchId,pending:scan.grade.pending,draft:isDraft(scan)}:null;},
@@ -1009,7 +1010,8 @@ export function createGradingView({ scope, recover, classroom = false, onUpdate,
     keyFor(profile) { return profile ? latest(templateSnapshot(profile)) : undefined; },
     canAdvance(id) {
       const scan = stored.scans.find(scan => scan.id === id);
-      return Boolean(scan?.keyId && scan.grade.pending === 0 && !busy && !saving.has(id) && !pending.has(id));
+      return Boolean(scan?.keyId && (candidateMode() || scan.grade.pending === 0) &&
+        !busy && !saving.has(id) && !pending.has(id));
     },
   };
 }

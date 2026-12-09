@@ -105,7 +105,8 @@ function addItems(table, items) {
     const observed = document.createElement('td');
     if (item.rawText !== null) observed.dataset.rawText = item.rawText;
     if (item.kind === 'mc') {
-      observed.textContent = item.rawText ?? (item.status === 'blank' ? 'Blank' : '—');
+      observed.textContent = item.inferred ? `${item.inferred} (provisional)`
+        : item.rawText ?? (item.status === 'blank' ? 'Blank' : '—');
     } else {
       const slots = document.createElement('span');
       slots.className = 'observed-slots';
@@ -120,7 +121,7 @@ function addItems(table, items) {
     }
     const review = document.createElement('td');
     review.textContent = item.review
-      ? item.reasons.map((reason) => messages[reason]).filter(Boolean).join(' ')
+      ? item.reasons.map((reason) => messages[reason] ?? reason).join(' ')
       : item.status === 'blank' ? 'Blank' : 'Read';
     row.append(id, observed, review);
     fragment.append(row);
@@ -523,7 +524,7 @@ export function createRecognitionView({ button, status, results, table, overlay,
     worker?.addEventListener('messageerror', () => complete());
     try {
       if(useCandidate){
-        const result=await requestCandidate('read-profile-local',{profile:request.profile,image:serialize(image),options:request.options},job.controller.signal);
+        const result=await requestCandidate('read-profile-local',{profile:request.profile,image:serialize(image),options:{...request.options,studentMarking:true}},job.controller.signal);
         complete({jobId:job.id,result});return;
       }
       let evidence=[];if(request?.profile?.documentReferences?.length>=6){

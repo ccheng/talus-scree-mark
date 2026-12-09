@@ -50,7 +50,8 @@ export function observeBubble(image, matrix, option) {
   const contrast = background - outline;
   const support = outlineSamples.filter((sample) => background - sample >= Math.max(20, contrast * .30)).length / angles.length;
   const usable = contrast >= thresholds.minimumOutlineContrast && support >= thresholds.minimumOutlineSupport;
-  const quality = { usable, contrast, outlineSupport: support, background };
+  const backgroundSpread = quantile(backgroundSamples, .90) - quantile(backgroundSamples, .10);
+  const quality = { usable, contrast, outlineSupport: support, background, backgroundSpread };
 
   const continuous = { backgroundSamples, outlineSamples, coreSamples, contrast, support, rawMeanCore: coreSamples.reduce((a,b)=>a+b,0)/coreSamples.length };
   const darkness = coreSamples.reduce((sum, sample) =>

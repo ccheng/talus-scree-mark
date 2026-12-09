@@ -152,7 +152,7 @@ export function createClassroom({ state, closeCamera, focusResult }) {
     const resumedReview=Boolean(!image&&!rescanPending&&batch&&selectedResult?.batchId===batch.id&&(selectedResult.pending||selectedResult.draft));
     const review=marking&&Boolean(image&&['processing','read','partial'].includes(recognizing)||resumedReview);
     assessment.toggleAttribute('data-classroom-hidden', preparing && editing || marking && Boolean(batch));
-    byId('marked-capture-controls').toggleAttribute('data-classroom-hidden', preparing || review ||
+    byId('marked-capture-controls').toggleAttribute('data-classroom-hidden', preparing || Boolean(image && review) ||
       marking && (!profile || !batch));
     byId('image-preview').toggleAttribute('data-classroom-hidden', preparing || review);
     byId('scan-registration').toggleAttribute('data-classroom-hidden', marking && recognizing !== 'retake');
@@ -160,6 +160,8 @@ export function createClassroom({ state, closeCamera, focusResult }) {
     byId('grading-pending-panel').toggleAttribute('data-classroom-hidden', review);
     byId('classroom-retry-read').hidden = !(marking && image && recognizing === 'error');
     next.disabled = !canAdvance;
+    next.textContent = candidateMode() && currentRead && selectedResult.pending
+      ? 'Review later & scan next' : 'Save & scan next';
     next.toggleAttribute('data-classroom-hidden', !marking || !batch || !image || captureFailed ||
       !currentRead);
     byId('scan-completed').disabled = !profile || !hasKey;

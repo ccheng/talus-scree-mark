@@ -127,6 +127,7 @@ const workspace = createProfileWorkspace({
     workingImage = undefined;
     workspace.resetCapture();
     recognition.reset();
+    if (next && candidateMode()) grading.closeResult();
     showStatus(candidateMode() ? 'Choose a scanner PDF or capture a completed sheet.' : 'Open the camera or choose a completed sheet.');
     updatePreview();
     classroom?.mark();
@@ -340,7 +341,7 @@ async function markScannerPdf(file) {
           await grading.stageCapture(profile, image, { corners: image.pdfCorners, label });
           signal.throwIfAborted();
           const observation = await requestCandidate('read-profile-local', {
-            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true, inferCompetingMc: true, scannerPhotometry: true, scannerBlank },
+            profile, image: serializeImage(image), options: { batch, corners: image.pdfCorners, scannerPdf: true, studentMarking: true, scannerBlank },
           }, signal);
           if (observation.captureId !== id || observation.status !== 'read') {
             const reasons = observation.registration?.reasons?.join(', ');

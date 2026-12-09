@@ -148,7 +148,7 @@ function failure(image,p,reason,details){
 }
 export function prepareScannerBlank(engine,profile,envelope,image,corners){
  if(envelope?.version!==version||envelope.binding!==binding(profile))throw Error('Confirm the assessment layout before adding a scanner blank.');
- const q=engine.recognize(envelope.model,image,{corners,scannerPdf:true,scannerPhotometry:true,measureBlank:true});
+ const q=engine.recognize(envelope.model,image,{corners,scannerPdf:true,measureBlank:true});
  if(q.status!=='research-read')throw Error('Scanner blank does not align with this assessment ('+q.reason+').');
  const ink=q.blankControl.flatMap(pose=>Object.values(pose).flat());
  if(q.items.some(item=>!item.observability.every(group=>group.every(Boolean)))||
@@ -164,9 +164,10 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  if(options.batch?.profileId!==profile.id||options.batch?.revision!==profile.revision)return failure(image,profile,'batch-not-confirmed');
  if(envelope?.version!==version||envelope.binding!==binding(profile))return failure(image,profile,'cp29-reference-required');
  try{
-  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey:options.allowPartialKey===true,scannerPdf:options.scannerPdf===true,inferCompetingMc:options.inferCompetingMc===true&&options.scannerPdf===true&&options.allowPartialKey!==true,
-   scannerPhotometry:options.scannerPdf===true&&options.scannerPhotometry===true&&options.allowPartialKey!==true,
-   scannerBlank:options.scannerPdf===true&&options.allowPartialKey!==true?options.scannerBlank??null:null});
+  const scannerPdf=options.scannerPdf===true,allowPartialKey=options.allowPartialKey===true;
+  const studentCapture=options.studentMarking===true&&!allowPartialKey?(scannerPdf?'scanner':'photo'):null;
+  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey,
+   scannerPdf,studentCapture,scannerBlank:scannerPdf&&!allowPartialKey?options.scannerBlank??null:null});
   if(q.status!=='research-read'){
    const components=envelope.model.components;
    const outlines=(q.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{

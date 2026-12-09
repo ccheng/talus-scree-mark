@@ -176,7 +176,13 @@ function decide(geometry,expected,alternate,duplicate=false){
 }
 
 function groupDefs(components){return components.flatMap(b=>b.items.flatMap(i=>i.kind==='mc'?[{id:i.id,kind:'mc',block:b.id,choices:i.choices.map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S,symbol:c.symbol}))}]:i.slots.map(s=>({id:s.id,kind:'nr',block:b.id,choices:s.choices.map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S,symbol:c.symbol}))}))));}
-function mcDecision(item, models, {inferCompetingMc, scannerPhotometry}) {
+// Opacity estimates are already normalized to the local paper. Both capture
+// profiles start with the same limits, and can be calibrated independently.
+const markingCalibration=Object.freeze({
+ photo:Object.freeze({minimumMark:.20,minimumRival:.12,rivalRatio:.55,maximumBackgroundSpread:45}),
+ scanner:Object.freeze({minimumMark:.20,minimumRival:.12,rivalRatio:.55}),
+});
+function mcDecision(item, models, calibration, allowInference) {
  const group=item.groups[0];
  const poses=models.map(model=>model.prob.get(group.id));
  const [a,b]=poses.map(p=>p.indexOf(Math.max(...p)));
@@ -185,19 +191,22 @@ function mcDecision(item, models, {inferCompetingMc, scannerPhotometry}) {
  const review=!observable||a!==b||p<.95||multiple;
  const answer=review||a===0?null:group.choices[a-1].symbol;
  const result={answer,review,p,poses};
- if(!observable||(!inferCompetingMc&&!scannerPhotometry))return result;
+ if(!observable&&calibration){
+  return {...result,reviewCause:'insufficient-region-evidence'};
+ }
+ if(!observable||!calibration)return result;
  const evidence=models.map(model=>model.ink.get(group.id));
- if(scannerPhotometry&&answer!==null&&evidence.some(features=>features[a-1].scalar<.20)){
+ if(answer!==null&&evidence.some(features=>features[a-1].scalar<calibration.minimumMark)){
   return {...result,answer:null,review:true,reviewCause:'Faint ink or erasure. Check the original mark.'};
  }
  const dominant=evidence.map(features=>{
   const [first,second]=features.map((feature,index)=>({...feature,index})).sort((x,y)=>y.scalar-x.scalar);
-  if(!second||first.scalar<.20||second.scalar<.12||second.scalar>.55*first.scalar)return null;
+  if(!second||first.scalar<calibration.minimumMark||second.scalar<calibration.minimumRival||second.scalar>calibration.rivalRatio*first.scalar)return null;
   const shape=second.shape;
   const credibleShape=shape&&shape.coverage>=.10&&(shape.connected>=.05||shape.quadrant>=.08);
-  return review||scannerPhotometry&&credibleShape?first.index:null;
+  return review||credibleShape?first.index:null;
  });
- if(inferCompetingMc&&dominant[0]!==null&&dominant[0]===dominant[1]){
+ if(allowInference&&dominant[0]!==null&&dominant[0]===dominant[1]){
   return {...result,answer:null,review:true,inferred:group.choices[dominant[0]].symbol};
  }
  return result;
@@ -243,8 +252,9 @@ function mapsFor(components,geometry,m){
   const smallAnchors=Object.fromEntries(components.filter(b=>b.smallMc).map(b=>[b.id,smallMcAnchors(ref,b,components,S,E)]));
   return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,smallAnchors,defs:groupDefs(components)};
  }
- function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false,inferCompetingMc=false,scannerPhotometry=false,scannerBlank=null,measureBlank=false}={}){
+ function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false,studentCapture=null,scannerBlank=null,measureBlank=false}={}){
   const {ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs}=enrollment;
+  const calibration=measureBlank?markingCalibration.scanner:markingCalibration[studentCapture];
   corners=corners??proposePageCorners(photo);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',items:[]};
   const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>b.smallMc?smallMcEvidence(ref,p,b,enrollment.smallAnchors?.[b.id],S,E):regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
@@ -252,7 +262,7 @@ function mapsFor(components,geometry,m){
   if(scannerPdf&&identity.state!=='consistent'&&['unobserved-geometry','printed-content'].includes(identity.reason)){
    const corrected=scannerCorners(m,expected);
    if(corrected){
-    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false,inferCompetingMc,scannerPhotometry,scannerBlank,measureBlank});
+    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false,studentCapture,scannerBlank,measureBlank});
     if(retry.status==='research-read')return {...retry,scannerAligned:true};
    }
   }
@@ -266,11 +276,13 @@ function mapsFor(components,geometry,m){
   const maps=mapsFor(components,geo,m);
   const items=calibrated.flatMap(b=>b.items.map(i=>({id:i.id,kind:i.kind,groups:(i.kind==='mc'?[i]:i.slots).map(g=>({id:g.id,choices:g.choices,frames:maps.map(map=>{
    const obs=g.choices.map(c=>observeBubble(gphoto,map[i.id](c),c));
-   return {observable:obs.every(q=>Boolean(q.research)&&q.quality.contrast>=28&&q.quality.outlineSupport>=.5),rawScores:obs.map(q=>q.research?.rawScore??0)};
+   return {observable:obs.every(q=>q.quality.usable&&
+    (calibration?.maximumBackgroundSpread===undefined||q.quality.backgroundSpread<=calibration.maximumBackgroundSpread)),
+    rawScores:obs.map(q=>q.research?.rawScore??0)};
   })}))})));
   const groupsByPose=[0,1].map(k=>defs.map(g=>{
    const geom=geo.find(x=>x.id===g.block),pred=geom.models[k===0?geom.degree-1:2-geom.degree]??geom.predict;
-   return {id:g.id,kind:g.kind,features:g.choices.map(c=>causalObserve(ref,p,c,pred(c.x,c.y),E.sample,scannerPhotometry&&g.kind==='mc'))};
+   return {id:g.id,kind:g.kind,features:g.choices.map(c=>causalObserve(ref,p,c,pred(c.x,c.y),E.sample,Boolean(calibration)&&g.kind==='mc'))};
   }));
   const fitGroups=groups=>{
    const fitted=['mc','nr'].map(kind=>groups.some(g=>g.kind===kind)?causalFit(groups.filter(g=>g.kind===kind),true,true):null);
@@ -291,7 +303,7 @@ function mapsFor(components,geometry,m){
   provenance.models=physical.map(({prob,ink,...v})=>v);
   return {status:'research-read',keyReview,provenance,pageToSource:m,corners,blankControl,items:items.map(item=>{
    const mc=item.kind==='mc';
-   const decideMc=models=>mcDecision(item,models,{inferCompetingMc,scannerPhotometry});
+   const decideMc=models=>mcDecision(item,models,calibration,Boolean(studentCapture)&&!measureBlank);
    const decideNr=models=>nrDecision(item,models.map(x=>nrDecode(x.byId.get(item.id),x.prior)),.95);
    let q=mc?decideMc(physical):decideNr(structured);
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
