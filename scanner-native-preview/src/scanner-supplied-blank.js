@@ -65,3 +65,14 @@ export function validateSuppliedBlank(profile,image,blankRows,fit){
  if(stats.mcDark||stats.nrDark)return {status:'rejected',reason:'blank-contains-marks',stats};
  return {status:'verified',stats};
 }
+
+// A genuine blank is one independent witness, never an extra student page.
+// Only fully measured, numbered, header-supported rows can vote.
+export function blankConsensusWitness(rows,fit,image){
+ if(fit.status!=='affine')return [];
+ const inverse=invertProjective(fit.matrix),scale=Math.sqrt(fit.matrix[0]*fit.matrix[4]-fit.matrix[1]*fit.matrix[3]);
+ if(!inverse||!Number.isFinite(scale)||scale<=0)return [];
+ const gray=toGrayImage(image),matrix=pageTransform(image.pdfPage,image.pdfCorners);
+ if(!matrix)return [];
+ return rows.filter(r=>!r.conflict&&r.header&&Number.isSafeInteger(r.number)&&r.number>0&&r.points.every(valid)).map(r=>({...r,points:r.points.map(p=>({...applyAffine(inverse,p),radius:p.radius/scale}))})).filter(r=>r.points.every(p=>{const q=observeBubble(gray,matrix,p);return q.quality?.usable&&Number.isFinite(q.score)&&q.score<=.17;}));
+}

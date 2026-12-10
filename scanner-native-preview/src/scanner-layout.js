@@ -144,7 +144,7 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows, readSemantics) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows, readSemantics, blankRows=[]) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
@@ -162,23 +162,23 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   diagnostics?.stage('mc-validation');
   let multipleChoice;
   if(markedPages){
-    let consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets});
+    let consensus=corroborateScannerMc(markedPages,page,numerical,{blankRows,recover:recoverScannerTargets});
     diagnostics?.consensus(consensus);
     if(consensus.status==='unresolved'&&consensus.pending?.length&&searchRows){
       markedPages=await searchRows(markedPages,consensus,signal);
-      consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets});
+      consensus=corroborateScannerMc(markedPages,page,numerical,{blankRows,recover:recoverScannerTargets});
       diagnostics?.consensus(consensus);
     }
     const readers=readSemantics?await readSemantics(consensus,signal):[];
     const semantic=context=>reconcileScannerSemantics(context,readers,makeItem);
     if(consensus.status==='unresolved'&&consensus.pending?.length){
-      consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets,semantic});
+      consensus=corroborateScannerMc(markedPages,page,numerical,{blankRows,recover:recoverScannerTargets,semantic});
       diagnostics?.consensus(consensus);
     }
     if(consensus.status==='unresolved'&&consensus.pending?.length&&reviewRows){
       const decisions=await reviewRows(consensus,signal);
       signal.throwIfAborted();
-      consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets,semantic,decisions:context=>resolveScannerTargets(context,decisions)});
+      consensus=corroborateScannerMc(markedPages,page,numerical,{blankRows,recover:recoverScannerTargets,semantic,decisions:context=>resolveScannerTargets(context,decisions)});
       diagnostics?.consensus(consensus);
     }
     if(consensus.status==='corroborated')multipleChoice=consensus.blocks;
