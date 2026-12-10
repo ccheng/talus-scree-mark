@@ -1,0 +1,3 @@
+# D9jk2 packaging correction
+
+Physical run on 13e727d3 reported the previous recognition counters and omitted the new NR diagnostic fields despite the Pages branch containing current code. Exact client cause unverified. This corrective preview isolates the changed scanner entry/module/worker chain behind new URLs, adds an independent diagnostic recognition revision and checks worker replies against the expected revision. The version-specific HTML bypasses the old cached root entry. All new assets are in the checksum manifest. No recognition threshold or grading policy change. No assessment data.
