@@ -8,13 +8,13 @@ function element(tag,text){
 function showImage(image,label){
  const box=element('figure'),caption=element('figcaption',label),canvas=element('canvas');
  canvas.width=image.width;canvas.height=image.height;
- canvas.style.cssText='width:100%;height:auto;border:1px solid currentColor;border-radius:6px';
+ canvas.className='recovered-key-canvas';
  canvas.setAttribute('aria-label',label);
  const context=canvas.getContext('2d');
  if(!context)throw Error('Cannot display the local key preview.');
  const pixels=image.pixels instanceof Uint8ClampedArray?new ImageData(image.pixels,image.width,image.height):image.pixels;
  context.putImageData(pixels,0,0);
- box.style.margin='8px 0';
+ box.className='recovered-key-figure';
  box.append(caption,canvas);
  return box;
 }
@@ -22,7 +22,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
  signal.throwIfAborted();
  return new Promise((resolve,reject)=>{
   const dialog=element('dialog'),heading=element('h2','Confirm the recovered answer key');
-  dialog.style.cssText='max-width:min(720px,92vw);max-height:88dvh;overflow:auto;padding:16px;border-radius:12px';
+  dialog.className='recovered-key-dialog';
   dialog.setAttribute('aria-label','Confirm recovered answer key');
   const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Correct uncertain readings before marking.');
   const images=element('details');images.open=true;
@@ -32,16 +32,16 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   const found=new Map(observations.map(i=>[i.id,i])),inputs=new Map();
   for(const item of template.items){
    const observation=found.get(item.id),label=element('label'),input=element('input');
-   label.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0';
+   label.className='recovered-key-row';
    input.type='text';input.autocapitalize='characters';input.autocomplete='off';input.spellcheck=false;input.maxLength=item.kind==='mc'?5:4;
-   input.style.cssText='width:7em;flex:none';
+   input.className='recovered-key-answer';
    const value=observation?.status==='single'&&!observation.review?observation.rawText:'';
    input.value=value??'';
    const text=element('span',item.id+(observation?.review||!value?' — check answer':observation?.geometryInferred?' — check fitted geometry':''));
    label.append(text,input);rows.append(label);inputs.set(item.id,input);
   }
   const agree=element('input');agree.type='checkbox';
-  const agreeLabel=element('label');agreeLabel.style.cssText='display:flex;gap:8px;margin:12px 0';
+  const agreeLabel=element('label');agreeLabel.className='recovered-key-agree';
   agreeLabel.append(agree,element('span','I verified the assessment version, question identities, choice order, and all answers.'));
   const confirm=element('button','Confirm key and mark'),cancel=element('button','Cancel');
   confirm.type='submit';cancel.type='button';

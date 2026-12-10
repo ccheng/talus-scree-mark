@@ -315,3 +315,11 @@ figcaption { color: var(--muted); margin-top: .45rem; font-size: .87rem; text-al
 .ux-e1 .sheet-review-actions button { margin: 5px 0; }
 .ux-e1 #sheet-review-details > summary { min-height: 44px; padding-block: 10px; color: var(--primary); cursor: pointer; }
 .ux-e1 #guided-nr-review select { width: 100%; min-height: 44px; margin-block: .4rem; }
+
+/* Independent key confirmation: CSP-compatible external styles. */
+.recovered-key-dialog { max-width:min(720px,92vw); max-height:88dvh; overflow:auto; padding:16px; border-radius:12px; }
+.recovered-key-canvas { width:100%; height:auto; border:1px solid currentColor; border-radius:6px; }
+.recovered-key-figure { margin:8px 0; }
+.recovered-key-row { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.recovered-key-answer { width:7em; flex:none; }
+.recovered-key-agree { display:flex; gap:8px; margin:12px 0; }
