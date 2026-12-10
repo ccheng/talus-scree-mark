@@ -1,5 +1,5 @@
-// Generated for isolated D9i independent MC key and D9j student shadow preview.
-export const releaseId = "edd9126ca80192c7596327e6";
+// Generated for isolated D9j promoted MC and D9k experimental NR preview.
+export const releaseId = "13e727d326efa0e66eb761e9";
 export const shellAssets = {
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -56,7 +56,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "1f03a0705fabc3a4c94e2b63bc198bca8302f7290ca52d32dc3421a3c8b70b1b",
+  "index.html": "182fa0e094e24388811e446050dca980e323369403e32bdfc8076d14c75af978",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -75,7 +75,7 @@ export const shellAssets = {
   "src/cp29/symbolic.js": "7f27c8f9b4440c7c4911b74a38524f4ba4e690b51a51a0a69a5e0dde5cb5c8f3",
   "src/cp29/assets.js": "919d39a67a70effab3a1d1ce06bfc38d2e1e31cedbd575183f6e0ecacac6fe9e",
   "src/cp29/worker.js": "3058bcab886ab04dd5e0cb692f97b54b95692ce083780b4f36f78f468ac42c76",
-  "src/cp29/adapter.js": "29128d2d12d99c455ebe4f25a3dfa5598208f246b3dff2e8527fd2d587577fa6",
+  "src/cp29/adapter.js": "89ba268afd5d1712bd4999865c150d482366772e435ec4cbbcbccb9ecfaa7f60",
   "src/cp29/local.js": "0577a8622339dd22cbd6d63f03a4eacebc19dc1dcdf8526a6cc5c923c19fb5cc",
   "src/cp29/discovery.js": "2e8cf8a70b31363563bf6b5f7826208e000544e3b4f271373b0a5775ad019de9",
   "src/camera.js": "9c0fbd090b9ef534f6de119fa1c9ba69d6aabbec0cdc6d8cc5ed911e1976b470",
@@ -126,7 +126,7 @@ export const shellAssets = {
   "src/classroom.js": "76a461712a9cb8a3a242d8afdc9fec39b9fba47e8fc5a3fcffd4deb3dafbb2c3",
   "src/markerless-registration.js": "ee7130b26a6551e5026263ec1eaba597345e43cd9237c054ac8315de92ee5269",
   "src/offline.js": "3a2afb8fcff420fa0fd2128be017a5c0bc129c569f002f08d0c88d507dfe3a7d",
-  "src/marks.js": "0a430a021d1d82d8f719bfb8878977e717be2a71c02bb645a0681f4c6422d6bf",
+  "src/marks.js": "ec05492e490165752042a7135f67a8097b605bf292466ee6544e5570503cf22c",
   "src/omr.js": "ea5b30aa823a13a522b293c2b334af2a0dca9259e20c7e65be804e3b82c28a5b",
   "src/omr-image.js": "01872dece603608b5d2c6aa441effb004de7d13682efa4b62a66ed0d31d2437b",
   "src/omr-worker.js": "abd37d5ba939f0b974aeb731ebaf07a0561013533ab144ef9d7c8767ed7d4f2f",
@@ -182,12 +182,12 @@ export const shellAssets = {
   "src/scanner-grid-fit.js": "22b8ff138b382721d3d32b23dd3151659f24b79c83810a0ecb21c17495de95c9",
   "src/scanner-key-independent.js": "eb4202774eea2f4cbb8371b5107eabd036366bae49b4c12b97f82c8f43ef827f",
   "src/scanner-key-inspection.js": "efaa17f1d35504830126c3652e4fa58782b66aa9d7b328331589bd94b603eaef",
-  "src/scanner-key-reader.js": "84636de8f7425a062e67649652d5867602afb1137a160f2a25693b2af7bcfd75",
+  "src/scanner-key-reader.js": "2bac3366fa942908075036850c98c2f45d289b25abdfdaeb6754d5f143f51b2a",
   "src/scanner-key-review.js": "6f1bf9d6e7d751e69a3c43f486dd051f7b17bca4f568a5897684810dcdfec31a",
   "src/scanner-nr-key-fit.js": "862d362c2eafa117d70c52f4a3d70aefb2e74b4a59f678e8d679b6f701a19dc5",
   "src/scanner-page.js": "3883669f6846504bdcaf8b0dfb9432708b775d0e18202f9b95f8e2a3c24530f0",
   "src/scanner-reference-compare.js": "6dabf2e1b1a9e0ca9908d2a6c124d9fcb5590b0cbac5d9842b695769a611c341",
-  "src/scanner-diagnostics.js": "e3329298f5b3a14f040f6708a860bd5dfe716468ca09409eb0e6ca0a62837c5e",
+  "src/scanner-diagnostics.js": "e5dae7a961b30d27d8159a80256ab009f492faf9f1c271c863df17d2f1741cd1",
   "src/scanner-mc-probe.js": "282de35a674c600a72ab23354b1b15965bb48d9421164883a92d1bf633e93e6e",
   "src/scanner-mc-recovery.js": "991dde50847c63d9ce2e076a9bfed6c7d187ba8e7f5662c40dcce29c0bcc811b",
   "src/scanner-guided-reference.js": "6b5c7782602c494c34e9aab509c8bac9aa7b12fe10ca245ee88650cf73a67aad",

@@ -148,15 +148,104 @@ export function readBubbleRegions(image, pageToSource, items, { allowLeadingZero
 
 // Scanner-only shadow reading using the already verified local pose.
 // No reference pixel or provisional CP29 answer is used in the classifier.
-export function compareScannerMcShadow(gray,item,primary){
+export function evaluateScannerMc(gray,item,primary){
  const out={available:false,independentReview:false,primaryReview:primary.review===true,agree:false,conflict:false,independentOnly:false,primaryOnly:false,bothReview:false};
  const choices=primary.choices??[];
- if(!gray||item.kind!=='mc'||choices.length!==item.choices.length||choices.length<2)return out;
+ if(!gray||item.kind!=='mc'||choices.length!==item.choices.length||choices.length<2)return {comparison:out,reading:null};
  const regions=choices.map((c,k)=>({symbol:c.symbol,x:c.evidence?.source?.x,y:c.evidence?.source?.y,radius:c.evidence?.sourceRadius,expected:item.choices[k].symbol}));
- if(regions.some(c=>c.symbol!==c.expected||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<2.5||c.x-1.55*c.radius<0||c.y-1.55*c.radius<0||c.x+1.55*c.radius>=gray.width||c.y+1.55*c.radius>=gray.height))return out;
- if(regions.some((c,k)=>regions.slice(k+1).some(d=>Math.hypot(c.x-d.x,c.y-d.y)<=c.radius+d.radius)))return out;
+ if(regions.some(c=>c.symbol!==c.expected||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<2.5||c.x-1.55*c.radius<0||c.y-1.55*c.radius<0||c.x+1.55*c.radius>=gray.width||c.y+1.55*c.radius>=gray.height))return {comparison:out,reading:null};
+ if(regions.some((c,k)=>regions.slice(k+1).some(d=>Math.hypot(c.x-d.x,c.y-d.y)<=c.radius+d.radius)))return {comparison:out,reading:null};
  const [r]=readBubbleRegions(gray,[1,0,0,0,1,0,0,0,1],[{...item,choices:regions}]);
  const a=!r.review,b=!primary.review;
  const agree=a&&b&&r.status===primary.status&&r.rawText===primary.rawText;
- return {...out,available:true,independentReview:!a,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:!a&&b,bothReview:!a&&!b};
+ return {reading:r,comparison:{...out,available:true,independentReview:!a,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:!a&&b,bothReview:!a&&!b}};
+}
+
+export function compareScannerMcShadow(gray,item,primary){return evaluateScannerMc(gray,item,primary).comparison;}
+export function promoteScannerMc(gray,item,primary){
+ const {reading,comparison}=evaluateScannerMc(gray,item,primary);
+ const {inferred,confidence,...base}=primary;
+ const trace={...primary.recognitionTrace,lowConfidence:reading?.review===true||!reading};
+ const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace};
+ if(!reading||comparison.conflict||primary.recognitionTrace?.unobservable){
+  return {...fields,status:'ambiguous',symbol:null,rawText:null,review:true,reasons:[comparison.conflict?'mc-engine-disagreement':'insufficient-region-evidence']};
+ }
+ return {...fields,status:reading.status,symbol:reading.symbol,rawText:reading.rawText,review:reading.review,reasons:reading.reasons};
+}
+
+// D9k: derive printed-glyph evidence from repeated symbols on the SAME scan.
+// No student reference or answer key is used as a photometric baseline.
+const nrIdentity=[1,0,0,0,1,0,0,0,1];
+function glyphSite(gray,matrix,c){
+ const {blankInk:_,...choice}=c;
+ const o=observeBubble(gray,matrix,choice);
+ if(!o.quality?.usable||!Number.isFinite(o.score)||!o.evidence?.source)return null;
+ const {background,contrast}=o.quality;
+ const pattern=coreOffsets.map(([dx,dy])=>{
+  const p=project(matrix,c.x+dx*c.radius,c.y+dy*c.radius);
+  return p?Math.max(0,Math.min(1,(background-grayAt(gray,p.x,p.y))/contrast)):NaN;
+ });
+ if(pattern.some(v=>!Number.isFinite(v)))return null;
+ return {choice,score:o.score,pattern,radius:o.evidence.sourceRadius,paper:pattern.filter(v=>v<=.18).length/pattern.length};
+}
+function glyphBaseline(target,sites){
+ // Require two mutually similar, sparse witnesses; do not use a universal dark fill as print.
+ const cohort=sites.filter(s=>s.choice.symbol===target.choice.symbol&&s.radius/target.radius>=.75&&s.radius/target.radius<=1.34&&s.score<=.65&&s.paper>=.24).sort((a,b)=>a.score-b.score);
+ for(const a of cohort.slice(0,3)){
+  const near=cohort.filter(b=>Math.abs(a.score-b.score)<=.09&&a.pattern.reduce((sum,v,k)=>sum+Math.abs(v-b.pattern[k]),0)/a.pattern.length<=.20);
+  if(near.length>=2){
+   const scores=near.map(s=>s.score).sort((a,b)=>a-b);
+   return scores[Math.floor((scores.length-1)/2)];
+  }
+ }
+ return null;
+}
+export function readScannerNumerical(gray,matrix,items){
+ const validItems=items.filter(i=>i.kind==='nr'&&i.slots?.length===4&&i.slots.every(s=>s.choices.length>=10&&new Set(s.choices.map(c=>c.symbol)).size===s.choices.length&&'0123456789'.split('').every(d=>s.choices.some(c=>c.symbol===d))));
+ const byChoice=new Map(),sites=[];
+ for(const i of validItems)for(const slot of i.slots)for(const c of slot.choices){
+  const site=glyphSite(gray,matrix,c);byChoice.set(c,site);if(site)sites.push(site);
+ }
+ return items.map(item=>{
+  const unavailable=()=>({id:item.id,kind:'nr',status:'unreadable',rawText:null,review:true,reasons:['nr-print-cohort-unavailable'],nrIndependentTrace:{available:false,independentReview:true}});
+  if(!validItems.includes(item))return unavailable();
+  let missing=false;
+  const slots=item.slots.map(s=>({...s,choices:s.choices.map(c=>{
+   const site=byChoice.get(c),baseline=site?glyphBaseline(site,sites):null;
+   if(baseline===null){missing=true;return c;}
+   const {blankInk:_,...choice}=c;return {...choice,blankInk:baseline};
+  })}));
+  if(missing)return unavailable();
+  const [r]=readBubbleRegions(gray,matrix,[{...item,slots}]);
+  return {...r,nrIndependentTrace:{available:true,independentReview:r.review===true}};
+ });
+}
+export function scannerNumericalSourceItems(items,observations){
+ const byId=new Map(observations.map(i=>[i.id,i]));
+ return items.filter(i=>i.kind==='nr').flatMap(i=>{
+  const o=byId.get(i.id);
+  if(!o||o.recognitionTrace?.unobservable||o.slots?.length!==i.slots.length)return [];
+  const slots=i.slots.map((s,j)=>{
+   const choices=o.slots[j].choices??[];
+   if(choices.length!==s.choices.length)return null;
+   const regions=choices.map((c,k)=>({symbol:c.symbol,x:c.evidence?.source?.x,y:c.evidence?.source?.y,radius:c.evidence?.sourceRadius,expected:s.choices[k].symbol}));
+   if(regions.some(c=>c.symbol!==c.expected||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<2.5))return null;
+   return {...s,choices:regions};
+  });
+  if(slots.some(s=>!s))return [];
+  const all=slots.flatMap(s=>s.choices);
+  if(all.some((a,k)=>all.slice(k+1).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<=a.radius+b.radius)))return [];
+  return [{...i,slots}];
+ });
+}
+export function compareScannerNumerical(gray,items,observations){
+ const candidates=readScannerNumerical(gray,nrIdentity,scannerNumericalSourceItems(items,observations));
+ const byId=new Map(candidates.map(i=>[i.id,i]));
+ return observations.map(o=>{
+  if(o.kind!=='nr')return o;
+  const r=byId.get(o.id),available=r?.nrIndependentTrace?.available===true;
+  const a=available&&!r.review,b=!o.review;
+  const agree=a&&b&&r.status===o.status&&r.rawText===o.rawText;
+  return {...o,nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+ });
 }

@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions, thresholds } from './marks.js';
+import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical } from './marks.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -25,8 +25,21 @@ export function readScannerMcKey(key,source,{keyGray,keyMatrix,blankGray,blankMa
  return {...result,geometryInferred:choices.some(c=>c.provenance==='fitted'),mcReferenceTrace:{clean,conflict,referenceReview:reference?.review===true,independentReview:raw.review===true,independentSingle:raw.status==='single'&&!raw.review}};
 }
 
+// A verified independent numerical proposal may populate the teacher-confirmed key.
+// Disagreement between decisive readings always requires explicit review.
+export function selectScannerNrKey(independent,legacy,geometryInferred=false){
+ const available=independent?.nrIndependentTrace?.available===true;
+ const a=available&&!independent.review,b=!legacy.review;
+ const agree=a&&b&&independent.status===legacy.status&&independent.rawText===legacy.rawText;
+ const conflict=a&&b&&!agree;
+ const trace={available,independentReview:!a,legacyReview:!b,agree,conflict,independentOnly:a&&!b,legacyOnly:!a&&b};
+ let selected=available?independent:legacy;
+ if(conflict)selected={...independent,status:'ambiguous',rawText:null,review:true,reasons:['nr-engine-disagreement']};
+ return {...selected,geometryInferred,nrIndependentTrace:trace};
+}
+
 export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray,blankMatrix,observe=observeBubble,read=readBubbleRegions}){
- if(geometry?.authorization!=='geometry-proposal-only'||!keyMatrix||(!blankMatrix&&profile.components.some(b=>b.items.some(i=>i.kind==='nr'))))return unresolved('missing-key-geometry');
+ if(geometry?.authorization!=='geometry-proposal-only'||!keyMatrix)return unresolved('missing-key-geometry');
  const expected=profile.components.flatMap(b=>b.items);
  const proposed=[];
  for(const kind of ['mc','nr']){
@@ -41,6 +54,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const all=proposed.flatMap(i=>groups(i).flat());
  if(all.some(p=>!valid(p)||!['measured','fitted'].includes(p.provenance)))return unresolved('invalid-key-bubble');
  if(all.some((a,i)=>all.slice(i+1).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<=a.radius+b.radius)))return unresolved('overlapping-key-bubbles');
+ const numerical=new Map(readScannerNumerical(keyGray,keyMatrix,proposed.filter(i=>i.kind==='nr')).map(i=>[i.id,i]));
  const items=expected.map(item=>{
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
@@ -49,16 +63,15 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
   let unsafe=false;
   const calibrated=targetGroups.map((target,j)=>target.map((c,k)=>{
    const {blankInk:ignored,...source}=sourceGroups[j][k];
-   const baseline=observe(blankGray,blankMatrix,source);
+   const baseline=blankGray&&blankMatrix?observe(blankGray,blankMatrix,source):null;
    // A dark or unsupported reference is not a trusted blank. Do not
    // subtract potentially filled student ink or invent a missing baseline.
-   if(!baseline.quality?.usable||!Number.isFinite(baseline.score)||baseline.score<0||baseline.score>.55){unsafe=true;return c;}
+   if(!baseline?.quality?.usable||!Number.isFinite(baseline.score)||baseline.score<0||baseline.score>.55){unsafe=true;return c;}
    return {...c,blankInk:baseline.score};
   }));
-  if(unsafe)return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['unreliable-blank-baseline']};
-  const candidate=item.kind==='mc'?{...key,choices:calibrated[0]}:{...key,slots:key.slots.map((s,j)=>({...s,choices:calibrated[j]}))};
-  const [observed]=read(keyGray,keyMatrix,[candidate]);
-  return {...observed,geometryInferred:targetGroups.flat().some(c=>c.provenance==='fitted')};
+  const legacy=unsafe?{id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['unreliable-blank-baseline']}:read(keyGray,keyMatrix,[{...key,slots:key.slots.map((s,j)=>({...s,choices:calibrated[j]}))}])[0];
+  return selectScannerNrKey(numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted'));
+
  });
  // Symbol contradictions are structural failures, not editable mark readings.
  if(items.some(i=>i.reasons?.includes('key-symbol-mismatch')))return unresolved('key-symbol-mismatch');
