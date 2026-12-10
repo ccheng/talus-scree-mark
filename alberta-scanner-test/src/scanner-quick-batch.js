@@ -38,7 +38,7 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
       if(!page){if(index!==1)break;page=image.pdfPage;diagnostics?.pages(null,image);}
       if(!page||!image.pdfPage||Math.abs(image.pdfPage.width-page.width)>.1||Math.abs(image.pdfPage.height-page.height)>.1)continue;
       const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
-      samples.push({index,rows:scannerPageRows(result)});
+      samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
     }catch(error){signal.throwIfAborted();if(index===1)break;}
   }
   const aligned=page?alignMarkedScannerPages(samples,page):[];
