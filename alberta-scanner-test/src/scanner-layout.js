@@ -143,7 +143,7 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
@@ -163,6 +163,11 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   if(markedPages){
     let consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets});
     diagnostics?.consensus(consensus);
+    if(consensus.status==='unresolved'&&consensus.pending?.length&&searchRows){
+      markedPages=await searchRows(markedPages,consensus,signal);
+      consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets});
+      diagnostics?.consensus(consensus);
+    }
     if(consensus.status==='unresolved'&&consensus.pending?.length&&reviewRows){
       const decisions=await reviewRows(consensus,signal);
       signal.throwIfAborted();

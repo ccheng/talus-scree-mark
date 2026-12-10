@@ -9,6 +9,7 @@ import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key
 import { scannerPageRows,alignMarkedScannerPages } from './scanner-marked-consensus.js';
 import { refineScannerReference } from './scanner-guided-reference.js';
 import {reviewScannerRows} from './scanner-row-review.js';
+import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -67,6 +68,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages,async(consensus,reviewSignal)=>{
       progress('Check the remaining MC rows…');
       return reviewScannerRows(consensus,await pdf.render(1),reviewSignal);
+    },async(aligned,consensus,searchSignal)=>{
+      progress('Checking missing bubble outlines on aligned student pages…');
+      return searchUnresolvedScannerRings(pdf,aligned,consensus,searchSignal,diagnostics);
     });}
     catch(error){
       signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
