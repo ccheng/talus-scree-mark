@@ -249,3 +249,128 @@ export function compareScannerNumerical(gray,items,observations){
   return {...o,nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
+
+// D9k.2–3: coupled Bernoulli bubble inference. No softmax or forced slot winner.
+// Scores are model probabilities, not empirically calibrated confidence.
+const clamp01=x=>Math.min(1,Math.max(0,x));
+const sigmoid=x=>1/(1+Math.exp(-x));
+const patternDistance=(a,b)=>a.reduce((n,v,k)=>n+Math.abs(v-b[k]),0)/a.length;
+function weightedMedian(values,weights){
+ const ordered=values.map((v,k)=>[v,weights[k]]).sort((a,b)=>a[0]-b[0]);
+ const half=weights.reduce((a,b)=>a+b,0)/2;let sum=0;
+ for(const [v,w] of ordered){sum+=w;if(sum>=half)return v;}
+ return ordered.at(-1)?.[0];
+}
+export function inferNumericalGrid(sites,{maxIterations=12,vertical=true,tolerance=.012}={}){
+ const rows=new Map(),columns=new Map();
+ for(const s of sites){const row=rows.get(s.symbol)??[];row.push(s);rows.set(s.symbol,row);const col=columns.get(s.slot)??[];col.push(s);columns.set(s.slot,col);}
+ const usable=s=>s&&Number.isFinite(s.score)&&s.score>=0&&s.score<=1&&Number.isFinite(s.radius)&&s.radius>0&&Array.isArray(s.pattern)&&s.pattern.length>0&&s.pattern.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Number.isFinite(s.paper);
+ const sparse=s=>usable(s)&&s.score<=.65&&s.paper>=.24;
+ const peers=(s)=>rows.get(s.symbol).filter(t=>sparse(t)&&t.radius/s.radius>=.75&&t.radius/s.radius<=1.34&&t.pattern.length===s.pattern.length);
+ let state=new Map(sites.map(s=>[s,{p:.5,photo:.5,baseline:null,pattern:null,witnesses:0}]));
+ const otherStrong=(s,old)=>columns.get(s.slot).some(t=>t!==s&&(old.get(t)?.photo??.5)>=.95);
+ function fit(s,old,initial){
+  if(!usable(s))return null;
+  const candidates=peers(s).filter(t=>initial||(old.get(t)?.photo??.5)<.85);
+  const anchors=candidates.slice().sort((a,b)=>a.score-b.score);
+  let best=null;
+  for(const a of anchors){
+   // Slightly wider cohorts require independent vertical evidence, not merely a low row rank.
+   const cohort=candidates.filter(b=>{
+    const backed=vertical&&!initial&&otherStrong(a,old)&&otherStrong(b,old);
+    return Math.abs(a.score-b.score)<=(backed?.16:.09)&&patternDistance(a.pattern,b.pattern)<=(backed?.30:.20);
+   });
+   if(new Set(cohort.map(t=>t.slot)).size<2)continue;
+   const weights=cohort.map(t=>initial?1:Math.max(.025,(1-old.get(t).p)**2)*(vertical&&otherStrong(t,old)?1.6:1));
+   const baseline=weightedMedian(cohort.map(t=>t.score),weights);
+   const pattern=a.pattern.map((_,k)=>weightedMedian(cohort.map(t=>t.pattern[k]),weights));
+   if(!best||baseline<best.baseline-.015||Math.abs(baseline-best.baseline)<=.015&&cohort.length>best.witnesses)best={baseline,pattern,witnesses:cohort.length};
+  }
+  return best;
+ }
+ function step(old,initial){
+  const next=new Map();
+  for(const s of sites){
+   const f=fit(s,old,initial);
+   if(!f){next.set(s,{p:.5,photo:.5,baseline:null,pattern:null,witnesses:0});continue;}
+   const residual=Math.max(0,(s.score-f.baseline)/Math.max(.35,1-f.baseline));
+   // Spatial added ink is supplementary; small shifts of a printed glyph are not a mark.
+   const extra=s.pattern.reduce((n,v,k)=>n+Math.max(0,v-f.pattern[k]-.12),0)/s.pattern.length;
+   const signal=Math.max(residual,Math.max(0,extra-.07));
+   const logit=(signal-.185)/.045,photo=sigmoid(logit);
+   // A soft negative message only for uncertain evidence. Strong marks are never suppressed.
+   const rivals=columns.get(s.slot).filter(t=>t!==s).map(t=>old.get(t)?.photo??.5);
+   const pressure=vertical&&!initial&&photo>.15&&photo<.85?Math.min(.55,rivals.reduce((n,p)=>n+Math.max(0,p-.85),0)*3):0;
+   const proposal=sigmoid(logit-pressure);
+   const previous=old.get(s),p=initial||previous.baseline===null?proposal:photo>=.85||photo<=.15?proposal:.5*previous.p+.5*proposal;
+   next.set(s,{...f,p,photo,signal});
+  }
+  return next;
+ }
+ state=step(state,true);const initial=state;let converged=false,iterations=0,delta=1,acquired=0;
+ for(let t=0;t<maxIterations;t++){
+  const next=step(state,false);delta=0;
+  for(const s of sites){
+   const a=state.get(s),b=next.get(s);
+   delta=Math.max(delta,Math.abs(a.p-b.p),a.baseline===null!== (b.baseline===null)?1:Math.abs((a.baseline??0)-(b.baseline??0)),a.pattern&&b.pattern?patternDistance(a.pattern,b.pattern):0);
+  }
+  state=next;iterations=t+1;if(delta<=tolerance){converged=true;break;}
+ }
+ for(const s of sites)if(initial.get(s).baseline===null&&state.get(s).baseline!==null)acquired++;
+ return {state,initial,iterations,converged,delta,acquired};
+}
+export function interpretNumericalGrid(items,byChoice,inference,{initial=false}={}){
+ const states=initial?inference.initial:inference.state;
+ return items.map(item=>{
+  let unknown=0,calibrated=0,filled=0;
+  const slots=item.slots.map(slot=>{
+   const choices=slot.choices.map(c=>{
+    const s=byChoice.get(c),v=states.get(s);
+    const supported=v?.baseline!==null&&v?.baseline!==undefined;
+    if(supported)calibrated++;else unknown++;
+    const state=!supported?'unknown':v.p>=.85?'filled':v.p<=.15&&v.photo<=.20?'unfilled':'uncertain';
+    if(state==='filled')filled++;
+    return {symbol:c.symbol,probability:supported?v.p:null,state};
+   });
+   const marks=choices.filter(c=>c.state==='filled');
+   const uncertain=choices.some(c=>c.state==='unknown'||c.state==='uncertain');
+   if(marks.length>=2)return {id:slot.id,status:'multiple',symbol:null,review:true,choices};
+   if(uncertain)return {id:slot.id,status:'ambiguous',symbol:null,review:true,choices};
+   return {id:slot.id,status:marks.length?'single':'blank',symbol:marks[0]?.symbol??null,review:false,choices};
+  });
+  const multiple=slots.some(s=>s.status==='multiple');
+  const stable=initial||inference.converged;
+  const raw=slots.map(s=>s.symbol??' ').join('');
+  const blank=raw==='    ';
+  const invalid=!blank&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(raw);
+  const review=multiple||!stable||slots.some(s=>s.review)||invalid;
+  const status=multiple?'multiple':review?'ambiguous':blank?'blank':'single';
+  return {id:item.id,kind:'nr',bounds:item.bounds,slots,status,rawText:review?null:raw,review,reasons:multiple?['multiple-marks']:!stable?['nr-inference-not-converged']:unknown?['nr-print-cohort-unavailable']:slots.some(s=>s.review)?['nr-uncertain-bubble']:invalid?['nr-format']:[],
+   provisionalWrong:multiple,
+   nrJointTrace:{available:calibrated>0,converged:stable,iterations:inference.iterations,unknown,calibrated,filled,multiple,review,acquired:item.slots.flatMap(s=>s.choices).filter(c=>{const s=byChoice.get(c);return inference.initial.get(s)?.baseline===null&&states.get(s)?.baseline!=null;}).length}};
+ });
+}
+export function readScannerNumericalJoint(gray,matrix,items,options={}){
+ const valid=items.filter(i=>i.kind==='nr'&&i.slots?.length===4&&i.slots.every(s=>s.choices.length>=10&&new Set(s.choices.map(c=>c.symbol)).size===s.choices.length&&'0123456789'.split('').every(d=>s.choices.some(c=>c.symbol===d))));
+ const sites=[],byChoice=new Map();
+ for(const i of valid)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
+  const measurement=glyphSite(gray,matrix,c);
+  const s={...measurement,symbol:c.symbol,slot:i.id+':'+j};
+  byChoice.set(c,s);sites.push(s);
+ }
+ const inference=inferNumericalGrid(sites,options);
+ const output=interpretNumericalGrid(valid,byChoice,inference);
+ const initial=interpretNumericalGrid(valid,byChoice,inference,{initial:true});
+ const start=new Map(initial.map(i=>[i.id,i]));
+ return items.map(i=>{
+  const r=output.find(o=>o.id===i.id);
+  if(!r)return {id:i.id,kind:'nr',status:'unreadable',rawText:null,review:true,reasons:['nr-geometry-unavailable'],nrJointTrace:{available:false,review:true,converged:false}};
+  const a=start.get(i.id);
+  return {...r,nrJointTrace:{...r.nrJointTrace,initialReview:a.review,initialConflict:!a.review&&!r.review&&(a.status!==r.status||a.rawText!==r.rawText)}};
+ });
+}
+export function compareNrJoint(joint,control){
+ const available=joint?.nrJointTrace?.available===true;
+ const a=available&&!joint.review,b=!!control&&!control.review;
+ return {...joint?.nrJointTrace,available,review:!a,controlReview:!b,agree:a&&b&&joint.status===control.status&&joint.rawText===control.rawText,conflict:a&&b&&(joint.status!==control.status||joint.rawText!==control.rawText),jointOnly:a&&!b,controlOnly:!a&&b,bothReview:!a&&!b};
+}
