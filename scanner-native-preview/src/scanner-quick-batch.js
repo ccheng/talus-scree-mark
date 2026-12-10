@@ -8,6 +8,8 @@ import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader.js';
 import { scannerPageRows,alignMarkedScannerPages } from './scanner-marked-consensus.js';
 import { refineScannerReference } from './scanner-guided-reference.js';
+import {reviewScannerRows} from './scanner-row-review.js';
+import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -38,7 +40,7 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
       if(!page){if(index!==1)break;page=image.pdfPage;diagnostics?.pages(null,image);}
       if(!page||!image.pdfPage||Math.abs(image.pdfPage.width-page.width)>.1||Math.abs(image.pdfPage.height-page.height)>.1)continue;
       const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
-      samples.push({index,rows:scannerPageRows(result)});
+      samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
     }catch(error){signal.throwIfAborted();if(index===1)break;}
   }
   const aligned=page?alignMarkedScannerPages(samples,page):[];
@@ -63,7 +65,13 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     progress('Finding the student response layout…');
     diagnostics?.stage('discovery');
     let profile;
-    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages);}
+    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages,async(consensus,reviewSignal)=>{
+      progress('Check the remaining MC rows…');
+      return reviewScannerRows(consensus,await pdf.render(1),reviewSignal);
+    },async(aligned,consensus,searchSignal)=>{
+      progress('Checking missing bubble outlines on aligned student pages…');
+      return searchUnresolvedScannerRings(pdf,aligned,consensus,searchSignal,diagnostics);
+    });}
     catch(error){
       signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);

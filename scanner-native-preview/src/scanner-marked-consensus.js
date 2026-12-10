@@ -62,14 +62,15 @@ export function alignMarkedScannerPages(samples,page){
   if(!fit)continue;
   const inverse=invertProjective(fit.matrix);
   if(!inverse)continue;
-  aligned.push({...s,...fit,rows:s.rows.map(r=>({...r,points:r.points.map(p=>({...applyAffine(inverse,p),radius:p.radius===null?null:p.radius/Math.sqrt(Math.abs(fit.matrix[0]*fit.matrix[4]-fit.matrix[1]*fit.matrix[3]))}))}))});
+  const radiusScale=Math.sqrt(Math.abs(fit.matrix[0]*fit.matrix[4]-fit.matrix[1]*fit.matrix[3]));
+  aligned.push({...s,...fit,rings:(s.rings??[]).map(p=>({...applyAffine(inverse,p),radius:p.radius/radiusScale})),rows:s.rows.map(r=>({...r,points:r.points.map(p=>({...applyAffine(inverse,p),radius:p.radius===null?null:p.radius/radiusScale}))}))});
  }
  return aligned;
 }
 
 // Consensus is spatial first; printed identities and headers are independent
 // votes. No guessed centers, question IDs, or hardcoded assessment count.
-export function corroborateScannerMc(aligned,page,numerical=[]){
+export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,decisions=null}={}){
  const stats={sampled:aligned.length,clusters:0,accepted:0,unresolved:0,transient:0,extra:0,labelConflicts:0,missingLabelVotes:0,missingHeaderVotes:0,missingSiteVotes:0,partialNrOverlap:0};
  if(aligned.length<2)return fail('insufficient-aligned-pages',stats);
  const clusters=[];
@@ -85,30 +86,45 @@ export function corroborateScannerMc(aligned,page,numerical=[]){
   cluster.observations.push({...r,index:s.index});
  }
  stats.clusters=clusters.length;
- const items=[];
- for(const c of clusters){
+ const items=[],pending=[];
+ for(const [index,c] of clusters.entries()){
   const obs=c.observations,numbered=obs.filter(r=>number(r));
-  if(obs.length<2){if(numbered.length){stats.unresolved++;}else stats.transient++;continue;}
+  if(obs.length<2){if(numbered.length){stats.unresolved++;pending.push({index,seed:c.seed,observations:obs,reason:'single-observation'});}else stats.transient++;continue;}
   const votes=new Map();for(const r of numbered)votes.set(r.number,(votes.get(r.number)??0)+1);
   const labelConflict=votes.size>1,missingLabel=numbered.length<2,missingHeader=obs.filter(r=>r.header).length<2,missingSite=c.seed.points.some((_,j)=>obs.filter(r=>r.points[j].radius!==null).length<2);
   if(labelConflict)stats.labelConflicts++;
   if(missingLabel)stats.missingLabelVotes++;
   if(missingHeader)stats.missingHeaderVotes++;
   if(missingSite)stats.missingSiteVotes++;
-  if(labelConflict||missingLabel||missingHeader||missingSite){stats.unresolved++;continue;}
+  if(labelConflict||missingLabel||missingHeader||missingSite){stats.unresolved++;pending.push({index,seed:c.seed,observations:obs,reason:'insufficient-evidence',labelConflict,missingLabel,missingHeader,missingSite});continue;}
   const n=numbered[0].number;
   const choices=c.seed.points.map((_,j)=>{
    const sites=obs.map(r=>r.points[j]).filter(p=>p.radius!==null);
    const x=med(sites.map(p=>p.x)),y=med(sites.map(p=>p.y)),radius=med(sites.map(p=>p.radius));
    return {x,y,radius,symbol:'ABCDE'[j],provenance:'observed'};
   });
-  if(choices.some((p,j)=>!Number.isFinite(p.radius)||p.radius<=0||p.x-p.radius<0||p.y-p.radius<0||p.x+p.radius>page.width||p.y+p.radius>page.height||j&&distance(p,choices[j-1])<=p.radius+choices[j-1].radius)){stats.unresolved++;continue;}
+  if(choices.some((p,j)=>!Number.isFinite(p.radius)||p.radius<=0||p.x-p.radius<0||p.y-p.radius<0||p.x+p.radius>page.width||p.y+p.radius>page.height||j&&distance(p,choices[j-1])<=p.radius+choices[j-1].radius)){return fail('invalid-recovered-geometry',stats);}
   const bounds=box(choices,page);
-  if(numerical.some(b=>overlaps(bounds,b.bounds))){stats.unresolved++;continue;}
+  if(numerical.some(b=>overlaps(bounds,b.bounds))){return fail('overlapping-mc-blocks',stats);}
   items.push({id:'MC'+n,kind:'mc',bounds,choices,number:n});
  }
  stats.accepted=items.length;
- if(stats.unresolved)return fail('unresolved-marked-row',stats);
+ // Preserve the accepted rows; recover only pending clusters.
+ let remaining=pending;
+ if(recover&&pending.length){
+  const result=recover({items,pending,aligned,page,numerical});
+  remaining=result.pending;items.push(...result.recovered);
+  stats.targetedRecovered=result.recovered.length;
+  stats.unresolved=remaining.length;
+ }
+ if(decisions&&remaining.length){
+  const result=decisions({items,pending:remaining,page,numerical});
+  remaining=result.pending;items.push(...result.recovered);
+  stats.teacherRecovered=result.recovered.length;stats.teacherDiscarded=result.discarded;
+  stats.unresolved=remaining.length;
+ }
+ stats.finalAccepted=items.length;
+ if(stats.unresolved)return {...fail('unresolved-marked-row',stats),items,pending:remaining};
  if(!items.length)return fail('no-corroborated-mc',stats);
  items.sort((a,b)=>a.number-b.number);
  if(items.some((r,i)=>r.number!==i+1))return fail('nonconsecutive-printed-identities',stats);
