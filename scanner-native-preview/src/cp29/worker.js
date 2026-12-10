@@ -49,7 +49,6 @@ async function dispatch(m){
    self.postMessage({id,ok:true,result});return;
   }
   if(type==='inspect-scanner-key-geometry'){
-   const mc=await inspectIndependentScannerKeyMC(m.image,m.profile,m.corners);
    let nr={status:'not-required',blocks:[]};
    if(m.profile.components.some(b=>b.kind==='nr')){
     if(!m.image.pdfPage)nr={status:'unresolved',reason:'key-native-page-missing'};
@@ -59,6 +58,7 @@ async function dispatch(m){
      nr=inspectIndependentScannerKeyNR(discovered.nr,m.profile,m.image.pdfPage,m.tokens??[]);
     }
    }
+   const mc=await inspectIndependentScannerKeyMC(m.image,m.profile,m.corners,nr,m.readers??[]);
    self.postMessage({id,ok:true,result:{status:'review',authorization:'geometry-proposal-only',mc,nr}});return;
   }
   const e=await engine((m.profile?.page??m.page)?.orientation,m.nativePage??null);let result;
