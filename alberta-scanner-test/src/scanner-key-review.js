@@ -10,7 +10,10 @@ function showImage(image,label){
  canvas.width=image.width;canvas.height=image.height;
  canvas.style.cssText='width:100%;height:auto;border:1px solid currentColor;border-radius:6px';
  canvas.setAttribute('aria-label',label);
- canvas.getContext('2d').putImageData(image.pixels,0,0);
+ const context=canvas.getContext('2d');
+ if(!context)throw Error('Cannot display the local key preview.');
+ const pixels=image.pixels instanceof Uint8ClampedArray?new ImageData(image.pixels,image.width,image.height):image.pixels;
+ context.putImageData(pixels,0,0);
  box.style.margin='8px 0';
  box.append(caption,canvas);
  return box;
