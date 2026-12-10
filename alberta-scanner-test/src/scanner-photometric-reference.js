@@ -69,6 +69,7 @@ export async function reconstructPhotometricReference(pdf,blank,profile,aligned,
  const stats={samples:0,sites:sites.length,qualified:0,replaced:0,localCenters:0,methods:Object.fromEntries(modes.map(k=>[k,0])),kinds:Object.fromEntries(['mc','nr'].map(k=>[k,Object.fromEntries(['before',...modes,'selected'].map(m=>[m,fresh()]))]))};
  if(!inverse||aligned.length<3||sites.length>700){diagnostics?.photometric(stats);return blank;}
  const patches=sites.map(s=>({...s,patch:pixelsForSite(s,matrix,inverse,base,sites)}));
+ stats.status='compared';
  for(const a of aligned){
   signal.throwIfAborted();progress('Reconstructing verified bubble sites: sample '+(stats.samples+1)+' of '+aligned.length+'…');
   const image=await pdf.render(a.index),pose=pageTransform(image.pdfPage,image.pdfCorners);
@@ -100,6 +101,15 @@ export async function reconstructPhotometricReference(pdf,blank,profile,aligned,
   const mode=selectReferencePatch(s.kind,before,candidates,witness),chosen=mode?candidates[mode]:null;
   add(table.selected,chosen?.quality??before,s.kind);
   if(chosen){stats.replaced++;stats.methods[mode]++;p.offsets.forEach((v,k)=>{output[v]=chosen.pixels[k];});}
+ }
+ // Re-evaluate the assembled image: neighboring patches can affect background.
+ const assembled={...base,values:output};
+ for(const kind of ['mc','nr']){
+  const table=stats.kinds[kind];table.selected=fresh();
+  for(const s of sites.filter(s=>s.kind===kind))add(table.selected,observeBubble(assembled,matrix,s.choice),kind);
+ }
+ if(['mc','nr'].some(k=>stats.kinds[k].selected.usable<stats.kinds[k].before.usable||stats.kinds[k].selected.keySafe<stats.kinds[k].before.keySafe||stats.kinds[k].selected.plainBlank<stats.kinds[k].before.plainBlank)){
+  stats.status='rejected-composite';diagnostics?.photometric(stats);return blank;
  }
  diagnostics?.photometric(stats);
  if(!stats.replaced)return blank;

@@ -105,7 +105,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     blank=await refineScannerReference(pdf,blank,profile,markedPages,signal,diagnostics);
     const controlBlank=blank;
     const photometricSamples=await extendPhotometricSamples(pdf,markedPages,profile,signal,progress);
-    blank=await reconstructPhotometricReference(pdf,blank,profile,photometricSamples,signal,progress,diagnostics);
+    try{blank=await reconstructPhotometricReference(pdf,blank,profile,photometricSamples,signal,progress,diagnostics);}
+    catch(error){signal.throwIfAborted();diagnostics?.photometric({status:'unavailable'});blank=controlBlank;}
     diagnostics?.stage('enrollment');
     progress('Verifying the student response layout…');
     const makeReference=image=>({image:serializeImage(image),corners:image.pdfCorners,matrix:pageTransform(page,image.pdfCorners)});
@@ -163,12 +164,14 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const observation = await read(await pdf.render(page), 'read-profile', { studentMarking: true });
-        diagnostics?.studentReading(observation);
         if (observation.status !== 'read') {
+          diagnostics?.studentReading(observation);
           results.push({ page, error: observation.registration.reasons.join(', ') || 'Page could not be aligned' });
           continue;
         }
-        results.push({ page, grade: gradeScan({ template, observation, history: [] }, key) });
+        const grade=gradeScan({ template, observation, history: [] }, key);
+        diagnostics?.studentReading(observation);
+        results.push({ page, grade });
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});
