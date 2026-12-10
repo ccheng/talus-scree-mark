@@ -1,5 +1,5 @@
-// Generated for isolated native scanner D8b guided key preview.
-export const releaseId = "25be191a074c616c643fa9fd";
+// Generated for isolated native scanner D9a-c photometric reference preview.
+export const releaseId = "38a446b91c6093ccbc16bc60";
 export const shellAssets = {
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -56,7 +56,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "50eec5af41f160b65f7074d0f34c58df2287fc3db7980af99f5ebccdf1119452",
+  "index.html": "98f9a83731a09863b0144dd36693c8558af6fcf9c444096a055af6a46b2b164a",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -75,7 +75,7 @@ export const shellAssets = {
   "src/cp29/symbolic.js": "7f27c8f9b4440c7c4911b74a38524f4ba4e690b51a51a0a69a5e0dde5cb5c8f3",
   "src/cp29/assets.js": "919d39a67a70effab3a1d1ce06bfc38d2e1e31cedbd575183f6e0ecacac6fe9e",
   "src/cp29/worker.js": "3058bcab886ab04dd5e0cb692f97b54b95692ce083780b4f36f78f468ac42c76",
-  "src/cp29/adapter.js": "cab6f11ea062d7a9f99e5d580fe158fd25612fcd7a14a8b825e336bbbec5551e",
+  "src/cp29/adapter.js": "c420c8e86b72fc5f88409cb0a01e0a0d53ed1327649b10f108c2ceba0de7223e",
   "src/cp29/local.js": "0577a8622339dd22cbd6d63f03a4eacebc19dc1dcdf8526a6cc5c923c19fb5cc",
   "src/cp29/discovery.js": "2e8cf8a70b31363563bf6b5f7826208e000544e3b4f271373b0a5775ad019de9",
   "src/camera.js": "9c0fbd090b9ef534f6de119fa1c9ba69d6aabbec0cdc6d8cc5ed911e1976b470",
@@ -90,7 +90,7 @@ export const shellAssets = {
   "src/scanner-layout.js": "d44c418fda3430e6ccbd38cfb800b20fe8b5b7c46b2a673ab32d01847d6f9549",
   "src/scanner-key-layout.js": "a70a1354901ade9710cb11e4cd559fc1bc19d996c7326a0b8f42cb980ec0167c",
   "src/scanner-quick-view.js": "01a25be9d57edede140eec9b7c1c295ef2c63873388f2b68cd3ec14728f32e93",
-  "src/scanner-quick-batch.js": "88f15597ffdc58006555647998a14a7e89e459aec7532d522241fc33b9357589",
+  "src/scanner-quick-batch.js": "fc5329df98ad41766ee3ea83b543597b71e60df9809b5dfc8a1eb9b9d89bf57d",
   "src/scanner-reference.js": "ef48f022aad4ece2e9cfe68b19b7dab0c33774ff8e7f88eacbdb06ab604b012c",
   "assets/pdfjs/pdf.min.js": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/pdfjs/pdf.worker.min.js": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
@@ -187,7 +187,7 @@ export const shellAssets = {
   "src/scanner-nr-key-fit.js": "862d362c2eafa117d70c52f4a3d70aefb2e74b4a59f678e8d679b6f701a19dc5",
   "src/scanner-page.js": "3883669f6846504bdcaf8b0dfb9432708b775d0e18202f9b95f8e2a3c24530f0",
   "src/scanner-reference-compare.js": "6dabf2e1b1a9e0ca9908d2a6c124d9fcb5590b0cbac5d9842b695769a611c341",
-  "src/scanner-diagnostics.js": "61d5cbb4f5056e72b1bca2edca11968852928013251da864923fd7d54c44c584",
+  "src/scanner-diagnostics.js": "24f63bb126c61eeeaf2271c8d0ed72c48ac3db2d2acf14c3ed30da8786f0f9db",
   "src/scanner-mc-probe.js": "282de35a674c600a72ab23354b1b15965bb48d9421164883a92d1bf633e93e6e",
   "src/scanner-mc-recovery.js": "991dde50847c63d9ce2e076a9bfed6c7d187ba8e7f5662c40dcce29c0bcc811b",
   "src/scanner-guided-reference.js": "6b5c7782602c494c34e9aab509c8bac9aa7b12fe10ca245ee88650cf73a67aad",
@@ -212,5 +212,6 @@ export const shellAssets = {
   "assets/tiny-ocr/rec-inference.onnx": "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6",
   "assets/tiny-ocr/rec-inference.yml": "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1",
   "src/scanner-key-probe.js": "8e2fc6df6d6ab156e7779729a608f9ddb422827ca9266d8f5cdcd7ac54b04adb",
-  "src/scanner-key-guided.js": "ec1f4709fc9f2639910907b3b85e02e66c8adc41be37c484bc376659a8d5fb3e"
+  "src/scanner-key-guided.js": "ec1f4709fc9f2639910907b3b85e02e66c8adc41be37c484bc376659a8d5fb3e",
+  "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6"
 };
