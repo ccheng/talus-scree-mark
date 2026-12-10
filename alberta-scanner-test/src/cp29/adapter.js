@@ -1,6 +1,8 @@
 // CP29 application boundary. Never silently fall back to Established.
 import {createMarkerlessProfile,intersects} from '../profile-authoring.js';
 import {invertProjective} from '../projective.js';
+import {toGrayImage} from '../omr-image.js';
+import {compareScannerMcShadow} from '../marks.js';
 const version='cp29-reference-1';
 export const candidateMode=()=>true; // Alberta scanner development test
 export const binding=p=>JSON.stringify([p.id,p.revision,p.page,p.components,p.writingBoxes??null]);
@@ -190,6 +192,8 @@ export function readCandidate(engine,profile,envelope,image,options={}){
   const byId=new Map(q.items.map(i=>[i.id,i]));
   const original=profile.components.flatMap(b=>b.items);
   if(byId.size!==original.length||q.items.length!==original.length||original.some(i=>!byId.has(i.id)))return failure(image,profile,'cp29-mapping-error');
+  let scannerGray=null;
+  if(scannerPdf&&studentCapture==='scanner'){try{scannerGray=toGrayImage(image);}catch{}}
   const items=original.map(i=>{
    const v=byId.get(i.id),review=v.review;
    if(typeof review!=='boolean'||!Number.isFinite(v.p)||v.p<0||v.p>1)throw Error('Invalid response confidence');
@@ -206,8 +210,10 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    if(i.kind==='mc'){
     if(rawText!==null&&!i.choices.some(c=>c.symbol===rawText))throw Error('Unknown MC answer');
     const inferred=review&&i.choices.some(c=>c.symbol===v.inferred)?v.inferred:undefined;
-    return {...fields,status:review?'ambiguous':rawText===null?'blank':'single',symbol:rawText,choices:choices(i,0),
+    const primary={...fields,status:review?'ambiguous':rawText===null?'blank':'single',symbol:rawText,choices:choices(i,0),
      ...(inferred?{inferred,reasons:[v.reviewCause??'Possible double mark. Darker choice used provisionally.']}:{})};
+    if(scannerGray){try{primary.mcShadow=compareScannerMcShadow(scannerGray,i,primary);}catch{}}
+    return primary;
    }
    if(!review&&(typeof rawText!=='string'||rawText.length!==4))throw Error('Invalid NR result');
    const slots=i.slots.map((s,j)=>{
