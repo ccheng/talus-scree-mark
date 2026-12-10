@@ -22,7 +22,7 @@ for (let y = -.66; y < .67; y += .22) {
   }
 }
 
-function observeBubble(image, matrix, option) {
+export function observeBubble(image, matrix, option) {
   const { x, y, radius, symbol } = option;
   const source = project(matrix, x, y);
   const edge = project(matrix, x + radius, y);

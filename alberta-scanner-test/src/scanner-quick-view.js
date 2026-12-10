@@ -1,4 +1,5 @@
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch.js';
+import { confirmRecoveredKey } from './scanner-key-review.js';
 
 export function setupQuickScanner() {
   const byId = id => document.getElementById(id);
@@ -42,7 +43,7 @@ export function setupQuickScanner() {
     cancel.hidden = false;
     job = new AbortController();
     try {
-      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; });
+      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey);
       csv = quickBatchCsv(batch);
       download.hidden = false;
       const graded = batch.results.filter(page => page.grade).length;

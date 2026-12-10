@@ -110,11 +110,11 @@ function mcRegistrationBlocks(p,{smallMc=false}={}){
  }
  return blocks.flatMap(b=>replacements.has(b)?[replacements.get(b)]:consumed.has(b)?[]:[b]);
 }
-export function prepareComponents(profile,{smallMc=true,allowMissingWritingBoxes=false}={}){
+export function prepareComponents(profile,{smallMc=true,allowMissingWritingBoxes=false,nativeScanner=false}={}){
  const p=createMarkerlessProfile(profile);
  const {width,height,orientation}=p.page;
  const landscape=orientation==='landscape';
- if(width!==(landscape?792:612)||height!==(landscape?612:792))throw Error('CP29 supports Letter templates only.');
+ if(!nativeScanner&&(width!==(landscape?792:612)||height!==(landscape?612:792)))throw Error('CP29 supports Letter photo templates only.');
  return mcRegistrationBlocks(p,{smallMc}).flatMap(b=>{
   if(b.kind==='mc'){
    if(b.items.length<2)throw Error('CP29 needs multiple MC rows per block. Combine the rows or use Established.');

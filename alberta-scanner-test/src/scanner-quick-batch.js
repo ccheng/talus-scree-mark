@@ -4,8 +4,10 @@ import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { discoverScannerProfile } from './scanner-layout.js';
 import { deriveScannerReference } from './scanner-reference.js';
+import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
+import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader.js';
 
-export async function markTwoPdfs(keyFile, stackFile, signal, progress) {
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey) {
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose two PDF files.');
   progress('Opening the answer key and student stack…');
   const keyImage = await importPdfSheet(keyFile, signal);
@@ -28,23 +30,32 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress) {
     }, signal);
     progress('Locating and reading the answer key…');
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
-    if (keyRead.status !== 'read') {
-      if (keyRead.registration.reasons.includes('scanner-key-numbering')) {
-        throw new Error('The answer key’s printed question numbers could not be matched to the student layout.');
-      }
-      throw new Error('The answer key could not be verified against the detected layout (' + keyRead.registration.reasons.join(', ') + ').');
-    }
     const template = templateSnapshot(profile);
-    const readings = new Map(keyRead.items.map(item => [item.id, item]));
-    const answers = {};
+    const readings = new Map((keyRead.items??[]).map(item => [item.id, item]));
+    let answers = {};
     const unclear = [];
     for (const item of template.items) {
-      const read = readings.get(item.id);
-      if (read?.status === 'single' && !read.review && normalizeAnswer(item, read.rawText).status === 'valid') {
-        answers[item.id] = read.rawText;
+      const observation = readings.get(item.id);
+      if (observation?.status === 'single' && !observation.review && normalizeAnswer(item, observation.rawText).status === 'valid') {
+        answers[item.id] = observation.rawText;
       } else unclear.push(item.id);
     }
-    if (unclear.length) throw new Error('The key has missing or ambiguous answers for ' + unclear.join(', ') + '. Check those marks before running the batch.');
+    if (keyRead.status !== 'read' || unclear.length) {
+      progress('Checking the answer key in its own printed layout…');
+      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal);
+      signal.throwIfAborted();
+      const candidate = readIndependentScannerImage(profile, geometry, keyImage,
+        pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix);
+      if (candidate.status !== 'review') {
+        const original = keyRead.registration?.reasons?.join(', ') || unclear.join(', ') || 'key unreadable';
+        throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
+      }
+      if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
+      progress('Review the recovered answer key before marking.');
+      const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank},signal);
+      signal.throwIfAborted();
+      answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
+    }
     const key = { template, answers };
     const results = [];
     for (let page = 1; page <= pdf.count; page++) {

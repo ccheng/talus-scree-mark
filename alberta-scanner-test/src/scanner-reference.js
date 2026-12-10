@@ -51,7 +51,9 @@ export async function deriveScannerReference(stack, signal, progress) {
     signal.throwIfAborted();
     const page = 1 + Math.round(i * (stack.count - 1) / (count - 1));
     progress(i + 1, count);
-    const sample = toGrayImage(await stack.render(page));
+    const samplePage = await stack.render(page);
+    if(firstPage.pdfPage&&samplePage.pdfPage&&(Math.abs(firstPage.pdfPage.width-samplePage.pdfPage.width)>.1||Math.abs(firstPage.pdfPage.height-samplePage.pdfPage.height)>.1))continue;
+    const sample = toGrayImage(samplePage);
     const offset = alignment(reference, sample, samples);
     if (offset === null) continue;
     matched++;

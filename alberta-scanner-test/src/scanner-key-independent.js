@@ -8,6 +8,7 @@ import { matchNumberedMc } from './scanner-grid-fit.js';
 // question numbers and ring observations. No global student-to-key transform.
 // OCR number suggestions are not sufficient authority to import a key.
 export async function inspectIndependentScannerKeyMC(image, studentProfile, corners) {
+ if(!studentProfile.components.some(b=>b.kind==='mc'))return {status:'not-required',blocks:[]};
  const page=image.pdfPage;
  if(!page)return {status:'unresolved',reason:'key-native-page-missing'};
  const matrix=pageTransform(page,corners);
