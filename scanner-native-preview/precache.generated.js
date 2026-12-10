@@ -1,6 +1,16 @@
-// Generated for isolated D9j promoted MC and D9k experimental NR preview.
-export const releaseId = "13e727d326efa0e66eb761e9";
+// Scanner preview: versioned recognition module graph, D9jk2.
+export const releaseId = "78330344a3fd75916ae7ed72";
 export const shellAssets = {
+  "build-d9jk2.html": "683cf77a84ea497dae0bf86e44cdf501d59c4a840eea4b91a0ea53c53449ca91",
+  "src/cp29/adapter-d9jk2.js": "e3ec55784573b3a0243aa368f5cb6e5a1d963c76f4f59748416c920b73e2e727",
+  "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
+  "src/cp29/local-d9jk2.js": "654ae8ec877ce9cd6ce4be9f98f3c14d3d6159a996de3f60f88739addb636523",
+  "src/marks-d9jk2.js": "ec05492e490165752042a7135f67a8097b605bf292466ee6544e5570503cf22c",
+  "src/scanner-key-reader-d9jk2.js": "7b02612dbc2642544dd7f4e8dbd786d8a0af912f5736298de5c9a529993b975a",
+  "src/scanner-diagnostics-d9jk2.js": "c9300cad66930c9df66d6a9a5f0b10a50b78e05d78b97c999d7217d5de3e304c",
+  "src/scanner-quick-batch-d9jk2.js": "8ee59d2668c14f09644a03fcb171f91c7052d9c1a45a2ab79cb3228c0e71102d",
+  "src/scanner-quick-view-d9jk2.js": "b31e207e0724146ce70ab5dc92d3cee8511d8947d1597cafb849a0e4bb782241",
+  "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
   "assets/r8/group-stable.json": "954ba8a982d63aa6a1d703abb73c8381f9c84497111f09247e392c8f9f4b3b1b",
@@ -56,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "182fa0e094e24388811e446050dca980e323369403e32bdfc8076d14c75af978",
+  "index.html": "683cf77a84ea497dae0bf86e44cdf501d59c4a840eea4b91a0ea53c53449ca91",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
