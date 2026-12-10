@@ -1,5 +1,5 @@
-// Generated for isolated native scanner D9g optional genuine blank preview.
-export const releaseId = "c1f64b46366e09acca0e19cd";
+// Generated for isolated native scanner D9h hybrid reference preview.
+export const releaseId = "6df41582276657ad00c455b2";
 export const shellAssets = {
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -56,7 +56,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "a0ccecf655525a96fb5150e339672a6e9ad35f94b46fdb2b3f424f4a7023f03b",
+  "index.html": "5761e3940004973db31d9f0315d66b1bba6c8631998c9aaee9e78a7547e46c8d",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -87,10 +87,10 @@ export const shellAssets = {
   "src/key-registration.js": "698fd0cd3f652b31541776f031a25fe82ea0d8014f706eaf928c55fde3f46f06",
   "src/image.js": "073ca68e982d1da0d0ace308b644c2b4ee3d32ca888ffb04a1b2a484d4248176",
   "src/pdf-input.js": "6317b55618f53a262672ef1d2f846e3ed2ea4728fb9848b9c938765aafdd9f4b",
-  "src/scanner-layout.js": "d44c418fda3430e6ccbd38cfb800b20fe8b5b7c46b2a673ab32d01847d6f9549",
+  "src/scanner-layout.js": "7286aecd353876780eb518f52fdae7ac85d4d6071734734814d0e90a6b97804d",
   "src/scanner-key-layout.js": "a70a1354901ade9710cb11e4cd559fc1bc19d996c7326a0b8f42cb980ec0167c",
-  "src/scanner-quick-view.js": "03dc3ac642b5701bf3bd30ec6b1dc7500c9ba1f65db9c50d23053988af7237c8",
-  "src/scanner-quick-batch.js": "2afc11339861cda37a8ed9bc02946028f3d59b5de68bfa5e0239e3ce36239d67",
+  "src/scanner-quick-view.js": "5c2ae412b7fa0177c08229b26ac1b8e7a8354bcf25e260edd24deb4aa39a317d",
+  "src/scanner-quick-batch.js": "dfa30b610a2e0ce6132b18bc9f10351cc341cb731f4f903bdca4a911911bc747",
   "src/scanner-reference.js": "ef48f022aad4ece2e9cfe68b19b7dab0c33774ff8e7f88eacbdb06ab604b012c",
   "assets/pdfjs/pdf.min.js": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/pdfjs/pdf.worker.min.js": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
@@ -187,11 +187,11 @@ export const shellAssets = {
   "src/scanner-nr-key-fit.js": "862d362c2eafa117d70c52f4a3d70aefb2e74b4a59f678e8d679b6f701a19dc5",
   "src/scanner-page.js": "3883669f6846504bdcaf8b0dfb9432708b775d0e18202f9b95f8e2a3c24530f0",
   "src/scanner-reference-compare.js": "6dabf2e1b1a9e0ca9908d2a6c124d9fcb5590b0cbac5d9842b695769a611c341",
-  "src/scanner-diagnostics.js": "5da3e1174fd63f69aafb6678238ae68518c6f5b6d7b2f6b37c715baacf1347d9",
+  "src/scanner-diagnostics.js": "1736b58712899585780428f56c21be6991c1d5de330a87efcb558744e9742b75",
   "src/scanner-mc-probe.js": "282de35a674c600a72ab23354b1b15965bb48d9421164883a92d1bf633e93e6e",
   "src/scanner-mc-recovery.js": "991dde50847c63d9ce2e076a9bfed6c7d187ba8e7f5662c40dcce29c0bcc811b",
   "src/scanner-guided-reference.js": "6b5c7782602c494c34e9aab509c8bac9aa7b12fe10ca245ee88650cf73a67aad",
-  "src/scanner-marked-consensus.js": "b6f58f112aad98033db585dd0eb8b5277aa4e4c1cb5b7d5e5d4d00c32844bd89",
+  "src/scanner-marked-consensus.js": "05e3e1f15bcb0d7fd9e51c80ce22368560fab688f43107ff013bfa63c628088f",
   "src/scanner-row-review.js": "b0ad8a664138b13cdb3b4ef43a933b5cd41a43cd671998b4703f258619188dd6",
   "src/scanner-targeted-recovery.js": "31b270691a75a82fffa6de6f9318753936aa2e631356e61274e46ea35206233d",
   "src/scanner-targeted-ring.js": "00e714b482e62ac1f8e50cc8231bd013c0d1fdca02ed2d1b7da53500646a1d8b",
@@ -214,5 +214,6 @@ export const shellAssets = {
   "src/scanner-key-probe.js": "8e2fc6df6d6ab156e7779729a608f9ddb422827ca9266d8f5cdcd7ac54b04adb",
   "src/scanner-key-guided.js": "ec1f4709fc9f2639910907b3b85e02e66c8adc41be37c484bc376659a8d5fb3e",
   "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6",
-  "src/scanner-supplied-blank.js": "0e1829afe3ecf76d8deca299e85ccc686e7709287421a4e13320d4c1a4ac60a5"
+  "src/scanner-supplied-blank.js": "bdec4d159dd9fd249600d90c1269769cb804fca6786511525129475aa65b60c1",
+  "src/scanner-reference-comparison.js": "9530c6fc8279e007cf86b37c95c25c04907b38d81d61e8fe135fb4c12d95c95a"
 };
