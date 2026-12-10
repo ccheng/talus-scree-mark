@@ -1,0 +1,5 @@
+# D9k.2–D9k.3: coupled NR inference
+
+Alternate robust same-symbol glyph estimation and independent Bernoulli fill probabilities, with bounded vertical feedback for uncertain rivals. Require two distinct slots as print witnesses; no forced winner or softmax. Numerical format is checked after inference. Strong multiple marks remain multiple. Up to 12 refinement rounds, convergence tolerance .012; nonconverged joint observations require review. Model probabilities are heuristic, not calibrated. No cross-page calibration yet.
+
+Compare initial joint, converged joint, one-pass and CP29/reference controls. Joint NR proposes teacher-confirmed key answers with conflict guards; student NR remains shadow-only. Existing MC grading unchanged. Multiple-mark joint results receive zero provisional credit and mandatory review under gradeScan when used. Aggregate-only diagnostics. 56 targeted deterministic controls passed via extracted-source JS execution (38 previous + 18 new). Browser/device and ground-truth qualification pending. No assessment data published.

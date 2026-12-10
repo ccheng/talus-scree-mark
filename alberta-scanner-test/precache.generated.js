@@ -1,13 +1,13 @@
-// Scanner preview: versioned recognition module graph, D9jk2.
-export const releaseId = "78330344a3fd75916ae7ed72";
+// Immutable scanner v2: D9k.2–3 joint NR inference.
+export const releaseId = "6c6a2ea39a28715563dfa4ea";
 export const shellAssets = {
-  "build-d9jk2.html": "683cf77a84ea497dae0bf86e44cdf501d59c4a840eea4b91a0ea53c53449ca91",
-  "src/cp29/adapter-d9jk2.js": "e3ec55784573b3a0243aa368f5cb6e5a1d963c76f4f59748416c920b73e2e727",
+  "build-d9jk2.html": "3ed27e0127a085b91ea912fcaf7cb2df41bb7253be99c9c262129d95020c3730",
+  "src/cp29/adapter-d9jk2.js": "aebb5c527f906371c115f26fce5afcf9c8451a63c9c92887ec3b82dd80d423ff",
   "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
-  "src/cp29/local-d9jk2.js": "654ae8ec877ce9cd6ce4be9f98f3c14d3d6159a996de3f60f88739addb636523",
-  "src/marks-d9jk2.js": "ec05492e490165752042a7135f67a8097b605bf292466ee6544e5570503cf22c",
-  "src/scanner-key-reader-d9jk2.js": "7b02612dbc2642544dd7f4e8dbd786d8a0af912f5736298de5c9a529993b975a",
-  "src/scanner-diagnostics-d9jk2.js": "c9300cad66930c9df66d6a9a5f0b10a50b78e05d78b97c999d7217d5de3e304c",
+  "src/cp29/local-d9jk2.js": "ed675bd330c362862bd51f79b5d390217152611edb4a5c9485999795a2c087b9",
+  "src/marks-d9jk2.js": "30cb596d6636d850eb9398018b745c4b8c6bc566c4bcd18a4840a3cdfe0942fd",
+  "src/scanner-key-reader-d9jk2.js": "857d59cdb04f0ac04b02863209c0c17d6075e9cd07ff0b35dac10c99611c7700",
+  "src/scanner-diagnostics-d9jk2.js": "9d40e1c2bb566e0ffcb178463a017df312fac7006c38af738c667d4544b2461c",
   "src/scanner-quick-batch-d9jk2.js": "8ee59d2668c14f09644a03fcb171f91c7052d9c1a45a2ab79cb3228c0e71102d",
   "src/scanner-quick-view-d9jk2.js": "b31e207e0724146ce70ab5dc92d3cee8511d8947d1597cafb849a0e4bb782241",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "683cf77a84ea497dae0bf86e44cdf501d59c4a840eea4b91a0ea53c53449ca91",
+  "index.html": "3ed27e0127a085b91ea912fcaf7cb2df41bb7253be99c9c262129d95020c3730",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
