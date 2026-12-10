@@ -33,15 +33,17 @@
       <h2 id="classroom-start-heading">Classroom marking</h2>
       <p>Geometry-guided blank reconstruction and recognition diagnostics — experimental scanner development preview. Browser and physical-scan validation pending. Use mock sheets for initial tests.</p>
       <section id="quick-scanner" hidden aria-labelledby="quick-scanner-heading">
-        <h3 id="quick-scanner-heading">Mark two PDFs</h3>
-        <p>Choose a marked answer key and a stack of completed sheets from the same form. The PDFs are processed on this device.</p>
+        <h3 id="quick-scanner-heading">Mark assessment PDFs</h3>
+        <p>Choose a marked answer key and a stack of completed student sheets. If available, add a one-page unmarked copy of the student form for a more reliable reference. All PDFs are processed on this device.</p>
         <form id="quick-scanner-form">
           <div class="editor-fields">
             <label>Answer key PDF <input name="key" type="file" accept=".pdf,application/pdf" required></label>
             <label>Student stack PDF <input name="stack" type="file" accept=".pdf,application/pdf" required></label>
+            <label>Blank student form PDF (optional) <input name="blank" type="file" accept=".pdf,application/pdf"></label>
           </div>
           <div class="controls">
             <button class="primary" type="submit">Mark stack</button>
+            <button id="quick-scanner-remove-blank" type="button" hidden>Remove blank</button>
             <button id="quick-scanner-cancel" type="button" hidden>Cancel</button>
             <button id="quick-scanner-csv" type="button" hidden>Download results CSV</button>
             <button id="quick-scanner-diagnostics" type="button" hidden>Download scanner diagnostics (JSON)</button>

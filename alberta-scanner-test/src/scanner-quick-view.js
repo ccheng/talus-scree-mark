@@ -23,7 +23,9 @@ export function setupQuickScanner() {
     status.textContent = '';
     csv = undefined;
   }
-  form.addEventListener('change', clearResults);
+  const removeBlank=byId('quick-scanner-remove-blank');
+  form.addEventListener('change',()=>{clearResults();removeBlank.hidden=!form.elements.blank.files.length;});
+  removeBlank.onclick=()=>{if(job)return;form.elements.blank.value='';removeBlank.hidden=true;clearResults();};
   cancel.onclick = () => job?.abort();
   window.addEventListener('pagehide', () => job?.abort());
   download.onclick = () => {
@@ -49,7 +51,7 @@ export function setupQuickScanner() {
     const blank = form.elements.blank.files[0]??null;
     if (!key || !stack) return;
     const controls = [...form.querySelectorAll('input, button[type=submit]')];
-    controls.forEach(control => { control.disabled = true; });
+    controls.forEach(control => { control.disabled = true; });removeBlank.disabled=true;
     clearResults();
     cancel.hidden = false;
     job = new AbortController();
@@ -81,7 +83,7 @@ export function setupQuickScanner() {
       diagnosticJson=diagnostics.json();diagnosticDownload.hidden=false;
       job = undefined;
       cancel.hidden = true;
-      controls.forEach(control => { control.disabled = false; });
+      controls.forEach(control => { control.disabled = false; });removeBlank.disabled=false;
     }
   };
 }

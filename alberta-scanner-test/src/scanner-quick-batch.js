@@ -117,6 +117,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics));}
     catch(error){
       signal.throwIfAborted();if(error?.name==='AbortError')throw error;diagnostics?.fail(error.scannerCode??'unclassified');
+      if(supplied)supplied.reject('blank-layout-unverified',supplied.fit.stats);
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
       throw error;
     }
