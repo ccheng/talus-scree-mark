@@ -163,8 +163,10 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
     const consensus=corroborateScannerMc(markedPages,page,numerical);
     diagnostics?.consensus(consensus);
     if(consensus.status==='corroborated')multipleChoice=consensus.blocks;
-    else if(consensus.reason==='no-corroborated-mc'&&numerical.length&&consensus.stats.clusters===0&&
-      !established.components.some(b=>b.kind==='mc'&&!numerical.some(n=>intersects(n.bounds,b.bounds))))multipleChoice=[];
+    else if(numerical.length&&markedPages.length&&
+      markedPages[0].rows.every(r=>numerical.some(n=>r.points.every(p=>p.x>=n.bounds.x&&p.x<=n.bounds.x+n.bounds.width&&p.y>=n.bounds.y&&p.y<=n.bounds.y+n.bounds.height)))&&
+      !established.components.some(b=>b.kind==='mc'&&!numerical.some(n=>intersects(n.bounds,b.bounds)))&&
+      !(native.mc?.rows??[]).some(r=>r.observed?.filter(Boolean).length>=3&&!numerical.some(n=>r.points.every(([x,y])=>x/native.pixelScale>=n.bounds.x&&x/native.pixelScale<=n.bounds.x+n.bounds.width&&y/native.pixelScale>=n.bounds.y&&y/native.pixelScale<=n.bounds.y+n.bounds.height))))multipleChoice=[];
     else throw layoutError('Marked student-page discovery could not corroborate the complete multiple-choice layout ('+consensus.reason+').','marked-mc-consensus');
   }else multipleChoice = multipleChoiceBlocks(established.components.filter(block => block.kind === 'mc'),
     native.mc, numerical, native.pixelScale, page);

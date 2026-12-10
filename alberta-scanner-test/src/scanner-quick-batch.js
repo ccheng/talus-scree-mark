@@ -63,7 +63,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     progress('Finding the student response layout…');
     diagnostics?.stage('discovery');
     let profile;
-    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,markedPages);}
+    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages);}
     catch(error){
       signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
