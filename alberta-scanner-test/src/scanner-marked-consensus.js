@@ -43,7 +43,11 @@ export function scannerPageFit(anchor,sample,page){
   for(let j=0;j<r.points.length;j++){const p=r.points[j],v=q.points[j];if(p.radius!==null&&v.radius!==null)pairs.push({row:String(n),from:p,to:v});}
  }
  if(new Set(pairs.map(p=>p.row)).size<4)return null;
- const fit=fitGridAffine(pairs.slice(0,256),{tolerance:.85});
+ // An isolated misread printed number must not steer the global pose.
+ const dx=med(pairs.map(p=>p.to.x-p.from.x)),dy=med(pairs.map(p=>p.to.y-p.from.y));
+ const consistent=pairs.filter(p=>Math.hypot(p.to.x-p.from.x-dx,p.to.y-p.from.y-dy)<=3.5);
+ if(consistent.length<.75*pairs.length||new Set(consistent.map(p=>p.row)).size<4)return null;
+ const fit=fitGridAffine(consistent.slice(0,256),{tolerance:.85});
  if(fit.status!=='fit')return null;
  const m=fit.matrix;
  if(Math.abs(m[0]-1)>.035||Math.abs(m[4]-1)>.035||Math.abs(m[1])>.035||Math.abs(m[3])>.035)return null;
@@ -66,11 +70,13 @@ export function alignMarkedScannerPages(samples,page){
 // Consensus is spatial first; printed identities and headers are independent
 // votes. No guessed centers, question IDs, or hardcoded assessment count.
 export function corroborateScannerMc(aligned,page,numerical=[]){
- const stats={sampled:aligned.length,clusters:0,accepted:0,unresolved:0,transient:0,extra:0};
+ const stats={sampled:aligned.length,clusters:0,accepted:0,unresolved:0,transient:0,extra:0,labelConflicts:0,missingLabelVotes:0,missingHeaderVotes:0,missingSiteVotes:0,partialNrOverlap:0};
  if(aligned.length<2)return fail('insufficient-aligned-pages',stats);
  const clusters=[];
  for(const s of aligned)for(const r of s.rows){
-  if(!credible(r)||r.points.some(p=>numerical.some(b=>inside(p,b.bounds))))continue;
+  if(!credible(r))continue;
+  if(numerical.some(b=>r.points.every(p=>inside(p,b.bounds))))continue;
+  if(numerical.some(b=>r.points.some(p=>inside(p,b.bounds)))){stats.partialNrOverlap++;return fail('overlapping-mc-blocks',stats);}
   const hits=clusters.filter(c=>compatible(c.seed,r));
   if(hits.length>1)return fail('ambiguous-spatial-cluster',stats);
   const cluster=hits[0]??{seed:r,observations:[]};
@@ -81,13 +87,18 @@ export function corroborateScannerMc(aligned,page,numerical=[]){
  stats.clusters=clusters.length;
  const items=[];
  for(const c of clusters){
-  const obs=c.observations,numbered=obs.filter(r=>number(r)),complete=obs.filter(r=>r.observed===r.points.length);
+  const obs=c.observations,numbered=obs.filter(r=>number(r));
   if(obs.length<2){if(numbered.length){stats.unresolved++;}else stats.transient++;continue;}
   const votes=new Map();for(const r of numbered)votes.set(r.number,(votes.get(r.number)??0)+1);
-  if(votes.size!==1||numbered.length<2||complete.length<2||obs.filter(r=>r.header).length<2){stats.unresolved++;continue;}
+  const labelConflict=votes.size>1,missingLabel=numbered.length<2,missingHeader=obs.filter(r=>r.header).length<2,missingSite=c.seed.points.some((_,j)=>obs.filter(r=>r.points[j].radius!==null).length<2);
+  if(labelConflict)stats.labelConflicts++;
+  if(missingLabel)stats.missingLabelVotes++;
+  if(missingHeader)stats.missingHeaderVotes++;
+  if(missingSite)stats.missingSiteVotes++;
+  if(labelConflict||missingLabel||missingHeader||missingSite){stats.unresolved++;continue;}
   const n=numbered[0].number;
   const choices=c.seed.points.map((_,j)=>{
-   const sites=complete.map(r=>r.points[j]).filter(p=>p.radius!==null);
+   const sites=obs.map(r=>r.points[j]).filter(p=>p.radius!==null);
    const x=med(sites.map(p=>p.x)),y=med(sites.map(p=>p.y)),radius=med(sites.map(p=>p.radius));
    return {x,y,radius,symbol:'ABCDE'[j],provenance:'observed'};
   });

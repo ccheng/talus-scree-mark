@@ -36,3 +36,15 @@ test('missing physical ring is not an observed site',()=>{
  const [r]=scannerPageRows({scale:1,mc:{rows:[row],outlines:[[20,30,3],[30,30,3],[40,30,3]],headers:[]}});
  assert.equal(r.observed,3);assert.equal(r.points[3].radius,null);
 });
+test('complementary partial rows recover only multiply observed physical sites',()=>{
+ const s=[sample(1),sample(2),sample(3)];
+ for(let i=0;i<3;i++){s[i].rows[3].points[i].radius=null;s[i].rows[3].observed=3;}
+ assert.equal(corroborateScannerMc(alignMarkedScannerPages(s,page),page).status,'corroborated');
+ for(let i=0;i<3;i++){s[i].rows[3].points.forEach((p,j)=>p.radius=j===0?null:3);s[i].rows[3].observed=3;}
+ assert.equal(corroborateScannerMc(alignMarkedScannerPages(s,page),page).status,'unresolved');
+});
+test('partial numerical overlap cannot silently discard a row',()=>{
+ const s=[sample(1),sample(2),sample(3)];
+ const r=corroborateScannerMc(alignMarkedScannerPages(s,page),page,[{bounds:{x:60,y:30,width:20,height:25}}]);
+ assert.equal(r.status,'unresolved');
+});
