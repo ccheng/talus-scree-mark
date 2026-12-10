@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical } from './marks-d9jk2.js';
+import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -38,6 +38,18 @@ export function selectScannerNrKey(independent,legacy,geometryInferred=false){
  return {...selected,geometryInferred,nrIndependentTrace:trace};
 }
 
+// Keep the D9k one-pass reader and reference-based legacy as separate controls.
+export function selectJointNrKey(joint,onePass,legacy,geometryInferred=false){
+ const prior=selectScannerNrKey(onePass,legacy,geometryInferred);
+ const trace=compareNrJoint(joint,onePass),legacyTrace=compareNrJoint(joint,legacy);
+ let selected=prior;
+ const decisive=trace.available&&!joint.review;
+ if(joint?.status==='multiple'&&joint.nrJointTrace?.converged)selected={...joint,rawText:null,review:true};
+ else if(trace.conflict||legacyTrace.conflict||trace.initialConflict)selected={...joint,status:'ambiguous',rawText:null,review:true,reasons:['nr-engine-disagreement']};
+ else if(decisive)selected=joint;
+ return {...selected,geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:trace,nrJointLegacy:legacyTrace};
+}
+
 export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray,blankMatrix,observe=observeBubble,read=readBubbleRegions}){
  if(geometry?.authorization!=='geometry-proposal-only'||!keyMatrix)return unresolved('missing-key-geometry');
  const expected=profile.components.flatMap(b=>b.items);
@@ -54,7 +66,9 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const all=proposed.flatMap(i=>groups(i).flat());
  if(all.some(p=>!valid(p)||!['measured','fitted'].includes(p.provenance)))return unresolved('invalid-key-bubble');
  if(all.some((a,i)=>all.slice(i+1).some(b=>Math.hypot(a.x-b.x,a.y-b.y)<=a.radius+b.radius)))return unresolved('overlapping-key-bubbles');
- const numerical=new Map(readScannerNumerical(keyGray,keyMatrix,proposed.filter(i=>i.kind==='nr')).map(i=>[i.id,i]));
+ const nrItems=proposed.filter(i=>i.kind==='nr');
+ const numerical=new Map(readScannerNumerical(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
+ const joint=new Map(readScannerNumericalJoint(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
  const items=expected.map(item=>{
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
@@ -70,7 +84,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
    return {...c,blankInk:baseline.score};
   }));
   const legacy=unsafe?{id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['unreliable-blank-baseline']}:read(keyGray,keyMatrix,[{...key,slots:key.slots.map((s,j)=>({...s,choices:calibrated[j]}))}])[0];
-  return selectScannerNrKey(numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted'));
+  return selectJointNrKey(joint.get(item.id),numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted'));
 
  });
  // Symbol contradictions are structural failures, not editable mark readings.
