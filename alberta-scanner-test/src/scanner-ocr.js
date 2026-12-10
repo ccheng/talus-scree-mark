@@ -55,9 +55,9 @@ export async function readScannerSemantics(image,consensus,signal,progress,diagn
    abort=()=>job.terminate();
    signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();
    const value=await job.result;signal.throwIfAborted();
-   const tokens=decode(value);
-   readers.push({name,status:unavailable?'unavailable':tokens.length?'ok':'empty',tokens,ms:performance.now()-t});
-  }catch(error){signal.throwIfAborted();readers.push({name,status:'unavailable',tokens:[],ms:performance.now()-t});}
+   const decoded=decode(value),tokens=decoded.tokens??decoded;
+   readers.push({name,status:unavailable?'unavailable':tokens.length?'ok':'empty',tokens,fullPage:decoded.fullPage??tokens,ms:performance.now()-t});
+  }catch(error){signal.throwIfAborted();readers.push({name,status:'unavailable',tokens:[],fullPage:[],ms:performance.now()-t});}
   finally{if(abort)signal.removeEventListener('abort',abort);job?.terminate();}
  };
  const items=consensus.items??consensus.blocks?.flatMap(b=>b.items)??[],pending=consensus.pending??[];
@@ -67,9 +67,9 @@ export async function readScannerSemantics(image,consensus,signal,progress,diagn
  // enter the diagnostic projection.
  const requests=[{id:'document',role:'document',mode:'full',scanner:true,region:{x:0,y:0,width:page.width,height:page.height}},
  ...pending.slice(0,4).map((c,i)=>({id:'candidate-'+i,role:'candidate',mode:'full',scanner:true,region:cropCandidate(c,page)}))];
- await run('Tiny OCR',()=>startTinyBatch(image,matrix,requests),tinyScannerTokens);
+ await run('Tiny OCR',()=>startTinyBatch(image,matrix,requests),v=>({tokens:tinyScannerTokens(v),fullPage:tinyScannerTokens(v.slice(0,1))}));
  const result=reconcileScannerSemantics({items,pending},readers);
- diagnostics?.ocr({readers:readers.map(r=>({name:r.name,status:r.status,ms:r.ms,...semanticMetrics(r.tokens,items,pending)})),
+ diagnostics?.ocr({readers:readers.map(r=>({name:r.name,status:r.status,ms:r.ms,...semanticMetrics(r.tokens,items,pending),fullPage:semanticMetrics(r.fullPage,items,pending)})),
   headingAgreements:result.headingAgreements,numberAgreements:result.numberAgreements,headerAgreements:result.headerAgreements,conflicts:result.conflicts,semanticDiscarded:result.discarded});
  return readers;
 }
