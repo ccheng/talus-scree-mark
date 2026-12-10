@@ -70,7 +70,7 @@ export function alignMarkedScannerPages(samples,page){
 
 // Consensus is spatial first; printed identities and headers are independent
 // votes. No guessed centers, question IDs, or hardcoded assessment count.
-export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,semantic=null,decisions=null}={}){
+export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,semantic=null,decisions=null,blankRows=[]}={}){
  const stats={sampled:aligned.length,clusters:0,accepted:0,unresolved:0,transient:0,extra:0,labelConflicts:0,missingLabelVotes:0,missingHeaderVotes:0,missingSiteVotes:0,partialNrOverlap:0};
  if(aligned.length<2)return fail('insufficient-aligned-pages',stats);
  const clusters=[];
@@ -84,6 +84,20 @@ export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,sem
   if(!hits.length)clusters.push(cluster);
   if(cluster.observations.some(o=>o.index===s.index))return fail('duplicate-spatial-row',stats);
   cluster.observations.push({...r,index:s.index});
+ }
+ // Corroborate existing spatial clusters before counting votes. Do not
+ // create a new student row from the blank alone or pass a fictitious page
+ // index into PDF rendering / targeted searches.
+ stats.blankMatched=0;stats.blankConflicts=0;stats.blankRecovered=0;
+ for(const r of blankRows){
+  if(!credible(r)||!number(r)||!r.header||r.points.some(p=>!Number.isFinite(p.radius)||p.radius<=0)||numerical.some(b=>r.points.some(p=>inside(p,b.bounds))))continue;
+  const hits=clusters.filter(c=>compatible(c.seed,r));
+  if(hits.length!==1)continue;
+  const c=hits[0];
+  if(c.observations.some(o=>o.index===0||number(o)&&o.number!==r.number)){stats.blankConflicts++;continue;}
+  // Every blank site needs a corresponding physical student witness.
+  if(r.points.some((p,j)=>!c.observations.some(o=>Number.isFinite(o.points[j].radius)&&distance(p,o.points[j])<=1.5&&Math.abs(p.radius-o.points[j].radius)<=.35*p.radius)))continue;
+  c.observations.push({...r,index:0});stats.blankMatched++;
  }
  stats.clusters=clusters.length;
  const items=[],pending=[];
@@ -106,6 +120,7 @@ export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,sem
   if(choices.some((p,j)=>!Number.isFinite(p.radius)||p.radius<=0||p.x-p.radius<0||p.y-p.radius<0||p.x+p.radius>page.width||p.y+p.radius>page.height||j&&distance(p,choices[j-1])<=p.radius+choices[j-1].radius)){return fail('invalid-recovered-geometry',stats);}
   const bounds=box(choices,page);
   if(numerical.some(b=>overlaps(bounds,b.bounds))){return fail('overlapping-mc-blocks',stats);}
+  if(obs.some(o=>o.index===0)){const student=obs.filter(o=>o.index!==0);if(student.filter(o=>number(o)).length<2||student.filter(o=>o.header).length<2||c.seed.points.some((_,j)=>student.filter(o=>o.points[j].radius!==null).length<2))stats.blankRecovered++;}
   items.push({id:'MC'+n,kind:'mc',bounds,choices,number:n});
  }
  stats.accepted=items.length;
