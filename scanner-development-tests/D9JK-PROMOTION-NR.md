@@ -1,0 +1,3 @@
+# D9j promotion / D9k experimental NR
+
+Scanner PDF student MC uses the independent reader after verified CP29 registration; CP29 remains a comparison control. Conflicts, unreadable regions and uncertain marks remain reviewable. No CP29 inferred answer or confidence is inherited. NR derives a printed-symbol baseline from repeated sparse matching glyphs on the same scan, requiring two witnesses. Independent NR can populate the teacher-confirmed key; definitive disagreement forces review. Student NR remains CP29 primary, with independent NR compared in shadow mode. No assessment data included. 38 targeted deterministic controls and a synthetic key integration exercise passed via extracted-source execution. Browser, device and independent verification pending.
