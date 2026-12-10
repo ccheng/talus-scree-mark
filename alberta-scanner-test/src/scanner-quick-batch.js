@@ -6,6 +6,8 @@ import { discoverScannerProfile } from './scanner-layout.js';
 import { deriveScannerReference } from './scanner-reference.js';
 import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader.js';
+import { scannerPageRows,alignMarkedScannerPages } from './scanner-marked-consensus.js';
+import { refineScannerReference } from './scanner-guided-reference.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -24,6 +26,25 @@ async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   await run(first,'first-native','native');
   await run(first,'first-marked-native','marked-native');
 }
+async function discoverMarkedPages(pdf,signal,progress,diagnostics){
+  const count=Math.min(5,pdf.count),samples=[];
+  let page;
+  for(let i=0;i<count;i++){
+    signal.throwIfAborted();
+    const index=count===1?1:1+Math.round(i*(pdf.count-1)/(count-1));
+    progress('Finding response geometry on student sample '+(i+1)+' of '+count+'…');
+    try{
+      const image=await pdf.render(index);
+      if(!page){if(index!==1)break;page=image.pdfPage;diagnostics?.pages(null,image);}
+      if(!page||!image.pdfPage||Math.abs(image.pdfPage.width-page.width)>.1||Math.abs(image.pdfPage.height-page.height)>.1)continue;
+      const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
+      samples.push({index,rows:scannerPageRows(result)});
+    }catch(error){signal.throwIfAborted();if(index===1)break;}
+  }
+  const aligned=page?alignMarkedScannerPages(samples,page):[];
+  diagnostics?.markedPages({sampled:count,detected:samples.length,aligned:aligned.length,rows:samples.map(s=>s.rows.length),fitRms:aligned.slice(1).map(s=>s.heldOutRms)});
+  return aligned;
+}
 export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics) {
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose two PDF files.');
   progress('Opening the answer key and student stack…');
@@ -32,20 +53,25 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   diagnostics?.pages(keyImage,null);
   const pdf = await openPdf(stackFile, signal);
   try {
+    diagnostics?.stage('marked-discovery');
+    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
     diagnostics?.stage('reconstruction');
-    const blank = await deriveScannerReference(pdf, signal,
+    let blank = await deriveScannerReference(pdf, signal,
       (index, count) => progress('Aligning student sample ' + index + ' of ' + count + '…'),diagnostics);
     const page = blank.pdfPage;
     if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
     progress('Finding the student response layout…');
     diagnostics?.stage('discovery');
     let profile;
-    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics);}
+    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,markedPages);}
     catch(error){
       signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
       throw error;
     }
+    diagnostics?.stage('guided-reference');
+    progress('Refining the reference around verified MC geometry…');
+    blank=await refineScannerReference(pdf,blank,profile,markedPages,signal,diagnostics);
     diagnostics?.stage('enrollment');
     progress('Verifying the student response layout…');
     const reference = { image: serializeImage(blank), corners: blank.pdfCorners,

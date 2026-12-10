@@ -9,6 +9,7 @@ import { createMarkerlessProfile, intersects } from './profile-authoring.js';
 import { project } from './projective.js';
 import { pagePsaProposals } from './psa-nr-discovery.js';
 import { recoverScannerMcRow, expandScannerMcBlock } from './scanner-mc-recovery.js';
+import { corroborateScannerMc } from './scanner-marked-consensus.js';
 
 function layoutError(message,code='unclassified') {
   const error=new Error(message + ' Download the scanner diagnostics for investigation.');
@@ -141,7 +142,7 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal, diagnostics) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
@@ -150,14 +151,22 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   }, signal);
   const established = discoverBlankLayout(image, page, corners);
   diagnostics?.layout(established,native,native.pixelScale);
-  if (!native.mc || native.nr?.status !== 'ok' || native.nr.incomplete) {
+  if (native.nr?.status !== 'ok' || native.nr.incomplete || (!markedPages&&!native.mc)) {
     throw layoutError('The automatic scanner layout search could not finish.','native-search-incomplete');
   }
   const gray = toGrayImage(image);
   diagnostics?.stage('nr-validation');
   const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix);
   diagnostics?.stage('mc-validation');
-  const multipleChoice = multipleChoiceBlocks(established.components.filter(block => block.kind === 'mc'),
+  let multipleChoice;
+  if(markedPages){
+    const consensus=corroborateScannerMc(markedPages,page,numerical);
+    diagnostics?.consensus(consensus);
+    if(consensus.status==='corroborated')multipleChoice=consensus.blocks;
+    else if(consensus.reason==='no-corroborated-mc'&&numerical.length&&consensus.stats.clusters===0&&
+      !established.components.some(b=>b.kind==='mc'&&!numerical.some(n=>intersects(n.bounds,b.bounds))))multipleChoice=[];
+    else throw layoutError('Marked student-page discovery could not corroborate the complete multiple-choice layout ('+consensus.reason+').','marked-mc-consensus');
+  }else multipleChoice = multipleChoiceBlocks(established.components.filter(block => block.kind === 'mc'),
     native.mc, numerical, native.pixelScale, page);
   const components = [...multipleChoice, ...numerical];
   if (!components.length) throw layoutError('I could not locate a complete response layout.','no-layout');
