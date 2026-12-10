@@ -18,7 +18,7 @@ function showImage(image,label){
  box.append(caption,canvas);
  return box;
 }
-export function confirmRecoveredKey({template,observations,keyImage,studentReference},signal){
+export function confirmRecoveredKey({template,observations,keyImage,studentReference,referenceSource='reconstructed'},signal){
  signal.throwIfAborted();
  return new Promise((resolve,reject)=>{
   const dialog=element('dialog'),heading=element('h2','Confirm the recovered answer key');
@@ -26,7 +26,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   dialog.setAttribute('aria-label','Confirm recovered answer key');
   const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Correct uncertain readings before marking.');
   const images=element('details');images.open=true;
-  images.append(element('summary','Compare the key and reconstructed student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,'Student reference (reconstructed)'));
+  images.append(element('summary','Compare the key and student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,referenceSource==='supplied'?'Student reference (supplied blank, registered)':'Student reference (reconstructed)'));
   const form=element('form'),rows=element('div'),status=element('p');
   status.setAttribute('role','alert');
   const found=new Map(observations.map(i=>[i.id,i])),inputs=new Map();
