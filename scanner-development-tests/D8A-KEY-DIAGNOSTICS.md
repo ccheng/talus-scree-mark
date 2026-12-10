@@ -1,0 +1,3 @@
+# D8a key instrumentation
+
+Diagnostic-only: record original registration status/reason, common pose candidate count/status, recovered registration and numbering check. Record MC/NR independent geometry counts and rejection codes, key OCR stage/count, and final read status. Compare translation and independent axis scaling on held-out uniquely numbered MC correspondences, alongside existing robust affine held-out fit; this does not test a common MC/NR fit and does not authorize registration. All exports omit coordinates, transforms, answers, question identities, text and arbitrary error strings. Two controlled tests passed. Student discovery and recognition acceptance criteria unchanged. Physical key test and live browser verification outstanding.
