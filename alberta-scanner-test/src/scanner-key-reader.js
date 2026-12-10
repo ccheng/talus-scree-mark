@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions } from './marks.js';
+import { observeBubble, readBubbleRegions, thresholds } from './marks.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -6,11 +6,27 @@ const valid=p=>p&&[p.x,p.y,p.radius].every(Number.isFinite)&&p.radius>0;
 const signature=i=>JSON.stringify([i.kind,groups(i).map(g=>g.map(c=>c.symbol))]);
 const unresolved=(reason,details={})=>({status:'unresolved',reason,...details});
 
-// Student reference is used only as a normalized photometric baseline.
+// MC uses its own local ink evidence; a clean reference is supplementary. NR retains reference calibration.
 // Its positions do not determine the sampling locations on the key.
 // An independently recovered key is never automatically authorized.
+// Empty MC rings have no printed digit: never subtract a potentially marked student ring.
+// A genuinely low-ink reference is a comparison control, not a prerequisite.
+export function readScannerMcKey(key,source,{keyGray,keyMatrix,blankGray,blankMatrix,observe=observeBubble,read=readBubbleRegions}){
+ const choices=key.choices.map(({blankInk:_,...c})=>c);
+ const [raw]=read(keyGray,keyMatrix,[{...key,choices}]);
+ const baselines=blankGray&&blankMatrix?source.map(({blankInk:_,...c})=>observe(blankGray,blankMatrix,c)):[];
+ const clean=baselines.length===choices.length&&baselines.every(b=>b.quality?.usable&&Number.isFinite(b.score)&&b.score>=0&&b.score<=thresholds.maximumBlankFill);
+ let reference=null;
+ if(clean){
+  [reference]=read(keyGray,keyMatrix,[{...key,choices:choices.map((c,k)=>({...c,blankInk:baselines[k].score}))}]);
+ }
+ const conflict=!!reference&&!raw.review&&!reference.review&&(raw.status!==reference.status||raw.rawText!==reference.rawText);
+ const result=conflict?{...raw,status:'ambiguous',symbol:null,rawText:null,review:true,reasons:['mc-reference-disagreement']}:raw;
+ return {...result,geometryInferred:choices.some(c=>c.provenance==='fitted'),mcReferenceTrace:{clean,conflict,referenceReview:reference?.review===true,independentReview:raw.review===true,independentSingle:raw.status==='single'&&!raw.review}};
+}
+
 export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray,blankMatrix,observe=observeBubble,read=readBubbleRegions}){
- if(geometry?.authorization!=='geometry-proposal-only'||!keyMatrix||!blankMatrix)return unresolved('missing-key-geometry');
+ if(geometry?.authorization!=='geometry-proposal-only'||!keyMatrix||(!blankMatrix&&profile.components.some(b=>b.items.some(i=>i.kind==='nr'))))return unresolved('missing-key-geometry');
  const expected=profile.components.flatMap(b=>b.items);
  const proposed=[];
  for(const kind of ['mc','nr']){
@@ -29,6 +45,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
   const sourceGroups=groups(item),targetGroups=groups(key);
+  if(item.kind==='mc')return readScannerMcKey(key,sourceGroups[0],{keyGray,keyMatrix,blankGray,blankMatrix,observe,read});
   let unsafe=false;
   const calibrated=targetGroups.map((target,j)=>target.map((c,k)=>{
    const {blankInk:ignored,...source}=sourceGroups[j][k];
