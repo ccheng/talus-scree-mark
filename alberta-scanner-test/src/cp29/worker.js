@@ -24,14 +24,19 @@ function engine(orientation='portrait',nativePage=null){
 }
 async function readScannerKey(engine, { profile, envelope, image, options }) {
  const first=readCandidate(engine,profile,envelope,image,options);
- if(first.status==='read')return first;
+ const trace={first:{status:first.status,reasons:first.registration?.reasons},global:{status:'not-attempted'}};
+ const finish=result=>({...result,keyTrace:trace});
+ if(first.status==='read')return finish(first);
  const failure=first.registration?.reasons?.[0];
- if(!['displaced-row','unobserved-geometry','missing-print','printed-content'].includes(failure))return first;
- const corners=proposeScannerKeyCorners({...image,pdfCorners:options.corners},profile);
- if(!corners)return first;
+ if(!['displaced-row','unobserved-geometry','missing-print','printed-content'].includes(failure))return finish(first);
+ const corners=proposeScannerKeyCorners({...image,pdfCorners:options.corners},profile,trace.global);
+ if(!corners)return finish(first);
  const recovered=readCandidate(engine,profile,envelope,image,{...options,corners,scannerKeyPaperCorners:options.corners});
- if(recovered.status!=='read'||await verifyScannerKeyNumbering(image,profile,corners))return recovered;
- return {...first,registration:{...first.registration,reasons:['scanner-key-numbering']}};
+ trace.recovered={status:recovered.status,reasons:recovered.registration?.reasons};
+ if(recovered.status!=='read')return finish(recovered);
+ trace.numbering=await verifyScannerKeyNumbering(image,profile,corners);
+ if(trace.numbering)return finish(recovered);
+ return finish({...first,registration:{...first.registration,reasons:['scanner-key-numbering']}});
 }
 
 let queue=Promise.resolve();
