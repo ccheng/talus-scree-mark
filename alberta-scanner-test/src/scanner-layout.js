@@ -1,0 +1,156 @@
+import { validateAlbertaMapping } from './alberta-nr-grid.js';
+import { proposedWritingBoxes, validatedWritingBoxes } from './completed-handwriting.js';
+import { proposeNrReview } from './cp29/nr-convergence.js';
+import { requestCandidate, serializeImage } from './cp29/local.js';
+import { discoverBlankLayout, orderBlocks } from './layout-discovery.js';
+import { pageTransform } from './markerless-registration.js';
+import { grayAt, toGrayImage } from './omr-image.js';
+import { createMarkerlessProfile, intersects } from './profile-authoring.js';
+import { project } from './projective.js';
+import { pagePsaProposals } from './psa-nr-discovery.js';
+
+function layoutError(message) {
+  return new Error(message + ' Use Prepare an assessment to check this form manually.');
+}
+
+function blankDigitInteriors(slots, gray, matrix) {
+  // Some forms give each row its digit outside the rings. This is only a
+  // fallback when the rings themselves give no evidence of a conflicting
+  // digit order. It must not override partially observed interior labels.
+  const digits = slots.flatMap(({ choices }) => choices.filter(({ symbol }) => symbol !== '.'));
+  return digits.every(({ x, y, radius }) => {
+    const center = project(matrix, x, y);
+    if (!center) return false;
+    const values = [[0, 0], [-.25, 0], [.25, 0], [0, -.25], [0, .25]].map(([dx, dy]) => {
+      const point = project(matrix, x + dx * radius, y + dy * radius);
+      return point ? grayAt(gray, point.x, point.y) : NaN;
+    });
+    return values.every(value => value >= 210);
+  });
+}
+
+function numericalBlocks(established, native, page, gray, matrix) {
+  const mapped = pagePsaProposals(native, page);
+  const picks = [];
+  for (const [i, proposal] of native.proposals.entries()) {
+    // pagePsaProposals preserves each plausible proposal with either its
+    // mapping or the bounds of the invalid proposal.
+    const entry = mapped.find(({ block }) => block?.id === `psa-nr-${i + 1}`);
+    if (!entry?.block || !proposal.completeOutlines) continue;
+    const item = entry.block.items[0];
+    if (!entry.usable && !blankDigitInteriors(item.slots, gray, matrix)) continue;
+    validateAlbertaMapping(item.slots, item.bounds);
+    picks.push(entry.block);
+  }
+  if (mapped.some(({ invalidBounds, block }) => invalidBounds || block && !picks.includes(block)) ||
+      established.some(block => !picks.some(pick => intersects(pick.bounds, block.bounds)))) {
+    throw layoutError('I could not verify the complete Alberta numerical-response grids.');
+  }
+  return orderBlocks(picks).map((block, index) => {
+    const id = `NR${index + 1}`;
+    const [item] = block.items;
+    return { ...block, items: [{ ...item, id, slots: item.slots.map((slot, column) =>
+      ({ ...slot, id: `${id}.${column + 1}` })) }] };
+  });
+}
+
+function matchedOutlineRow(item, row, scale) {
+  return row.observed?.every(Boolean) && item.choices.length === row.points.length &&
+    item.choices.every(({ x, y, radius }, i) =>
+      Math.hypot(x - row.points[i][0] / scale, y - row.points[i][1] / scale) <= Math.max(.9, radius * .65));
+}
+
+function multipleChoiceBlocks(established, native, numerical, scale) {
+  const blocks = orderBlocks(established.filter(block => !numerical.some(nr => intersects(nr.bounds, block.bounds))));
+  let expected = 0;
+  const supported = new Set();
+  for (const block of blocks) {
+    const rows = block.items.map(item => {
+      if (![4, 5].includes(item.choices.length)) throw layoutError('I found an incomplete multiple-choice row.');
+      const matches = native.rows.filter(row => matchedOutlineRow(item, row, scale));
+      if (matches.length !== 1 || supported.has(matches[0]) || matches[0].arbitration) {
+        throw layoutError('I could not verify every multiple-choice row.');
+      }
+      supported.add(matches[0]);
+      const number = ++expected;
+      if (matches[0].number !== undefined && matches[0].number !== number) {
+        throw layoutError('The printed multiple-choice numbers disagree with the detected rows.');
+      }
+      return matches[0].number !== undefined;
+    });
+    // A single unreadable label inside an otherwise consecutive block can
+    // be recovered by both its neighbors. Never infer a missing edge row.
+    if (rows.some((observed, i) => !observed && !(rows[i - 1] && rows[i + 1]))) {
+      throw layoutError('I could not verify the printed multiple-choice numbering.');
+    }
+  }
+  if (native.rows.some(row => row.number !== undefined && row.observed.filter(Boolean).length >= 3 &&
+      !supported.has(row) && !numerical.some(({ bounds }) => row.points.every(([x, y]) =>
+        x >= bounds.x * scale && x <= (bounds.x + bounds.width) * scale &&
+        y >= bounds.y * scale && y <= (bounds.y + bounds.height) * scale)))) {
+    throw layoutError('I found another numbered response row outside the detected layout.');
+  }
+  // Established assigns numbers before NR ambiguity has been resolved.
+  // Renumber from the corroborated physical and printed sequence.
+  let next = 0;
+  return blocks.map(block => ({ ...block, items: block.items.map(item => ({ ...item, id: `MC${++next}` })) }));
+}
+
+function scannerWritingBoxes(gray, page, components, matrix) {
+  const registration = { status: 'registered', pageToSource: matrix };
+  const profile = { page, components };
+  const frames = {
+    ...proposedWritingBoxes(gray, profile, registration, { extendedFrame: true, robustFrame: true, stableInterior: true }),
+    ...proposedWritingBoxes(gray, profile, registration, { extendedFrame: true, stableInterior: true }),
+  };
+  const missing = components.filter(block => block.kind === 'nr' &&
+    block.items.some(item => item.slots.some(({ id }) => !frames[id])));
+  if (!missing.length) return frames;
+
+  // Use the existing robust-axis recovery to look for missing printed edges
+  // while keeping all measured bubble centers fixed.
+  const fixed = missing.map(block => ({ ...block, items: block.items.map(item => ({ ...item,
+    slots: item.slots.map(slot => ({ ...slot,
+      choices: slot.choices.map(choice => ({ ...choice, provenance: 'manual' })),
+    })),
+  })) }));
+  const trial = proposeNrReview(gray, page, fixed, registration, { blankDraft: true });
+  for (const { items: [item] } of missing) {
+    if (!trial.frameDiagnostics.some(d => d.id === item.id && d.status === 'review-only' && d.path === 'robust-axis')) continue;
+    if (item.slots.some(({ id }) => !trial.frames[id])) continue;
+    const added = Object.fromEntries(item.slots.map(({ id }) => [id, trial.frames[id]]));
+    try {
+      validatedWritingBoxes({ ...frames, ...added }, page, components);
+      Object.assign(frames, added);
+    } catch {
+      // Inconsistent geometry must be reviewed as part of manual setup.
+    }
+  }
+  return frames;
+}
+
+export async function discoverScannerProfile(image, page, corners, signal) {
+  signal?.throwIfAborted();
+  const matrix = pageTransform(page, corners);
+  if (!matrix) throw layoutError('The scanner page has unusable bounds.');
+  const native = await requestCandidate('discover', {
+    image: serializeImage(image), corners, page, options: { matrix },
+  }, signal);
+  if (!native.mc || native.nr?.status !== 'ok' || native.nr.incomplete) {
+    throw layoutError('The automatic scanner layout search could not finish.');
+  }
+  const established = discoverBlankLayout(image, page, corners);
+  const gray = toGrayImage(image);
+  const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix);
+  const multipleChoice = multipleChoiceBlocks(established.components.filter(block => block.kind === 'mc'),
+    native.mc, numerical, native.pixelScale);
+  const components = [...multipleChoice, ...numerical];
+  if (!components.length) throw layoutError('I could not locate a complete response layout.');
+  const writingBoxes = scannerWritingBoxes(gray, page, components, matrix);
+  if (numerical.some(({ items: [item] }) => item.slots.some(({ id }) => !writingBoxes?.[id]))) {
+    throw layoutError('I could not verify all four writing boxes for every numerical response.');
+  }
+  return createMarkerlessProfile({
+    id: `scanner-${crypto.randomUUID()}`, revision: 1, name: 'Scanner PDF assessment', page, components, writingBoxes,
+  });
+}
