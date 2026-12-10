@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reconcileScannerSemantics,canDiscardScannerProposal,semanticMetrics} from '../alberta-scanner-test/src/scanner-spatial-semantics.js';
+const row=(n,y)=>({id:'MC'+n,number:n,choices:[0,1,2,3].map(j=>({x:100+12*j,y,radius:3}))});
+const items=[row(1,70),row(2,85),row(3,100)];
+const pending=[{index:0,seed:{points:row(1,30).choices},observations:[{number:1}],choices:null}];
+const heading={key:'heading-mc',confidence:95,bounds:{x:75,y:24,width:66,height:12}};
+const readers=[{status:'ok',tokens:[heading]},{status:'ok',tokens:[heading]}];
+test('two heading boxes eliminate duplicate false row',()=>{const r=reconcileScannerSemantics({items,pending},readers);assert.equal(r.discarded,1);assert.equal(r.pending.length,0);});
+test('one engine cannot automatically discard',()=>{const r=reconcileScannerSemantics({items,pending},readers.slice(0,1));assert.equal(r.pending.length,1);assert.equal(r.pending[0].semanticHeading,true);});
+test('body row, missing identity or complete geometry cannot be silently discarded',()=>{for(const c of [{...pending[0],seed:{points:row(1,85).choices}},{...pending[0],observations:[{number:4}]},{...pending[0],choices:row(1,30).choices}])assert.equal(reconcileScannerSemantics({items,pending:[c]},readers).pending.length,1);});
+test('local number blocks suppression',()=>{const t={key:'number:1',confidence:96,bounds:{x:80,y:27,width:5,height:6}};assert.equal(reconcileScannerSemantics({items,pending},readers.map(r=>({...r,tokens:[heading,t]}))).pending.length,1);});
+test('teacher can reject duplicate outside body but not unique number',()=>{assert.equal(canDiscardScannerProposal(pending[0],items),true);assert.equal(canDiscardScannerProposal({...pending[0],observations:[{number:4}]},items),false);});
+test('metrics contain aggregate counts',()=>{assert.equal(semanticMetrics([heading],items,pending).headingCandidates,1);assert.equal(Object.keys(semanticMetrics([heading],items,pending)).length,6);});

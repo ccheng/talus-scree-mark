@@ -1,3 +1,4 @@
+import {canDiscardScannerProposal} from './scanner-spatial-semantics.js';
 const med=a=>{const v=[...a].sort((x,y)=>x-y);return v.length?(v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2:NaN;};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const overlap=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
@@ -59,7 +60,7 @@ export function resolveScannerTargets({items,pending,page,numerical},review){
  const recovered=[],remaining=[];let discarded=0;
  for(const c of pending){
   const d=review?.[c.index];
-  if(d?.action==='discard'&&!c.labelConflict&&!numbered(c.observations).length){discarded++;continue;}
+  if(d?.action==='discard'&&canDiscardScannerProposal(c,items)){discarded++;continue;}
   if(d?.action==='accept'){
    const labels=numbered(c.observations);
    const item=labels.length<=1&&(!labels.length||labels[0]===d.number)?makeItem(d.number,c.choices,page,[...items,...recovered],numerical):null;

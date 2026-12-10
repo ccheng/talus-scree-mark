@@ -70,7 +70,7 @@ export function alignMarkedScannerPages(samples,page){
 
 // Consensus is spatial first; printed identities and headers are independent
 // votes. No guessed centers, question IDs, or hardcoded assessment count.
-export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,decisions=null}={}){
+export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,semantic=null,decisions=null}={}){
  const stats={sampled:aligned.length,clusters:0,accepted:0,unresolved:0,transient:0,extra:0,labelConflicts:0,missingLabelVotes:0,missingHeaderVotes:0,missingSiteVotes:0,partialNrOverlap:0};
  if(aligned.length<2)return fail('insufficient-aligned-pages',stats);
  const clusters=[];
@@ -116,6 +116,10 @@ export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,dec
   remaining=result.pending;items.push(...result.recovered);
   stats.targetedRecovered=result.recovered.length;
   stats.unresolved=remaining.length;
+ }
+ if(semantic&&remaining.length){
+  const result=semantic({items,pending:remaining,page,numerical});
+  remaining=result.pending;items.push(...result.recovered);stats.semanticDiscarded=result.discarded;stats.unresolved=remaining.length;
  }
  if(decisions&&remaining.length){
   const result=decisions({items,pending:remaining,page,numerical});
