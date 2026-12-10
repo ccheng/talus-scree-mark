@@ -1,0 +1,3 @@
+# Scanner MC discovery recovery
+
+Product Owner's local test of build 07e3862d failed at the incomplete Established MC row gate, before key registration. This change attempts recovery only when a unique printed-numbered native row has four or five fully observed outlines corroborated by the Established row's observed sites. Preserve remaining number, coverage, overlap, profile and enrollment validation. Fail closed if native evidence is incomplete or ambiguous. Two controlled synthetic tests passed. No assessment PDF or content was used or committed. Exact original failure is not reproduced; this is a targeted candidate, not a verified resolution. Offline manifest must be refreshed before deployment.

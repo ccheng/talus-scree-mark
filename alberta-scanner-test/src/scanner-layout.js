@@ -8,6 +8,7 @@ import { grayAt, toGrayImage } from './omr-image.js';
 import { createMarkerlessProfile, intersects } from './profile-authoring.js';
 import { project } from './projective.js';
 import { pagePsaProposals } from './psa-nr-discovery.js';
+import { recoverScannerMcRow, expandScannerMcBlock } from './scanner-mc-recovery.js';
 
 function layoutError(message) {
   return new Error(message + ' Use Prepare an assessment to check this form manually.');
@@ -60,8 +61,18 @@ function matchedOutlineRow(item, row, scale) {
       Math.hypot(x - row.points[i][0] / scale, y - row.points[i][1] / scale) <= Math.max(.9, radius * .65));
 }
 
-function multipleChoiceBlocks(established, native, numerical, scale) {
-  const blocks = orderBlocks(established.filter(block => !numerical.some(nr => intersects(nr.bounds, block.bounds))));
+function multipleChoiceBlocks(established, native, numerical, scale, page) {
+  const blocks = orderBlocks(established.filter(block => !numerical.some(nr => intersects(nr.bounds, block.bounds)))).map(block=>{
+    const items=block.items.map(item=>{
+      if([4,5].includes(item.choices.length))return item;
+      const recovered=recoverScannerMcRow(item,native.rows,native.outlines??[],scale,page);
+      if(!recovered)throw layoutError('Incomplete multiple-choice row: '+item.choices.length+' outlines detected; no uniquely numbered complete structured row could corroborate it.');
+      return recovered;
+    });
+    const expanded=expandScannerMcBlock(block,items);
+    if(numerical.some(nr=>intersects(nr.bounds,expanded.bounds)))throw layoutError('Recovered multiple-choice row overlaps a numerical grid.');
+    return expanded;
+  });
   let expected = 0;
   const supported = new Set();
   for (const block of blocks) {
@@ -143,7 +154,7 @@ export async function discoverScannerProfile(image, page, corners, signal) {
   const gray = toGrayImage(image);
   const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix);
   const multipleChoice = multipleChoiceBlocks(established.components.filter(block => block.kind === 'mc'),
-    native.mc, numerical, native.pixelScale);
+    native.mc, numerical, native.pixelScale, page);
   const components = [...multipleChoice, ...numerical];
   if (!components.length) throw layoutError('I could not locate a complete response layout.');
   const writingBoxes = scannerWritingBoxes(gray, page, components, matrix);
