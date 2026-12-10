@@ -1,5 +1,5 @@
-// Generated for isolated native scanner D7g preview.
-export const releaseId = "e5616d4bf21710c80259d520";
+// Generated for isolated native scanner D7g correction preview.
+export const releaseId = "ba090a14f255f61f2ae17edc";
 export const shellAssets = {
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -56,7 +56,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "6aef3a9756c5d9bdd58fa663cd96fd40d01967ace4743deb00ef40401285e649",
+  "index.html": "99fcf6d47596c64cc28a3b9e5ba31ed11850d97322c3df62d3fb63a753c8982d",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -187,16 +187,16 @@ export const shellAssets = {
   "src/scanner-nr-key-fit.js": "862d362c2eafa117d70c52f4a3d70aefb2e74b4a59f678e8d679b6f701a19dc5",
   "src/scanner-page.js": "3883669f6846504bdcaf8b0dfb9432708b775d0e18202f9b95f8e2a3c24530f0",
   "src/scanner-reference-compare.js": "6dabf2e1b1a9e0ca9908d2a6c124d9fcb5590b0cbac5d9842b695769a611c341",
-  "src/scanner-diagnostics.js": "55a3aca0483aa21aacb71079bcdd01c43f0b7ce7aa29b979dbf4b4f836068652",
+  "src/scanner-diagnostics.js": "0607c99b2cc3c11ee8c6d6ec6452ca56ff0022c6f86216407c2919517fe4df81",
   "src/scanner-mc-probe.js": "282de35a674c600a72ab23354b1b15965bb48d9421164883a92d1bf633e93e6e",
   "src/scanner-mc-recovery.js": "991dde50847c63d9ce2e076a9bfed6c7d187ba8e7f5662c40dcce29c0bcc811b",
   "src/scanner-guided-reference.js": "6b5c7782602c494c34e9aab509c8bac9aa7b12fe10ca245ee88650cf73a67aad",
   "src/scanner-marked-consensus.js": "b6f58f112aad98033db585dd0eb8b5277aa4e4c1cb5b7d5e5d4d00c32844bd89",
-  "src/scanner-row-review.js": "c92690498830df1b711c79a45970107259ccff3ca88bfc109e60a9505cfd0013",
-  "src/scanner-targeted-recovery.js": "f4cdbd9ef922006b4289d8c6bf8652a212eca36492cc1cf3a415dec7a3e2ceab",
+  "src/scanner-row-review.js": "b0ad8a664138b13cdb3b4ef43a933b5cd41a43cd671998b4703f258619188dd6",
+  "src/scanner-targeted-recovery.js": "31b270691a75a82fffa6de6f9318753936aa2e631356e61274e46ea35206233d",
   "src/scanner-targeted-ring.js": "00e714b482e62ac1f8e50cc8231bd013c0d1fdca02ed2d1b7da53500646a1d8b",
-  "src/scanner-ocr.js": "55e289ef0f0f25383cca69a7824f6bb3b2dd1f627cf19263002b4f4aaaf0933d",
-  "src/scanner-spatial-semantics.js": "20d5da8174587496b8948e3fb4a14f9f78c9a203e5d0a5283193a5ca8330fa1e",
+  "src/scanner-ocr.js": "615bc3c23ad78780257540654502c50e948a58b78fef7fb6111a681ff8d2bedd",
+  "src/scanner-spatial-semantics.js": "d557e2e874df2e201718ba128502ed3adcabdf5eef4cfc3e3e4a97500e5a2ca7",
   "assets/tiny-ocr/ORT-LICENSE": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
   "assets/tiny-ocr/ORT-NOTICES": "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc",
   "assets/tiny-ocr/ORT-PROVENANCE.json": "37109e1ce33cf1bcb13378dd9ebef8efd90d899e5127e5b65e7ee25bca6b9179",
