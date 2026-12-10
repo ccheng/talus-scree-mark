@@ -14,6 +14,7 @@ import {readScannerSemantics} from './scanner-ocr.js';
 import {reconstructPhotometricReference} from './scanner-photometric-reference.js';
 import {applyAffine} from './scanner-grid-fit.js';
 import {invertProjective} from './projective.js';
+import {fitSuppliedBlank,warpSuppliedBlank,validateSuppliedBlank} from './scanner-supplied-blank.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -70,8 +71,9 @@ async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
  }
  return out;
 }
-export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics) {
-  if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose two PDF files.');
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null) {
+  if (!isPdf(keyFile) || !isPdf(stackFile) || blankFile&&!isPdf(blankFile)) throw new Error('Choose PDF files for the key, student stack and optional blank.');
+  diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
   progress('Opening the answer key and student stack…');
   diagnostics?.stage('opening');
   const keyImage = await importPdfSheet(keyFile, signal);
@@ -80,9 +82,27 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   try {
     diagnostics?.stage('marked-discovery');
     const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
-    diagnostics?.stage('reconstruction');
-    let blank = await deriveScannerReference(pdf, signal,
-      (index, count) => progress('Aligning student sample ' + index + ' of ' + count + '…'),diagnostics);
+    let blank,supplied=null;
+    if(blankFile){
+      diagnostics?.stage('supplied-blank');
+      progress('Registering the supplied blank student form…');
+      const reject=(reason,stats={})=>{diagnostics?.suppliedBlank({status:'rejected',reason,...stats});throw new Error('The supplied blank could not be verified ('+reason+'). Choose an unmarked copy of the same student form, or remove the optional blank to reconstruct one.');};
+      let source;
+      try{source=await importPdfSheet(blankFile,signal);}catch(error){signal.throwIfAborted();reject('blank-pdf-unreadable');}
+      const student=await pdf.render(1);diagnostics?.pages(null,student);
+      const probe=async image=>scannerPageRows(await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal));
+      let rows,anchor;
+      try{rows=await probe(source);anchor=markedPages[0]?.rows??await probe(student);}catch(error){signal.throwIfAborted();reject('blank-landmarks-unavailable');}
+      const fit=fitSuppliedBlank(anchor,rows,student.pdfPage,source.pdfPage);
+      diagnostics?.suppliedBlank({status:fit.status,reason:fit.reason,...fit.stats});
+      if(fit.status==='rejected')reject(fit.reason,fit.stats);
+      blank=warpSuppliedBlank(source,student,fit.matrix);
+      if(!blank)reject('blank-invalid-frame',fit.stats);
+      supplied={rows,fit,reject};
+    }else{
+      diagnostics?.stage('reconstruction');
+      blank=await deriveScannerReference(pdf,signal,(index,count)=>progress('Aligning student sample '+index+' of '+count+'…'),diagnostics);
+    }
     const page = blank.pdfPage;
     if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
     progress('Finding the student response layout…');
@@ -100,20 +120,30 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
       throw error;
     }
+    if(supplied){
+      diagnostics?.stage('supplied-blank');
+      const check=validateSuppliedBlank(profile,blank,supplied.rows,supplied.fit.matrix);
+      const stats={...supplied.fit.stats,...check.stats};
+      if(check.status!=='verified')supplied.reject(check.reason,stats);
+      supplied.stats=stats;diagnostics?.suppliedBlank({status:'geometry-verified',...stats});
+    }
     diagnostics?.stage('guided-reference');
-    progress('Refining the reference around verified MC geometry…');
+    progress(supplied?'Using the supplied blank reference…':'Refining the reference around verified MC geometry…');
+    let controlBlank=blank;
+    if(!supplied){
     blank=await refineScannerReference(pdf,blank,profile,markedPages,signal,diagnostics);
-    const controlBlank=blank;
+    controlBlank=blank;
     const photometricSamples=await extendPhotometricSamples(pdf,markedPages,profile,signal,progress);
     try{blank=await reconstructPhotometricReference(pdf,blank,profile,photometricSamples,signal,progress,diagnostics);}
     catch(error){signal.throwIfAborted();diagnostics?.photometric({status:'unavailable'});blank=controlBlank;}
+    }
     diagnostics?.stage('enrollment');
     progress('Verifying the student response layout…');
     const makeReference=image=>({image:serializeImage(image),corners:image.pdfCorners,matrix:pageTransform(page,image.pdfCorners)});
     let reference=makeReference(blank),envelope;
-    try{envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);diagnostics?.referenceEnrollment(blank!==controlBlank?'photometric':'control');}
+    try{envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);diagnostics?.referenceEnrollment(supplied?'supplied':blank!==controlBlank?'photometric':'control');}
     catch(error){
-      signal.throwIfAborted();if(blank===controlBlank)throw error;
+      signal.throwIfAborted();if(supplied)supplied.reject('blank-enrollment-failed',supplied.stats);if(blank===controlBlank)throw error;
       blank=controlBlank;reference=makeReference(blank);diagnostics?.referenceEnrollment('fallback-control');
       envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);
     }
@@ -122,6 +152,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       profile, envelope, image: serializeImage(image), nativePage: page,
       options: { batch, corners: image.pdfCorners, scannerPdf: true, ...options },
     }, signal);
+    if(supplied){
+      progress('Checking the supplied blank against the student stack…');
+      const check=await read(await pdf.render(1),'read-profile',{studentMarking:true});
+      if(check.status!=='read')supplied.reject('blank-student-registration-failed',supplied.stats);
+      diagnostics?.suppliedBlank({status:'verified',...supplied.stats});
+    }
     progress('Locating and reading the answer key…');
     diagnostics?.stage('key-registration');
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
@@ -152,7 +188,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
-      const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank},signal);
+      const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
     }

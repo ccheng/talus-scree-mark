@@ -46,6 +46,7 @@ export function setupQuickScanner() {
     if (job) return;
     const key = form.elements.key.files[0];
     const stack = form.elements.stack.files[0];
+    const blank = form.elements.blank.files[0]??null;
     if (!key || !stack) return;
     const controls = [...form.querySelectorAll('input, button[type=submit]')];
     controls.forEach(control => { control.disabled = true; });
@@ -54,7 +55,7 @@ export function setupQuickScanner() {
     job = new AbortController();
     const diagnostics=createScannerDiagnostics(document.querySelector('meta[name="scree-release"]')?.content??'');
     try {
-      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics);
+      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank);
       diagnostics.finish(true);
       csv = quickBatchCsv(batch);
       download.hidden = false;
