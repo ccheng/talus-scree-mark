@@ -239,14 +239,17 @@ export function scannerNumericalSourceItems(items,observations){
  });
 }
 export function compareScannerNumerical(gray,items,observations){
- const candidates=readScannerNumerical(gray,nrIdentity,scannerNumericalSourceItems(items,observations));
+ const source=scannerNumericalSourceItems(items,observations);
+ const candidates=readScannerNumerical(gray,nrIdentity,source);
+ const joint=new Map(readScannerNumericalJoint(gray,nrIdentity,source).map(r=>[r.id,r]));
  const byId=new Map(candidates.map(i=>[i.id,i]));
  return observations.map(o=>{
   if(o.kind!=='nr')return o;
   const r=byId.get(o.id),available=r?.nrIndependentTrace?.available===true;
   const a=available&&!r.review,b=!o.review;
   const agree=a&&b&&r.status===o.status&&r.rawText===o.rawText;
-  return {...o,nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+  const j=joint.get(o.id);
+  return {...o,nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
 
