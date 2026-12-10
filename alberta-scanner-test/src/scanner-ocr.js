@@ -70,6 +70,6 @@ export async function readScannerSemantics(image,consensus,signal,progress,diagn
  await run('Tiny OCR',()=>startTinyBatch(image,matrix,requests),tinyScannerTokens);
  const result=reconcileScannerSemantics({items,pending},readers);
  diagnostics?.ocr({readers:readers.map(r=>({name:r.name,status:r.status,ms:r.ms,...semanticMetrics(r.tokens,items,pending)})),
-  headingAgreements:result.headingAgreements,numberAgreements:result.numberAgreements,conflicts:result.conflicts,semanticDiscarded:result.discarded});
+  headingAgreements:result.headingAgreements,numberAgreements:result.numberAgreements,headerAgreements:result.headerAgreements,conflicts:result.conflicts,semanticDiscarded:result.discarded});
  return readers;
 }

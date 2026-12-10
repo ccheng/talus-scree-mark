@@ -31,8 +31,8 @@ export function semanticMetrics(tokens,items,pending){
   conflictingLabels:items.filter(i=>{const n=i.number??Number(i.id.slice(2)),v=localLabels(i.choices,ts);return v.length>0&&!v.includes(n);}).length,
   headingCandidates:pending.filter(c=>headings(points(c),ts).length>0).length};
 }
-export function reconcileScannerSemantics({items,pending},readers){
- const active=readers.filter(r=>r.status==='ok'),recovered=[],remaining=[];let discarded=0,headingAgreements=0,numberAgreements=0,conflicts=0;
+export function reconcileScannerSemantics({items,pending,page,numerical},readers,admit=null){
+ const active=readers.filter(r=>r.status==='ok'),recovered=[],remaining=[];let discarded=0,headingAgreements=0,numberAgreements=0,headerAgreements=0,conflicts=0;
  for(const c of pending){
   const p=points(c),observed=numberSet(c),votes=active.map(r=>({heading:headings(p,r.tokens),labels:localLabels(p,r.tokens)}));
   const commonHeading=votes.length>=2&&votes[0].heading.some(k=>votes.slice(1).some(v=>v.heading.includes(k)));
@@ -45,10 +45,18 @@ export function reconcileScannerSemantics({items,pending},readers){
   const independent=local.length===1&&votes.filter(v=>v.labels.length===1&&v.labels[0]===local[0]).length>=2;
   const n=independent?local[0]:null;
   if(independent)numberAgreements++;
+  const pitch=(p.at(-1).x-p[0].x)/(p.length-1);
+  const headerVotes=active.filter(r=>r.tokens.some(t=>valid(t)&&t.key==='choices-header'&&t.choiceCount===p.length&&Math.abs(t.bounds.x-p[0].x)<.5*pitch&&Math.abs(t.bounds.x+t.bounds.width-p.at(-1).x)<.5*pitch&&t.bounds.y+t.bounds.height<p[0].y&&p[0].y-t.bounds.y<40*pitch)).length;
+  if(headerVotes>=2)headerAgreements++;
+  const header=headerVotes>=2||c.observations.filter(o=>o.header).length>=2;
+  if(admit&&n&&header&&!anyHeading&&!c.labelConflict&&observed.every(v=>v===n)&&c.choices){
+   const item=admit(n,c.choices,page,[...items,...recovered],numerical);
+   if(item){recovered.push(item);continue;}
+  }
   remaining.push({...c,semanticHeading:anyHeading,semanticDuplicate:duplicate&&continuous(items)&&!realBody(c,items)&&!local.length,
     suggestedNumber:n&&observed.every(v=>v===n)?n:c.suggestedNumber});
  }
- return {recovered,pending:remaining,discarded,headingAgreements,numberAgreements,conflicts};
+ return {recovered,pending:remaining,discarded,headingAgreements,numberAgreements,headerAgreements,conflicts};
 }
 export function canDiscardScannerProposal(c,items){
  const labels=numberSet(c);

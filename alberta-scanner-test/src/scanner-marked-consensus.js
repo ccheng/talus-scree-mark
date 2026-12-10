@@ -119,7 +119,7 @@ export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,sem
  }
  if(semantic&&remaining.length){
   const result=semantic({items,pending:remaining,page,numerical});
-  remaining=result.pending;items.push(...result.recovered);stats.semanticDiscarded=result.discarded;stats.unresolved=remaining.length;
+  remaining=result.pending;items.push(...result.recovered);stats.semanticDiscarded=result.discarded;stats.semanticRecovered=result.recovered.length;stats.unresolved=remaining.length;
  }
  if(decisions&&remaining.length){
   const result=decisions({items,pending:remaining,page,numerical});

@@ -37,7 +37,7 @@ export function recoverTargetedChoices(candidate,aligned,items){
  });
  return choices.every(Boolean)?choices:null;
 }
-function makeItem(n,choices,page,items,numerical){
+export function makeItem(n,choices,page,items,numerical){
  if(!Number.isSafeInteger(n)||n<1||n>300||items.some(i=>i.number===n)||!choices||![4,5].includes(choices.length))return null;
  if(choices.some((p,j)=>![p.x,p.y,p.radius].every(Number.isFinite)||p.radius<=0||p.x-p.radius<0||p.y-p.radius<0||p.x+p.radius>page.width||p.y+p.radius>page.height||j&&(p.x<=choices[j-1].x||dist(p,choices[j-1])<=p.radius+choices[j-1].radius)))return null;
  const b=bounds(choices,page);

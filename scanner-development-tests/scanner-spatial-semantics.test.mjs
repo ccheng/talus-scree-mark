@@ -12,3 +12,12 @@ test('body row, missing identity or complete geometry cannot be silently discard
 test('local number blocks suppression',()=>{const t={key:'number:1',confidence:96,bounds:{x:80,y:27,width:5,height:6}};assert.equal(reconcileScannerSemantics({items,pending},readers.map(r=>({...r,tokens:[heading,t]}))).pending.length,1);});
 test('teacher can reject duplicate outside body but not unique number',()=>{assert.equal(canDiscardScannerProposal(pending[0],items),true);assert.equal(canDiscardScannerProposal({...pending[0],observations:[{number:4}]},items),false);});
 test('metrics contain aggregate counts',()=>{assert.equal(semanticMetrics([heading],items,pending).headingCandidates,1);assert.equal(Object.keys(semanticMetrics([heading],items,pending)).length,6);});
+test('two local label readers can authorize only a physically corroborated row and header',()=>{
+ const context={items:[row(1,70),row(3,100)],pending:[{...pending[0],seed:{points:row(2,85).choices},observations:[{header:true},{header:true}],choices:row(2,85).choices}],page:{width:400,height:300},numerical:[]};
+ const number={key:'number:2',confidence:95,bounds:{x:80,y:82,width:5,height:6}};
+ const sources=[{status:'ok',tokens:[number]},{status:'ok',tokens:[number]}];
+ const admit=(n,choices)=>({number:n,choices});
+ assert.equal(reconcileScannerSemantics(context,sources,admit).recovered.length,1);
+ assert.equal(reconcileScannerSemantics(context,sources.slice(0,1),admit).recovered.length,0);
+ context.pending[0].choices=null;assert.equal(reconcileScannerSemantics(context,sources,admit).recovered.length,0);
+});

@@ -10,7 +10,7 @@ import { project } from './projective.js';
 import { pagePsaProposals } from './psa-nr-discovery.js';
 import { recoverScannerMcRow, expandScannerMcBlock } from './scanner-mc-recovery.js';
 import { corroborateScannerMc } from './scanner-marked-consensus.js';
-import { recoverScannerTargets,resolveScannerTargets } from './scanner-targeted-recovery.js';
+import { recoverScannerTargets,resolveScannerTargets,makeItem } from './scanner-targeted-recovery.js';
 import {reconcileScannerSemantics} from './scanner-spatial-semantics.js';
 
 function layoutError(message,code='unclassified') {
@@ -170,7 +170,7 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
       diagnostics?.consensus(consensus);
     }
     const readers=readSemantics?await readSemantics(consensus,signal):[];
-    const semantic=context=>reconcileScannerSemantics(context,readers);
+    const semantic=context=>reconcileScannerSemantics(context,readers,makeItem);
     if(consensus.status==='unresolved'&&consensus.pending?.length){
       consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets,semantic});
       diagnostics?.consensus(consensus);

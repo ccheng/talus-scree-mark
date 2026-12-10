@@ -12,7 +12,7 @@ export function semanticTokens(lines){
  const tokens=[];
  for(const line of lines.slice(0,300)){
   const words=(line.words??[]).filter(w=>box(w.bounds)&&Number.isFinite(w.confidence));
-  const add=(key,ws)=>{if(!validKey(key)||ws.some(w=>w.confidence<70))return;tokens.push({key,bounds:union(ws.map(w=>w.bounds)),confidence:Math.min(...ws.map(w=>w.confidence))});};
+  const add=(key,ws,extra={})=>{if(!validKey(key)||ws.some(w=>w.confidence<70))return;tokens.push({key,bounds:union(ws.map(w=>w.bounds)),confidence:Math.min(...ws.map(w=>w.confidence)),...extra});};
   for(let i=0;i<words.length;i++){
    const w=words[i],a=normalized(w.text),b=normalized(words[i+1]?.text),pair=a+b;
    if(a==='multiplechoice')add('heading-mc',[w]);else if(pair==='multiplechoice')add('heading-mc',words.slice(i,i+2));
@@ -21,8 +21,9 @@ export function semanticTokens(lines){
    if(/^[1-9][0-9]{0,3}$/.test(a))add('number:'+a,[w]);
    if(/^(nr|wr)[1-9][0-9]{0,3}$/.test(a))add(a.slice(0,2)+':'+a.slice(2),[w]);
    else if(['nr','wr'].includes(a)&&/^[1-9][0-9]{0,3}$/.test(b))add(a+':'+b,words.slice(i,i+2));
-   if(a==='abcd'||a==='abcde')add('choices-header',[w]);
-   else if(words.slice(i,i+4).map(q=>normalized(q.text)).join('')==='abcd')add('choices-header',words.slice(i,i+4));
+   if(a==='abcd'||a==='abcde')add('choices-header',[w],{choiceCount:a.length});
+   else if(words.slice(i,i+5).map(q=>normalized(q.text)).join('')==='abcde')add('choices-header',words.slice(i,i+5),{choiceCount:5});
+   else if(words.slice(i,i+4).map(q=>normalized(q.text)).join('')==='abcd')add('choices-header',words.slice(i,i+4),{choiceCount:4});
   }
  }
  return tokens.filter((t,i)=>!tokens.slice(0,i).some(q=>q.key===t.key&&Math.hypot(center(q.bounds).x-center(t.bounds).x,center(q.bounds).y-center(t.bounds).y)<2)).slice(0,240);
