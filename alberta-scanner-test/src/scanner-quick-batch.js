@@ -6,11 +6,14 @@ import { discoverScannerProfile } from './scanner-layout.js';
 import { deriveScannerReference } from './scanner-reference.js';
 import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader.js';
-import { scannerPageRows,alignMarkedScannerPages } from './scanner-marked-consensus.js';
+import { scannerPageRows,alignMarkedScannerPages,scannerPageFit } from './scanner-marked-consensus.js';
 import { refineScannerReference } from './scanner-guided-reference.js';
 import {reviewScannerRows} from './scanner-row-review.js';
 import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
 import {readScannerSemantics} from './scanner-ocr.js';
+import {reconstructPhotometricReference} from './scanner-photometric-reference.js';
+import {applyAffine} from './scanner-grid-fit.js';
+import {invertProjective} from './projective.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -48,6 +51,25 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
   diagnostics?.markedPages({sampled:count,detected:samples.length,aligned:aligned.length,rows:samples.map(s=>s.rows.length),fitRms:aligned.slice(1).map(s=>s.heldOutRms)});
   return aligned;
 }
+async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
+ if(aligned.length<3)return aligned;
+ const a=aligned[0],out=[...aligned],count=Math.min(12,pdf.count),seen=new Set(aligned.map(s=>s.index));
+ const indices=[...new Set(Array.from({length:count},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,count-1))))];
+ for(const index of indices){
+  if(seen.has(index)||out.length>=12)continue;
+  signal.throwIfAborted();progress('Checking an additional reference sample…');
+  try{
+   const image=await pdf.render(index);
+   if(Math.abs(image.pdfPage.width-profile.page.width)>.1||Math.abs(image.pdfPage.height-profile.page.height)>.1)continue;
+   const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
+   const rows=scannerPageRows(result),fit=scannerPageFit(a.rows,rows,profile.page),inverse=fit&&invertProjective(fit.matrix);
+   if(!inverse)continue;
+   const radiusScale=Math.sqrt(Math.abs(fit.matrix[0]*fit.matrix[4]-fit.matrix[1]*fit.matrix[3]));
+   out.push({index,...fit,rings:result.mc.outlines.map(([x,y,r])=>({...applyAffine(inverse,{x:x/result.scale,y:y/result.scale}),radius:r/result.scale/radiusScale}))});
+  }catch(error){signal.throwIfAborted();}
+ }
+ return out;
+}
 export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics) {
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose two PDF files.');
   progress('Opening the answer key and student stack…');
@@ -81,11 +103,19 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     diagnostics?.stage('guided-reference');
     progress('Refining the reference around verified MC geometry…');
     blank=await refineScannerReference(pdf,blank,profile,markedPages,signal,diagnostics);
+    const controlBlank=blank;
+    const photometricSamples=await extendPhotometricSamples(pdf,markedPages,profile,signal,progress);
+    blank=await reconstructPhotometricReference(pdf,blank,profile,photometricSamples,signal,progress,diagnostics);
     diagnostics?.stage('enrollment');
     progress('Verifying the student response layout…');
-    const reference = { image: serializeImage(blank), corners: blank.pdfCorners,
-      matrix: pageTransform(page, blank.pdfCorners) };
-    const envelope = await requestCandidate('enroll-scanner-profile', { profile, reference, nativePage: page }, signal);
+    const makeReference=image=>({image:serializeImage(image),corners:image.pdfCorners,matrix:pageTransform(page,image.pdfCorners)});
+    let reference=makeReference(blank),envelope;
+    try{envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);diagnostics?.referenceEnrollment(blank!==controlBlank?'photometric':'control');}
+    catch(error){
+      signal.throwIfAborted();if(blank===controlBlank)throw error;
+      blank=controlBlank;reference=makeReference(blank);diagnostics?.referenceEnrollment('fallback-control');
+      envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);
+    }
     const batch = { profileId: profile.id, revision: profile.revision };
     const read = (image, type, options) => requestCandidate(type, {
       profile, envelope, image: serializeImage(image), nativePage: page,
@@ -133,6 +163,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const observation = await read(await pdf.render(page), 'read-profile', { studentMarking: true });
+        diagnostics?.studentReading(observation);
         if (observation.status !== 'read') {
           results.push({ page, error: observation.registration.reasons.join(', ') || 'Page could not be aligned' });
           continue;
@@ -140,6 +171,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         results.push({ page, grade: gradeScan({ template, observation, history: [] }, key) });
       } catch (error) {
         signal.throwIfAborted();
+        diagnostics?.studentReading({status:'error'});
         results.push({ page, error: error.message });
       }
     }

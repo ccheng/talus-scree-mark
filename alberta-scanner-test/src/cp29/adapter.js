@@ -194,7 +194,11 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    const v=byId.get(i.id),review=v.review;
    if(typeof review!=='boolean'||!Number.isFinite(v.p)||v.p<0||v.p>1)throw Error('Invalid response confidence');
    const rawText=review?null:v.answer;
-   const fields={id:i.id,kind:i.kind,bounds:i.bounds,rawText,review,confidence:v.p,reasons:review?[v.reviewCause??'cp29-uncertain']:[]};
+   const trace={unobservable:v.observability?.some(g=>g.some(x=>x===false))===true,lowConfidence:v.p<.95};
+   if(i.kind==='mc'&&Array.isArray(v.poses)&&v.poses.length===2){
+    const a=v.poses.map(p=>p.indexOf(Math.max(...p)));trace.poseDisagreement=a[0]!==a[1];trace.multiple=a.some((x,j)=>x===v.poses[j].length-1);
+   }else if(i.kind==='nr'&&Array.isArray(v.poses)&&v.poses.length===2){trace.poseDisagreement=v.poses[0].best!==v.poses[1].best;}
+   const fields={id:i.id,kind:i.kind,bounds:i.bounds,rawText,review,confidence:v.p,reasons:review?[v.reviewCause??'cp29-uncertain']:[],recognitionTrace:trace};
    const choices=(group,index)=>group.choices.map((c,j)=>{
     const evidence=v.evidence[index][j];if(evidence.symbol!==c.symbol)throw Error('Choice mismatch');
     return {symbol:c.symbol,score:null,evidence:{source:evidence.source,sourceRadius:evidence.sourceRadius}};
