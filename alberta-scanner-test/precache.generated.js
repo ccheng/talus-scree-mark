@@ -1,5 +1,5 @@
-// Generated for isolated native scanner D9a-c photometric reference preview.
-export const releaseId = "38a446b91c6093ccbc16bc60";
+// Generated for isolated native scanner D9g optional genuine blank preview.
+export const releaseId = "c1f64b46366e09acca0e19cd";
 export const shellAssets = {
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -56,7 +56,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "98f9a83731a09863b0144dd36693c8558af6fcf9c444096a055af6a46b2b164a",
+  "index.html": "a0ccecf655525a96fb5150e339672a6e9ad35f94b46fdb2b3f424f4a7023f03b",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -89,8 +89,8 @@ export const shellAssets = {
   "src/pdf-input.js": "6317b55618f53a262672ef1d2f846e3ed2ea4728fb9848b9c938765aafdd9f4b",
   "src/scanner-layout.js": "d44c418fda3430e6ccbd38cfb800b20fe8b5b7c46b2a673ab32d01847d6f9549",
   "src/scanner-key-layout.js": "a70a1354901ade9710cb11e4cd559fc1bc19d996c7326a0b8f42cb980ec0167c",
-  "src/scanner-quick-view.js": "01a25be9d57edede140eec9b7c1c295ef2c63873388f2b68cd3ec14728f32e93",
-  "src/scanner-quick-batch.js": "fc5329df98ad41766ee3ea83b543597b71e60df9809b5dfc8a1eb9b9d89bf57d",
+  "src/scanner-quick-view.js": "03dc3ac642b5701bf3bd30ec6b1dc7500c9ba1f65db9c50d23053988af7237c8",
+  "src/scanner-quick-batch.js": "2afc11339861cda37a8ed9bc02946028f3d59b5de68bfa5e0239e3ce36239d67",
   "src/scanner-reference.js": "ef48f022aad4ece2e9cfe68b19b7dab0c33774ff8e7f88eacbdb06ab604b012c",
   "assets/pdfjs/pdf.min.js": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/pdfjs/pdf.worker.min.js": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
@@ -183,11 +183,11 @@ export const shellAssets = {
   "src/scanner-key-independent.js": "eb4202774eea2f4cbb8371b5107eabd036366bae49b4c12b97f82c8f43ef827f",
   "src/scanner-key-inspection.js": "efaa17f1d35504830126c3652e4fa58782b66aa9d7b328331589bd94b603eaef",
   "src/scanner-key-reader.js": "a88dae13867a6a948b0386cf97b9748c2a0b157aa0ca039e20682c8e0eb88ffc",
-  "src/scanner-key-review.js": "e992bb755d3ffc352f05ba5b9057e4ff6729f93c4d6fbe4517de1726234df2fa",
+  "src/scanner-key-review.js": "6f1bf9d6e7d751e69a3c43f486dd051f7b17bca4f568a5897684810dcdfec31a",
   "src/scanner-nr-key-fit.js": "862d362c2eafa117d70c52f4a3d70aefb2e74b4a59f678e8d679b6f701a19dc5",
   "src/scanner-page.js": "3883669f6846504bdcaf8b0dfb9432708b775d0e18202f9b95f8e2a3c24530f0",
   "src/scanner-reference-compare.js": "6dabf2e1b1a9e0ca9908d2a6c124d9fcb5590b0cbac5d9842b695769a611c341",
-  "src/scanner-diagnostics.js": "24f63bb126c61eeeaf2271c8d0ed72c48ac3db2d2acf14c3ed30da8786f0f9db",
+  "src/scanner-diagnostics.js": "5da3e1174fd63f69aafb6678238ae68518c6f5b6d7b2f6b37c715baacf1347d9",
   "src/scanner-mc-probe.js": "282de35a674c600a72ab23354b1b15965bb48d9421164883a92d1bf633e93e6e",
   "src/scanner-mc-recovery.js": "991dde50847c63d9ce2e076a9bfed6c7d187ba8e7f5662c40dcce29c0bcc811b",
   "src/scanner-guided-reference.js": "6b5c7782602c494c34e9aab509c8bac9aa7b12fe10ca245ee88650cf73a67aad",
@@ -213,5 +213,6 @@ export const shellAssets = {
   "assets/tiny-ocr/rec-inference.yml": "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1",
   "src/scanner-key-probe.js": "8e2fc6df6d6ab156e7779729a608f9ddb422827ca9266d8f5cdcd7ac54b04adb",
   "src/scanner-key-guided.js": "ec1f4709fc9f2639910907b3b85e02e66c8adc41be37c484bc376659a8d5fb3e",
-  "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6"
+  "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6",
+  "src/scanner-supplied-blank.js": "0e1829afe3ecf76d8deca299e85ccc686e7709287421a4e13320d4c1a4ac60a5"
 };
