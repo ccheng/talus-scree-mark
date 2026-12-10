@@ -8,6 +8,7 @@ import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader.js';
 import { scannerPageRows,alignMarkedScannerPages } from './scanner-marked-consensus.js';
 import { refineScannerReference } from './scanner-guided-reference.js';
+import {reviewScannerRows} from './scanner-row-review.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -63,7 +64,10 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     progress('Finding the student response layout…');
     diagnostics?.stage('discovery');
     let profile;
-    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages);}
+    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages,async(consensus,reviewSignal)=>{
+      progress('Check the remaining MC rows…');
+      return reviewScannerRows(consensus,await pdf.render(1),reviewSignal);
+    });}
     catch(error){
       signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);

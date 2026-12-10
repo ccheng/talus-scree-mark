@@ -10,6 +10,7 @@ import { project } from './projective.js';
 import { pagePsaProposals } from './psa-nr-discovery.js';
 import { recoverScannerMcRow, expandScannerMcBlock } from './scanner-mc-recovery.js';
 import { corroborateScannerMc } from './scanner-marked-consensus.js';
+import { recoverScannerTargets,resolveScannerTargets } from './scanner-targeted-recovery.js';
 
 function layoutError(message,code='unclassified') {
   const error=new Error(message + ' Download the scanner diagnostics for investigation.');
@@ -142,7 +143,7 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
@@ -160,8 +161,14 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   diagnostics?.stage('mc-validation');
   let multipleChoice;
   if(markedPages){
-    const consensus=corroborateScannerMc(markedPages,page,numerical);
+    let consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets});
     diagnostics?.consensus(consensus);
+    if(consensus.status==='unresolved'&&consensus.pending?.length&&reviewRows){
+      const decisions=await reviewRows(consensus,signal);
+      signal.throwIfAborted();
+      consensus=corroborateScannerMc(markedPages,page,numerical,{recover:recoverScannerTargets,decisions:context=>resolveScannerTargets(context,decisions)});
+      diagnostics?.consensus(consensus);
+    }
     if(consensus.status==='corroborated')multipleChoice=consensus.blocks;
     else if(numerical.length&&markedPages.length&&
       markedPages[0].rows.every(r=>numerical.some(n=>r.points.every(p=>p.x>=n.bounds.x&&p.x<=n.bounds.x+n.bounds.width&&p.y>=n.bounds.y&&p.y<=n.bounds.y+n.bounds.height)))&&
