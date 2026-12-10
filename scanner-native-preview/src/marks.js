@@ -145,3 +145,18 @@ export function readBubbleRegions(image, pageToSource, items, { allowLeadingZero
     return { ...fields, slots, status: blank ? 'blank' : 'single', rawText, review, reasons: review ? ['nr-format'] : [] };
   });
 }
+
+// Scanner-only shadow reading using the already verified local pose.
+// No reference pixel or provisional CP29 answer is used in the classifier.
+export function compareScannerMcShadow(gray,item,primary){
+ const out={available:false,independentReview:false,primaryReview:primary.review===true,agree:false,conflict:false,independentOnly:false,primaryOnly:false,bothReview:false};
+ const choices=primary.choices??[];
+ if(!gray||item.kind!=='mc'||choices.length!==item.choices.length||choices.length<2)return out;
+ const regions=choices.map((c,k)=>({symbol:c.symbol,x:c.evidence?.source?.x,y:c.evidence?.source?.y,radius:c.evidence?.sourceRadius,expected:item.choices[k].symbol}));
+ if(regions.some(c=>c.symbol!==c.expected||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<2.5||c.x-1.55*c.radius<0||c.y-1.55*c.radius<0||c.x+1.55*c.radius>=gray.width||c.y+1.55*c.radius>=gray.height))return out;
+ if(regions.some((c,k)=>regions.slice(k+1).some(d=>Math.hypot(c.x-d.x,c.y-d.y)<=c.radius+d.radius)))return out;
+ const [r]=readBubbleRegions(gray,[1,0,0,0,1,0,0,0,1],[{...item,choices:regions}]);
+ const a=!r.review,b=!primary.review;
+ const agree=a&&b&&r.status===primary.status&&r.rawText===primary.rawText;
+ return {...out,available:true,independentReview:!a,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:!a&&b,bothReview:!a&&!b};
+}
