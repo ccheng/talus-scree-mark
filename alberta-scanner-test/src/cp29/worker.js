@@ -1,18 +1,24 @@
 import {discoverR8} from '../r8/discovery.js';
 import {createBrowserEngine} from './engine.js';
+import {nativePdfPage,scannerEngineKey} from '../scanner-page.js';
 import {createEnrollment,prepareScannerBlank,readCandidate,storageKey} from './adapter.js';
 import {proposeScannerKeyCorners,verifyScannerKeyNumbering} from '../scanner-key-layout.js';
 import {blankReference} from '../cpas-recognition/reference-store.js';
 let enrollment=null;
 const engines=new Map();
-function engine(orientation='portrait'){
- if(!engines.has(orientation)){
-  engines.set(orientation,createBrowserEngine({orientation}).catch(error=>{
-   engines.delete(orientation);
+function engine(orientation='portrait',nativePage=null){
+ const page=nativePage?nativePdfPage(nativePage.width,nativePage.height):null;
+ const key=page?scannerEngineKey(page):orientation;
+ if(!engines.has(key)){
+  // Keep at most one native PDF engine in the worker cache. The immutable
+  // model assets can be reloaded locally; page-sized rasters must not accumulate.
+  if(page)for(const k of engines.keys())if(k.startsWith('pdf:'))engines.delete(k);
+  engines.set(key,createBrowserEngine({orientation,page}).catch(error=>{
+   engines.delete(key);
    throw error;
   }));
  }
- return engines.get(orientation);
+ return engines.get(key);
 }
 async function readScannerKey(engine, { profile, envelope, image, options }) {
  const first=readCandidate(engine,profile,envelope,image,options);
@@ -31,7 +37,7 @@ async function dispatch(m){
  const {id,type}=m??{};
  try{
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
-  const e=await engine((m.profile?.page??m.page)?.orientation);let result;
+  const e=await engine((m.profile?.page??m.page)?.orientation,m.nativePage??null);let result;
   if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
   else if(type==='enroll-scanner-profile')result=createEnrollment(e,m.profile,m.reference,{allowMissingWritingBoxes:true});
   else if(type==='read-scanner-key')result=await readScannerKey(e,m);

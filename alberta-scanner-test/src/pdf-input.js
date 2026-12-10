@@ -1,4 +1,5 @@
 import { ImageInputError } from './image.js';
+import { nativePdfPage } from './scanner-page.js';
 
 export function isPdf(file) {
   return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
@@ -51,6 +52,7 @@ async function renderPage(pdf, number, signal) {
   try {
     signal.throwIfAborted();
     const size = page.getViewport({ scale: 1 });
+    const pdfPage = nativePdfPage(size.width, size.height);
     const viewport = page.getViewport({ scale: 1980 / Math.max(size.width, size.height) });
     if (!Number.isFinite(viewport.width + viewport.height) || Math.min(viewport.width, viewport.height) < 2) {
       throw new ImageInputError('Unsupported PDF page size.');
@@ -64,7 +66,7 @@ async function renderPage(pdf, number, signal) {
     signal.throwIfAborted();
     const { width, height } = canvas;
     return {
-      id: crypto.randomUUID(), source: 'pdf', width, height,
+      id: crypto.randomUUID(), source: 'pdf', width, height, pdfPage,
       pixels: context.getImageData(0, 0, width, height),
       pdfCorners: [{ x: 0, y: 0 }, { x: width - 1, y: 0 },
         { x: width - 1, y: height - 1 }, { x: 0, y: height - 1 }],

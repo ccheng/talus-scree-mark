@@ -1,3 +1,4 @@
+import {engineRaster} from '../scanner-page.js';
 // Browser-native port of frozen CP28. Candidate, not selected for grading.
 import * as E from './geometry.js';
 import {smallMcAnchors,smallMcEvidence} from './small-mc.js';
@@ -67,11 +68,11 @@ export function canReadCroppedScannerKey(identity, evidence, tiles, matrix, imag
  });
 }
 
-export async function createBrowserEngine({load=browserAsset,orientation='portrait'}={}){
+export async function createBrowserEngine({load=browserAsset,orientation='portrait',page:nativePage=null}={}){
  const api=await loadSymbolic(load);
  const landscape=orientation==='landscape';
- const page={width:landscape?792:612,height:landscape?612:792,units:'pt',origin:'top-left',orientation};
- const S=2.5,W=page.width*S,H=page.height*S;
+ const page=nativePage??{width:landscape?792:612,height:landscape?612:792,units:'pt',origin:'top-left',orientation};
+ const S=2.5,{width:W,height:H}=engineRaster(page,S);
 function rectify(photo,m,g=toGrayImage(photo)){const pixels=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const q=project(m,x/S,y/S),v=q?grayAt(g,q.x,q.y):NaN;pixels[y*W+x]=Number.isFinite(v)?v/255:1;}return {width:W,height:H,pixels};}
 const id=(b,i)=>b.id+':'+i;
 function groups(components){return components.flatMap(b=>b.items.flatMap(i=>i.kind==='mc'?[{id:i.id,choices:i.choices.map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S}))}]:i.slots.map(s=>({id:s.id,choices:s.choices.map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S}))}))));}

@@ -3,7 +3,7 @@ import {storageKey} from './adapter.js';
 export const getEnrollment=profile=>blankReference(storageKey(profile),'get');
 export const putEnrollment=(profile,envelope)=>blankReference(storageKey(profile),'save',envelope);
 export const removeEnrollment=profile=>blankReference(storageKey(profile),'remove');
-export const serializeImage=image=>({id:image.id,width:image.width,height:image.height,pixels:image.pixels instanceof Uint8ClampedArray?image.pixels:image.pixels.data});
+export const serializeImage=image=>({id:image.id,width:image.width,height:image.height,...(image.pdfPage ? {pdfPage:image.pdfPage} : {}),pixels:image.pixels instanceof Uint8ClampedArray?image.pixels:image.pixels.data});
 // One idle worker retains verified immutable model assets. Never retain an
 // enrollment or student capture in the client pool; read current reference
 // evidence directly from IndexedDB inside the worker on each application read.

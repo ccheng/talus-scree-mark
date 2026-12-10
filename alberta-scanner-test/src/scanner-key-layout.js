@@ -18,7 +18,7 @@ function choiceSites(profile) {
 }
 
 export function proposeScannerKeyCorners(keyImage, studentProfile) {
-  const page = keyImage.width > keyImage.height ? { width: 792, height: 612 } : { width: 612, height: 792 };
+  const page = keyImage.pdfPage ?? (keyImage.width > keyImage.height ? { width: 792, height: 612 } : { width: 612, height: 792 });
   const seed = pageTransform(page, keyImage.pdfCorners);
   if (!seed) return null;
   const gray = toGrayImage(keyImage);

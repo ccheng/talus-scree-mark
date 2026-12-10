@@ -134,7 +134,7 @@ export async function discoverScannerProfile(image, page, corners, signal) {
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.');
   const native = await requestCandidate('discover', {
-    image: serializeImage(image), corners, page, options: { matrix },
+    image: serializeImage(image), corners, page, nativePage: image.pdfPage ? page : undefined, options: { matrix },
   }, signal);
   if (!native.mc || native.nr?.status !== 'ok' || native.nr.incomplete) {
     throw layoutError('The automatic scanner layout search could not finish.');

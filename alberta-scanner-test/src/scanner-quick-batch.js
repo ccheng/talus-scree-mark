@@ -13,18 +13,17 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress) {
   try {
     const blank = await deriveScannerReference(pdf, signal,
       (index, count) => progress('Aligning student sample ' + index + ' of ' + count + '…'));
-    const landscape = blank.width > blank.height;
-    const page = { width: landscape ? 792 : 612, height: landscape ? 612 : 792,
-      orientation: landscape ? 'landscape' : 'portrait', units: 'pt', origin: 'top-left' };
+    const page = blank.pdfPage;
+    if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
     progress('Finding the student response layout…');
     const profile = await discoverScannerProfile(blank, page, blank.pdfCorners, signal);
     progress('Verifying the student response layout…');
     const reference = { image: serializeImage(blank), corners: blank.pdfCorners,
       matrix: pageTransform(page, blank.pdfCorners) };
-    const envelope = await requestCandidate('enroll-scanner-profile', { profile, reference }, signal);
+    const envelope = await requestCandidate('enroll-scanner-profile', { profile, reference, nativePage: page }, signal);
     const batch = { profileId: profile.id, revision: profile.revision };
     const read = (image, type, options) => requestCandidate(type, {
-      profile, envelope, image: serializeImage(image),
+      profile, envelope, image: serializeImage(image), nativePage: page,
       options: { batch, corners: image.pdfCorners, scannerPdf: true, ...options },
     }, signal);
     progress('Locating and reading the answer key…');
