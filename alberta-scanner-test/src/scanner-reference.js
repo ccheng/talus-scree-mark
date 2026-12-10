@@ -33,10 +33,10 @@ function alignment(reference, sample, samples) {
   search(0, 0, 20, 2);
   if (best.score === 0) return null;
   search(best.x, best.y, 1, 1);
-  return best.score >= .43 ? best.offset : null;
+  return best;
 }
 
-export async function deriveScannerReference(stack, signal, progress) {
+export async function deriveScannerReference(stack, signal, progress, diagnostics) {
   signal.throwIfAborted();
   const firstPage = await stack.render(1);
   const reference = toGrayImage(firstPage);
@@ -45,17 +45,20 @@ export async function deriveScannerReference(stack, signal, progress) {
   const brightest = reference.values.slice();
   const second = new Uint8Array(brightest.length);
   const count = Math.min(8, stack.count);
-  let matched = 0;
+  let matched = 0, dimensionRejected=0, alignmentRejected=0;
+  const scores=[];
   progress(1, count);
   for (let i = 1; i < count; i++) {
     signal.throwIfAborted();
     const page = 1 + Math.round(i * (stack.count - 1) / (count - 1));
     progress(i + 1, count);
     const samplePage = await stack.render(page);
-    if(firstPage.pdfPage&&samplePage.pdfPage&&(Math.abs(firstPage.pdfPage.width-samplePage.pdfPage.width)>.1||Math.abs(firstPage.pdfPage.height-samplePage.pdfPage.height)>.1))continue;
+    if(firstPage.pdfPage&&samplePage.pdfPage&&(Math.abs(firstPage.pdfPage.width-samplePage.pdfPage.width)>.1||Math.abs(firstPage.pdfPage.height-samplePage.pdfPage.height)>.1)){dimensionRejected++;continue;}
     const sample = toGrayImage(samplePage);
-    const offset = alignment(reference, sample, samples);
-    if (offset === null) continue;
+    const fit = alignment(reference, sample, samples);
+    if(fit&&Number.isFinite(fit.score))scores.push(fit.score);
+    if (!fit||fit.score<.43){alignmentRejected++;continue;}
+    const offset=fit.offset;
     matched++;
     for (let p = 24 * width; p < brightest.length - 24 * width; p++) {
       if (p % width < 24 || p % width >= width - 24) continue;
@@ -64,9 +67,7 @@ export async function deriveScannerReference(stack, signal, progress) {
       brightest[p] = Math.max(brightest[p], value);
     }
   }
-  if (count > 1 && !matched) {
-    throw new Error('No sampled student page matched the printed layout of student page 1.');
-  }
+  const failed=count>1&&!matched;
   // Require two contributing pages at each pixel when there is enough
   // evidence. One foreign or damaged page cannot erase the printed form.
   if (matched >= 4) {
@@ -78,7 +79,11 @@ export async function deriveScannerReference(stack, signal, progress) {
       second.set(reference.values.subarray(start + width - 24, start + width), start + width - 24);
     }
   }
-  return { ...firstPage, id: crypto.randomUUID(), pixels: grayPixels(matched >= 4 ? second : brightest) };
+  const chosen=matched>=4?second:brightest;
+  if(diagnostics){let changed=0,dark=0,darkLost=0;for(let i=0;i<chosen.length;i++){const v=reference.values[i];if(chosen[i]-v>=30)changed++;if(v<=100){dark++;if(chosen[i]>=195)darkLost++;}}
+    diagnostics.reference({count,matched:matched+1,scores,dimensionRejected,alignmentRejected,mode:matched>=4?'second-brightest':'brightest',changed,dark,darkLost,total:chosen.length});}
+  if(failed)throw new Error('No sampled student page matched the printed layout of student page 1.');
+  return { ...firstPage, id: crypto.randomUUID(), pixels: grayPixels(chosen) };
 }
 
 function grayPixels(gray) {

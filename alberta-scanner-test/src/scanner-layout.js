@@ -10,8 +10,9 @@ import { project } from './projective.js';
 import { pagePsaProposals } from './psa-nr-discovery.js';
 import { recoverScannerMcRow, expandScannerMcBlock } from './scanner-mc-recovery.js';
 
-function layoutError(message) {
-  return new Error(message + ' Use Prepare an assessment to check this form manually.');
+function layoutError(message,code='unclassified') {
+  const error=new Error(message + ' Download the scanner diagnostics for investigation.');
+  error.scannerCode=code;return error;
 }
 
 function blankDigitInteriors(slots, gray, matrix) {
@@ -45,7 +46,7 @@ function numericalBlocks(established, native, page, gray, matrix) {
   }
   if (mapped.some(({ invalidBounds, block }) => invalidBounds || block && !picks.includes(block)) ||
       established.some(block => !picks.some(pick => intersects(pick.bounds, block.bounds)))) {
-    throw layoutError('I could not verify the complete Alberta numerical-response grids.');
+    throw layoutError('I could not verify the complete Alberta numerical-response grids.','nr-validation');
   }
   return orderBlocks(picks).map((block, index) => {
     const id = `NR${index + 1}`;
@@ -66,40 +67,40 @@ function multipleChoiceBlocks(established, native, numerical, scale, page) {
     const items=block.items.map(item=>{
       if([4,5].includes(item.choices.length))return item;
       const recovered=recoverScannerMcRow(item,native.rows,native.outlines??[],scale,page);
-      if(!recovered)throw layoutError('Incomplete multiple-choice row: '+item.choices.length+' outlines detected; no uniquely numbered complete structured row could corroborate it.');
+      if(!recovered)throw layoutError('Incomplete multiple-choice row: '+item.choices.length+' outlines detected; no uniquely numbered complete structured row could corroborate it.','incomplete-mc-row');
       return recovered;
     });
     const expanded=expandScannerMcBlock(block,items);
-    if(numerical.some(nr=>intersects(nr.bounds,expanded.bounds)))throw layoutError('Recovered multiple-choice row overlaps a numerical grid.');
+    if(numerical.some(nr=>intersects(nr.bounds,expanded.bounds)))throw layoutError('Recovered multiple-choice row overlaps a numerical grid.','mc-overlap');
     return expanded;
   });
   let expected = 0;
   const supported = new Set();
   for (const block of blocks) {
     const rows = block.items.map(item => {
-      if (![4, 5].includes(item.choices.length)) throw layoutError('I found an incomplete multiple-choice row.');
+      if (![4, 5].includes(item.choices.length)) throw layoutError('I found an incomplete multiple-choice row.','incomplete-mc-row');
       const matches = native.rows.filter(row => matchedOutlineRow(item, row, scale));
       if (matches.length !== 1 || supported.has(matches[0]) || matches[0].arbitration) {
-        throw layoutError('I could not verify every multiple-choice row.');
+        throw layoutError('I could not verify every multiple-choice row.','mc-corroboration');
       }
       supported.add(matches[0]);
       const number = ++expected;
       if (matches[0].number !== undefined && matches[0].number !== number) {
-        throw layoutError('The printed multiple-choice numbers disagree with the detected rows.');
+        throw layoutError('The printed multiple-choice numbers disagree with the detected rows.','mc-numbering');
       }
       return matches[0].number !== undefined;
     });
     // A single unreadable label inside an otherwise consecutive block can
     // be recovered by both its neighbors. Never infer a missing edge row.
     if (rows.some((observed, i) => !observed && !(rows[i - 1] && rows[i + 1]))) {
-      throw layoutError('I could not verify the printed multiple-choice numbering.');
+      throw layoutError('I could not verify the printed multiple-choice numbering.','mc-numbering');
     }
   }
   if (native.rows.some(row => row.number !== undefined && row.observed.filter(Boolean).length >= 3 &&
       !supported.has(row) && !numerical.some(({ bounds }) => row.points.every(([x, y]) =>
         x >= bounds.x * scale && x <= (bounds.x + bounds.width) * scale &&
         y >= bounds.y * scale && y <= (bounds.y + bounds.height) * scale)))) {
-    throw layoutError('I found another numbered response row outside the detected layout.');
+    throw layoutError('I found another numbered response row outside the detected layout.','extra-mc-row');
   }
   // Established assigns numbers before NR ambiguity has been resolved.
   // Renumber from the corroborated physical and printed sequence.
@@ -140,23 +141,27 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
-  if (!matrix) throw layoutError('The scanner page has unusable bounds.');
+  if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
   const native = await requestCandidate('discover', {
     image: serializeImage(image), corners, page, nativePage: image.pdfPage ? page : undefined, options: { matrix },
   }, signal);
-  if (!native.mc || native.nr?.status !== 'ok' || native.nr.incomplete) {
-    throw layoutError('The automatic scanner layout search could not finish.');
-  }
   const established = discoverBlankLayout(image, page, corners);
+  diagnostics?.layout(established,native,native.pixelScale);
+  if (!native.mc || native.nr?.status !== 'ok' || native.nr.incomplete) {
+    throw layoutError('The automatic scanner layout search could not finish.','native-search-incomplete');
+  }
   const gray = toGrayImage(image);
+  diagnostics?.stage('nr-validation');
   const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix);
+  diagnostics?.stage('mc-validation');
   const multipleChoice = multipleChoiceBlocks(established.components.filter(block => block.kind === 'mc'),
     native.mc, numerical, native.pixelScale, page);
   const components = [...multipleChoice, ...numerical];
-  if (!components.length) throw layoutError('I could not locate a complete response layout.');
+  if (!components.length) throw layoutError('I could not locate a complete response layout.','no-layout');
+  diagnostics?.stage('profile-validation');
   const writingBoxes = scannerWritingBoxes(gray, page, components, matrix);
   return createMarkerlessProfile({
     id: `scanner-${crypto.randomUUID()}`, revision: 1, name: 'Scanner PDF assessment', page, components, writingBoxes,

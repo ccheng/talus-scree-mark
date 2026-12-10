@@ -5,6 +5,7 @@ import {createEnrollment,prepareScannerBlank,readCandidate,storageKey} from './a
 import {proposeScannerKeyCorners,verifyScannerKeyNumbering} from '../scanner-key-layout.js';
 import {inspectIndependentScannerKeyMC,inspectIndependentScannerKeyNR} from '../scanner-key-independent.js';
 import {blankReference} from '../cpas-recognition/reference-store.js';
+import {probeScannerMc} from '../scanner-mc-probe.js';
 let enrollment=null;
 const engines=new Map();
 function engine(orientation='portrait',nativePage=null){
@@ -38,6 +39,10 @@ async function dispatch(m){
  const {id,type}=m??{};
  try{
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
+  if(type==='probe-scanner-mc'){
+   const result=await probeScannerMc(m.image,m.corners,m.variant);
+   self.postMessage({id,ok:true,result});return;
+  }
   if(type==='inspect-scanner-key-geometry'){
    const mc=await inspectIndependentScannerKeyMC(m.image,m.profile,m.corners);
    let nr={status:'not-required',blocks:[]};
