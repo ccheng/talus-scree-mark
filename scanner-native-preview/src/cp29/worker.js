@@ -1,0 +1,69 @@
+import {discoverR8} from '../r8/discovery.js';
+import {createBrowserEngine} from './engine.js';
+import {nativePdfPage,scannerEngineKey} from '../scanner-page.js';
+import {createEnrollment,prepareScannerBlank,readCandidate,storageKey} from './adapter.js';
+import {proposeScannerKeyCorners,verifyScannerKeyNumbering} from '../scanner-key-layout.js';
+import {inspectIndependentScannerKeyMC,inspectIndependentScannerKeyNR} from '../scanner-key-independent.js';
+import {blankReference} from '../cpas-recognition/reference-store.js';
+let enrollment=null;
+const engines=new Map();
+function engine(orientation='portrait',nativePage=null){
+ const page=nativePage?nativePdfPage(nativePage.width,nativePage.height):null;
+ const key=page?scannerEngineKey(page):orientation;
+ if(!engines.has(key)){
+  // Keep at most one native PDF engine in the worker cache. The immutable
+  // model assets can be reloaded locally; page-sized rasters must not accumulate.
+  if(page)for(const k of engines.keys())if(k.startsWith('pdf:'))engines.delete(k);
+  engines.set(key,createBrowserEngine({orientation,page}).catch(error=>{
+   engines.delete(key);
+   throw error;
+  }));
+ }
+ return engines.get(key);
+}
+async function readScannerKey(engine, { profile, envelope, image, options }) {
+ const first=readCandidate(engine,profile,envelope,image,options);
+ if(first.status==='read')return first;
+ const failure=first.registration?.reasons?.[0];
+ if(!['displaced-row','unobserved-geometry','missing-print','printed-content'].includes(failure))return first;
+ const corners=proposeScannerKeyCorners({...image,pdfCorners:options.corners},profile);
+ if(!corners)return first;
+ const recovered=readCandidate(engine,profile,envelope,image,{...options,corners,scannerKeyPaperCorners:options.corners});
+ if(recovered.status!=='read'||await verifyScannerKeyNumbering(image,profile,corners))return recovered;
+ return {...first,registration:{...first.registration,reasons:['scanner-key-numbering']}};
+}
+
+let queue=Promise.resolve();
+async function dispatch(m){
+ const {id,type}=m??{};
+ try{
+  if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
+  if(type==='inspect-scanner-key-geometry'){
+   const mc=await inspectIndependentScannerKeyMC(m.image,m.profile,m.corners);
+   let nr={status:'not-required',blocks:[]};
+   if(m.profile.components.some(b=>b.kind==='nr')){
+    if(!m.image.pdfPage)nr={status:'unresolved',reason:'key-native-page-missing'};
+    else {
+     const e=await engine(m.image.pdfPage.orientation,m.image.pdfPage);
+     const discovered=await e.discoverPage(m.image,m.corners);
+     nr=inspectIndependentScannerKeyNR(discovered.nr,m.profile,m.image.pdfPage,m.tokens??[]);
+    }
+   }
+   self.postMessage({id,ok:true,result:{status:'review',authorization:'geometry-proposal-only',mc,nr}});return;
+  }
+  const e=await engine((m.profile?.page??m.page)?.orientation,m.nativePage??null);let result;
+  if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
+  else if(type==='enroll-scanner-profile')result=createEnrollment(e,m.profile,m.reference,{allowMissingWritingBoxes:true,nativeScanner:Boolean(m.nativePage)});
+  else if(type==='read-scanner-key')result=await readScannerKey(e,m);
+  else if(type==='read-profile')result=readCandidate(e,m.profile,m.envelope,m.image,m.options);
+  else if(type==='prepare-scanner-blank')result=prepareScannerBlank(e,m.profile,await blankReference(storageKey(m.profile),'get'),m.image,m.corners);
+  else if(type==='read-profile-local')result=readCandidate(e,m.profile,await blankReference(storageKey(m.profile),'get'),m.image,m.options);
+  else if(type==='discover')result=await e.discoverPage(m.image,m.corners,m.options);
+  else if(type==='discover-r8')result=await discoverR8({...m,engine:e});
+  else if(type==='enroll'){enrollment=null;enrollment=e.enroll(m.reference);result={status:'enrolled'};}
+  else if(type==='recognize'){if(!enrollment)throw Error('Confirm and enroll a blank first');result=e.recognize(enrollment,m.image,m.options);}
+  else throw Error('Unknown CP29 operation');
+  self.postMessage({id,ok:true,result});
+ }catch(error){self.postMessage({id,ok:false,error:String(error?.message??error)});}
+}
+self.addEventListener('message',({data})=>{queue=queue.then(()=>dispatch(data));});
