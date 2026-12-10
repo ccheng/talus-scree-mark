@@ -31,19 +31,21 @@ export function fitGuidedKeyPose(profile,rows,nr){
  // extrapolate across an unobserved block.
  if(profile.components.filter(b=>b.kind==='mc').some(b=>!b.items.some(i=>pairs.some(p=>p.row===i.id))))return fail('key-pose-uncovered-block',stats);
  const nrItems=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items);
- const errors=[];
+ const errors=[],nrCoverage=[];
  if(nrItems.length&&nr?.status==='review'){
   for(const i of nrItems){
    const q=nr.blocks.flatMap(b=>b.items).find(v=>v.id===i.id);
-   if(!q)continue;
+   if(!q){nrCoverage.push(false);continue;}
+   const before=errors.length;
    for(const [j,s] of groups(i).entries())for(const p of s){
     const v=groups(q)[j]?.find(c=>c.symbol===p.symbol);
     if(v?.provenance==='measured'&&valid(v))errors.push(dist(applyAffine(m,p),v));
    }
+   nrCoverage.push(errors.length-before>=groups(i).flat().length*.85);
   }
   stats.nrSites=errors.length;stats.nrSupported=errors.filter(e=>e<=1.5).length;
   stats.nrRms=errors.length?Math.sqrt(errors.reduce((a,e)=>a+e*e,0)/errors.length):null;
-  stats.nrCompatible=errors.length>=nrItems.flatMap(groups).flat().length*.85&&stats.nrSupported===errors.length;
+  stats.nrCompatible=nrCoverage.every(Boolean)&&stats.nrSupported===errors.length;
  }
  return {status:'fit',matrix:m,stats};
 }
@@ -68,7 +70,7 @@ export function recoverGuidedKeyMC({profile,rows,rings,nr,page,readers=[],search
    const pitch=dist(pred[0],pred[1]);
    const labels=[...new Set(tokens.filter(t=>/^number:[1-9][0-9]*$/.test(t.key)).filter(t=>{const p=center(t.bounds);return p.x<pred[0].x-pred[0].radius&&p.x>pred[0].x-Math.max(36,2.8*pitch)&&Math.abs(p.y-pred[0].y)<=Math.min(4,.3*pitch);}).map(t=>Number(t.key.slice(7))))];
    const heading=headings.some(t=>pred.filter(p=>inside(p,t.bounds)).length>=2);
-   if(heading||labels.length&& !labels.includes(n)||!matching&&closeRows.some(r=>Number.isSafeInteger(r.number)&&r.number!==n)){
+   if(heading||labels.some(v=>v!==n)||!matching&&closeRows.some(r=>Number.isSafeInteger(r.number)&&r.number!==n)){
     stats.identityConflict++;return fail('key-guided-identity-conflict',stats);
    }
    const identified=matching||labels.length===1&&labels[0]===n;

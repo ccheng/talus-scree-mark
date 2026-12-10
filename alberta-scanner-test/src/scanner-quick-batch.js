@@ -108,7 +108,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     if (keyRead.status !== 'read' || unclear.length) {
       diagnostics?.stage('key-recovery');
       progress('Checking the answer key in its own printed layout…');
-      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics);
+      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics,progress);
       diagnostics?.keyGeometry(geometry);
       signal.throwIfAborted();
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
