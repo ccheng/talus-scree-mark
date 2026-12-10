@@ -3,6 +3,7 @@ import {createBrowserEngine} from './engine.js';
 import {nativePdfPage,scannerEngineKey} from '../scanner-page.js';
 import {createEnrollment,prepareScannerBlank,readCandidate,storageKey} from './adapter.js';
 import {proposeScannerKeyCorners,verifyScannerKeyNumbering} from '../scanner-key-layout.js';
+import {inspectIndependentScannerKeyMC} from '../scanner-key-independent.js';
 import {blankReference} from '../cpas-recognition/reference-store.js';
 let enrollment=null;
 const engines=new Map();
@@ -37,6 +38,10 @@ async function dispatch(m){
  const {id,type}=m??{};
  try{
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
+  if(type==='inspect-scanner-key-geometry'){
+   const result=await inspectIndependentScannerKeyMC(m.image,m.profile,m.corners);
+   self.postMessage({id,ok:true,result});return;
+  }
   const e=await engine((m.profile?.page??m.page)?.orientation,m.nativePage??null);let result;
   if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
   else if(type==='enroll-scanner-profile')result=createEnrollment(e,m.profile,m.reference,{allowMissingWritingBoxes:true});

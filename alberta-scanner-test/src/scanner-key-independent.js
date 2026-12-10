@@ -1,0 +1,29 @@
+import { pageTransform } from './markerless-registration.js';
+import { glyphs, isolatedDigitBank, outlines } from './psa-mc/raster.js';
+import { discoverFeatures } from './psa-mc/structure.js';
+import { pageScale, rectifiedRegion } from './psa-nr-discovery.js';
+import { matchNumberedMc } from './scanner-grid-fit.js';
+
+// Development diagnostic: extract key-native MC rows from their own printed
+// question numbers and ring observations. No global student-to-key transform.
+// OCR number suggestions are not sufficient authority to import a key.
+export async function inspectIndependentScannerKeyMC(image, studentProfile, corners) {
+ const page=image.pdfPage;
+ if(!page)return {status:'unresolved',reason:'key-native-page-missing'};
+ const matrix=pageTransform(page,corners);
+ if(!matrix)return {status:'unresolved',reason:'invalid-key-page-transform'};
+ const bank=await isolatedDigitBank();
+ if(!bank)return {status:'unresolved',reason:'key-number-model-unavailable'};
+ const {pixels,width,height}=rectifiedRegion(image,matrix,{x:0,y:0,...page},pageScale);
+ const rings=outlines(pixels,width,height,{marked:true,minRadius:1.2*pageScale,maxRadius:11*pageScale});
+ if(rings.length>900)return {status:'unresolved',reason:'key-observation-limit'};
+ const {rows}=discoverFeatures(rings,glyphs(pixels,width,height,bank));
+ const observed=rows.filter(r=>Number.isSafeInteger(r.number)&&!r.arbitration&&r.source!=='choice-count-conflict'&&r.source!=='sequence-conflict').map(row=>({
+  number:row.number,
+  points:row.points.map(([x,y],i)=>{
+   const ring=row.observed[i]?rings.find(p=>Math.hypot(p[0]-x,p[1]-y)<.02):null;
+   return {x:x/pageScale,y:y/pageScale,radius:ring?ring[2]/pageScale:null,observed:Boolean(ring)};
+  }),
+ }));
+ return matchNumberedMc(studentProfile.components,observed,page);
+}

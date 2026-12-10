@@ -1,0 +1,14 @@
+import test from 'node:test';
+import { applyAffine, matchNumberedMc } from '../alberta-scanner-test/src/scanner-grid-fit.js';
+const fixture=()=>{
+ const studentBlocks=[{id:'left',kind:'mc',items:Array.from({length:6},(_,i)=>({id:'MC'+(i+1),kind:'mc',choices:Array.from({length:4},(_,j)=>({x:30+j*13,y:35+i*18,radius:3,symbol:'ABCD'[j]}))}))},{id:'right',kind:'mc',items:Array.from({length:6},(_,i)=>({id:'MC'+(i+7),kind:'mc',choices:Array.from({length:4},(_,j)=>({x:170+j*13,y:35+i*18,radius:3,symbol:'ABCD'[j]}))}))}];
+ const models=[[1.15,.02,12,-.01,1.1,24,0,0,1],[.93,-.04,38,.03,1.23,4,0,0,1]];
+ const observed=studentBlocks.flatMap((b,k)=>b.items.map(i=>({number:Number(i.id.slice(2)),points:i.choices.map(p=>({...applyAffine(models[k],p),radius:3.4,observed:true}))}))).reverse();
+ return {studentBlocks,observed,models,page:{width:400,height:250}};
+};
+const assert=(condition,message)=>{if(!condition)throw Error(message);};
+test("independent per-block fits, shuffled observed rows",()=>{const f=fixture(),r=matchNumberedMc(f.studentBlocks,f.observed,f.page);assert(r.status==='review','proposal failed');assert(r.blocks.length===2,'blocks');for(let k=0;k<2;k++)for(let j=0;j<6;j++)for(let c=0;c<4;c++){const q=r.blocks[k].items[j].choices[c],p=applyAffine(f.models[k],f.studentBlocks[k].items[j].choices[c]);assert(Math.hypot(q.x-p.x,q.y-p.y)<1e-7,'centre error');}assert(r.authorization==='geometry-proposal-only','unexpected authorization');});
+test("one outlier and one missing bubble remain fitted",()=>{const f=fixture();f.observed.find(r=>r.number===2).points[0].x+=6;f.observed.find(r=>r.number===5).points[1].observed=false;const r=matchNumberedMc(f.studentBlocks,f.observed,f.page);assert(r.status==='review','outlier fit failed');assert(r.blocks[0].items[1].choices[0].provenance==='fitted','outlier not identified');assert(r.blocks[0].items[4].choices[1].provenance==='fitted','missing not identified');});
+test("shifted held-out row is rejected",()=>{const f=fixture();for(const p of f.observed.find(r=>r.number===2).points)p.y+=9;assert(matchNumberedMc(f.studentBlocks,f.observed,f.page).status==='unresolved','shifted row accepted');});
+test("missing, duplicate, unexpected identities rejected",()=>{for(const mode of ['missing','duplicate','unexpected']){const f=fixture();if(mode==='missing')f.observed.pop();if(mode==='duplicate')f.observed.push(f.observed[0]);if(mode==='unexpected')f.observed[0].number=99;assert(matchNumberedMc(f.studentBlocks,f.observed,f.page).status==='unresolved',mode+' accepted');}});
+test("choice count mismatch rejected",()=>{const f=fixture();f.observed[0].points.push({...f.observed[0].points[3],x:f.observed[0].points[3].x+13});assert(matchNumberedMc(f.studentBlocks,f.observed,f.page).reason==='choice-count-mismatch','choice count accepted');});
