@@ -1,3 +1,7 @@
+import {recoverGuidedKeyMC} from './scanner-key-guided.js';
+import {findLocalRing} from './scanner-targeted-ring.js';
+import {toGrayImage,grayAt} from './omr-image.js';
+import {project} from './projective.js';
 import {keyMcEvidence} from './scanner-key-probe.js';
 import { pageTransform } from './markerless-registration.js';
 import { glyphs, isolatedDigitBank, outlines } from './psa-mc/raster.js';
@@ -8,7 +12,7 @@ import { matchNumberedMc } from './scanner-grid-fit.js';
 // Development diagnostic: extract key-native MC rows from their own printed
 // question numbers and ring observations. No global student-to-key transform.
 // OCR number suggestions are not sufficient authority to import a key.
-export async function inspectIndependentScannerKeyMC(image, studentProfile, corners) {
+export async function inspectIndependentScannerKeyMC(image, studentProfile, corners, nr, readers=[]) {
  if(!studentProfile.components.some(b=>b.kind==='mc'))return {status:'not-required',blocks:[]};
  const page=image.pdfPage;
  if(!page)return {status:'unresolved',reason:'key-native-page-missing'};
@@ -28,7 +32,15 @@ export async function inspectIndependentScannerKeyMC(image, studentProfile, corn
    return {x:x/pageScale,y:y/pageScale,radius:ring?ring[2]/pageScale:null,observed:Boolean(ring)};
   }),
  }));
- return {...matchNumberedMc(studentProfile.components,observed,page),diagnostics:keyMcEvidence(studentProfile,observed,rings,g.length,rows)};
+ const diagnostics=keyMcEvidence(studentProfile,observed,rings,g.length,rows);
+ const gray=toGrayImage(image);
+ const sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
+ const guided=recoverGuidedKeyMC({profile:studentProfile,rows:observed,rings:rings.map(([x,y,radius])=>({x:x/pageScale,y:y/pageScale,radius:radius/pageScale})),nr,page,readers,searchRing:(p,r)=>findLocalRing(sample,p,r)});
+ diagnostics.guided={status:guided.status,reason:guided.reason,...guided.stats};
+ // A fitted global pose is a hypothesis; every accepted site is measured.
+ // Retain the older independent route only when no qualified pose exists.
+ if(guided.status==='review'||guided.stats?.heldSites>0)return {...guided,diagnostics};
+ return {...matchNumberedMc(studentProfile.components,observed,page),diagnostics};
 }
 
 import { nrDocumentLabel } from './document-semantics.js';
