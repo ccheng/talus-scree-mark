@@ -21,7 +21,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress) {
     progress('Verifying the student response layout…');
     const reference = { image: serializeImage(blank), corners: blank.pdfCorners,
       matrix: pageTransform(page, blank.pdfCorners) };
-    const envelope = await requestCandidate('enroll-profile', { profile, reference }, signal);
+    const envelope = await requestCandidate('enroll-scanner-profile', { profile, reference }, signal);
     const batch = { profileId: profile.id, revision: profile.revision };
     const read = (image, type, options) => requestCandidate(type, {
       profile, envelope, image: serializeImage(image),

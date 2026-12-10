@@ -28,7 +28,9 @@ export function discovery(ref,block,S,E,api){
  return {id:block.id,glyphs:g.length,status:grid.status,reason:grid.reason??null,matched:grid.matched??0,headerVerified:z.headerVerified??false,decimalSupported:z.decimalSupported??false,rms};
 }
 function edges(block,S){
- const boxes=block.writingBoxes,a=boxes[0],b=boxes.at(-1);
+ const boxes=block.writingBoxes;
+ if(!boxes.length)return [];
+ const a=boxes[0],b=boxes.at(-1);
  return [[a.x,a.y,b.x+b.width,a.y],[a.x,a.y+a.height,b.x+b.width,a.y+a.height],...boxes.map(q=>[q.x,q.y,q.x,q.y+q.height]),[b.x+b.width,b.y,b.x+b.width,b.y+b.height]].map(v=>v.map(x=>x*S));
 }
 function lineSupport(im,line,predict,sample){

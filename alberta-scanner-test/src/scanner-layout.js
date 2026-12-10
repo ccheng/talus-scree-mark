@@ -147,9 +147,6 @@ export async function discoverScannerProfile(image, page, corners, signal) {
   const components = [...multipleChoice, ...numerical];
   if (!components.length) throw layoutError('I could not locate a complete response layout.');
   const writingBoxes = scannerWritingBoxes(gray, page, components, matrix);
-  if (numerical.some(({ items: [item] }) => item.slots.some(({ id }) => !writingBoxes?.[id]))) {
-    throw layoutError('I could not verify all four writing boxes for every numerical response.');
-  }
   return createMarkerlessProfile({
     id: `scanner-${crypto.randomUUID()}`, revision: 1, name: 'Scanner PDF assessment', page, components, writingBoxes,
   });

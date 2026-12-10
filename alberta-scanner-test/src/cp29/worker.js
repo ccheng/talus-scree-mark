@@ -33,6 +33,7 @@ async function dispatch(m){
   if(type==='clear'){enrollment=null;self.postMessage({id,ok:true});return;}
   const e=await engine((m.profile?.page??m.page)?.orientation);let result;
   if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
+  else if(type==='enroll-scanner-profile')result=createEnrollment(e,m.profile,m.reference,{allowMissingWritingBoxes:true});
   else if(type==='read-scanner-key')result=await readScannerKey(e,m);
   else if(type==='read-profile')result=readCandidate(e,m.profile,m.envelope,m.image,m.options);
   else if(type==='prepare-scanner-blank')result=prepareScannerBlank(e,m.profile,await blankReference(storageKey(m.profile),'get'),m.image,m.corners);

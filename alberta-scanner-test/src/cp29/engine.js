@@ -133,7 +133,14 @@ function regionEvidence(ref,photo,block){
 // Exclude NR answer and writing regions; exclude MC bubble disks with margin.
 function printTiles(ref,components){
  const bubbles=components.flatMap(b=>b.items.flatMap(i=>i.kind==='mc'?i.choices:i.slots.flatMap(s=>s.choices))).map(c=>({x:c.x*S,y:c.y*S,r:c.radius*S}));
- const writable=components.filter(b=>b.kind==='nr').flatMap(b=>b.writingBoxes??[]).map(b=>({x:b.x*S,y:b.y*S,w:b.width*S,h:b.height*S}));
+ const writable=components.filter(b=>b.kind==='nr').flatMap(b=>{
+  if(b.writingBoxes?.length)return b.writingBoxes;
+  // Keep potential handwriting out of print matching even when the boxes
+  // were not confirmed. This region is never used to read a response.
+  const {x,y,width}=b.bounds;
+  const top=Math.max(0,y-58);
+  return [{x,y:top,width,height:y-top}];
+ }).map(b=>({x:b.x*S,y:b.y*S,w:b.width*S,h:b.height*S}));
  const out=[];
  for(let y=60;y<H-60;y+=36)for(let x=65;x<W-65;x+=72){
   const w=96,h=printTileHeight,left=x-w/2,top=y-h/2;
@@ -342,7 +349,7 @@ function mapsFor(components,geometry,m){
    const decideNr=models=>nrDecision(item,models.map(x=>nrDecode(x.byId.get(item.id),x.prior)),.95);
    let q=mc?decideMc(physical):decideNr(structured);
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
-   const advisory=handwriting&&item.kind==='nr'?handPolicy(q,item,sym.get(item.id)):null;
+   const advisory=handwriting&&item.kind==='nr'&&sym.get(item.id)?.hand.length===4?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
    return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};

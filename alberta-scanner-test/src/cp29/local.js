@@ -21,7 +21,7 @@ export function requestCandidate(type,payload,signal){
    if(settled)return;settled=true;
    signal?.removeEventListener('abort',abort);
    worker.removeEventListener('message',message);worker.removeEventListener('error',error);worker.removeEventListener('messageerror',messageerror);
-   if(keep&&['discover','enroll-profile','prepare-scanner-blank','read-scanner-key','read-profile','read-profile-local'].includes(type))release(worker);else worker.terminate();
+   if(keep&&['discover','enroll-profile','enroll-scanner-profile','prepare-scanner-blank','read-scanner-key','read-profile','read-profile-local'].includes(type))release(worker);else worker.terminate();
    fn(value);
   };
   const abort=()=>finish(reject,new DOMException('Canceled','AbortError'));

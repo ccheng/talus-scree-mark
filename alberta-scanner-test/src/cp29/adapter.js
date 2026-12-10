@@ -110,7 +110,7 @@ function mcRegistrationBlocks(p,{smallMc=false}={}){
  }
  return blocks.flatMap(b=>replacements.has(b)?[replacements.get(b)]:consumed.has(b)?[]:[b]);
 }
-export function prepareComponents(profile,{smallMc=true}={}){
+export function prepareComponents(profile,{smallMc=true,allowMissingWritingBoxes=false}={}){
  const p=createMarkerlessProfile(profile);
  const {width,height,orientation}=p.page;
  const landscape=orientation==='landscape';
@@ -123,14 +123,15 @@ export function prepareComponents(profile,{smallMc=true}={}){
   return b.items.map(i=>{
    if(i.slots.some(s=>!Array.from('0123456789').every(d=>s.choices.some(c=>c.symbol===d))||s.choices.some(c=>!/^([0-9]|\.)$/.test(c.symbol))))throw Error('CP29 supports Alberta-style four-position NR grids only.');
    const boxes=i.slots.map(s=>p.writingBoxes?.[s.id]);
-   if(boxes.some(b=>!b))throw Error('CP29 needs all four writing-box locations for '+i.id+'. Use a clearer blank or correct the template.');
-   const writingBoxes=boxes.map(q=>({x:q.x-.35,y:q.y-.35,width:q.width+.7,height:q.height+.7}));
+   const complete=boxes.every(Boolean);
+   if(!complete&&!allowMissingWritingBoxes)throw Error('CP29 needs all four writing-box locations for '+i.id+'. Use a clearer blank or correct the template.');
+   const writingBoxes=complete?boxes.map(q=>({x:q.x-.35,y:q.y-.35,width:q.width+.7,height:q.height+.7})):[];
    return {...b,id:b.id+'::'+i.id,bounds:i.bounds,items:[i],writingBoxes};
   });
  });
 }
-export function createEnrollment(engine,profile,reference){
- const components=prepareComponents(profile);
+export function createEnrollment(engine,profile,reference,options){
+ const components=prepareComponents(profile,options);
  const model=engine.enroll({reference:reference.image,corners:reference.corners,referenceMatrix:reference.matrix,components});
  if(model.tiles.length<6||new Set(model.tiles.map(t=>t.band)).size<2)throw Error('CP29 needs more distinct printed content outside the response bubbles.');
  const check=engine.recognize(model,reference.image,{corners:reference.corners,handwriting:false});
