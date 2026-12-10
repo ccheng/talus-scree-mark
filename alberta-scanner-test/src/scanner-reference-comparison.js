@@ -12,3 +12,16 @@ export function compareReferenceReadings(primary,secondary){
  }
  return r;
 }
+
+// Supplementary NR layout evidence is distinct from a good recognition result.
+export function compareNumericalGeometry(profile,candidates){
+ const expected=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items),stats={expected:expected.length,proposals:candidates.length,matched:0,sites:0,aligned:0,ambiguous:0};
+ const flatten=i=>i.slots.flatMap(s=>s.choices);
+ for(const i of expected){
+  const a=flatten(i);stats.sites+=a.length;
+  const matches=candidates.filter(c=>c.usable&&!c.incomplete&&c.block?.items?.length===1).map(c=>flatten(c.block.items[0])).filter(b=>b.length===a.length&&a.every((p,j)=>p.symbol===b[j].symbol)&&a.filter((p,j)=>Math.hypot(p.x-b[j].x,p.y-b[j].y)<=1.5).length>=Math.ceil(.8*a.length));
+  if(matches.length>1){stats.ambiguous++;continue;}
+  if(matches.length===1){const n=a.filter((p,j)=>Math.hypot(p.x-matches[0][j].x,p.y-matches[0][j].y)<=1.5).length;stats.aligned+=n;if(n===a.length)stats.matched++;}
+ }
+ return stats;
+}

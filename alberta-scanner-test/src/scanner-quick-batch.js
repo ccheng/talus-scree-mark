@@ -71,10 +71,11 @@ async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
  }
  return out;
 }
-import {compareReferenceReadings} from './scanner-reference-comparison.js';
+import {compareReferenceReadings,compareNumericalGeometry} from './scanner-reference-comparison.js';
+import {pagePsaProposals} from './psa-nr-discovery.js';
 
 export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null) {
-  if (!isPdf(keyFile) || !isPdf(stackFile) || blankFile&&!isPdf(blankFile)) throw new Error('Choose PDF files for the key, student stack and optional blank.');
+  if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose PDF files for the key and student stack.');
   diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
   progress('Opening the answer key and student stack…');
   diagnostics?.stage('opening');
@@ -94,6 +95,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Registering the supplied blank student form…');
       const reject=(reason,stats={})=>{diagnostics?.suppliedBlank({status:'rejected',reason,...stats});const error=new Error('The supplied blank could not be verified ('+reason+').');error.blankReason=reason;throw error;};
       let source;
+      if(!isPdf(blankFile))reject('blank-pdf-unreadable');
       try{source=await importPdfSheet(blankFile,signal);}catch(error){signal.throwIfAborted();reject('blank-pdf-unreadable');}
       const student=await pdf.render(1);diagnostics?.pages(null,student);
       const probe=async image=>scannerPageRows(await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal));
@@ -173,6 +175,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
        const samples=await extendPhotometricSamples(pdf,markedPages,profile,signal,progress);
        control=await reconstructPhotometricReference(pdf,control,profile,samples,signal,progress,diagnostics);
        const candidateReference=makeReference(control);
+       if(profile.components.some(b=>b.kind==='nr')){
+        try{
+         const native=await requestCandidate('discover',{image:serializeImage(control),corners:control.pdfCorners,page,nativePage:page,options:{matrix:candidateReference.matrix}},signal);
+         if(native.nr?.status==='ok')diagnostics?.blankNrComparison(compareNumericalGeometry(profile,pagePsaProposals(native.nr,page)));
+        }catch(error){signal.throwIfAborted();}
+       }
        controlEnvelope=await requestCandidate('enroll-scanner-profile',{profile,reference:candidateReference,nativePage:page},signal);
        controlReference=control;
        diagnostics?.referenceEnrollment('supplied-with-control');
@@ -185,7 +193,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const proceed=typeof chooseBlankFallback==='function'&&await chooseBlankFallback(error.blankReason??'blank-processing-failed',signal);
       signal.throwIfAborted();diagnostics?.blankFallback(proceed?'continue':'cancel');
       if(!proceed)throw new DOMException('Canceled','AbortError');
-      blankFile=null;progress('Continuing with a reconstructed reference…');
+      blankFile=null;diagnostics?.resetBlankAttempt();progress('Continuing with a reconstructed reference…');
     }
     }
     progress('Locating and reading the answer key…');

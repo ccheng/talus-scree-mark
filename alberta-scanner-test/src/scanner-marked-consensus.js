@@ -95,8 +95,16 @@ export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,sem
   if(hits.length!==1)continue;
   const c=hits[0];
   if(c.observations.some(o=>o.index===0||number(o)&&o.number!==r.number)){stats.blankConflicts++;continue;}
-  // Every blank site needs a corresponding physical student witness.
-  if(r.points.some((p,j)=>!c.observations.some(o=>Number.isFinite(o.points[j].radius)&&distance(p,o.points[j])<=1.5&&Math.abs(p.radius-o.points[j].radius)<=.35*p.radius)))continue;
+  // Recover a missing observation only from a unique measured ring on
+  // that same student page. Do not turn the blank into a student witness.
+  const matches=(p,q)=>Number.isFinite(q?.radius)&&distance(p,q)<=Math.min(1.5,.55*p.radius)&&Math.abs(p.radius-q.radius)<=.35*p.radius;
+  const enhanced=c.observations.map(o=>({...o,points:o.points.map((q,j)=>{
+   if(Number.isFinite(q.radius))return q;
+   const hits=(aligned.find(s=>s.index===o.index)?.rings??[]).filter(v=>matches(r.points[j],v));
+   return hits.length===1?hits[0]:q;
+  })}));
+  if(r.points.some((p,j)=>!enhanced.some(o=>matches(p,o.points[j]))))continue;
+  c.observations=enhanced;
   c.observations.push({...r,index:0});stats.blankMatched++;
  }
  stats.clusters=clusters.length;
