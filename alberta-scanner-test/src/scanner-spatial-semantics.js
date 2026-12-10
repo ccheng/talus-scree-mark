@@ -72,7 +72,3 @@ export function reconcileScannerSemantics({items,pending,page,numerical},readers
  }
  return {recovered,pending:remaining,discarded,headingAgreements,numberAgreements,headerAgreements,conflicts,singleReaderDiscarded,gates};
 }
-export function canDiscardScannerProposal(c,items){
- const labels=numberSet(c);
- return !labels.length&&!c.labelConflict||!c.choices&&labels.length>0&&labels.every(n=>items.some(i=>i.number===n))&&continuous(items)&&!realBody(c,items);
-}
