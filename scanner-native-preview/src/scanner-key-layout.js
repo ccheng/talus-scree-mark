@@ -17,10 +17,10 @@ function choiceSites(profile) {
     item.kind === 'mc' ? item.choices : item.slots.flatMap(slot => slot.choices)));
 }
 
-export function proposeScannerKeyCorners(keyImage, studentProfile) {
+export function proposeScannerKeyCorners(keyImage, studentProfile, diagnostic = {}) {
   const page = keyImage.pdfPage ?? (keyImage.width > keyImage.height ? { width: 792, height: 612 } : { width: 612, height: 792 });
   const seed = pageTransform(page, keyImage.pdfCorners);
-  if (!seed) return null;
+  if (!seed) {diagnostic.status='invalid-transform';return null;}
   const gray = toGrayImage(keyImage);
   const observed = pageRingCandidates(gray, seed, page, {
     minRadius: 1.4, maxRadius: 11, markedCenters: true, printedCenters: true, fineOutlines: true, limit: 800,
@@ -31,14 +31,16 @@ export function proposeScannerKeyCorners(keyImage, studentProfile) {
       const point = project(transform, x, y);
       return point && point.x >= radius && point.y >= radius && point.x <= page.width - radius && point.y <= page.height - radius;
     }));
+  diagnostic.outlines=observed.length;diagnostic.sites=sites.length;diagnostic.candidates=supported.length;
   const [best, ...others] = supported;
-  if (!best) return null;
+  if (!best) {diagnostic.status='no-supported-pose';return null;}
   const ambiguous = others.some(candidate => candidate.score >= .94 * best.score && sites.some(({ x, y, radius }) => {
     const a = project(best.transform, x, y);
     const b = project(candidate.transform, x, y);
     return Math.hypot(a.x - b.x, a.y - b.y) > .75 * radius;
   }));
-  if (ambiguous) return null;
+  if (ambiguous) {diagnostic.status='ambiguous-pose';return null;}
+  diagnostic.status='proposed';diagnostic.score=best.score;
   return pagePoints(studentProfile.page).map(({ x, y }) => {
     const point = project(best.transform, x, y);
     return project(seed, point.x, point.y);

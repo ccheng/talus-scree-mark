@@ -1,5 +1,5 @@
-// Generated for isolated native scanner D7g correction preview.
-export const releaseId = "ba090a14f255f61f2ae17edc";
+// Generated for isolated native scanner D8a diagnostic preview.
+export const releaseId = "80e0f4ec9086ad11b30c5ddb";
 export const shellAssets = {
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -56,7 +56,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "99fcf6d47596c64cc28a3b9e5ba31ed11850d97322c3df62d3fb63a753c8982d",
+  "index.html": "1d68d223445b9fd6dc95f133471f26feb9fa8b2fb62052851de0cfb16d72f2aa",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -74,7 +74,7 @@ export const shellAssets = {
   "src/cp29/nr-grammar.js": "a45420fb0e3feca3fe3b75d1824fe484a79fb227897a69f688a43a0006637a9b",
   "src/cp29/symbolic.js": "7f27c8f9b4440c7c4911b74a38524f4ba4e690b51a51a0a69a5e0dde5cb5c8f3",
   "src/cp29/assets.js": "919d39a67a70effab3a1d1ce06bfc38d2e1e31cedbd575183f6e0ecacac6fe9e",
-  "src/cp29/worker.js": "ff9ac6ca077e6cd1ee06731227a9ce3d53a953fb0d104af7dcca4b18f8d29497",
+  "src/cp29/worker.js": "66c5af8d0f2b33c055f572dc0fe177420b0e4da352d971212d2ec0fb68717524",
   "src/cp29/adapter.js": "cab6f11ea062d7a9f99e5d580fe158fd25612fcd7a14a8b825e336bbbec5551e",
   "src/cp29/local.js": "0577a8622339dd22cbd6d63f03a4eacebc19dc1dcdf8526a6cc5c923c19fb5cc",
   "src/cp29/discovery.js": "2e8cf8a70b31363563bf6b5f7826208e000544e3b4f271373b0a5775ad019de9",
@@ -88,9 +88,9 @@ export const shellAssets = {
   "src/image.js": "073ca68e982d1da0d0ace308b644c2b4ee3d32ca888ffb04a1b2a484d4248176",
   "src/pdf-input.js": "6317b55618f53a262672ef1d2f846e3ed2ea4728fb9848b9c938765aafdd9f4b",
   "src/scanner-layout.js": "d44c418fda3430e6ccbd38cfb800b20fe8b5b7c46b2a673ab32d01847d6f9549",
-  "src/scanner-key-layout.js": "b740fab66f7dc3ae6247ce5b429212b32c6a8f9164b17cacc4ce771a071180a0",
+  "src/scanner-key-layout.js": "a70a1354901ade9710cb11e4cd559fc1bc19d996c7326a0b8f42cb980ec0167c",
   "src/scanner-quick-view.js": "01a25be9d57edede140eec9b7c1c295ef2c63873388f2b68cd3ec14728f32e93",
-  "src/scanner-quick-batch.js": "b39e2972bcd8646e879e228fed19c41ddd7b55106ed0147e2630ca2516185d8c",
+  "src/scanner-quick-batch.js": "67cead23d72e53ef5ece8870fdb1046a0a26b06fe771b465f4bddc091bbf4cfe",
   "src/scanner-reference.js": "ef48f022aad4ece2e9cfe68b19b7dab0c33774ff8e7f88eacbdb06ab604b012c",
   "assets/pdfjs/pdf.min.js": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/pdfjs/pdf.worker.min.js": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
@@ -180,14 +180,14 @@ export const shellAssets = {
   "src/cp29/joint-ring-fit.js": "fb21c3b20549ab21ac64de300ea5db15b0352b19c5aeff205e5ad1660413dd45",
   "styles.css": "3a258c70eaaa8a327e9e219284fb6fc495dff84d38483442663ce742635ff1e7",
   "src/scanner-grid-fit.js": "22b8ff138b382721d3d32b23dd3151659f24b79c83810a0ecb21c17495de95c9",
-  "src/scanner-key-independent.js": "edfce044526076c393c2966f4604d1a3fd494cfe5b5477c9eeda7fd556d9649d",
-  "src/scanner-key-inspection.js": "4a775caf5ec476a3ed9d59a796fec477a98e06406af0df515deaaacff42c6391",
+  "src/scanner-key-independent.js": "0749511bdd1b7d56bc407328dd7b56217ffb71388337a2fd2ebac61801082ad6",
+  "src/scanner-key-inspection.js": "882f07e9ad9c271347e7376c2042f1f882c3d0d58870fcafad1cab8bb82ff524",
   "src/scanner-key-reader.js": "a88dae13867a6a948b0386cf97b9748c2a0b157aa0ca039e20682c8e0eb88ffc",
   "src/scanner-key-review.js": "e992bb755d3ffc352f05ba5b9057e4ff6729f93c4d6fbe4517de1726234df2fa",
   "src/scanner-nr-key-fit.js": "862d362c2eafa117d70c52f4a3d70aefb2e74b4a59f678e8d679b6f701a19dc5",
   "src/scanner-page.js": "3883669f6846504bdcaf8b0dfb9432708b775d0e18202f9b95f8e2a3c24530f0",
   "src/scanner-reference-compare.js": "6dabf2e1b1a9e0ca9908d2a6c124d9fcb5590b0cbac5d9842b695769a611c341",
-  "src/scanner-diagnostics.js": "0607c99b2cc3c11ee8c6d6ec6452ca56ff0022c6f86216407c2919517fe4df81",
+  "src/scanner-diagnostics.js": "cbb3a56f8c3b60314dadcfd58af7c0588ecfbdbaab7f372265feb9d67339601d",
   "src/scanner-mc-probe.js": "282de35a674c600a72ab23354b1b15965bb48d9421164883a92d1bf633e93e6e",
   "src/scanner-mc-recovery.js": "991dde50847c63d9ce2e076a9bfed6c7d187ba8e7f5662c40dcce29c0bcc811b",
   "src/scanner-guided-reference.js": "6b5c7782602c494c34e9aab509c8bac9aa7b12fe10ca245ee88650cf73a67aad",
@@ -210,5 +210,6 @@ export const shellAssets = {
   "assets/tiny-ocr/provenance.json": "f180b137c03d9059c98b4ca0bb6de0a3b2a34fe68d59ffd5974d1d3c8908af3f",
   "assets/tiny-ocr/rec-README.md": "e83dd03e515a2d064eaba8ec82248f21dbf6a0813550bafe4c70ee2f6e8fdf2a",
   "assets/tiny-ocr/rec-inference.onnx": "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6",
-  "assets/tiny-ocr/rec-inference.yml": "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1"
+  "assets/tiny-ocr/rec-inference.yml": "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1",
+  "src/scanner-key-probe.js": "8e2fc6df6d6ab156e7779729a608f9ddb422827ca9266d8f5cdcd7ac54b04adb"
 };

@@ -104,13 +104,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         answers[item.id] = observation.rawText;
       } else unclear.push(item.id);
     }
+    diagnostics?.keyRegistration(keyRead,unclear.length,template.items.length);
     if (keyRead.status !== 'read' || unclear.length) {
       diagnostics?.stage('key-recovery');
       progress('Checking the answer key in its own printed layout…');
-      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal);
+      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics);
+      diagnostics?.keyGeometry(geometry);
       signal.throwIfAborted();
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
         pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix);
+      diagnostics?.keyReading(candidate);
       if (candidate.status !== 'review') {
         const original = keyRead.registration?.reasons?.join(', ') || unclear.join(', ') || 'key unreadable';
         throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
