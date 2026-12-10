@@ -1,0 +1,3 @@
+# Independent NR key geometry — development increment 3
+
+The diagnostic uses independently located key-native Alberta NR grids, local OCR structural labels, verified grid proposals, and the robust block fit. Unlabelled, duplicated, unsupported or missing grids are unresolved; only the two actual inner decimal positions participate. The output is review-only; marked-key discovery and label OCR on real inputs, MC/NR option identity, and key-specific photometric recognition remain unverified. This diagnostic is not invoked by the marking UI and cannot import answers. Four synthetic logic controls passed; no private data added.

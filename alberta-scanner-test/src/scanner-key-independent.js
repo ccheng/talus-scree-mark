@@ -1,7 +1,7 @@
 import { pageTransform } from './markerless-registration.js';
 import { glyphs, isolatedDigitBank, outlines } from './psa-mc/raster.js';
 import { discoverFeatures } from './psa-mc/structure.js';
-import { pageScale, rectifiedRegion } from './psa-nr-discovery.js';
+import { pageScale, rectifiedRegion, pagePsaProposals } from './psa-nr-discovery.js';
 import { matchNumberedMc } from './scanner-grid-fit.js';
 
 // Development diagnostic: extract key-native MC rows from their own printed
@@ -26,4 +26,16 @@ export async function inspectIndependentScannerKeyMC(image, studentProfile, corn
   }),
  }));
  return matchNumberedMc(studentProfile.components,observed,page);
+}
+
+import { nrDocumentLabel } from './document-semantics.js';
+import { matchNumberedNr } from './scanner-nr-key-fit.js';
+
+export function inspectIndependentScannerKeyNR(native, studentProfile, page, tokens=[]) {
+ if(!studentProfile.components.some(b=>b.kind==='nr'))return {status:'not-required',blocks:[]};
+ if(!native||native.status!=='ok'||native.incomplete)return {status:'unresolved',reason:'key-nr-discovery-incomplete'};
+ const candidates=pagePsaProposals(native,page);
+ if(candidates.some(c=>c.invalidBounds||c.incomplete))return {status:'unresolved',reason:'incomplete-key-nr-grid'};
+ const grids=candidates.filter(c=>c.block).map(c=>({number:nrDocumentLabel(tokens,c.block.bounds),completeOutlines:!c.incomplete&&c.block.items[0].slots.every(s=>s.choices.every(q=>q.provenance==='observed')),structureSupported:c.usable,slots:c.block.items[0].slots}));
+ return matchNumberedNr(studentProfile.components,grids,page);
 }
