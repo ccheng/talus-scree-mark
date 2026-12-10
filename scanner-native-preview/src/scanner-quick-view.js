@@ -1,5 +1,6 @@
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch.js';
 import { confirmRecoveredKey } from './scanner-key-review.js';
+import { createScannerDiagnostics } from './scanner-diagnostics.js';
 
 export function setupQuickScanner() {
   const byId = id => document.getElementById(id);
@@ -8,13 +9,16 @@ export function setupQuickScanner() {
   const cancel = byId('quick-scanner-cancel');
   const download = byId('quick-scanner-csv');
   const review = byId('quick-scanner-review');
+  const diagnosticDownload=byId('quick-scanner-diagnostics');
+  let diagnosticJson;
   const pages = byId('quick-scanner-pages');
   let job;
   let csv;
   byId('quick-scanner').hidden = false;
 
   function clearResults() {
-    download.hidden = review.hidden = true;
+    download.hidden = review.hidden = diagnosticDownload.hidden = true;
+    diagnosticJson=undefined;
     pages.replaceChildren();
     status.textContent = '';
     csv = undefined;
@@ -31,6 +35,12 @@ export function setupQuickScanner() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  diagnosticDownload.onclick=()=>{
+    if(!diagnosticJson)return;
+    const url=URL.createObjectURL(new Blob([diagnosticJson],{type:'application/json'}));
+    const link=document.createElement('a');link.href=url;link.download='scree-scanner-diagnostics.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (job) return;
@@ -42,8 +52,10 @@ export function setupQuickScanner() {
     clearResults();
     cancel.hidden = false;
     job = new AbortController();
+    const diagnostics=createScannerDiagnostics(document.querySelector('meta[name="scree-release"]')?.content??'');
     try {
-      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey);
+      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics);
+      diagnostics.finish(true);
       csv = quickBatchCsv(batch);
       download.hidden = false;
       const graded = batch.results.filter(page => page.grade).length;
@@ -61,8 +73,10 @@ export function setupQuickScanner() {
       }
       review.hidden = !pages.childElementCount;
     } catch (error) {
+      diagnostics.finish(false,job.signal.aborted);
       status.textContent = job.signal.aborted ? 'Marking canceled.' : error.message;
     } finally {
+      diagnosticJson=diagnostics.json();diagnosticDownload.hidden=false;
       job = undefined;
       cancel.hidden = true;
       controls.forEach(control => { control.disabled = false; });

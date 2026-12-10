@@ -7,18 +7,46 @@ import { deriveScannerReference } from './scanner-reference.js';
 import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader.js';
 
-export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey) {
+async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
+  if(!diagnostics)return;
+  const run=async (image,label,variant)=>{
+    signal.throwIfAborted();
+    progress('Collecting private scanner diagnostics: '+label+'…');
+    try{
+      const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant},signal);
+      diagnostics.probe(label,'ok',result.mc,result.scale,result.basis,result.marked);
+    }catch(error){signal.throwIfAborted();diagnostics.probe(label,'unavailable');}
+  };
+  await run(blank,'reference-native','native');
+  await run(blank,'reference-letter-prior','letter-prior');
+  let first;
+  try{first=await pdf.render(1);}catch(error){signal.throwIfAborted();diagnostics.probe('first-native','unavailable');diagnostics.probe('first-marked-native','unavailable');return;}
+  await run(first,'first-native','native');
+  await run(first,'first-marked-native','marked-native');
+}
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics) {
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose two PDF files.');
   progress('Opening the answer key and student stack…');
+  diagnostics?.stage('opening');
   const keyImage = await importPdfSheet(keyFile, signal);
+  diagnostics?.pages(keyImage,null);
   const pdf = await openPdf(stackFile, signal);
   try {
+    diagnostics?.stage('reconstruction');
     const blank = await deriveScannerReference(pdf, signal,
-      (index, count) => progress('Aligning student sample ' + index + ' of ' + count + '…'));
+      (index, count) => progress('Aligning student sample ' + index + ' of ' + count + '…'),diagnostics);
     const page = blank.pdfPage;
     if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
     progress('Finding the student response layout…');
-    const profile = await discoverScannerProfile(blank, page, blank.pdfCorners, signal);
+    diagnostics?.stage('discovery');
+    let profile;
+    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics);}
+    catch(error){
+      signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
+      await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
+      throw error;
+    }
+    diagnostics?.stage('enrollment');
     progress('Verifying the student response layout…');
     const reference = { image: serializeImage(blank), corners: blank.pdfCorners,
       matrix: pageTransform(page, blank.pdfCorners) };
@@ -29,6 +57,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       options: { batch, corners: image.pdfCorners, scannerPdf: true, ...options },
     }, signal);
     progress('Locating and reading the answer key…');
+    diagnostics?.stage('key-registration');
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
     const template = templateSnapshot(profile);
     const readings = new Map((keyRead.items??[]).map(item => [item.id, item]));
@@ -41,6 +70,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       } else unclear.push(item.id);
     }
     if (keyRead.status !== 'read' || unclear.length) {
+      diagnostics?.stage('key-recovery');
       progress('Checking the answer key in its own printed layout…');
       const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal);
       signal.throwIfAborted();
@@ -51,11 +81,13 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
       }
       if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
+      diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
     }
+    diagnostics?.stage('marking');
     const key = { template, answers };
     const results = [];
     for (let page = 1; page <= pdf.count; page++) {
