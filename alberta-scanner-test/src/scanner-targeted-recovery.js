@@ -1,4 +1,3 @@
-import {canDiscardScannerProposal} from './scanner-spatial-semantics.js';
 const med=a=>{const v=[...a].sort((x,y)=>x-y);return v.length?(v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2:NaN;};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const overlap=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
@@ -58,9 +57,12 @@ export function recoverScannerTargets({items,pending,aligned,page,numerical}){
 }
 export function resolveScannerTargets({items,pending,page,numerical},review){
  const recovered=[],remaining=[];let discarded=0;
+ // Every unresolved proposal is explicitly rejectable by the teacher, but
+ // only in a transaction that confirms the full resulting question count.
+ if(review?.confirmedCoverage!==true||!Number.isSafeInteger(review.expectedCount)||review.expectedCount<1)return {recovered,pending,discarded};
  for(const c of pending){
-  const d=review?.[c.index];
-  if(d?.action==='discard'&&canDiscardScannerProposal(c,items)){discarded++;continue;}
+  const d=review.decisions?.[c.index];
+  if(d?.action==='discard'){discarded++;continue;}
   if(d?.action==='accept'){
    const labels=numbered(c.observations);
    const item=labels.length<=1&&(!labels.length||labels[0]===d.number)?makeItem(d.number,c.choices,page,[...items,...recovered],numerical):null;
@@ -68,5 +70,7 @@ export function resolveScannerTargets({items,pending,page,numerical},review){
   }
   remaining.push(c);
  }
+ const ids=[...items,...recovered].map(i=>i.number).sort((a,b)=>a-b);
+ if(!remaining.length&&(ids.length!==review.expectedCount||ids.some((n,i)=>n!==i+1)))return {recovered:[],pending,discarded:0};
  return {recovered,pending:remaining,discarded};
 }
