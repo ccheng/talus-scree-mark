@@ -10,6 +10,7 @@ import { scannerPageRows,alignMarkedScannerPages } from './scanner-marked-consen
 import { refineScannerReference } from './scanner-guided-reference.js';
 import {reviewScannerRows} from './scanner-row-review.js';
 import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
+import {readScannerSemantics} from './scanner-ocr.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   if(!diagnostics)return;
@@ -71,9 +72,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     },async(aligned,consensus,searchSignal)=>{
       progress('Checking missing bubble outlines on aligned student pages…');
       return searchUnresolvedScannerRings(pdf,aligned,consensus,searchSignal,diagnostics);
-    });}
+    },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics));}
     catch(error){
-      signal.throwIfAborted();diagnostics?.fail(error.scannerCode??'unclassified');
+      signal.throwIfAborted();if(error?.name==='AbortError')throw error;diagnostics?.fail(error.scannerCode??'unclassified');
       await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
       throw error;
     }

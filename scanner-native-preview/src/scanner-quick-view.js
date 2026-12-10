@@ -73,8 +73,9 @@ export function setupQuickScanner() {
       }
       review.hidden = !pages.childElementCount;
     } catch (error) {
-      diagnostics.finish(false,job.signal.aborted);
-      status.textContent = job.signal.aborted ? 'Marking canceled.' : error.message;
+      const canceled=job.signal.aborted||error?.name==='AbortError';
+      diagnostics.finish(false,canceled);
+      status.textContent = canceled ? 'Marking canceled.' : error.message;
     } finally {
       diagnosticJson=diagnostics.json();diagnosticDownload.hidden=false;
       job = undefined;

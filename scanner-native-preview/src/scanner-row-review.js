@@ -1,5 +1,6 @@
 import {pageTransform} from './markerless-registration.js';
 import {project} from './projective.js';
+import {canDiscardScannerProposal} from './scanner-spatial-semantics.js';
 
 function element(tag,text){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node;}
 function sourceCanvas(image){
@@ -35,11 +36,12 @@ export function reviewScannerRows(consensus,image,signal){
    const labels=[...new Set(c.observations.map(r=>r.number).filter(Number.isSafeInteger))];
    const choice=element('select'),empty=element('option','Choose…');empty.value='';choice.append(empty);
    if(c.choices&&labels.length<=1){const accept=element('option','Real MC question');accept.value='accept';choice.append(accept);}
-   if(!labels.length&&!c.labelConflict){const discard=element('option','Not an MC question');discard.value='discard';choice.append(discard);}
+   if(canDiscardScannerProposal(c,consensus.items)){const discard=element('option','Not an MC question');discard.value='discard';choice.append(discard);}
    const input=element('input');input.type='number';input.min='1';input.max='300';input.step='1';input.value=c.suggestedNumber??'';input.disabled=true;
    choice.onchange=()=>{input.disabled=choice.value!=='accept';input.required=!input.disabled;};
    const label=element('label','Question number ');label.append(input);
-   section.append(element('p',c.choices?'Bubble positions corroborated. Confirm question identity or reject a non-question proposal.':'Insufficient physical bubble evidence; a real question cannot be accepted yet.'),choice,label);
+   if(c.semanticHeading)section.append(element('p','OCR identifies printed heading text at this proposal.'));
+   section.append(element('p',c.choices?'Bubble positions corroborated. Confirm question identity or reject a non-question proposal.':'The proposed circles are not corroborated. Reject printed text or a duplicate; a real question still needs physical evidence.'),choice,label);
    form.append(section);fields.push({c,choice,input});
   }
   const agree=element('input');agree.type='checkbox';const agreeLabel=element('label');agreeLabel.className='recovered-key-agree';agreeLabel.append(agree,element('span','I checked the original form and confirm no MC questions are omitted.'));

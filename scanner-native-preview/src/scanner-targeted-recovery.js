@@ -1,3 +1,4 @@
+import {canDiscardScannerProposal} from './scanner-spatial-semantics.js';
 const med=a=>{const v=[...a].sort((x,y)=>x-y);return v.length?(v[Math.floor((v.length-1)/2)]+v[Math.floor(v.length/2)])/2:NaN;};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const overlap=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
@@ -36,7 +37,7 @@ export function recoverTargetedChoices(candidate,aligned,items){
  });
  return choices.every(Boolean)?choices:null;
 }
-function makeItem(n,choices,page,items,numerical){
+export function makeItem(n,choices,page,items,numerical){
  if(!Number.isSafeInteger(n)||n<1||n>300||items.some(i=>i.number===n)||!choices||![4,5].includes(choices.length))return null;
  if(choices.some((p,j)=>![p.x,p.y,p.radius].every(Number.isFinite)||p.radius<=0||p.x-p.radius<0||p.y-p.radius<0||p.x+p.radius>page.width||p.y+p.radius>page.height||j&&(p.x<=choices[j-1].x||dist(p,choices[j-1])<=p.radius+choices[j-1].radius)))return null;
  const b=bounds(choices,page);
@@ -59,7 +60,7 @@ export function resolveScannerTargets({items,pending,page,numerical},review){
  const recovered=[],remaining=[];let discarded=0;
  for(const c of pending){
   const d=review?.[c.index];
-  if(d?.action==='discard'&&!c.labelConflict&&!numbered(c.observations).length){discarded++;continue;}
+  if(d?.action==='discard'&&canDiscardScannerProposal(c,items)){discarded++;continue;}
   if(d?.action==='accept'){
    const labels=numbered(c.observations);
    const item=labels.length<=1&&(!labels.length||labels[0]===d.number)?makeItem(d.number,c.choices,page,[...items,...recovered],numerical):null;

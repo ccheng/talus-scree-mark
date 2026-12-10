@@ -8,9 +8,37 @@ const opts={executionProviders:['wasm'],graphOptimizationLevel:'all'};
 const clock=()=>performance.now();
 const canvas=(w,h)=>new OffscreenCanvas(w,h);
 async function fetchJSON(f){const r=await fetch(asset(f),{redirect:'error',credentials:'same-origin'});if(!r.ok)throw Error('OCR asset missing');return r.json()}
-export async function loadTiny(){
- const t=clock();ort=await import(asset('ort.wasm.min.mjs'));ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths=asset('');meta=await fetchJSON('provenance.json');dict=await fetchJSON('dict.json');
- rec=await ort.InferenceSession.create(asset('rec-inference.onnx'),opts);det=await ort.InferenceSession.create(asset('det-inference.onnx'),opts);
+// Scanner inference reads only pinned local model bytes. The ordinary app
+// service worker verifies JS modules in the shell manifest before use.
+const scannerDigests=Object.freeze({
+ 'provenance.json':'f180b137c03d9059c98b4ca0bb6de0a3b2a34fe68d59ffd5974d1d3c8908af3f',
+ 'dict.json':'b9bf03b8b02c9c22f6af847769269d5c1f877cfc8914bbaecac6a44d7a6061de',
+ 'rec-inference.onnx':'9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6',
+ 'det-inference.onnx':'193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8',
+ 'ort-wasm-simd-threaded.wasm':'71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4'
+});
+async function cachedScannerAsset(name,release){
+ if(!/^[a-f0-9]{24}$/.test(release??'')||!scannerDigests[name])throw Error('Tiny OCR release unavailable');
+ const scope=new URL('../../',import.meta.url).href;
+ const r=await caches.match(asset(name),{cacheName:'scree-mark-shell:'+scope+':'+release});
+ if(!r?.ok||r.redirected)throw Error('Tiny OCR asset not cached');
+ const bytes=await r.arrayBuffer(),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ if(digest!==scannerDigests[name])throw Error('Tiny OCR asset integrity failed');
+ return bytes;
+}
+export async function loadTiny({scanner=false,releaseId}={}){
+ const t=clock();ort=await import(asset('ort.wasm.min.mjs'));ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths=asset('');
+ if(scanner){
+  const read=name=>cachedScannerAsset(name,releaseId);
+  const json=async name=>JSON.parse(new TextDecoder().decode(await read(name)));
+  meta=await json('provenance.json');dict=await json('dict.json');
+  ort.env.wasm.wasmBinary=await read('ort-wasm-simd-threaded.wasm');
+  rec=await ort.InferenceSession.create(new Uint8Array(await read('rec-inference.onnx')),opts);
+  det=await ort.InferenceSession.create(new Uint8Array(await read('det-inference.onnx')),opts);
+ }else{
+  meta=await fetchJSON('provenance.json');dict=await fetchJSON('dict.json');
+  rec=await ort.InferenceSession.create(asset('rec-inference.onnx'),opts);det=await ort.InferenceSession.create(asset('det-inference.onnx'),opts);
+ }
  return {ms:clock()-t,meta};
 };
 function tensor(c,detector=false,padW=c.width){

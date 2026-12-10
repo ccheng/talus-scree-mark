@@ -6,8 +6,9 @@ export function startTinyBatch(image,matrix,requests){
  const result=new Promise((resolve,reject)=>{
   fail=reject;const results=[];let index=0;
   const next=()=>{if(done)return;if(index===requests.length){finish();resolve(results);return;}
-   const q=requests[index];try{const {pixels,width,height}=rectifiedRegion(image,matrix,q.region,q.role.startsWith('site:')?6:4);
-    const bytes=new Uint8Array(pixels);worker.postMessage({pixels:bytes,width,height,mode:q.mode,ita:true},[bytes.buffer]);
+   const q=requests[index];try{const scale=q.scanner?Math.min(4,1584/Math.max(q.region.width,q.region.height),Math.sqrt(2_900_000/(q.region.width*q.region.height))):q.role.startsWith('site:')?6:4;
+    const {pixels,width,height}=rectifiedRegion(image,matrix,q.region,scale);
+    const bytes=new Uint8Array(pixels);worker.postMessage({pixels:bytes,width,height,mode:q.mode,ita:true,scanner:q.scanner===true,releaseId:q.scanner?document.querySelector('meta[name="scree-release"]')?.content:undefined},[bytes.buffer]);
    }catch(e){finish();reject(e);}};
   worker.onmessage=({data})=>{if(done)return;if(data?.error){finish();reject(Error(data.error));return;}
    const q=requests[index++];results.push({...q,text:data.text??[],ms:data.ms});next();};
