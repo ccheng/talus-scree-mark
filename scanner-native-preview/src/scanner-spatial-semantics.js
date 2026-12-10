@@ -32,7 +32,8 @@ export function semanticMetrics(tokens,items,pending){
   headingCandidates:pending.filter(c=>headings(points(c),ts).length>0).length};
 }
 export function reconcileScannerSemantics({items,pending,page,numerical},readers,admit=null){
- const active=readers.filter(r=>r.status==='ok'),recovered=[],remaining=[];let discarded=0,headingAgreements=0,numberAgreements=0,headerAgreements=0,conflicts=0;
+ const active=readers.filter(r=>r.status==='ok'),recovered=[],remaining=[];let discarded=0,headingAgreements=0,numberAgreements=0,headerAgreements=0,conflicts=0,singleReaderDiscarded=0;
+ const gates={heading:0,strongHeading:0,continuous:0,coveredClaims:0,outsideBody:0,noLocalLabel:0,incompleteGeometry:0,disjointHeading:0};
  for(const c of pending){
   const p=points(c),observed=numberSet(c),votes=active.map(r=>({heading:headings(p,r.tokens),labels:localLabels(p,r.tokens)}));
   const commonHeading=votes.length>=2&&votes[0].heading.some(k=>votes.slice(1).some(v=>v.heading.includes(k)));
@@ -41,7 +42,20 @@ export function reconcileScannerSemantics({items,pending,page,numerical},readers
   const safeDiscard=continuous(items)&&duplicate&&!realBody(c,items)&&!local.length&&!c.choices;
   if(commonHeading)headingAgreements++;
   if(local.length>1)conflicts++;
-  if(commonHeading&&safeDiscard){discarded++;continue;}
+  // Absence of a second reader's detection is not contradictory evidence.
+  // A strong section-heading box plus independent structural evidence is
+  // sufficient for this *incomplete* proposal, never a verified response.
+  const strong=active.flatMap(r=>r.tokens.filter(t=>valid(t)&&t.confidence>=85&&/^heading-(mc|nr|wr)$/.test(t.key)&&p.filter(q=>inside(q,t.bounds)).length>=Math.ceil(p.length/2)));
+  const disjoint=strong.some(t=>!items.some(i=>i.choices.some(q=>inside(q,t.bounds,Math.max(1,q.radius??1)))));
+  if(anyHeading)gates.heading++;
+  if(strong.length)gates.strongHeading++;
+  if(continuous(items))gates.continuous++;
+  if(duplicate)gates.coveredClaims++;
+  if(!realBody(c,items))gates.outsideBody++;
+  if(!local.length)gates.noLocalLabel++;
+  if(!c.choices)gates.incompleteGeometry++;
+  if(disjoint)gates.disjointHeading++;
+  if(safeDiscard&&(commonHeading||disjoint)){discarded++;if(!commonHeading)singleReaderDiscarded++;continue;}
   const independent=local.length===1&&votes.filter(v=>v.labels.length===1&&v.labels[0]===local[0]).length>=2;
   const n=independent?local[0]:null;
   if(independent)numberAgreements++;
@@ -56,9 +70,5 @@ export function reconcileScannerSemantics({items,pending,page,numerical},readers
   remaining.push({...c,semanticHeading:anyHeading,semanticDuplicate:duplicate&&continuous(items)&&!realBody(c,items)&&!local.length,
     suggestedNumber:n&&observed.every(v=>v===n)?n:c.suggestedNumber});
  }
- return {recovered,pending:remaining,discarded,headingAgreements,numberAgreements,headerAgreements,conflicts};
-}
-export function canDiscardScannerProposal(c,items){
- const labels=numberSet(c);
- return !labels.length&&!c.labelConflict||!c.choices&&labels.length>0&&labels.every(n=>items.some(i=>i.number===n))&&continuous(items)&&!realBody(c,items);
+ return {recovered,pending:remaining,discarded,headingAgreements,numberAgreements,headerAgreements,conflicts,singleReaderDiscarded,gates};
 }
