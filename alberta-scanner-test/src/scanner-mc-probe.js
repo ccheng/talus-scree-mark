@@ -2,7 +2,6 @@ import { pageTransform } from './markerless-registration.js';
 import { rectifiedRegion, pageScale } from './psa-nr-discovery.js';
 import { outlines, glyphs, isolatedDigitBank } from './psa-mc/raster.js';
 import { discoverFeatures } from './psa-mc/structure.js';
-import { mcSummary } from './scanner-diagnostics.js';
 
 // Control experiment only: identical rectified pixels, alternative physical
 // size prior, or marked-aware rings. Results do not authorize any geometry.

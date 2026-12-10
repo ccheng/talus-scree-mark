@@ -31,7 +31,7 @@ export function createScannerDiagnostics(build){
  const report={schema:'scree-scanner-diagnostics-v1',build:/^[a-f0-9]{8,24}$/.test(build)?build:'unknown',stage:'opening',outcome:'running',pages:null,reconstruction:null,layout:null,probes:[],failure:null};
  const stages=['opening','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','unclassified'];
- return {stage(s){if(stages.includes(s))report.stage=s;},pages(key,student){report.pages={key:pageSummary(key),student:pageSummary(student)};},reference(v){report.reconstruction=reconstructionSummary(v);},layout(e,n,s){report.layout=layoutSummary(e,n,s);},probe(label,status,mc,scale,basis,marked){
+ return {stage(s){if(stages.includes(s))report.stage=s;},pages(key,student){report.pages={key:key?pageSummary(key):report.pages?.key??null,student:student?pageSummary(student):report.pages?.student??null};},reference(v){report.reconstruction=reconstructionSummary(v);},layout(e,n,s){report.layout=layoutSummary(e,n,s);},probe(label,status,mc,scale,basis,marked){
   if(!['reference-native','reference-letter-prior','first-native','first-marked-native'].includes(label))return;
   if(report.probes.length>=4)return;
   report.probes.push({label,status:status==='ok'?'ok':'unavailable',pixelScale:finite(scale),referenceBasisPx:finite(basis),marked:marked===true,...(status==='ok'?{mc:mcSummary(mc,scale)}:{})});

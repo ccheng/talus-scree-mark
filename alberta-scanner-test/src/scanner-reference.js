@@ -39,6 +39,7 @@ function alignment(reference, sample, samples) {
 export async function deriveScannerReference(stack, signal, progress, diagnostics) {
   signal.throwIfAborted();
   const firstPage = await stack.render(1);
+  diagnostics?.pages(null,firstPage);
   const reference = toGrayImage(firstPage);
   const samples = printSamples(reference);
   const { width, height } = reference;
