@@ -44,13 +44,15 @@ export function parseStudentNrReference(text){
  const score=has('page','dv','pr_mc','pr_nr')||has('page','dv','pr_mc','pr_nr_confirmed','pr_nr_pending');
  const handwriting=has('page','nr','handwriting','confidence','bubbles','key','status');
  if(!python&&!manual&&!score&&!handwriting)throw referenceError('csv-header','CSV format not recognized. Choose a Python bubble audit, score summary, handwriting audit, or teacher response CSV.');
+ // Actual Python exports use one-based pages. Legacy exports with an explicit page zero retain zero-based compatibility. Never shift based on answer agreement.
+ const pageBase=manual?1:rows.some(row=>row[ix('page')]?.trim()==='0')?0:1;
  const records=new Map(),boxes=new Map();let skipped=0;const kind=score?'python-score':handwriting?'python-handwriting':python?'python-comparator':'teacher-reference';
  for(const row of rows){
   if(row.length!==header.length)throw referenceError('csv-columns','Inconsistent comparison CSV columns.');
   const get=k=>row[ix(k)]??'';
   const type=get('type').trim().toUpperCase();
   if(python&&!['NR','NRBOX'].includes(type))continue;
-  const page=pageNumber(get('page'),manual?0:1);
+  const page=pageNumber(get('page'),1-pageBase);
   if(score){
    const confirmed=get(has('pr_nr')?'pr_nr':'pr_nr_confirmed').trim(),pending=has('pr_nr_pending')?get('pr_nr_pending').trim():'0';
    if(!/^\d+$/.test(confirmed)||!/^\d+$/.test(pending)||records.has(page))throw referenceError('csv-score','Invalid or duplicate score row.');
@@ -74,19 +76,22 @@ export function parseStudentNrReference(text){
  }
  if(!records.size&&!boxes.size)throw referenceError('csv-no-nr','No NR rows found in comparison CSV.');
  if(records.size&&boxes.size)throw referenceError('csv-mixed','Mixed NR answer and NRbox rows are not supported.');
- return {kind,records,boxes,skipped};
+ return {kind,records,boxes,skipped,pageBase};
 }
 export function validateStudentNrReference(reference,template,pageCount){
  if(!reference)return null;
  const items=template.items.filter(i=>i.kind==='nr'),nr=new Map(items.map(i=>[i.id,i]));
  if(reference.kind==='python-score'){
-  for(const r of reference.records.values())if(r.page>pageCount||r.response+r.unresolved>nr.size)throw referenceError('csv-layout','Score CSV does not match the student stack or NR count.');
-  return {kind:reference.kind,rows:reference.records.size,skipped:0,expected:pageCount};
+  for(const r of reference.records.values())if(r.page>pageCount)throw referenceError('csv-page-range','Score CSV has pages outside the student stack.');else if(r.response+r.unresolved>nr.size)throw referenceError('csv-score-range','NR score exceeds the number of discovered NR questions.');
+  return {kind:reference.kind,rows:reference.records.size,skipped:0,expected:pageCount,pageBase:reference.pageBase};
  }
  if(reference.boxes?.size){
   let labels=null;const grouped=new Map();let skipped=0;
   for(const [page,entries] of reference.boxes){
-   if(page>pageCount||entries.length!==items.length*4||entries.some(e=>!e.label))throw referenceError('csv-slot-count','NRbox CSV must contain four ordered slots per discovered NR question on every included page.');
+   if(page>pageCount)throw referenceError('csv-page-range','NRbox CSV contains pages outside the student stack.');
+   if(entries.length!==items.length*4)throw referenceError('csv-slot-count','NRbox CSV must contain four slots per discovered NR question on each included page.');
+   if(entries.some(e=>!e.label))throw referenceError('csv-slot-order','NRbox slot identifiers are missing.');
+   if(entries.every(e=>/^\d+$/.test(e.label))&&!entries.every((e,j)=>Number(e.label)===j+1))throw referenceError('csv-slot-order','Numbered NRbox slots must be consecutive and ordered starting at 1.');
    const signature=JSON.stringify(entries.map(e=>e.label));
    if(labels!==null&&labels!==signature)throw referenceError('csv-slot-order','NRbox question/slot labels change between pages.');
    labels=signature;
@@ -97,7 +102,7 @@ export function validateStudentNrReference(reference,template,pageCount){
    if(repeated&&new Set(groups.map(g=>g[0].label)).size!==items.length)throw referenceError('csv-slot-order','NRbox question groups are not distinct.');
    for(const [j,g] of groups.entries()){
     const item=items[j],raw=g.some(e=>e.symbol===null)?null:g.map(e=>e.symbol).join('');
-    const response=raw===null?null:refResponse(raw);
+    const response=raw===null||raw!=='    '&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(raw)?null:raw;
     if(response===null)skipped++;
     grouped.set(page+':'+item.id,{page,id:item.id,response});
    }
@@ -108,7 +113,7 @@ export function validateStudentNrReference(reference,template,pageCount){
   if(!nr.has(r.id)||r.page>pageCount)throw referenceError('csv-layout','Comparison CSV does not match the student stack or NR question identities.');
   if(r.response!==null&&normalizeAnswer(nr.get(r.id),r.response).status==='invalid')throw referenceError('csv-layout','Comparison CSV contains a response outside the discovered NR layout.');
  }
- return {kind:reference.kind,rows:reference.records.size,skipped:reference.skipped,expected:pageCount*nr.size};
+ return {kind:reference.kind,rows:reference.records.size,skipped:reference.skipped,expected:pageCount*nr.size,pageBase:reference.pageBase};
 }
 export function auditStudentNrScorePage(reference,page,template,observations,key){
  const row=reference.records.get(page),items=template.items.filter(i=>i.kind==='nr'),byId=new Map((observations??[]).map(i=>[i.id,i]));
@@ -160,7 +165,7 @@ export function auditStudentNrPage(reference,page,template,observations,key){
 // A finite batch qualification result is descriptive, never an automatic
 // release gate. A Python comparator alone cannot establish visual truth.
 export function summarizeStudentQualification(report){
- if(!report||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
+ if(!report||report.incomplete||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
  const a=report.engines?.maskEnsemble;
  if(!a)return null;
  const consistent=report.matched+report.missing+report.referenceReview===report.expected&&a.compared===report.matched&&a.exact+a.incorrect+a.review===a.compared&&a.gradeAgree+a.falseCredit+a.falseDenial===a.exact+a.incorrect;
