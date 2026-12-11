@@ -51,6 +51,8 @@ export function setupQuickScanner() {
   auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
   const submit=form.querySelector('button[type=submit]');if(submit)submit.before(auditDetails);else form.append(auditDetails);
   auditFile.addEventListener('change',()=>{auditConfirm.checked=false;});
+  form.elements.stack.addEventListener('change',()=>{auditConfirm.checked=false;});
+  form.elements.key.addEventListener('change',()=>{auditConfirm.checked=false;});
   form.addEventListener('change',()=>{clearResults();removeBlank.hidden=!form.elements.blank.files.length;});
   removeBlank.onclick=()=>{if(job)return;form.elements.blank.value='';removeBlank.hidden=true;clearResults();};
   cancel.onclick = () => job?.abort();

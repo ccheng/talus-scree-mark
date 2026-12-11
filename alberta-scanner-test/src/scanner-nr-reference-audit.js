@@ -80,7 +80,7 @@ export function auditStudentNrPage(reference,page,template,observations,key){
   for(const name of studentAuditEngines){
    const a=out.engines[name],r=byId.get(item.id)?.nrStudentAudit?.[name];a.compared++;
    if(!r||r.review||!['single','blank'].includes(r.status)){a.review++;continue;}
-   const raw=r.status==='blank'?'    ':refResponse(r.rawText);
+   const raw=r.status==='blank'?'    ':typeof r.rawText==='string'&&r.rawText.trim()?refResponse(r.rawText):null;
    if(raw===null){a.review++;continue;}
    if(raw===truth)a.exact++;else a.incorrect++;
    const parsed=normalizeAnswer(item,raw);

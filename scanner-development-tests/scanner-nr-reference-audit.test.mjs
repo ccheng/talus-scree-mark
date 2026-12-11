@@ -18,3 +18,4 @@ const checks=[
  ['diagnostics export only fixed aggregate counters',()=>{const r=parseStudentNrReference('Page,Question,Response\n1,NR1,25');const d=createScannerDiagnostics('12345678');d.studentReferenceStart(validateStudentNrReference(r,template,1));d.studentReferencePage(auditStudentNrPage(r,1,template,obs(read('25  ')),keys));const j=JSON.parse(d.json());assert(j.nrStudentReference.engines.mask.exact===1&&j.nrStudentReference.matched===1&&!JSON.stringify(j).includes('NR1')&&!JSON.stringify(j).includes('rawText')&&!JSON.stringify(j).includes('25  '));}]
 ];
 for(const [name,fn] of checks)test(name,fn);
+test('a single reading without actual text remains review, never blank',()=>{const r=parseStudentNrReference('Page,Question,Response\n1,NR1,----');const a=auditStudentNrPage(r,1,template,obs(read(null)),keys);assert(a.engines.mask.review===1&&a.engines.mask.exact===0);});
