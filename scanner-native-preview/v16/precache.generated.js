@@ -1,15 +1,15 @@
-// Immutable scanner v13: local bubble audit and review evidence.
-export const releaseId = "c25fa6815157d46d3ea72cae";
+// Immutable scanner v16: strict affine registration recovery.
+export const releaseId = "318f047dfb7b6131766ade6f";
 export const shellAssets = {
-  "build-d9jk2.html": "5206d5fe783775188f1162304e8af6bdf4884e0d4f1b279ffdcc0fd9aa1006fb",
-  "src/cp29/adapter-d9jk2.js": "9a6f8d075030b91cc8d4dc9fc2cec93049c4e0631604d299d0647a6adf556e94",
+  "build-d9jk2.html": "89b8d632fd23877ab8d0508c8132daa204ce88dfa539c96a152d81117020f366",
+  "src/cp29/adapter-d9jk2.js": "21ca0e366c0537aec51cec811461c761d136b47a6750e00810da349d5aa8cab6",
   "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
-  "src/cp29/local-d9jk2.js": "804c7b36cfff814842e73cbf967f1ae8b9d7ffccf13c3ed8f241dbef9e9d8b65",
-  "src/marks-d9jk2.js": "706e8cbeae69f8368c46c010e17019f0c52d6b43af9dca86746bce7741352250",
+  "src/cp29/local-d9jk2.js": "36ffdb1bf8b6026c24fd7207099d978495229bb95657f6064cde74ad1d214ba5",
+  "src/marks-d9jk2.js": "a9b063265403fe9b7d40aec524c1746871997bd715992509796955e6aadbe9e6",
   "src/scanner-key-reader-d9jk2.js": "3834b78944939f46a2bd7b35e5f734487b0077120cb1195064ad734d57704aff",
-  "src/scanner-diagnostics-d9jk2.js": "79dc11c227838dbf52c8ca4ea6548650e49c683065c9142a2b0198901ff46196",
-  "src/scanner-quick-batch-d9jk2.js": "276db48b185c127631f937680fe613c2abb3b420de2ebc3b96e6c0bb9ff978c9",
-  "src/scanner-quick-view-d9jk2.js": "3321469c3bf3d88f22005bfd4627f003acce6ebdcd175115bc49bfc4d38c1009",
+  "src/scanner-diagnostics-d9jk2.js": "76aee6abd5426f524f450f9c4383b4a64547d8dac8d9ef3f372d4dbe8a03cec9",
+  "src/scanner-quick-batch-d9jk2.js": "f8b9a6ca6c4bbe9069ed9f8fe2b57948f7ed401ff691887c95ca993875c17281",
+  "src/scanner-quick-view-d9jk2.js": "fa5335ccab27527a00d6a00fd6b2700ad415170fcb27cc3ebeebc3d83507a99d",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "5206d5fe783775188f1162304e8af6bdf4884e0d4f1b279ffdcc0fd9aa1006fb",
+  "index.html": "89b8d632fd23877ab8d0508c8132daa204ce88dfa539c96a152d81117020f366",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -101,7 +101,7 @@ export const shellAssets = {
   "src/scanner-key-layout.js": "a70a1354901ade9710cb11e4cd559fc1bc19d996c7326a0b8f42cb980ec0167c",
   "src/scanner-quick-view.js": "5c2ae412b7fa0177c08229b26ac1b8e7a8354bcf25e260edd24deb4aa39a317d",
   "src/scanner-quick-batch.js": "dfa30b610a2e0ce6132b18bc9f10351cc341cb731f4f903bdca4a911911bc747",
-  "src/scanner-reference.js": "ef48f022aad4ece2e9cfe68b19b7dab0c33774ff8e7f88eacbdb06ab604b012c",
+  "src/scanner-reference.js": "ef5833c4eb9437f53f8b96bbc3ee0ac1d3fb19315558034d31b6f6dc1f76e8c9",
   "assets/pdfjs/pdf.min.js": "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42",
   "assets/pdfjs/pdf.worker.min.js": "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31",
   "assets/pdfjs/LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
@@ -227,5 +227,7 @@ export const shellAssets = {
   "src/scanner-supplied-blank.js": "bdec4d159dd9fd249600d90c1269769cb804fca6786511525129475aa65b60c1",
   "src/scanner-reference-comparison.js": "9530c6fc8279e007cf86b37c95c25c04907b38d81d61e8fe135fb4c12d95c95a",
   "src/scanner-nr-reference-audit.js": "61f10c44dcacc02ca9626b77ea91fd929006bac5a2f9e18ed5cbccf32459b66e",
-  "src/scanner-bubble-audit.js": "7f1750cc48a722b7d8b665db480d4a0991f11c259dd7acea6adee1e52ecf8525"
+  "src/scanner-bubble-audit.js": "613c529886f813f5c751b1b71cff937fb6de25ac0931418eb10e93f29ca26e0e",
+  "src/scanner-mc-dominance-shadow.js": "c59b7541f05fadc1021a08082e9254a9520f9e29a42b70d737eb9505daefc810",
+  "src/scanner-affine-reference-v16.js": "43b24e18040adc26812e11e22f5883c38aedf511f2891b95bdf128e7210ddeff"
 };

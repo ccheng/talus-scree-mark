@@ -1,6 +1,7 @@
 import { grayAt, quantile } from './omr-image.js';
 import { project } from './projective.js';
 import { captureMcEvidence,captureNrEvidence } from './scanner-bubble-audit.js';
+import { evaluateMcRecovery,qualifyMcRecovery } from './scanner-mc-dominance-shadow.js';
 
 export const thresholdVersion = 'reference-v1';
 export const thresholds = Object.freeze({
@@ -163,15 +164,18 @@ export function evaluateScannerMc(gray,item,primary){
 }
 
 export function compareScannerMcShadow(gray,item,primary){return evaluateScannerMc(gray,item,primary).comparison;}
-export function promoteScannerMc(gray,item,primary){
+export function promoteScannerMc(gray,item,primary,{recover=true}={}){
  const {reading,comparison}=evaluateScannerMc(gray,item,primary);
  const {inferred,confidence,...base}=primary;
  const trace={...primary.recognitionTrace,lowConfidence:reading?.review===true||!reading};
- const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading)};
+ const mcRecovery=evaluateMcRecovery(gray,reading,primary);
+ const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading),mcRecovery};
  if(!reading||comparison.conflict||primary.recognitionTrace?.unobservable){
   return {...fields,status:'ambiguous',symbol:null,rawText:null,review:true,reasons:[comparison.conflict?'mc-engine-disagreement':'insufficient-region-evidence']};
  }
- return {...fields,status:reading.status,symbol:reading.symbol,rawText:reading.rawText,review:reading.review,reasons:reading.reasons};
+ const mcOperationalRecovery=qualifyMcRecovery(mcRecovery,reading);
+ if(recover&&mcOperationalRecovery.accepted){const symbol=mcRecovery.candidate;return {...fields,mcOperationalRecovery,status:'single',symbol,rawText:symbol,review:false,reasons:['dominant-mark-recovery',mcOperationalRecovery.method],recognitionEngine:'scanner-dominant-mark-recovery',recognitionTrace:{...trace,lowConfidence:false}};}
+ return {...fields,...(recover?{mcOperationalRecovery}:{}),status:reading.status,symbol:reading.symbol,rawText:reading.rawText,review:reading.review,reasons:reading.reasons};
 }
 
 // D9k: derive printed-glyph evidence from repeated symbols on the SAME scan.
