@@ -1,4 +1,4 @@
-import { collectScannerNrWitnesses } from './marks-d9jk2.js';
+import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
@@ -248,6 +248,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
+      // Evaluate the already-frozen proposals only after teacher confirmation.
+      // The exporter accepts fixed aggregate counters, not labels or images.
+      diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
     }
     if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
     diagnostics?.stage('marking');

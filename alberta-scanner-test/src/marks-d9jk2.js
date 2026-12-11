@@ -657,12 +657,33 @@ export function pythonDocumentedChoose(features,residuals,noise,S){
  const selected=strong||r>=T&&r>=.55*peak&&spatial;
  return {selected,review:r>=.12&&r<.35,state:selected?'filled':r>=.12||r>=T?'uncertain':'unfilled'};});
 }
+// The published Python method searches ring contrast at integer offsets
+// without imposing a second mandatory outline gate. Use a measured key
+// site as an independent diagnostic control even if the v5 edge fit fails.
+export function pythonLocalDiskCenter(gray,p,scale,R){
+ if(!p||!Number.isFinite(scale)||scale<=0)return null;
+ let best=null;const unit=scale/4;
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  const x=p.x+dx*unit,y=p.y+dy*unit,ring=[],outer=[];
+  for(let j=-R-4;j<=R+4;j++)for(let i=-R-4;i<=R+4;i++){
+   const d=Math.hypot(i,j);if(!(d>=R&&d<=R+2||d>=R+3&&d<=R+4))continue;
+   const ink=1-grayAt(gray,x+i*unit,y+j*unit)/255;if(!Number.isFinite(ink))continue;
+   (d<=R+2?ring:outer).push(ink);
+  }
+  if(!ring.length||!outer.length)continue;
+  const objective=keyMean(ring)-keyMean(outer)-.025*(dx*dx+dy*dy);
+  if(!best||objective>best.objective)best={x,y,objective};
+ }
+ return best;
+}
 export function readKeyNrPythonControl(gray,matrix,items){
  const sites=[],byChoice=new Map();
  for(const item of items)for(const [j,slot] of item.slots.entries())for(const c of slot.choices){
   const p=project(matrix,c.x,c.y),edge=project(matrix,c.x+1,c.y),scale=p&&edge?Math.hypot(p.x-edge.x,p.y-edge.y):0;
-  const original=glyphSite(gray,matrix,c),fit=original?null:refineKeyNrRing(gray,matrix,c),center=original?p:fit?.region;
-  const radius=(c.symbol==='.'?5:7)*scale/4;
+  const original=glyphSite(gray,matrix,c),fit=original?null:refineKeyNrRing(gray,matrix,c);
+  const R=c.symbol==='.'?5:7,radius=R*scale/4;
+  const trusted=original||fit?.region||c.provenance==='measured';
+  const center=trusted?pythonLocalDiskCenter(gray,fit?.region??p,scale,R):null;
   const f=center?pythonDiskFeatures(gray,{...center,radius,symbol:c.symbol}):null;
   const site={f,symbol:c.symbol,slot:item.id+':'+j};sites.push(site);byChoice.set(c,site);
  }
