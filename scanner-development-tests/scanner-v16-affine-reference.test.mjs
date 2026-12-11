@@ -29,3 +29,25 @@ const checks=[
  ['fully read batch remains complete and cancellation takes priority',()=>{const d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[]});d.finish(true);assert(JSON.parse(d.json()).outcome==='complete');d.finish(false,true);assert(JSON.parse(d.json()).outcome==='canceled');}]
 ];
 for(const [name,fn] of checks)test(name,fn);
+
+test('full affine reconstruction keeps common print and removes an isolated response mark',async()=>{
+ const width=60,height=40,page={width,height},corners=[{x:0,y:0},{x:width,y:0},{x:width,y:height},{x:0,y:height}];
+ const shifts=[[0,0],[2,1],[-2,1],[1,-2],[2,-1]];
+ const images=shifts.map(([dx,dy],i)=>{
+  const pixels=new Uint8ClampedArray(width*height*4).fill(255);
+  const set=(x,y,v)=>{const k=(y*width+x)*4;pixels[k]=pixels[k+1]=pixels[k+2]=v;};
+  for(let y=11;y<=15;y++)for(let x=14;x<=18;x++)set(x+dx,y+dy,25);
+  if(i===0)for(let y=21;y<=25;y++)for(let x=30;x<=34;x++)set(x,y,20);
+  return {id:'synthetic-'+i,width,height,pixels,pdfPage:page,pdfCorners:corners};
+ });
+ const aligned=shifts.map(([dx,dy],i)=>({index:i+1,matrix:[1,0,dx,0,1,dy,0,0,1],heldOutRms:.2,sites:24}));
+ const pdf={count:images.length,render:async index=>images[index-1]};
+ const result=await reconstructAffineScannerReference(pdf,aligned,{throwIfAborted(){}},()=>{});
+ assert(result?.used===5);const at=(x,y)=>result.image.pixels[(y*width+x)*4];
+ assert(at(16,13)<=30&&at(32,23)>=250&&at(40,30)>=250);
+ assert(images[0].pixels[(23*width+32)*4]===20,'source image mutated');
+});
+test('reference challenger refuses fewer than four verified construction pages',async()=>{
+ const result=await reconstructAffineScannerReference({render:async()=>{throw Error('should not render');}},[{index:1},{index:2},{index:3}],{throwIfAborted(){}},()=>{});
+ assert(result===null);
+});
