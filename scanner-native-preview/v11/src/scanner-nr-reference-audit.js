@@ -1,0 +1,175 @@
+import { normalizeAnswer } from './grading.js';
+
+// Local-only optional reference import. A Python audit is a comparator,
+// not ground truth. The teacher must confirm page identity/order.
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble'];
+export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
+function csvRows(text){
+ if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
+ const rows=[];let row=[],cell='',quoted=false,closed=false;
+ text=text.replace(/^\uFEFF/,'');
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else cell+=c;continue;}
+  if(c==='"'&&!cell&&!closed){quoted=true;continue;}
+  if(c===','||c==='\n'||c==='\r'){
+   row.push(cell);cell='';closed=false;
+   if(c!==','){if(c==='\r'&&text[i+1]==='\n')i++;if(row.some(v=>v!==''))rows.push(row);row=[];}
+   continue;
+  }
+  if(closed||c==='"')throw Error('Malformed NR comparison CSV.');
+  cell+=c;
+ }
+ if(quoted)throw Error('Malformed NR comparison CSV.');
+ row.push(cell);if(row.some(v=>v!==''))rows.push(row);
+ return rows;
+}
+function refResponse(raw){
+ const v=String(raw??'').trim().replace(/-+$/g,m=>' '.repeat(m.length));
+ if(v===''||v==='    ')return '    ';
+ if(v.length>4||!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(v))return null;
+ return v.padEnd(4,' ');
+}
+// Python NRbox audit contains one record per physical slot, not per answer.
+// Retain order explicitly, verify complete groups against discovered template.
+const referenceError=(code,message)=>Object.assign(new Error(message),{referenceCode:code});
+const reviewed=v=>!['0','false','no',''].includes(String(v??'').trim().toLowerCase());
+function pageNumber(v,offset){if(!/^\d+$/.test(v.trim()))throw referenceError('csv-page','Invalid CSV page index.');const n=Number(v)+offset;if(!Number.isSafeInteger(n)||n<1)throw referenceError('csv-page','Invalid CSV page index.');return n;}
+function slotResponse(v){const x=String(v??'').trim();return x===''||x==='-'?' ':/^[0-9.]$/.test(x)?x:null;}
+export function parseStudentNrReference(text){
+ const rows=csvRows(text),header=rows.shift()?.map(s=>s.trim().toLowerCase())??[];
+ if(new Set(header).size!==header.length)throw referenceError('csv-header','Duplicate comparison CSV headers.');
+ const ix=k=>header.indexOf(k),has=(...ks)=>ks.every(k=>ix(k)>=0);
+ const python=has('page','type','question','detected','review'),manual=has('page','question','response')&&!python;
+ const score=has('page','dv','pr_mc','pr_nr')||has('page','dv','pr_mc','pr_nr_confirmed','pr_nr_pending');
+ const handwriting=has('page','nr','handwriting','confidence','bubbles','key','status');
+ if(!python&&!manual&&!score&&!handwriting)throw referenceError('csv-header','CSV format not recognized. Choose a Python bubble audit, score summary, handwriting audit, or teacher response CSV.');
+ // Actual Python exports use one-based pages. Legacy exports with an explicit page zero retain zero-based compatibility. Never shift based on answer agreement.
+ const pageBase=manual?1:rows.some(row=>row[ix('page')]?.trim()==='0')?0:1;
+ const records=new Map(),boxes=new Map();let skipped=0;const kind=score?'python-score':handwriting?'python-handwriting':python?'python-comparator':'teacher-reference';
+ for(const row of rows){
+  if(row.length!==header.length)throw referenceError('csv-columns','Inconsistent comparison CSV columns.');
+  const get=k=>row[ix(k)]??'';
+  const type=get('type').trim().toUpperCase();
+  if(python&&!['NR','NRBOX'].includes(type))continue;
+  const page=pageNumber(get('page'),1-pageBase);
+  if(score){
+   const confirmed=get(has('pr_nr')?'pr_nr':'pr_nr_confirmed').trim(),pending=has('pr_nr_pending')?get('pr_nr_pending').trim():'0';
+   if(!/^\d+$/.test(confirmed)||!/^\d+$/.test(pending)||records.has(page))throw referenceError('csv-score','Invalid or duplicate score row.');
+   const response=Number(confirmed),unresolved=Number(pending);
+   if(!Number.isSafeInteger(response)||!Number.isSafeInteger(unresolved))throw referenceError('csv-score','Invalid NR score.');
+   records.set(page,{page,response,unresolved});continue;
+  }
+  if(python&&type==='NRBOX'){
+   const entries=boxes.get(page)??[];
+   entries.push({label:get('question').trim().toUpperCase(),symbol:reviewed(get('review'))?null:slotResponse(get('detected'))});boxes.set(page,entries);continue;
+  }
+  const q=get(handwriting?'nr':'question').trim().toUpperCase();
+  if(!/^(?:NR)?[1-9]\d*$/.test(q))throw referenceError('csv-question','Invalid comparison question identifier.');
+  const id=q.startsWith('NR')?q:'NR'+q,k=page+':'+id;
+  if(records.has(k))throw referenceError('csv-duplicate','Duplicate NR comparison row.');
+  // Handwriting output is a separate unverified OCR comparator, not truth.
+  let response=refResponse(get(handwriting?'handwriting':python?'detected':'response'));
+  if(python&&reviewed(get('review')))response=null;
+  if(handwriting&&!get('handwriting').trim())response=null;
+  if(response===null)skipped++;records.set(k,{page,id,response});
+ }
+ if(!records.size&&!boxes.size)throw referenceError('csv-no-nr','No NR rows found in comparison CSV.');
+ if(records.size&&boxes.size)throw referenceError('csv-mixed','Mixed NR answer and NRbox rows are not supported.');
+ return {kind,records,boxes,skipped,pageBase};
+}
+export function validateStudentNrReference(reference,template,pageCount){
+ if(!reference)return null;
+ const items=template.items.filter(i=>i.kind==='nr'),nr=new Map(items.map(i=>[i.id,i]));
+ if(reference.kind==='python-score'){
+  for(const r of reference.records.values())if(r.page>pageCount)throw referenceError('csv-page-range','Score CSV has pages outside the student stack.');else if(r.response+r.unresolved>nr.size)throw referenceError('csv-score-range','NR score exceeds the number of discovered NR questions.');
+  return {kind:reference.kind,rows:reference.records.size,skipped:0,expected:pageCount,pageBase:reference.pageBase};
+ }
+ if(reference.boxes?.size){
+  let labels=null;const grouped=new Map();let skipped=0;
+  for(const [page,entries] of reference.boxes){
+   if(page>pageCount)throw referenceError('csv-page-range','NRbox CSV contains pages outside the student stack.');
+   if(entries.length!==items.length*4)throw referenceError('csv-slot-count','NRbox CSV must contain four slots per discovered NR question on each included page.');
+   if(entries.some(e=>!e.label))throw referenceError('csv-slot-order','NRbox slot identifiers are missing.');
+   if(entries.every(e=>/^\d+$/.test(e.label))&&!entries.every((e,j)=>Number(e.label)===j+1))throw referenceError('csv-slot-order','Numbered NRbox slots must be consecutive and ordered starting at 1.');
+   const signature=JSON.stringify(entries.map(e=>e.label));
+   if(labels!==null&&labels!==signature)throw referenceError('csv-slot-order','NRbox question/slot labels change between pages.');
+   labels=signature;
+   // The Python audit contract is position order. Explicitly verify repeated
+   // question labels if present; sequential slot indices are also accepted.
+   const groups=items.map((item,j)=>entries.slice(j*4,j*4+4));
+   const repeated=groups.every(g=>g.every(e=>e.label===g[0].label));
+   if(repeated&&new Set(groups.map(g=>g[0].label)).size!==items.length)throw referenceError('csv-slot-order','NRbox question groups are not distinct.');
+   for(const [j,g] of groups.entries()){
+    const item=items[j],raw=g.some(e=>e.symbol===null)?null:g.map(e=>e.symbol).join('');
+    const response=raw===null||raw!=='    '&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(raw)?null:raw;
+    if(response===null)skipped++;
+    grouped.set(page+':'+item.id,{page,id:item.id,response});
+   }
+  }
+  reference.records=grouped;reference.skipped=skipped;
+ }
+ for(const r of reference.records.values()){
+  if(!nr.has(r.id)||r.page>pageCount)throw referenceError('csv-layout','Comparison CSV does not match the student stack or NR question identities.');
+  if(r.response!==null&&normalizeAnswer(nr.get(r.id),r.response).status==='invalid')throw referenceError('csv-layout','Comparison CSV contains a response outside the discovered NR layout.');
+ }
+ return {kind:reference.kind,rows:reference.records.size,skipped:reference.skipped,expected:pageCount*nr.size,pageBase:reference.pageBase};
+}
+export function auditStudentNrScorePage(reference,page,template,observations,key){
+ const row=reference.records.get(page),items=template.items.filter(i=>i.kind==='nr'),byId=new Map((observations??[]).map(i=>[i.id,i]));
+ const out={matched:Number(!!row),missing:Number(!row),referenceReview:Number(!!row&&row.unresolved>0),engines:{}};
+ for(const name of studentAuditEngines){
+  const a={compared:0,agree:0,higher:0,lower:0,review:0};
+  if(row&&!row.unresolved){
+   a.compared=1;let credit=0,unresolved=false;
+   for(const i of items){const r=byId.get(i.id)?.nrStudentAudit?.[name];
+    const raw=r?.status==='blank'?'    ':typeof r?.rawText==='string'&&r.rawText.trim()?refResponse(r.rawText):null;
+    if(!r||r.review||!['single','blank'].includes(r.status)||raw===null){unresolved=true;continue;}
+    const p=normalizeAnswer(i,raw),expected=normalizeAnswer(i,key[i.id]);
+    if(p.status==='invalid'||expected.status!=='valid'){unresolved=true;continue;}
+    credit+=Number(p.status==='valid'&&p.value===expected.value);
+   }
+   if(unresolved)a.review=1;else if(credit===row.response)a.agree=1;else if(credit>row.response)a.higher=1;else a.lower=1;
+  }
+  out.engines[name]=a;
+ }
+ return out;
+}
+export function auditStudentNrPage(reference,page,template,observations,key){
+ if(reference.kind==='python-score')return auditStudentNrScorePage(reference,page,template,observations,key);
+ const fields=()=>Object.fromEntries(studentAuditFields.map(k=>[k,0]));
+ const out={matched:0,missing:0,referenceReview:0,engines:Object.fromEntries(studentAuditEngines.map(k=>[k,fields()]))};
+ const byId=new Map((observations??[]).map(i=>[i.id,i]));
+ for(const item of template.items.filter(i=>i.kind==='nr')){
+  const row=reference.records.get(page+':'+item.id);
+  if(!row){out.missing++;continue;}
+  if(row.response===null){out.referenceReview++;continue;}
+  out.matched++;
+  const truth=row.response,expected=normalizeAnswer(item,key[item.id]),truthValue=normalizeAnswer(item,truth);
+  const truthCredit=expected.status==='valid'&&truthValue.status==='valid'&&truthValue.value===expected.value;
+  for(const name of studentAuditEngines){
+   const a=out.engines[name],r=byId.get(item.id)?.nrStudentAudit?.[name];a.compared++;
+   if(!r||r.review||!['single','blank'].includes(r.status)){a.review++;continue;}
+   const raw=r.status==='blank'?'    ':typeof r.rawText==='string'&&r.rawText.trim()?refResponse(r.rawText):null;
+   if(raw===null){a.review++;continue;}
+   if(raw===truth)a.exact++;else a.incorrect++;
+   const parsed=normalizeAnswer(item,raw);
+   if(parsed.status==='invalid'){a.review++;if(raw===truth)a.exact--;else a.incorrect--;continue;}
+   const credit=expected.status==='valid'&&parsed.status==='valid'&&parsed.value===expected.value;
+   if(credit===truthCredit)a.gradeAgree++;else if(credit)a.falseCredit++;else a.falseDenial++;
+  }
+ }
+ return out;
+}
+
+// A finite batch qualification result is descriptive, never an automatic
+// release gate. A Python comparator alone cannot establish visual truth.
+export function summarizeStudentQualification(report){
+ if(!report||report.incomplete||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
+ const a=report.engines?.maskEnsemble;
+ if(!a)return null;
+ const consistent=report.matched+report.missing+report.referenceReview===report.expected&&a.compared===report.matched&&a.exact+a.incorrect+a.review===a.compared&&a.gradeAgree+a.falseCredit+a.falseDenial===a.exact+a.incorrect;
+ const complete=consistent&&report.matched===report.expected;
+ const exact=complete&&a.exact===report.expected&&a.incorrect===0&&a.review===0&&a.falseCredit===0&&a.falseDenial===0;
+ return {referenceKind:report.kind,complete,consistent,exact,expected:report.expected,matched:report.matched,resolved:a.exact+a.incorrect,exactResponses:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial};
+}

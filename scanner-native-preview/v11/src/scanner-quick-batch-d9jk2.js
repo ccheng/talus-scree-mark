@@ -1,0 +1,306 @@
+import { validateStudentNrReference, auditStudentNrPage } from './scanner-nr-reference-audit.js';
+import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
+import { toGrayImage } from './omr-image.js';
+import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
+import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
+import { pageTransform } from './markerless-registration.js';
+import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
+import { discoverScannerProfile } from './scanner-layout.js';
+import { deriveScannerReference } from './scanner-reference.js';
+import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
+import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader-d9jk2.js';
+import { scannerPageRows,alignMarkedScannerPages,scannerPageFit } from './scanner-marked-consensus.js';
+import { refineScannerReference } from './scanner-guided-reference.js';
+import {reviewScannerRows} from './scanner-row-review.js';
+import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
+import {readScannerSemantics} from './scanner-ocr.js';
+import {reconstructPhotometricReference} from './scanner-photometric-reference.js';
+import {applyAffine} from './scanner-grid-fit.js';
+import {invertProjective} from './projective.js';
+import {fitSuppliedBlank,warpSuppliedBlank,validateSuppliedBlank,blankConsensusWitness} from './scanner-supplied-blank.js';
+
+async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
+  if(!diagnostics)return;
+  const run=async (image,label,variant)=>{
+    signal.throwIfAborted();
+    progress('Collecting private scanner diagnostics: '+label+'…');
+    try{
+      const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant},signal);
+      diagnostics.probe(label,'ok',result.mc,result.scale,result.basis,result.marked);
+    }catch(error){signal.throwIfAborted();diagnostics.probe(label,'unavailable');}
+  };
+  await run(blank,'reference-native','native');
+  await run(blank,'reference-letter-prior','letter-prior');
+  let first;
+  try{first=await pdf.render(1);}catch(error){signal.throwIfAborted();diagnostics.probe('first-native','unavailable');diagnostics.probe('first-marked-native','unavailable');return;}
+  await run(first,'first-native','native');
+  await run(first,'first-marked-native','marked-native');
+}
+async function discoverMarkedPages(pdf,signal,progress,diagnostics){
+  const count=Math.min(5,pdf.count),samples=[];
+  let page;
+  for(let i=0;i<count;i++){
+    signal.throwIfAborted();
+    const index=count===1?1:1+Math.round(i*(pdf.count-1)/(count-1));
+    progress('Finding response geometry on student sample '+(i+1)+' of '+count+'…');
+    try{
+      const image=await pdf.render(index);
+      if(!page){if(index!==1)break;page=image.pdfPage;diagnostics?.pages(null,image);}
+      if(!page||!image.pdfPage||Math.abs(image.pdfPage.width-page.width)>.1||Math.abs(image.pdfPage.height-page.height)>.1)continue;
+      const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
+      samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
+    }catch(error){signal.throwIfAborted();if(index===1)break;}
+  }
+  const aligned=page?alignMarkedScannerPages(samples,page):[];
+  diagnostics?.markedPages({sampled:count,detected:samples.length,aligned:aligned.length,rows:samples.map(s=>s.rows.length),fitRms:aligned.slice(1).map(s=>s.heldOutRms)});
+  return aligned;
+}
+async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
+ if(aligned.length<3)return aligned;
+ const a=aligned[0],out=[...aligned],count=Math.min(12,pdf.count),seen=new Set(aligned.map(s=>s.index));
+ const indices=[...new Set(Array.from({length:count},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,count-1))))];
+ for(const index of indices){
+  if(seen.has(index)||out.length>=12)continue;
+  signal.throwIfAborted();progress('Checking an additional reference sample…');
+  try{
+   const image=await pdf.render(index);
+   if(Math.abs(image.pdfPage.width-profile.page.width)>.1||Math.abs(image.pdfPage.height-profile.page.height)>.1)continue;
+   const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
+   const rows=scannerPageRows(result),fit=scannerPageFit(a.rows,rows,profile.page),inverse=fit&&invertProjective(fit.matrix);
+   if(!inverse)continue;
+   const radiusScale=Math.sqrt(Math.abs(fit.matrix[0]*fit.matrix[4]-fit.matrix[1]*fit.matrix[3]));
+   out.push({index,...fit,rings:result.mc.outlines.map(([x,y,r])=>({...applyAffine(inverse,{x:x/result.scale,y:y/result.scale}),radius:r/result.scale/radiusScale}))});
+  }catch(error){signal.throwIfAborted();}
+ }
+ return out;
+}
+import {compareReferenceReadings,compareNumericalGeometry} from './scanner-reference-comparison.js';
+import {pagePsaProposals} from './psa-nr-discovery.js';
+
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null) {
+  if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose PDF files for the key and student stack.');
+  diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
+  progress('Opening the answer key and student stack…');
+  diagnostics?.stage('opening');
+  const keyImage = await importPdfSheet(keyFile, signal);
+  diagnostics?.pages(keyImage,null);
+  const pdf = await openPdf(stackFile, signal);
+  try {
+    diagnostics?.stage('marked-discovery');
+    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
+    let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,batch;
+    // Keep the open PDFs and original student evidence across a fallback.
+    for(;;){
+    try{
+    supplied=null;controlReference=null;controlEnvelope=null;
+    if(blankFile){
+      diagnostics?.stage('supplied-blank');
+      progress('Registering the supplied blank student form…');
+      const reject=(reason,stats={})=>{diagnostics?.suppliedBlank({status:'rejected',reason,...stats});const error=new Error('The supplied blank could not be verified ('+reason+').');error.blankReason=reason;throw error;};
+      let source;
+      if(!isPdf(blankFile))reject('blank-pdf-unreadable');
+      try{source=await importPdfSheet(blankFile,signal);}catch(error){signal.throwIfAborted();reject('blank-pdf-unreadable');}
+      const student=await pdf.render(1);diagnostics?.pages(null,student);
+      const probe=async image=>scannerPageRows(await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal));
+      let rows,anchor;
+      try{rows=await probe(source);anchor=markedPages[0]?.rows??await probe(student);}catch(error){signal.throwIfAborted();reject('blank-landmarks-unavailable');}
+      const fit=fitSuppliedBlank(anchor,rows,student.pdfPage,source.pdfPage);
+      diagnostics?.suppliedBlank({status:fit.status,reason:fit.reason,...fit.stats});
+      if(fit.status==='rejected')reject(fit.reason,fit.stats);
+      blank=warpSuppliedBlank(source,student,fit.matrix);
+      if(!blank)reject('blank-invalid-frame',fit.stats);
+      supplied={rows,fit,reject};
+    }else{
+      diagnostics?.stage('reconstruction');
+      blank=await deriveScannerReference(pdf,signal,(index,count)=>progress('Aligning student sample '+index+' of '+count+'…'),diagnostics);
+    }
+    page = blank.pdfPage;
+    if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
+    progress('Finding the student response layout…');
+    diagnostics?.stage('discovery');
+    try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages,async(consensus,reviewSignal)=>{
+      progress('Check the remaining MC rows…');
+      return reviewScannerRows(consensus,await pdf.render(1),reviewSignal);
+    },async(aligned,consensus,searchSignal)=>{
+      progress('Checking missing bubble outlines on aligned student pages…');
+      return searchUnresolvedScannerRings(pdf,aligned,consensus,searchSignal,diagnostics);
+    },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics),supplied?blankConsensusWitness(supplied.rows,supplied.fit,blank):[]);}
+    catch(error){
+      signal.throwIfAborted();if(error?.name==='AbortError')throw error;diagnostics?.fail(error.scannerCode??'unclassified');
+      if(supplied)supplied.reject('blank-layout-unverified',supplied.fit.stats);
+      await probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics);
+      throw error;
+    }
+    if(supplied){
+      diagnostics?.stage('supplied-blank');
+      const check=validateSuppliedBlank(profile,blank,supplied.rows,supplied.fit.matrix);
+      const stats={...supplied.fit.stats,...check.stats};
+      if(check.status!=='verified')supplied.reject(check.reason,stats);
+      supplied.stats=stats;diagnostics?.suppliedBlank({status:'geometry-verified',...stats});
+    }
+    diagnostics?.stage('guided-reference');
+    progress(supplied?'Using the supplied blank reference…':'Refining the reference around verified MC geometry…');
+    let controlBlank=blank;
+    if(!supplied){
+    blank=await refineScannerReference(pdf,blank,profile,markedPages,signal,diagnostics);
+    controlBlank=blank;
+    const photometricSamples=await extendPhotometricSamples(pdf,markedPages,profile,signal,progress);
+    try{blank=await reconstructPhotometricReference(pdf,blank,profile,photometricSamples,signal,progress,diagnostics);}
+    catch(error){signal.throwIfAborted();diagnostics?.photometric({status:'unavailable'});blank=controlBlank;}
+    }
+    diagnostics?.stage('enrollment');
+    progress('Verifying the student response layout…');
+    const makeReference=image=>({image:serializeImage(image),corners:image.pdfCorners,matrix:pageTransform(page,image.pdfCorners)});
+    reference=makeReference(blank);
+    try{envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);diagnostics?.referenceEnrollment(supplied?'supplied':blank!==controlBlank?'photometric':'control');}
+    catch(error){
+      signal.throwIfAborted();if(supplied)supplied.reject('blank-enrollment-failed',supplied.stats);if(blank===controlBlank)throw error;
+      blank=controlBlank;reference=makeReference(blank);diagnostics?.referenceEnrollment('fallback-control');
+      envelope=await requestCandidate('enroll-scanner-profile',{profile,reference,nativePage:page},signal);
+    }
+    batch = { profileId: profile.id, revision: profile.revision };
+    read = (image, type, options, model=envelope) => requestCandidate(type, {
+      profile, envelope:model, image: serializeImage(image), nativePage: page,
+      options: { batch, corners: image.pdfCorners, scannerPdf: true, ...options },
+    }, signal);
+    if(supplied){
+      progress('Checking the supplied blank against the student stack…');
+      const check=await read(await pdf.render(1),'read-profile',{studentMarking:true});
+      if(check.status!=='read')supplied.reject('blank-student-registration-failed',supplied.stats);
+      diagnostics?.suppliedBlank({status:'verified',...supplied.stats});
+      // Reconstruct an independent secondary reference using the same verified
+      // student geometry. Never blend it into the genuine blank or replace it.
+      // Failure of the supplementary path must not block genuine-blank marking.
+      try{
+       progress('Building a supplementary student reference…');
+       let control=await deriveScannerReference(pdf,signal,()=>{},diagnostics);
+       control=await refineScannerReference(pdf,control,profile,markedPages,signal,diagnostics);
+       const samples=await extendPhotometricSamples(pdf,markedPages,profile,signal,progress);
+       control=await reconstructPhotometricReference(pdf,control,profile,samples,signal,progress,diagnostics);
+       const candidateReference=makeReference(control);
+       if(profile.components.some(b=>b.kind==='nr')){
+        try{
+         const native=await requestCandidate('discover',{image:serializeImage(control),corners:control.pdfCorners,page,nativePage:page,options:{matrix:candidateReference.matrix}},signal);
+         if(native.nr?.status==='ok')diagnostics?.blankNrComparison(compareNumericalGeometry(profile,pagePsaProposals(native.nr,page)));
+        }catch(error){signal.throwIfAborted();}
+       }
+       controlEnvelope=await requestCandidate('enroll-scanner-profile',{profile,reference:candidateReference,nativePage:page},signal);
+       controlReference=control;
+       diagnostics?.referenceEnrollment('supplied-with-control');
+      }catch(error){signal.throwIfAborted();controlEnvelope=null;controlReference=null;}
+    }
+    break;
+    }catch(error){
+      signal.throwIfAborted();if(error?.name==='AbortError'||!blankFile)throw error;
+      if(!error.blankReason)diagnostics?.suppliedBlank({status:'rejected',reason:'blank-processing-failed'});
+      const proceed=typeof chooseBlankFallback==='function'&&await chooseBlankFallback(error.blankReason??'blank-processing-failed',signal);
+      signal.throwIfAborted();diagnostics?.blankFallback(proceed?'continue':'cancel');
+      if(!proceed)throw new DOMException('Canceled','AbortError');
+      blankFile=null;diagnostics?.resetBlankAttempt();progress('Continuing with a reconstructed reference…');
+    }
+    }
+    // Ephemeral per-batch cross-page print bank. Sample at most eight evenly
+    // spaced pages, use verified registration, never persist or export records.
+    const nrWitnessBank=[];
+    if(profile.components.some(b=>b.kind==='nr')){
+      const sampled=Math.min(8,pdf.count),indices=Array.from(new Set(Array.from({length:sampled},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,sampled-1)))));
+      let registered=0;
+      for(const index of indices){
+        signal.throwIfAborted();progress('Calibrating printed numerical bubbles…');
+        try{
+          const image=await pdf.render(index),o=await read(image,'read-profile',{studentMarking:true,nrWitnessOnly:true});
+          if(o.status!=='read')continue;
+          registered++;nrWitnessBank.push(...collectScannerNrWitnesses(toGrayImage(image),profile.components.flatMap(b=>b.items),o.items,index));
+        }catch(error){signal.throwIfAborted();}
+      }
+      diagnostics?.nrWitnesses({sampled:indices.length,registered,records:nrWitnessBank.length,glyphs:new Set(nrWitnessBank.map(v=>v.symbol)).size});
+    }
+    progress('Locating and reading the answer key…');
+    diagnostics?.stage('key-registration');
+    const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
+    const template = templateSnapshot(profile);
+    const readings = new Map((keyRead.items??[]).map(item => [item.id, item]));
+    let answers = {};
+    const unclear = [];
+    for (const item of template.items) {
+      const observation = readings.get(item.id);
+      if (observation?.status === 'single' && !observation.review && normalizeAnswer(item, observation.rawText).status === 'valid') {
+        answers[item.id] = observation.rawText;
+      } else unclear.push(item.id);
+    }
+    diagnostics?.keyRegistration(keyRead,unclear.length,template.items.length);
+    if (keyRead.status !== 'read' || unclear.length) {
+      diagnostics?.stage('key-recovery');
+      progress('Checking the answer key in its own printed layout…');
+      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics,progress);
+      diagnostics?.keyGeometry(geometry);
+      signal.throwIfAborted();
+      const candidate = readIndependentScannerImage(profile, geometry, keyImage,
+        pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix,nrWitnessBank);
+      diagnostics?.keyReading(candidate);
+      if(controlReference){const secondary=readIndependentScannerImage(profile,geometry,keyImage,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),controlReference,pageTransform(page,controlReference.pdfCorners),nrWitnessBank);diagnostics?.referenceComparison('key',compareReferenceReadings(candidate,secondary));}
+      if (candidate.status !== 'review') {
+        const original = keyRead.registration?.reasons?.join(', ') || unclear.join(', ') || 'key unreadable';
+        throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
+      }
+      if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
+      diagnostics?.stage('key-confirmation');
+      progress('Review the recovered answer key before marking.');
+      const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
+      signal.throwIfAborted();
+      answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
+      // Evaluate the already-frozen proposals only after teacher confirmation.
+      // The exporter accepts fixed aggregate counters, not labels or images.
+      diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
+    }
+    if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
+    diagnostics?.stage('marking');
+    const key = { template, answers };
+    let comparisonWarning=null;
+    const disableComparison=error=>{diagnostics?.comparisonFailure(error.referenceCode??'csv-invalid');comparisonWarning=error.referenceCode?error.message:'Comparison could not be completed.';nrReference=null;};
+    if(nrReference){try{diagnostics?.studentReferenceStart(validateStudentNrReference(nrReference,template,pdf.count));}catch(error){disableComparison(error);}}
+    const auditPage=(page,items)=>{if(nrReference){try{diagnostics?.studentReferencePage(auditStudentNrPage(nrReference,page,template,items,answers));}catch(error){disableComparison(error);}}};
+    const results = [];
+    for (let page = 1; page <= pdf.count; page++) {
+      signal.throwIfAborted();
+      progress('Marking student page ' + page + ' of ' + pdf.count + '…');
+      try {
+        const image=await pdf.render(page);
+        const observation = await read(image, 'read-profile', { studentMarking: true,nrWitnessBank,nrExcludePage:page });
+        if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
+        if (observation.status !== 'read') {
+          diagnostics?.studentReading(observation);auditPage(page,[]);
+          results.push({ page, error: observation.registration.reasons.join(', ') || 'Page could not be aligned' });
+          continue;
+        }
+        const grade=gradeScan({ template, observation, history: [] }, key);
+        diagnostics?.studentReading(observation);auditPage(page,observation.items);
+        results.push({ page, grade });
+      } catch (error) {
+        signal.throwIfAborted();
+        diagnostics?.studentReading({status:'error'});auditPage(page,[]);
+        results.push({ page, error: error.message });
+      }
+    }
+    return { results, answers, comparisonWarning };
+  } finally {
+    await pdf.close();
+  }
+}
+
+export function quickBatchCsv({ results, answers }) {
+  const ids = Object.keys(answers);
+  const fields = ['Page', 'Score', 'Out of', 'Status', 'Review questions', 'Reason', ...ids];
+  const rows = results.map(({ page, grade, error }) => {
+    if (!grade) return [page, '', '', 'Unreadable', '', error, ...ids.map(() => '')];
+    return [page, grade.score, grade.denominator, grade.status,
+      grade.items.filter(item => item.pending).map(item => item.id).join(' '),
+      grade.items.filter(item => item.pending).map(item => item.id + ' ' + item.reason).join(' | '),
+      ...grade.items.map(item => item.effective ?? '')];
+  });
+  const cell = value => {
+    const text = String(value);
+    return '"' + (/^\s*[=+\-@]|^[\t\r\n]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"';
+  };
+  return [fields, ...rows].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
+}
