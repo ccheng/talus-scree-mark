@@ -1,3 +1,4 @@
+import { validateStudentNrReference, auditStudentNrPage } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
@@ -76,7 +77,7 @@ async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
 import {compareReferenceReadings,compareNumericalGeometry} from './scanner-reference-comparison.js';
 import {pagePsaProposals} from './psa-nr-discovery.js';
 
-export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null) {
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null) {
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose PDF files for the key and student stack.');
   diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
   progress('Opening the answer key and student stack…');
@@ -255,6 +256,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
     diagnostics?.stage('marking');
     const key = { template, answers };
+    if(nrReference)diagnostics?.studentReferenceStart(validateStudentNrReference(nrReference,template,pdf.count));
+    const auditPage=(page,items)=>{if(nrReference)diagnostics?.studentReferencePage(auditStudentNrPage(nrReference,page,template,items,answers));};
     const results = [];
     for (let page = 1; page <= pdf.count; page++) {
       signal.throwIfAborted();
@@ -264,16 +267,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const observation = await read(image, 'read-profile', { studentMarking: true,nrWitnessBank,nrExcludePage:page });
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
-          diagnostics?.studentReading(observation);
+          diagnostics?.studentReading(observation);auditPage(page,[]);
           results.push({ page, error: observation.registration.reasons.join(', ') || 'Page could not be aligned' });
           continue;
         }
         const grade=gradeScan({ template, observation, history: [] }, key);
-        diagnostics?.studentReading(observation);
+        diagnostics?.studentReading(observation);auditPage(page,observation.items);
         results.push({ page, grade });
       } catch (error) {
         signal.throwIfAborted();
-        diagnostics?.studentReading({status:'error'});
+        diagnostics?.studentReading({status:'error'});auditPage(page,[]);
         results.push({ page, error: error.message });
       }
     }

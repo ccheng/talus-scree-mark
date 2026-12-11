@@ -1,3 +1,4 @@
+import { parseStudentNrReference } from './scanner-nr-reference-audit.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
 import { confirmRecoveredKey } from './scanner-key-review.js';
 import { createScannerDiagnostics } from './scanner-diagnostics-d9jk2.js';
@@ -40,6 +41,16 @@ export function setupQuickScanner() {
     csv = undefined;
   }
   const removeBlank=byId('quick-scanner-remove-blank');
+  const auditDetails=document.createElement('details'),auditSummary=document.createElement('summary'),auditLabel=document.createElement('label'),auditFile=document.createElement('input'),auditConfirm=document.createElement('input'),auditConfirmLabel=document.createElement('label'),auditHelp=document.createElement('p');
+  auditSummary.textContent='Optional NR comparison (local only)';
+  auditLabel.textContent='Teacher reference or Python bubble audit CSV ';
+  auditFile.type='file';auditFile.accept='.csv,text/csv';auditFile.name='nrReference';
+  auditLabel.append(auditFile);
+  auditConfirm.type='checkbox';auditConfirmLabel.append(auditConfirm,document.createTextNode(' I verified that this CSV uses the exact same student-page order and question identities.'));
+  auditHelp.className='hint';auditHelp.textContent='Teacher CSV: Page,Question,Response (1-based pages; trailing blanks or hyphens). Python audit: Page,Type,Question,Detected,Review (0-based pages; flagged readings excluded). No responses are exported in diagnostics. Comparison does not change grades.';
+  auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
+  const submit=form.querySelector('button[type=submit]');if(submit)submit.before(auditDetails);else form.append(auditDetails);
+  auditFile.addEventListener('change',()=>{auditConfirm.checked=false;});
   form.addEventListener('change',()=>{clearResults();removeBlank.hidden=!form.elements.blank.files.length;});
   removeBlank.onclick=()=>{if(job)return;form.elements.blank.value='';removeBlank.hidden=true;clearResults();};
   cancel.onclick = () => job?.abort();
@@ -73,7 +84,9 @@ export function setupQuickScanner() {
     job = new AbortController();
     const diagnostics=createScannerDiagnostics(document.querySelector('meta[name="scree-release"]')?.content??'');
     try {
-      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback);
+      let nrReference=null;
+      if(auditFile.files.length){if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');nrReference=parseStudentNrReference(await auditFile.files[0].text());}
+      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference);
       diagnostics.finish(true);
       csv = quickBatchCsv(batch);
       download.hidden = false;

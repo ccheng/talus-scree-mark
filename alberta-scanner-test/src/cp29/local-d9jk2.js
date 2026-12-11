@@ -25,7 +25,7 @@ export function requestCandidate(type,payload,signal){
    fn(value);
   };
   const abort=()=>finish(reject,new DOMException('Canceled','AbortError'));
-  const message=({data})=>{if(data.id===id){if(data.revision!=='D9k4lo'){finish(reject,new Error('Scanner recognition version mismatch. Reopen the current development preview.'));return;}finish(data.ok?resolve:reject,data.ok?data.result:new Error(data.error),data.ok);}};
+  const message=({data})=>{if(data.id===id){if(data.revision!=='D9k4pr'){finish(reject,new Error('Scanner recognition version mismatch. Reopen the current development preview.'));return;}finish(data.ok?resolve:reject,data.ok?data.result:new Error(data.error),data.ok);}};
   const error=()=>finish(reject,new Error('CP29 worker failed.'));
   const messageerror=()=>finish(reject,new Error('CP29 worker response failed.'));
   signal?.addEventListener('abort',abort,{once:true});
