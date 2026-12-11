@@ -1,7 +1,7 @@
 import { grayAt, quantile } from './omr-image.js';
 import { project } from './projective.js';
 import { captureMcEvidence,captureNrEvidence } from './scanner-bubble-audit.js';
-import { evaluateMcRecovery } from './scanner-mc-recovery.js';
+import { evaluateMcRecovery } from './scanner-mc-dominance-shadow.js';
 
 export const thresholdVersion = 'reference-v1';
 export const thresholds = Object.freeze({
