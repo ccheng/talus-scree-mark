@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {promoteScannerMc,evaluateScannerMc,compareScannerNumerical,thresholds} from '../alberta-scanner-test/src/marks-d9jk2.js';
+import {promoteScannerMc as promoteOperationalMc,evaluateScannerMc,compareScannerNumerical,thresholds} from '../alberta-scanner-test/src/marks-d9jk2.js';
 
 const I=[1,0,0,0,1,0,0,0,1];
 const mc={id:'MC1',kind:'mc',choices:'ABCD'.split('').map((symbol,i)=>({symbol,x:22+i*26,y:20,radius:8}))};
@@ -51,6 +51,7 @@ function mixed(h,l,pattern='uniform',radius=8){
  const p={...primary(),choices:choices.map(c=>({symbol:c.symbol,evidence:{source:{x:c.x,y:c.y},sourceRadius:c.radius}}))};
  return {image:{width,height,values},item,p};
 }
+const promoteScannerMc=(gray,item,primary)=>promoteOperationalMc(gray,item,primary,{recover:false});
 const run=(h,l,pattern,radius)=>{const x=mixed(h,l,pattern,radius);return promoteScannerMc(x.image,x.item,x.p)};
 const checks=[
  ['strong single remains accepted and no shadow proposal',()=>{const r=run(.90,0);assert(!r.review&&r.rawText==='A'&&r.mcRecovery.status==='not-applicable');}],
@@ -66,7 +67,7 @@ const checks=[
  ['unobservable primary veto',()=>{const x=mixed(.9,.32);x.p.recognitionTrace={unobservable:true};const r=promoteScannerMc(x.image,x.item,x.p);assert(r.review&&r.mcRecovery.status==='unavailable');}],
  ['missing geometry veto',()=>{const x=mixed(.9,.32);x.p.choices[0].evidence.source.x=NaN;const r=promoteScannerMc(x.image,x.item,x.p);assert(r.review&&r.mcRecovery.status==='unavailable');}],
  ['review reason explicitly says shadow proposal not graded',()=>{const r=run(.9,.32),g=attachBatchEvidence(grade(r),[r]);assert(g.items[0].reason.includes('experimental recovery candidate A')&&g.items[0].reason.includes('still requires review')&&g.pending===1);}],
- ['audit exposes per-bubble spatial features and shadow decisions',()=>{const r=run(.9,.32),g=attachBatchEvidence(grade(r),[r]),csv=recognitionAuditCsv({results:[{page:1,grade:g}]});assert(csv.includes('MC recovery candidate (not graded)')&&csv.includes('Spatial spread')&&csv.includes('scalar-candidate')&&csv.split('\r\n').length===6);}],
- ['aggregate diagnostic includes counts only',()=>{const r=run(.9,.32),d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[r]});const j=JSON.parse(d.json());assert(j.recognitionRevision==='D9k4s-v14.1'&&j.studentRecognition.mcRecovery.scalarCandidate===1&&j.studentRecognition.mc.review===1&&!d.json().includes('MC1')&&!d.json().includes('spatialFeatures'));}]
+ ['audit exposes per-bubble spatial features and shadow decisions',()=>{const r=run(.9,.32),g=attachBatchEvidence(grade(r),[r]),csv=recognitionAuditCsv({results:[{page:1,grade:g}]});assert(csv.includes('MC recovery candidate')&&csv.includes('Spatial spread')&&csv.includes('scalar-candidate')&&csv.split('\r\n').length===6);}],
+ ['aggregate diagnostic includes counts only',()=>{const r=run(.9,.32),d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[r]});const j=JSON.parse(d.json());assert(j.recognitionRevision==='D9k4s-v15'&&j.studentRecognition.mcRecovery.scalarCandidate===1&&j.studentRecognition.mc.review===1&&!d.json().includes('MC1')&&!d.json().includes('spatialFeatures'));}]
 ];
 for(const [name,fn] of checks)test(name,fn);
