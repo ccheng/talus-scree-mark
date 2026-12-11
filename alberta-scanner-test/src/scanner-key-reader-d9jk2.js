@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint } from './marks-d9jk2.js';
+import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -69,6 +69,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const nrItems=proposed.filter(i=>i.kind==='nr');
  const numerical=new Map(readScannerNumerical(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
  const joint=new Map(readScannerNumericalJoint(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
+ const ablations=compareNrAblation(keyGray,keyMatrix,nrItems,[...numerical.values()]);
  const items=expected.map(item=>{
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
@@ -84,7 +85,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
    return {...c,blankInk:baseline.score};
   }));
   const legacy=unsafe?{id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['unreliable-blank-baseline']}:read(keyGray,keyMatrix,[{...key,slots:key.slots.map((s,j)=>({...s,choices:calibrated[j]}))}])[0];
-  return selectJointNrKey(joint.get(item.id),numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted'));
+  return {...selectJointNrKey(joint.get(item.id),numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted')),nrAblations:ablations.get(item.id)??{}};
 
  });
  // Symbol contradictions are structural failures, not editable mark readings.

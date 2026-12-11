@@ -242,6 +242,7 @@ export function compareScannerNumerical(gray,items,observations){
  const source=scannerNumericalSourceItems(items,observations);
  const candidates=readScannerNumerical(gray,nrIdentity,source);
  const joint=new Map(readScannerNumericalJoint(gray,nrIdentity,source).map(r=>[r.id,r]));
+ const ablations=compareNrAblation(gray,nrIdentity,source,candidates);
  const byId=new Map(candidates.map(i=>[i.id,i]));
  return observations.map(o=>{
   if(o.kind!=='nr')return o;
@@ -249,7 +250,7 @@ export function compareScannerNumerical(gray,items,observations){
   const a=available&&!r.review,b=!o.review;
   const agree=a&&b&&r.status===o.status&&r.rawText===o.rawText;
   const j=joint.get(o.id);
-  return {...o,nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+  return {...o,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
 
