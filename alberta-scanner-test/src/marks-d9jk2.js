@@ -1,5 +1,6 @@
 import { grayAt, quantile } from './omr-image.js';
 import { project } from './projective.js';
+import { captureMcEvidence,captureNrEvidence } from './scanner-bubble-audit.js';
 
 export const thresholdVersion = 'reference-v1';
 export const thresholds = Object.freeze({
@@ -166,7 +167,7 @@ export function promoteScannerMc(gray,item,primary){
  const {reading,comparison}=evaluateScannerMc(gray,item,primary);
  const {inferred,confidence,...base}=primary;
  const trace={...primary.recognitionTrace,lowConfidence:reading?.review===true||!reading};
- const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace};
+ const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading)};
  if(!reading||comparison.conflict||primary.recognitionTrace?.unobservable){
   return {...fields,status:'ambiguous',symbol:null,rawText:null,review:true,reasons:[comparison.conflict?'mc-engine-disagreement':'insufficient-region-evidence']};
  }
@@ -246,7 +247,7 @@ export function selectOperationalScannerNr(primary,combined,ensemble,mask){
  const multiple=r=>!!r&&(r.status==='multiple'||r.provisionalWrong===true||r.nrEnsembleTrace?.multiple===true||r.slots?.some(s=>s.status==='multiple'));
  const conflict=r=>!!r&&(r.nrEnsembleTrace?.conflict===true||r.nrJointTrace?.initialConflict===true);
  const decisive=r=>!!r&&r.review===false&&['single','blank'].includes(r.status);
- const refuse=(reason,multi=false)=>({...base,status:multi?'multiple':'ambiguous',rawText:null,review:true,reasons:[reason],slots:(primary.slots??[]).map(s=>({...s,symbol:null,status:'ambiguous',review:true,reasons:[reason]})),recognitionEngine:'scanner-nr-mask-ensemble',recognitionTrace:{...trace,lowConfidence:true},nrOperational:{accepted:false,reason}});
+ const refuse=(reason,multi=false)=>({...base,bubbleAudit:captureNrEvidence(primary,null,null,null,null,null),status:multi?'multiple':'ambiguous',rawText:null,review:true,reasons:[reason],slots:(primary.slots??[]).map(s=>({...s,symbol:null,status:'ambiguous',review:true,reasons:[reason]})),recognitionEngine:'scanner-nr-mask-ensemble',recognitionTrace:{...trace,lowConfidence:true},nrOperational:{accepted:false,reason}});
  if(trace.unobservable)return refuse('nr-unobservable-geometry');
  if([primary,combined,ensemble,mask].some(multiple))return refuse('multiple-marks',true);
  if([combined,ensemble,mask].some(conflict))return refuse('nr-engine-disagreement');
@@ -277,7 +278,7 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
   const e=ensemble.get(o.id),m=masks.get(o.id);
   const combined=arbitrateNrReadings([e?.combined,m]);
   const operational=promote?selectOperationalScannerNr(o,combined,e?.combined,m):o;
-  return {...operational,nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:{...studentNrAuditReadings(o,r,j,e,m,combined),operational:nrAuditReading(operational)},nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+  return {...operational,...(promote?{bubbleAudit:captureNrEvidence(o,combined,r,e?.margin,e?.cross,m)}:{}),nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:{...studentNrAuditReadings(o,r,j,e,m,combined),operational:nrAuditReading(operational)},nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
 
