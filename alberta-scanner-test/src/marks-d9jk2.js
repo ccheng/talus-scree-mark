@@ -494,7 +494,7 @@ export function arbitrateNrReadings(readings){
  const candidates=readings.filter(r=>r);
  const multiple=candidates.some(r=>r.status==='multiple'||r.provisionalWrong||r.slots?.some(s=>s.status==='multiple'));
  const decisive=candidates.filter(r=>!r.review&&['single','blank'].includes(r.status)&&typeof r.rawText==='string');
- const conflict=decisive.some(r=>r.status!==decisive[0].status||r.rawText!==decisive[0].rawText);
+ const conflict=candidates.some(r=>r.nrJointTrace?.initialConflict===true)||decisive.some(r=>r.status!==decisive[0].status||r.rawText!==decisive[0].rawText);
  const base=decisive[0]??candidates[0]??{};
  const selected=multiple?{...base,status:'multiple',rawText:null,review:true,provisionalWrong:true,reasons:['multiple-marks']}:conflict?{...base,status:'ambiguous',rawText:null,review:true,provisionalWrong:false,reasons:['nr-engine-disagreement']}:decisive.length?{...base,review:false}: {...base,status:'ambiguous',rawText:null,review:true,reasons:['nr-ensemble-unresolved']};
  return {...selected,nrEnsembleTrace:{available:candidates.some(r=>r.nrJointTrace?.available||r.nrIndependentTrace?.available),review:selected.review===true,multiple,conflict,decisive:decisive.length,consensus:decisive.length>=2&&!multiple&&!conflict}};

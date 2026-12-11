@@ -40,3 +40,5 @@ const checks=[
 ['cross-page and ensemble integration',()=>{const bank=[1,2,3].flatMap(p=>collectNrWitnessPage(raster(),I,nr,p));const image=raster(nr.flatMap((i,j)=>i.slots.map((s,k)=>mark(j,k,'8'))));const r=readNrEnsemble(image,I,nr,readScannerNumerical(image,I,nr),bank);assert(r.get(nr[0].id).combined.rawText==='8888'&&!r.get(nr[0].id).combined.review&&r.get(nr[0].id).local.review);}]
 ];
 for(const [name,fn] of checks)test(name,fn);
+
+test('initial-to-final definitive conflict vetoes ensemble',()=>{const a={status:'single',review:false,rawText:'1   ',nrJointTrace:{initialConflict:true}},b={status:'single',review:false,rawText:'1   '};const r=arbitrateNrReadings([a,b]);assert(r.review&&r.nrEnsembleTrace.conflict&&r.rawText===null);});
