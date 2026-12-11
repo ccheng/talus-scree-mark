@@ -514,3 +514,100 @@ export function compareNrEnsemble(r,control){
  const t=r?.nrEnsembleTrace??{},a=!r?.review&&!!r,b=!!control&&!control.review;
  return {...t,controlReview:!b,agree:a&&b&&r.rawText===control.rawText&&r.status===control.status,decisionConflict:a&&b&&(r.rawText!==control.rawText||r.status!==control.status),ensembleOnly:a&&!b,controlOnly:!a&&b,bothReview:!a&&!b};
 }
+
+// D9k.4d–g: key-native outer-edge refinement and glyph-exterior ink.
+// Geometry is fitted in source pixels, not transferred from student positions.
+const keyAngles=Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16),Math.sin(i*Math.PI/16)]);
+const keyCore=[];
+for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(Math.hypot(x,y)<=6)keyCore.push([x/8,y/8]);
+const keyMean=a=>a.reduce((n,v)=>n+v,0)/a.length;
+export function refineKeyNrRing(gray,matrix,c){
+ const p=project(matrix,c.x,c.y),e=project(matrix,c.x+c.radius,c.y);
+ const radius=p&&e?Math.hypot(e.x-p.x,e.y-p.y):0;
+ const original=observeBubble(gray,matrix,c);
+ const fail=reason=>({region:null,reason,originalUsable:original.quality?.usable===true});
+ if(!p||radius<2.5||radius>40)return fail('source-radius');
+ const limit=Math.min(2.8,.36*radius),step=Math.max(.35,limit/4),offsets=[0];
+ for(let d=step;d<=limit+.001;d+=step)offsets.push(-d,d);
+ const candidates=[];
+ for(const dx of offsets)for(const dy of offsets){
+  if(Math.hypot(dx,dy)>limit+.001)continue;
+  const x=p.x+dx,y=p.y+dy,edges=[],quadrants=[0,0,0,0];
+  for(const [i,[u,v]] of keyAngles.entries()){
+   const at=k=>grayAt(gray,x+k*radius*u,y+k*radius*v);
+   const paper=at(1.52);if(!Number.isFinite(paper)||paper<110)continue;
+   let best=null;
+   for(let k=.72;k<=1.401;k+=.04){
+    const inner=at(k-.10),outer=at(k+.10),gap=outer-inner;
+    if(gap>=Math.max(24,paper*.14)&&outer>=paper-35&&(!best||gap>best.gap))best={k,gap};
+   }
+   if(best){edges.push(best);quadrants[Math.floor(i/8)]++;}
+  }
+  if(edges.length<24||quadrants.some(n=>n<5))continue;
+  const r=quantile(edges.map(v=>v.k),.5),rms=Math.sqrt(keyMean(edges.map(v=>(v.k-r)**2)));
+  if(rms>.105||r<.78||r>1.32)continue;
+  const score=edges.length/32+keyMean(edges.map(v=>Math.min(200,v.gap)))/200-4*rms-.06*Math.hypot(dx,dy)/limit;
+  candidates.push({x,y,radius:r*radius,score,rms,shift:Math.hypot(dx,dy),ratio:r});
+ }
+ candidates.sort((a,b)=>b.score-a.score);const q=candidates[0];
+ if(!q)return fail('outer-edge');
+ if(candidates.some(v=>Math.hypot(v.x-q.x,v.y-q.y)>Math.max(1,.20*radius)&&v.score>=q.score-.035))return fail('ambiguous-edge');
+ // Outer edge is not the nominal outline centre. Keep both measures distinct.
+ const region={symbol:c.symbol,x:q.x,y:q.y,radius:q.radius*.90};
+ return {region,outerRadius:q.radius,originalUsable:original.quality?.usable===true,shift:q.shift,ratio:q.ratio*.90,edgeRms:q.rms};
+}
+function keyInkSite(gray,s){
+ const {x,y}=s.region,r=s.outerRadius;
+ const at=(u,v)=>grayAt(gray,x+u*r,y+v*r);
+ const bg=keyAngles.map(([u,v])=>at(u*1.45,v*1.45));
+ const edge=keyAngles.map(([u,v])=>Math.min(at(u*.82,v*.82),at(u*.91,v*.91),at(u*.98,v*.98)));
+ const core=keyCore.map(([u,v])=>at(u,v));
+ if([...bg,...edge,...core].some(v=>!Number.isFinite(v)))return null;
+ const paper=quantile(bg,.55),contrast=paper-quantile(edge,.25);
+ if(contrast<28)return null;
+ const pattern=core.map(v=>clamp01((paper-v)/contrast)),score=keyMean(pattern);
+ return {pattern,score,paperFraction:pattern.filter(v=>v<=.22).length/pattern.length,paper,contrast};
+}
+function keyPrintCohort(s,sites){
+ const candidates=sites.filter(v=>v.ink&&v.symbol===s.symbol&&v.ink.paperFraction>=.20&&v.ink.score<=.70&&v.region.radius/s.region.radius>=.75&&v.region.radius/s.region.radius<=1.34).sort((a,b)=>a.ink.score-b.ink.score);
+ for(const a of candidates.slice(0,4)){
+  const near=candidates.filter(b=>Math.abs(a.ink.score-b.ink.score)<=.12&&patternDistance(a.ink.pattern,b.ink.pattern)<=.22);
+  if(new Set(near.map(v=>v.slot)).size<2)continue;
+  const plain=keyCore.map((_,i)=>near.every(v=>v.ink.pattern[i]<=.30));
+  const halo=plain.map((v,i)=>v&&near.every(s=>keyCore.every(([u,w],j)=>Math.hypot(u-keyCore[i][0],w-keyCore[i][1])>.126||s.ink.pattern[j]<=.48)));
+  const minimum=Math.max(10,.10*keyCore.length);
+  const mask=halo.filter(Boolean).length>=minimum?halo:plain;
+  if(mask.filter(Boolean).length<minimum)continue;
+  const baseline=quantile(near.map(v=>keyMean(v.ink.pattern.filter((_,i)=>mask[i]))),.5);
+  return {mask,baseline,witnesses:near.length};
+ }
+ return null;
+}
+export function readKeyNrRefined(gray,matrix,items,bank=[]){
+ const sites=[],byChoice=new Map();
+ for(const i of items)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
+  const fit=refineKeyNrRing(gray,matrix,c),s={...fit,symbol:c.symbol,slot:i.id+':'+j,ink:fit.region?keyInkSite(gray,fit):null};
+  sites.push(s);byChoice.set(c,s);
+ }
+ const collisions=new Set(sites.filter(s=>s.region&&sites.some(t=>t!==s&&t.region&&Math.hypot(t.region.x-s.region.x,t.region.y-s.region.y)<=t.region.radius+s.region.radius)));
+ for(const s of collisions){s.region=null;s.ink=null;s.reason='overlap';}
+ const refined=items.map(i=>({...i,slots:i.slots.map(slot=>({...slot,choices:slot.choices.map(c=>byChoice.get(c).region??{symbol:c.symbol,x:NaN,y:NaN,radius:0})}))}));
+ const complete=refined.filter(i=>i.slots.every(s=>s.choices.every(c=>Number.isFinite(c.x))));
+ const one=readScannerNumerical(gray,nrIdentity,complete),cross=readScannerNumericalCross(gray,nrIdentity,complete,bank);
+ const byId=new Map(one.map(r=>[r.id,r])),crossId=new Map(cross.map(r=>[r.id,r]));
+ const state=new Map();
+ for(const s of sites){
+  const cohort=s.ink&&s.region?keyPrintCohort(s,sites):null;
+  if(!cohort){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  const value=keyMean(s.ink.pattern.filter((_,i)=>cohort.mask[i])),signal=clamp01((value-cohort.baseline)/(1-cohort.baseline));
+  const p=sigmoid((signal-.185)/.045);
+  state.set(s,{baseline:cohort.baseline,p,photo:p,signal,residual:signal});
+ }
+ const masked=interpretNumericalGrid(items,byChoice,{state,initial:state,converged:true,iterations:0},{slotRule:'margin'});
+ return new Map(items.map((i,k)=>{
+  const r=masked[k],a=byId.get(i.id),b=crossId.get(i.id),selected=arbitrateNrReadings([r,a,b]);
+  const local=i.slots.flatMap(s=>s.choices.map(c=>byChoice.get(c))),fitted=local.filter(s=>s.region),ink=fitted.filter(s=>s.ink);
+  const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
+  return [i.id,{selected,mask:r,one:a,cross:b,trace}];
+ }));
+}
