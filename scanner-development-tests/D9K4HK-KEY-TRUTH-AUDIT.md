@@ -1,0 +1,9 @@
+# D9k.4h–k: selective geometry and local truth audit
+
+v5 physical baseline: 82 original measurable sites, 53 refined and 31 excluded, zero original failures recovered. The selective path retains original usable geometry, attempts refinement only on unsupported sites, and measures glyph-exterior ink on the retained geometry. The v5 strict path remains a control. Prior decisive disagreements and multiple-mark vetoes remain; no student grading change.
+
+After teacher confirmation, frozen pre-confirmation candidate observations are compared with confirmed answer strings expanded to four slots. Report only fixed per-engine aggregate exact/incorrect/review counts and TP/TN/FP/FN, unknown and uncertain counts stratified by intended positive/negative, and unsupported items. Confirmed intended answers are a teacher-provided reference, not independent visual annotations of every bubble. Neither answers, per-site data, question IDs nor geometry are exported. Confirmation does not affect recognition or rerun calibration.
+
+Python-inspired control uses the V4.3 technical white paper (2026-12-09), pages 3, 6–9: 4 px/point reference, 7/5 px digit/decimal disk, ±2 ring contrast search, raw disk mean/median, coverage, SD, quadrant and connected darkness, robust column and same-symbol residual corrections and documented strong/weak rules. The original program uses manually established coordinates and known key labels for calibration; exact source unavailable. Our independent pre-confirmation adaptation uses repeated local glyphs for baseline, fixed neutral S=.5, discovered key geometry, interpolated scale-normalized disk sampling and no ECC reproduction. It is a diagnostic comparator, not an exact Python port or grading authority. No assessment-specific coordinates, keys or source-document private content committed.
+
+99 targeted extracted-source JS controls passed (90 prior + 9 new). Browser and physical performance not verified. No production promotion.
