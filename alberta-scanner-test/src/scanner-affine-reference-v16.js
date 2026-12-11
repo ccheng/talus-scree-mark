@@ -8,7 +8,7 @@ import {applyAffine} from './scanner-grid-fit.js';
 const validPose=m=>Array.isArray(m)&&m.length===9&&m.every(Number.isFinite)&&m[6]===0&&m[7]===0&&m[8]===1&&Math.abs(m[0]-1)<=.035&&Math.abs(m[4]-1)<=.035&&Math.abs(m[1])<=.035&&Math.abs(m[3])<=.035;
 const samePage=(a,b)=>a&&b&&Math.abs(a.width-b.width)<=.1&&Math.abs(a.height-b.height)<=.1;
 export function geometryCorners(image,page,fit){
- if(!samePage(image?.pdfPage,page)||!validPose(fit?.matrix)||!Number.isFinite(fit.heldOutRms)||fit.heldOutRms>.85||fit.sites<9)return null;
+ if(!samePage(image?.pdfPage,page)||!validPose(fit?.matrix)||!Number.isFinite(fit.heldOutRms)||fit.heldOutRms<0||fit.heldOutRms>.85||!Number.isSafeInteger(fit.sites)||fit.sites<9)return null;
  const pose=pageTransform(page,image.pdfCorners);if(!pose)return null;
  const points=[[0,0],[page.width,0],[page.width,page.height],[0,page.height]];
  const moved=points.map(([x,y])=>applyAffine(fit.matrix,{x,y}));
@@ -53,6 +53,6 @@ export async function reconstructAffineScannerReference(pdf,aligned,signal,progr
  }
  if(used<4)return null;
  const pixels=new Uint8ClampedArray(base.values.length*4);
- for(let i=0;i<base.values.length;i++){const v=counts[i]>=4?second[i]:base.values[i];pixels.set([v,v,v,255],i*4);}
+ for(let i=0;i<base.values.length;i++){const v=counts[i]>=4?second[i]:base.values[i];const k=i*4;pixels[k]=pixels[k+1]=pixels[k+2]=v;pixels[k+3]=255;}
  return {image:{...anchor,id:crypto.randomUUID(),pixels},used};
 }

@@ -83,7 +83,7 @@ export async function deriveScannerReference(stack, signal, progress, diagnostic
   const chosen=matched>=4?second:brightest;
   if(diagnostics){let changed=0,dark=0,darkLost=0;for(let i=0;i<chosen.length;i++){const v=reference.values[i];if(chosen[i]-v>=30)changed++;if(v<=100){dark++;if(chosen[i]>=195)darkLost++;}}
     diagnostics.reference({count,matched:matched+1,scores,dimensionRejected,alignmentRejected,mode:matched>=4?'second-brightest':'brightest',changed,dark,darkLost,total:chosen.length});}
-  if(failed)throw new Error('No sampled student page matched the printed layout of student page 1.');
+  if(failed){const error=new Error('No sampled student page matched the printed layout of student page 1.');error.scannerCode='translation-reference-unmatched';throw error;}
   return { ...firstPage, id: crypto.randomUUID(), pixels: grayPixels(chosen) };
 }
 
