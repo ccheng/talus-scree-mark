@@ -244,6 +244,7 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
  const joint=new Map(readScannerNumericalJoint(gray,nrIdentity,source).map(r=>[r.id,r]));
  const ablations=compareNrAblation(gray,nrIdentity,source,candidates);
  const ensemble=readNrEnsemble(gray,nrIdentity,source,candidates,bank,exclude);
+ const masks=readStudentNrMask(gray,source);
  const byId=new Map(candidates.map(i=>[i.id,i]));
  return observations.map(o=>{
   if(o.kind!=='nr')return o;
@@ -251,8 +252,9 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
   const a=available&&!r.review,b=!o.review;
   const agree=a&&b&&r.status===o.status&&r.rawText===o.rawText;
   const j=joint.get(o.id);
-  const e=ensemble.get(o.id);
-  return {...o,nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+  const e=ensemble.get(o.id),m=masks.get(o.id);
+  const combined=arbitrateNrReadings([e?.combined,m]);
+  return {...o,nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:studentNrAuditReadings(o,r,j,e,m,combined),nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
 
@@ -583,7 +585,7 @@ function keyPrintCohort(s,sites){
  }
  return null;
 }
-export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false}={}){
+export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,maskOnly=false}={}){
  const sites=[],byChoice=new Map(),originalSites=[];
  for(const i of items)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
   const original=glyphSite(gray,matrix,c);if(original)originalSites.push(original);
@@ -597,7 +599,7 @@ export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false}={})
  for(const s of collisions){s.region=null;s.ink=null;s.reason='overlap';}
  const refined=items.map(i=>({...i,slots:i.slots.map(slot=>({...slot,choices:slot.choices.map(c=>byChoice.get(c).region??{symbol:c.symbol,x:NaN,y:NaN,radius:0})}))}));
  const complete=refined.filter(i=>i.slots.every(s=>s.choices.every(c=>Number.isFinite(c.x))));
- const one=readScannerNumerical(gray,nrIdentity,complete),cross=readScannerNumericalCross(gray,nrIdentity,complete,bank);
+ const one=maskOnly?[]:readScannerNumerical(gray,nrIdentity,complete),cross=maskOnly?[]:readScannerNumericalCross(gray,nrIdentity,complete,bank);
  const byId=new Map(one.map(r=>[r.id,r])),crossId=new Map(cross.map(r=>[r.id,r]));
  const state=new Map();
  for(const s of sites){
@@ -611,7 +613,7 @@ export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false}={})
  return new Map(items.map((i,k)=>{
   const r=masked[k],a=byId.get(i.id),b=crossId.get(i.id),selected=arbitrateNrReadings([r,a,b]);
   const local=i.slots.flatMap(s=>s.choices.map(c=>byChoice.get(c))),fitted=local.filter(s=>s.region),ink=fitted.filter(s=>s.ink);
-  const comparisons=local.flatMap(s=>{const o=s.original;if(!o)return [];const own=glyphBaseline(o,originalSites),ext=crossPageCohort(s.symbol,o.radius,bank,null);return [{own,ext,compatible:own!==null&&ext!==null,difference:own!==null&&ext!==null?own-ext.baseline:null}];});
+  const comparisons=maskOnly?[]:local.flatMap(s=>{const o=s.original;if(!o)return [];const own=glyphBaseline(o,originalSites),ext=crossPageCohort(s.symbol,o.radius,bank,null);return [{own,ext,compatible:own!==null&&ext!==null,difference:own!==null&&ext!==null?own-ext.baseline:null}];});
   const differences=comparisons.filter(c=>c.compatible).map(c=>c.difference);
   const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,originalGlyphUnavailable:local.filter(s=>!s.original).length,originalLocalCohortMissing:comparisons.filter(c=>c.own===null).length,originalExternalCohortMissing:comparisons.filter(c=>c.ext===null).length,photometricCompared:differences.length,photometricShifted:differences.filter(d=>Math.abs(d)>.08).length,meanBaselineDifference:differences.length?keyMean(differences):null,meanAbsoluteBaselineDifference:differences.length?keyMean(differences.map(Math.abs)):null,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,retained:fitted.filter(s=>s.retained).length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
   return [i.id,{selected,mask:r,one:a,cross:b,trace}];
@@ -753,7 +755,7 @@ export function recoverKeyNrMask(gray,matrix,items,selective){
   const r=p&&e?Math.hypot(p.x-e.x,p.y-e.y):0;
   const fit=o&&p?{region:{...p,radius:r},outerRadius:r/.90}:refineKeyNrRing(gray,matrix,c);
   const ink=fit.region?keyInkSite(gray,fit):null;
-  const site={choice:c,old,symbol:c.symbol,slot:item.id+':'+j,p,r,region:fit.region,ink};
+  const site={choice:c,old,symbol:c.symbol,itemId:item.id,column:j,slot:item.id+':'+j,p,r,region:fit.region,ink};
   sites.push(site);byChoice.set(c,site);
  }
  // No unresolved site, filled site, or synthetic sample can train recovery.
@@ -764,15 +766,21 @@ export function recoverKeyNrMask(gray,matrix,items,selective){
   if(old&&old.state!=='unknown'&&Number.isFinite(old.signal)){
    state.set(s,{baseline:0,p:old.probability,photo:old.probability,signal:old.signal,residual:old.signal});continue;
   }
-  if(!s.p||s.r<2.5||s.choice.provenance!=='measured'&&s.choice.provenance!=='fitted'){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
-  // A fitted site without local support stays unknown. Measured sites
-  // already have independent discovery evidence of the printed outline.
-  if(!s.region&&s.choice.provenance!=='measured'){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  const stop=reason=>{state.set(s,{baseline:null,p:.5,photo:.5});recovery.set(s,{reason,attempted:false});};
+  if(!s.p||!Number.isFinite(s.r)||s.r<2.5){stop('invalidGeometry');continue;}
+  if(!['measured','fitted'].includes(s.choice.provenance)){stop('unverifiedGeometry');continue;}
+  // Independently discovered grid must support a weak fitted site in both
+  // directions. Only original measured neighbours count, not recovered sites.
+  if(!s.region&&s.choice.provenance==='fitted'&&!supportedKeyGridSite(s,sites)){stop('gridUnsupported');continue;}
   const region=s.region??{...s.p,radius:s.r};
-  if(sites.some(t=>t!==s&&t.p&&Math.hypot(t.p.x-region.x,t.p.y-region.y)<=t.r+region.radius)){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  // Adjacent fitted radii may touch by small rounding errors. Require the
+  // sampling disks (not nominal outline edges) to remain disjoint, and
+  // prevent sampling into a neighbour even at the largest perturbation.
+  if(sites.some(t=>t!==s&&t.p&&Math.hypot(t.p.x-region.x,t.p.y-region.y)<=.90*(t.r+region.radius)+.5)){stop('overlap');continue;}
   const cohort=keyPrintCohort({...s,region},witnesses);
   const peers=witnesses.filter(t=>t.symbol===s.symbol&&t.region.radius/region.radius>=.75&&t.region.radius/region.radius<=1.34);
-  if(!cohort||new Set(peers.map(t=>t.slot)).size<2){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  if(new Set(peers.map(t=>t.slot)).size<2){stop('insufficientWitnesses');continue;}
+  if(!cohort){stop('maskUnavailable');continue;}
   const contrast=pythonMedian(peers.map(t=>t.ink.contrast)),paper=pythonMedian(peers.map(t=>t.ink.paper));
   const samples=[];
   // Use modest centre/radius perturbations and require stability rather
@@ -786,8 +794,8 @@ export function recoverKeyNrMask(gray,matrix,items,selective){
   // one independently observed glyph; a missing/white crop is not evidence.
   const printMatch=center&&peers.some(t=>patternDistance(center.pattern,t.ink.pattern)<=.16&&Math.abs(center.score-t.ink.score)<=.10&&center.score>=.60*t.ink.score&&center.score>=.025);
   const blank=samples.length===7&&printMatch&&hi<=thresholds.maximumBlankFill;
-  const filled=samples.length===7&&lo>=Math.max(.35,thresholds.minimumClearFill);
-  if(!blank&&!filled){state.set(s,{baseline:null,p:.5,photo:.5});recovery.set(s,{attempted:true,printMatch:!!printMatch});continue;}
+  const filled=!!s.region&&samples.length===7&&lo>=Math.max(.35,thresholds.minimumClearFill);
+  if(!blank&&!filled){state.set(s,{baseline:null,p:.5,photo:.5});recovery.set(s,{attempted:true,printMatch:!!printMatch,reason:samples.length!==7?'incompleteSamples':!printMatch?'printMismatch':'unstableSignal'});continue;}
   const signal=blank?hi:lo,p=sigmoid((signal-.185)/.045);
   state.set(s,{baseline:cohort.baseline,p,photo:p,signal,residual:signal});
   recovery.set(s,{attempted:true,printMatch:!!printMatch,recovered:true,filled,blank,weakOutline:!s.region});
@@ -795,7 +803,7 @@ export function recoverKeyNrMask(gray,matrix,items,selective){
  const output=interpretNumericalGrid(items,byChoice,{state,initial:state,converged:true,iterations:0},{slotRule:'margin'});
  return new Map(output.map((r,k)=>{
   const local=items[k].slots.flatMap(slot=>slot.choices.map(c=>recovery.get(byChoice.get(c)))).filter(Boolean);
-  return [r.id,{...r,nrRecoveryTrace:{attempted:local.length,recovered:local.filter(v=>v.recovered).length,blank:local.filter(v=>v.blank).length,filled:local.filter(v=>v.filled).length,weakOutline:local.filter(v=>v.weakOutline).length,printMatched:local.filter(v=>v.printMatch).length}}];
+  return [r.id,{...r,nrRecoveryTrace:{candidates:local.length,attempted:local.filter(v=>v.attempted).length,invalidGeometry:local.filter(v=>v.reason==='invalidGeometry').length,unverifiedGeometry:local.filter(v=>v.reason==='unverifiedGeometry').length,gridUnsupported:local.filter(v=>v.reason==='gridUnsupported').length,overlap:local.filter(v=>v.reason==='overlap').length,insufficientWitnesses:local.filter(v=>v.reason==='insufficientWitnesses').length,maskUnavailable:local.filter(v=>v.reason==='maskUnavailable').length,incompleteSamples:local.filter(v=>v.reason==='incompleteSamples').length,printMismatch:local.filter(v=>v.reason==='printMismatch').length,unstableSignal:local.filter(v=>v.reason==='unstableSignal').length,recovered:local.filter(v=>v.recovered).length,blank:local.filter(v=>v.blank).length,filled:local.filter(v=>v.filled).length,weakOutline:local.filter(v=>v.weakOutline).length,printMatched:local.filter(v=>v.printMatch).length}}];
  }));
 }
 // Proposals are not classifications or grading authorization. A key-only
@@ -834,4 +842,36 @@ export function selectLeadingNrKey(primary,controls=[]){
  // Weaker engines cannot discard a useful prefill, but contradictions
  // and missing evidence force explicit review and remain visible.
  return {...primary,status:'ambiguous',rawText:null,review:true,provisionalText:proposal.rawText,provisionalWrong:false,reasons:['nr-provisional-key',...(otherMultiple?['nr-control-multiple']:[]),...(otherConflict?['nr-control-disagreement']:[])],nrKeyProposalTrace:{...trace,proposed:true}};
+}
+
+// Two-direction geometric corroboration on the independently discovered
+// grid. Decimal sites have their own row and are not extrapolated from digits.
+export function supportedKeyGridSite(s,sites){
+ if(!s?.p||!Number.isFinite(s.r)||s.r<2.5)return false;
+ const trusted=sites.filter(t=>t!==s&&t.itemId===s.itemId&&t.choice.provenance==='measured'&&t.p&&t.region&&t.ink);
+ const row=trusted.filter(t=>t.symbol===s.symbol),col=trusted.filter(t=>t.column===s.column&&/^\d$/.test(t.symbol));
+ function corroborate(peers,index){
+  const target=index(s);if(!Number.isFinite(target))return false;
+  for(let i=0;i<peers.length;i++)for(let j=i+1;j<peers.length;j++){
+   const a=peers[i],b=peers[j],u=index(a),v=index(b);
+   if(u===v||Math.min(Math.abs(target-u),Math.abs(target-v))>1)continue;
+   const dx=(b.p.x-a.p.x)/(v-u),dy=(b.p.y-a.p.y)/(v-u),pitch=Math.hypot(dx,dy);
+   if(pitch<1.7*s.r||pitch>6*s.r)continue;
+   const q={x:a.p.x+(target-u)*dx,y:a.p.y+(target-u)*dy};
+   if(Math.hypot(q.x-s.p.x,q.y-s.p.y)<=Math.max(.6,.18*s.r))return true;
+  }
+  return false;
+ }
+ return corroborate(row,t=>t.column)&&(/^\d$/.test(s.symbol)?corroborate(col,t=>Number(t.symbol)):col.filter(t=>Number(t.symbol)<=2).length>=2);
+}
+// Student masks are a shadow reader only. No key values or grades enter
+// photometry. Preserve geometry from the already registered CP29 source.
+export function readStudentNrMask(gray,source){
+ return new Map([...readKeyNrRefined(gray,nrIdentity,source,[],{selective:true,maskOnly:true})].map(([id,v])=>[id,v.mask]));
+}
+function nrAuditReading(r){
+ return r?{status:r.status,review:r.review===true,rawText:typeof r.rawText==='string'?r.rawText:null}:null;
+}
+export function studentNrAuditReadings(primary,one,joint,ensemble,mask,combined){
+ return Object.fromEntries(Object.entries({primary,onePass:one,joint,cross:ensemble?.cross,ensemble:ensemble?.combined,mask,maskEnsemble:combined}).map(([k,r])=>[k,nrAuditReading(r)]));
 }
