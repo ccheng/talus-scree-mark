@@ -733,3 +733,104 @@ export function auditConfirmedNr(items,answers){
  }
  return result;
 }
+
+// D9k.4l–o: retain the selective mask and recover only unsupported sites.
+// A measured grid gives a location, not proof of an unfilled bubble.
+// Weak-outline sites use independently measured same-glyph print witnesses
+// and a fixed local paper/ink scale. They never supply the witness cohort.
+function keyRecoverySample(gray,p,r,paper,contrast){
+ const core=keyCore.map(([u,v])=>grayAt(gray,p.x+u*r,p.y+v*r));
+ if(core.some(v=>!Number.isFinite(v))||!Number.isFinite(paper)||contrast<28)return null;
+ const pattern=core.map(v=>clamp01((paper-v)/contrast));
+ return {pattern,score:keyMean(pattern),paperFraction:pattern.filter(v=>v<=.22).length/pattern.length,paper,contrast};
+}
+export function recoverKeyNrMask(gray,matrix,items,selective){
+ const sites=[],byChoice=new Map();
+ for(const item of items)for(const [j,slot] of item.slots.entries())for(const c of slot.choices){
+  const old=selective.get(item.id)?.mask?.slots?.[j]?.choices?.find(v=>v.symbol===c.symbol);
+  const o=glyphSite(gray,matrix,c),p=project(matrix,c.x,c.y),e=project(matrix,c.x+c.radius,c.y);
+  const r=p&&e?Math.hypot(p.x-e.x,p.y-e.y):0;
+  const fit=o&&p?{region:{...p,radius:r},outerRadius:r/.90}:refineKeyNrRing(gray,matrix,c);
+  const ink=fit.region?keyInkSite(gray,fit):null;
+  const site={choice:c,old,symbol:c.symbol,slot:item.id+':'+j,p,r,region:fit.region,ink};
+  sites.push(site);byChoice.set(c,site);
+ }
+ // No unresolved site, filled site, or synthetic sample can train recovery.
+ const witnesses=sites.filter(s=>s.old?.state==='unfilled'&&s.ink&&s.region);
+ const state=new Map(),recovery=new Map();
+ for(const s of sites){
+  const old=s.old;
+  if(old&&old.state!=='unknown'&&Number.isFinite(old.signal)){
+   state.set(s,{baseline:0,p:old.probability,photo:old.probability,signal:old.signal,residual:old.signal});continue;
+  }
+  if(!s.p||s.r<2.5||s.choice.provenance!=='measured'&&s.choice.provenance!=='fitted'){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  // A fitted site without local support stays unknown. Measured sites
+  // already have independent discovery evidence of the printed outline.
+  if(!s.region&&s.choice.provenance!=='measured'){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  const region=s.region??{...s.p,radius:s.r};
+  if(sites.some(t=>t!==s&&t.p&&Math.hypot(t.p.x-region.x,t.p.y-region.y)<=t.r+region.radius)){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  const cohort=keyPrintCohort({...s,region},witnesses);
+  const peers=witnesses.filter(t=>t.symbol===s.symbol&&t.region.radius/region.radius>=.75&&t.region.radius/region.radius<=1.34);
+  if(!cohort||new Set(peers.map(t=>t.slot)).size<2){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  const contrast=pythonMedian(peers.map(t=>t.ink.contrast)),paper=pythonMedian(peers.map(t=>t.ink.paper));
+  const samples=[];
+  // Use modest centre/radius perturbations and require stability rather
+  // than selecting the darkest or lightest candidate.
+  for(const [dx,dy,scale] of [[0,0,1],[.45,0,1],[-.45,0,1],[0,.45,1],[0,-.45,1],[0,0,.94],[0,0,1.06]]){
+   const v=keyRecoverySample(gray,{x:region.x+dx,y:region.y+dy},region.radius/.90*scale,paper,contrast);
+   if(v)samples.push({v,signal:clamp01((keyMean(v.pattern.filter((_,i)=>cohort.mask[i]))-cohort.baseline)/(1-cohort.baseline))});
+  }
+  const center=samples[0]?.v,lo=Math.min(...samples.map(v=>v.signal)),hi=Math.max(...samples.map(v=>v.signal));
+  // For a blank recovery, the actual printed glyph must match at least
+  // one independently observed glyph; a missing/white crop is not evidence.
+  const printMatch=center&&peers.some(t=>patternDistance(center.pattern,t.ink.pattern)<=.16&&Math.abs(center.score-t.ink.score)<=.10&&center.score>=.60*t.ink.score&&center.score>=.025);
+  const blank=samples.length===7&&printMatch&&hi<=thresholds.maximumBlankFill;
+  const filled=samples.length===7&&lo>=Math.max(.35,thresholds.minimumClearFill);
+  if(!blank&&!filled){state.set(s,{baseline:null,p:.5,photo:.5});recovery.set(s,{attempted:true,printMatch:!!printMatch});continue;}
+  const signal=blank?hi:lo,p=sigmoid((signal-.185)/.045);
+  state.set(s,{baseline:cohort.baseline,p,photo:p,signal,residual:signal});
+  recovery.set(s,{attempted:true,printMatch:!!printMatch,recovered:true,filled,blank,weakOutline:!s.region});
+ }
+ const output=interpretNumericalGrid(items,byChoice,{state,initial:state,converged:true,iterations:0},{slotRule:'margin'});
+ return new Map(output.map((r,k)=>{
+  const local=items[k].slots.flatMap(slot=>slot.choices.map(c=>recovery.get(byChoice.get(c)))).filter(Boolean);
+  return [r.id,{...r,nrRecoveryTrace:{attempted:local.length,recovered:local.filter(v=>v.recovered).length,blank:local.filter(v=>v.blank).length,filled:local.filter(v=>v.filled).length,weakOutline:local.filter(v=>v.weakOutline).length,printMatched:local.filter(v=>v.printMatch).length}}];
+ }));
+}
+// Proposals are not classifications or grading authorization. A key-only
+// proposal may leave an unknown competitor (or trailing blank) unresolved.
+// Never propose over a known multiple or an uncertain positive competitor.
+export function provisionalNrKeyReading(primary){
+ if(!primary?.slots||primary.slots.length!==4||primary.status==='multiple'||primary.provisionalWrong)return null;
+ let unknown=0,raw='',selected=0;
+ for(const slot of primary.slots){
+  if(slot.status==='multiple'||!slot.choices?.length)return null;
+  const marks=slot.choices.filter(c=>c.state==='filled'&&c.signal>=thresholds.minimumClearFill);
+  if(marks.length>1||slot.choices.some(c=>c.state==='uncertain'||c.state==='filled'&&!marks.includes(c)))return null;
+  const missing=slot.choices.filter(c=>c.state==='unknown').length;
+  unknown+=missing;
+  if(marks.length){raw+=marks[0].symbol;selected++;}
+  else{
+   // A blank is only suggested when most bubbles are independently
+   // negative; keep the missing competitors explicitly unresolved.
+   if(slot.choices.filter(c=>c.state==='unfilled').length<Math.ceil(.75*slot.choices.length))return null;
+   raw+=' ';
+  }
+ }
+ if(!selected||! /^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(raw))return null;
+ return {rawText:raw,unknown};
+}
+export function selectLeadingNrKey(primary,controls=[]){
+ if(!primary?.slots)return null;
+ const multiple=primary.status==='multiple'||primary.provisionalWrong||primary.slots.some(s=>s.status==='multiple'||s.choices?.filter(c=>c.state==='filled').length>=2);
+ const proposal=provisionalNrKeyReading(primary);
+ const otherMultiple=controls.some(r=>r&&(r.status==='multiple'||r.provisionalWrong||r.slots?.some(s=>s.status==='multiple')));
+ const otherConflict=!!proposal&&controls.some(r=>r&&!r.review&&['single','blank'].includes(r.status)&&r.rawText!==proposal.rawText);
+ const trace={proposed:false,unknown:proposal?.unknown??0,controlMultiple:otherMultiple,controlConflict:otherConflict,primaryMultiple:multiple};
+ if(multiple)return {...primary,status:'multiple',rawText:null,review:true,provisionalWrong:true,nrKeyProposalTrace:trace};
+ if(!proposal)return {...primary,rawText:null,review:true,nrKeyProposalTrace:trace};
+ if(!primary.review&&primary.status==='single'&&!otherMultiple&&!otherConflict)return {...primary,nrKeyProposalTrace:trace};
+ // Weaker engines cannot discard a useful prefill, but contradictions
+ // and missing evidence force explicit review and remain visible.
+ return {...primary,status:'ambiguous',rawText:null,review:true,provisionalText:proposal.rawText,provisionalWrong:false,reasons:['nr-provisional-key',...(otherMultiple?['nr-control-multiple']:[]),...(otherConflict?['nr-control-disagreement']:[])],nrKeyProposalTrace:{...trace,proposed:true}};
+}
