@@ -1,5 +1,6 @@
 import { parseStudentNrReference, summarizeStudentQualification } from './scanner-nr-reference-audit.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
+import { recognitionAuditCsv } from './scanner-bubble-audit.js';
 import { confirmRecoveredKey } from './scanner-key-review.js';
 import { createScannerDiagnostics } from './scanner-diagnostics-d9jk2.js';
 
@@ -25,6 +26,8 @@ export function setupQuickScanner() {
   const status = byId('quick-scanner-status');
   const cancel = byId('quick-scanner-cancel');
   const download = byId('quick-scanner-csv');
+  const bubbleDownload=byId('quick-scanner-bubble-audit');
+  let bubbleCsv;
   const review = byId('quick-scanner-review');
   const diagnosticDownload=byId('quick-scanner-diagnostics');
   let diagnosticJson;
@@ -34,7 +37,8 @@ export function setupQuickScanner() {
   byId('quick-scanner').hidden = false;
 
   function clearResults() {
-    download.hidden = review.hidden = diagnosticDownload.hidden = true;
+    download.hidden = review.hidden = diagnosticDownload.hidden = bubbleDownload.hidden = true;
+    bubbleCsv=undefined;
     diagnosticJson=undefined;
     pages.replaceChildren();
     status.textContent = '';
@@ -65,6 +69,12 @@ export function setupQuickScanner() {
     link.download = 'scree-mark-results.csv';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  bubbleDownload.onclick=()=>{
+    if(!bubbleCsv)return;
+    const url=URL.createObjectURL(new Blob([bubbleCsv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='scree-recognition-audit.csv';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   diagnosticDownload.onclick=()=>{
     if(!diagnosticJson)return;
@@ -97,6 +107,7 @@ export function setupQuickScanner() {
       const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison);
       csv = quickBatchCsv(batch);
       download.hidden = false;
+      try{bubbleCsv=recognitionAuditCsv(batch);bubbleDownload.hidden=false;}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
       const graded = batch.results.filter(page => page.grade).length;
       const unreadable = batch.results.length - graded;
       const flagged = batch.results.filter(page => page.grade?.pending).length;

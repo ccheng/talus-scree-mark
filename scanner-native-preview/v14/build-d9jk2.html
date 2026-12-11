@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="scree-release" content="4a2715b6655eb28e9fe64fa3">
+  <meta name="scree-release" content="032d9f3384c2e5314af4f6ec">
   <meta name="theme-color" content="#eff3ec">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Talus Scree Mark Scanner Test</title>
@@ -46,11 +46,12 @@
             <button id="quick-scanner-remove-blank" type="button" hidden>Remove blank</button>
             <button id="quick-scanner-cancel" type="button" hidden>Cancel</button>
             <button id="quick-scanner-csv" type="button" hidden>Download results CSV</button>
+            <button id="quick-scanner-bubble-audit" type="button" hidden>Download detailed recognition audit (CSV)</button>
             <button id="quick-scanner-diagnostics" type="button" hidden>Download scanner diagnostics (JSON)</button>
           </div>
         </form>
         <p id="quick-scanner-status" role="status"></p>
-        <p class="hint">Diagnostics contain aggregate detection counts and dimensions only, not assessment images, text, answers, question identifiers or filenames. They are saved only when you download them.</p>
+        <p class="hint">Diagnostics contain aggregate detection counts and dimensions only, not assessment images, text, answers, question identifiers or filenames. They are saved only when you download them. The results and detailed recognition audit CSVs contain student responses; keep them confidential.</p>
         <details id="quick-scanner-review" hidden>
           <summary>Pages to review</summary>
           <ul id="quick-scanner-pages"></ul>
