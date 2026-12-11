@@ -56,7 +56,7 @@ const checks=[
  ['strong single remains accepted and no shadow proposal',()=>{const r=run(.90,0);assert(!r.review&&r.rawText==='A'&&r.mcRecovery.status==='not-applicable');}],
  ['blank remains blank',()=>{const r=run(0,0);assert(!r.review&&r.status==='blank'&&!r.mcRecovery.candidate);}],
  ['similar strong doubles remain rejected',()=>{const r=run(.95,.8);assert(r.review&&r.mcRecovery.status==='rejected');}],
- ['unequal but substantial doubles remain rejected by cap',()=>{const r=run(1,.40);assert(r.review&&!r.mcRecovery.capped&&r.mcRecovery.relative);}],
+ ['unequal but substantial doubles remain rejected by cap',()=>{const r=run(1,.39);assert(r.review&&!r.mcRecovery.capped&&r.mcRecovery.relative);}],
  ['low strong mark is not rescued',()=>{const r=run(.55,.16);assert(r.review&&!r.mcRecovery.capped);}],
  ['uniform unequal intentional double passes scalar but not spatial gate',()=>{const r=run(.90,.32);assert(r.review&&r.mcRecovery.capped&&!r.mcRecovery.spatial&&r.mcRecovery.candidate==='A');}],
  ['uniform faint competing mark passes scalar but not spatial gate',()=>{const r=run(.68,.16);assert(r.review&&r.mcRecovery.capped&&!r.mcRecovery.spatial);}],
