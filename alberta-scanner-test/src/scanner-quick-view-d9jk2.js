@@ -1,4 +1,4 @@
-import { parseStudentNrReference } from './scanner-nr-reference-audit.js';
+import { parseStudentNrReference, summarizeStudentQualification } from './scanner-nr-reference-audit.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
 import { confirmRecoveredKey } from './scanner-key-review.js';
 import { createScannerDiagnostics } from './scanner-diagnostics-d9jk2.js';
@@ -90,6 +90,7 @@ export function setupQuickScanner() {
       if(auditFile.files.length){if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');nrReference=parseStudentNrReference(await auditFile.files[0].text());}
       const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference);
       diagnostics.finish(true);
+      const qualification=summarizeStudentQualification(JSON.parse(diagnostics.json()).nrStudentReference);
       csv = quickBatchCsv(batch);
       download.hidden = false;
       const graded = batch.results.filter(page => page.grade).length;
@@ -98,6 +99,7 @@ export function setupQuickScanner() {
       status.textContent = graded + ' of ' + batch.results.length + ' pages graded · ' +
         flagged + ' need answer review · ' + unreadable + ' unreadable · ' +
         Object.keys(batch.answers).length + ' questions in the key';
+      if(qualification)status.textContent+=' · NR comparison: '+qualification.exactResponses+'/'+qualification.matched+' exact; '+qualification.incorrect+' discrepancies; '+qualification.review+' unresolved; '+qualification.falseCredit+' credit and '+qualification.falseDenial+' denial disagreements'+(qualification.complete?'':' (incomplete reference)');
       for (const { page, grade, error } of batch.results) {
         if (!error && !grade?.pending) continue;
         const entry = document.createElement('li');

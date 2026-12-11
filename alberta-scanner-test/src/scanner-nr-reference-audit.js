@@ -91,3 +91,15 @@ export function auditStudentNrPage(reference,page,template,observations,key){
  }
  return out;
 }
+
+// A finite batch qualification result is descriptive, never an automatic
+// release gate. A Python comparator alone cannot establish visual truth.
+export function summarizeStudentQualification(report){
+ if(!report||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
+ const a=report.engines?.maskEnsemble;
+ if(!a)return null;
+ const consistent=report.matched+report.missing+report.referenceReview===report.expected&&a.compared===report.matched&&a.exact+a.incorrect+a.review===a.compared&&a.gradeAgree+a.falseCredit+a.falseDenial===a.exact+a.incorrect;
+ const complete=consistent&&report.matched===report.expected;
+ const exact=complete&&a.exact===report.expected&&a.incorrect===0&&a.review===0&&a.falseCredit===0&&a.falseDenial===0;
+ return {referenceKind:report.kind,complete,consistent,exact,expected:report.expected,matched:report.matched,resolved:a.exact+a.incorrect,exactResponses:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial};
+}

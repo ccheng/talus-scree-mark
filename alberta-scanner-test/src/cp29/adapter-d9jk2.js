@@ -233,4 +233,4 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  }catch{return failure(image,profile,'cp29-engine-error');}
 }
 
-export const scannerRecognitionRevision='D9k4pr';
+export const scannerRecognitionRevision='D9k4s';
