@@ -2,7 +2,7 @@
 import {createMarkerlessProfile,intersects} from '../profile-authoring.js';
 import {invertProjective} from '../projective.js';
 import {toGrayImage} from '../omr-image.js';
-import {promoteScannerMc,compareScannerNumerical} from '../marks-d9jk2.js';
+import {promoteScannerMc,compareScannerNumerical,selectOperationalScannerNr} from '../marks-d9jk2.js';
 const version='cp29-reference-1';
 export const candidateMode=()=>true; // Alberta scanner development test
 export const binding=p=>JSON.stringify([p.id,p.revision,p.page,p.components,p.writingBoxes??null]);
@@ -222,7 +222,10 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    });
    return {...fields,status:review?'ambiguous':rawText==='    '?'blank':'single',slots};
   });
-  if(scannerGray&&!options.nrWitnessOnly){try{items=compareScannerNumerical(scannerGray,original,items,options.nrWitnessBank??[],options.nrExcludePage??null);}catch{}}
+  if(scannerPdf&&studentCapture==='scanner'&&!options.nrWitnessOnly){
+   try{if(!scannerGray)throw Error('Scanner image unavailable');items=compareScannerNumerical(scannerGray,original,items,options.nrWitnessBank??[],options.nrExcludePage??null,{promote:true});}
+   catch{items=items.map(i=>i.kind==='nr'?selectOperationalScannerNr(i,null,null,null):i);}
+  }
   const registration={status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:q.scannerAligned?'scanner-print':options.scannerPdf?'pdf-page':options.corners?'manual-corners':'page-edges'};
   if(q.keyReview){
    if(options.allowPartialKey!==true)return failure(image,profile,'printed-content');
@@ -233,4 +236,4 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  }catch{return failure(image,profile,'cp29-engine-error');}
 }
 
-export const scannerRecognitionRevision='D9k4s-v11';
+export const scannerRecognitionRevision='D9k4s-v12';
