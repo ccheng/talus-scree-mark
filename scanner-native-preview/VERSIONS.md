@@ -6,7 +6,7 @@ Each numbered directory is a complete, immutable scanner application snapshot. N
 
 Keep the three newest numbered previews live. Before retiring any older directory, create and verify a dedicated archive branch pointing at the last gh-pages commit containing that exact snapshot; keep the commit and snapshot tree SHA in this ledger. Do not rewrite or delete archive branches. Retirement removes only the public deployment copy, not Git history or reproducibility. Archived paths may no longer resolve on Pages. Never publish the archive branch to Pages.
 
-Current live previews: v10, v11, v12. Archived previews: v1–v8, preserved at archive/scanner-native-v1-v11 (commit f5acd595432341c336dcd5505256ce0fb55edb36); v9 preserved at archive/scanner-native-v9-v11 (commit c0b467c9e89a2541d81baf88bff2b9c19d722ed2). Both archive branches contain their original numbered snapshots unchanged.
+Current live previews: v11, v12, v13. Archived previews: v1–v8, preserved at archive/scanner-native-v1-v11 (commit f5acd595432341c336dcd5505256ce0fb55edb36); v9 preserved at archive/scanner-native-v9-v11 (commit c0b467c9e89a2541d81baf88bff2b9c19d722ed2). Both archive branches contain their original numbered snapshots unchanged. v10 is preserved at archive/scanner-native-v10-v12 (commit 7f6a5ce4fa65209e3f154f801d42ba5e57341719).
 
 | Version | Build | Development source | Snapshot tree |
 | --- | --- | --- | --- |
@@ -22,5 +22,6 @@ Current live previews: v10, v11, v12. Archived previews: v1–v8, preserved at a
 | v10 | 0c1e1de6 | f5c47fb7815e9886ef699338cf1295fbc2da7a10 | 82c57c76964c27b43d9b33f9ab404f182b829253 |
 | v11 | 4a2715b6 | 78af423c2b0d3e39072df8a952958c9958230127 | cde888ec993107918b019ba249cb0ffe56b268f0 |
 | v12 | 30075a50 | 08a801e734f4d331b3de416ecab407d43b35e4e4 | 3eb793d6636ca8308f09b72d7ef1a182fa04d844 |
+| v13 | c25fa681 | b39862efbd06f678e5ed24576eff35a31585e0c3 | c06b4114912e3d8c77e15fc3f71fb752cb081806 |
 
 The snapshot includes the application, model assets, fixtures, worker modules, web manifest, service worker and complete checksum manifest. Future releases must copy only the packaged application tree (not the parent tree containing earlier numbered releases), verify manifest paths and hashes, verify the new directory and latest pointer, and preserve all earlier numbered trees in Git, with only the latest three live. Use an expected-head lease to publish. Do not include confidential assessment inputs or diagnostics. The latest entry is a simple online navigation page, not a second installation; bookmark or install the numbered release for offline use. All versions share a web origin: storage isolation depends on application-level key namespacing, not URL paths alone.
