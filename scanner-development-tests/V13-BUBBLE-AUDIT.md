@@ -1,0 +1,5 @@
+# v13 recognition transparency
+
+Existing marking CSV fields and grading authority remain unchanged. Review reasons show actual MC ink-fill measurements and separation, and NR strongest candidates by slot and reader. Detailed optional CSV contains one row per student-page/question/slot/option/reader, with actual scores or glyph-adjusted signal, uncalibrated model probabilities where available, reader and operational responses/status, review and points. A missing measurement is not zero. NR decision evidence source denotes the base reader whose slots the ensemble carries, not an independent guarantee of truth. No key answers or geometry are intentionally exported in the detailed audit; it contains confidential student responses. Aggregate diagnostics remain free of individual responses. No recognition thresholds changed.
+
+Verification: 13 new controls, 36 existing focused controls and one extracted existing result CSV contract check passed (50/50) in extracted-source JavaScript execution; not a full native Node/browser/ISTE run. Physical and offline acceptance still pending. No confidential assessment inputs committed.
