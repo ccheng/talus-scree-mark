@@ -95,6 +95,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     for(;;){
     try{
     supplied=null;controlReference=null;controlEnvelope=null;
+    let affineBootstrap=false;
     if(blankFile){
       diagnostics?.stage('supplied-blank');
       progress('Registering the supplied blank student form…');
@@ -119,7 +120,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         signal.throwIfAborted();if(error?.scannerCode!=='translation-reference-unmatched')throw error;
         const rebuilt=await reconstructAffineScannerReference(pdf,markedPages,signal,(i,n)=>progress('Rebuilding reference with native geometry '+i+' of '+n+'…'));
         if(!rebuilt||holdoutIndices(pdf.count,markedPages).length<2)throw error;
-        blank=rebuilt.image;diagnostics?.referenceBootstrap({samples:rebuilt.used});
+        blank=rebuilt.image;affineBootstrap=true;diagnostics?.referenceBootstrap({samples:rebuilt.used});
       }
     }
     page = blank.pdfPage;
@@ -209,6 +210,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }
       }
       diagnostics?.registrationPreflight(stats);
+      if(affineBootstrap&&stats.baselineRead!==held.length&&stats.selected!=='affine')throw Error('The native affine reference did not pass held-out registration checks.');
     }
     if(supplied){
       progress('Checking the supplied blank against the student stack…');
