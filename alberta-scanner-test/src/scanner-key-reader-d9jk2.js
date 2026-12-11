@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation, readNrEnsemble, arbitrateNrReadings, compareNrEnsemble } from './marks-d9jk2.js';
+import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation, readNrEnsemble, arbitrateNrReadings, compareNrEnsemble, readKeyNrRefined, selectRefinedNrKey } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -71,6 +71,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const joint=new Map(readScannerNumericalJoint(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
  const ablations=compareNrAblation(keyGray,keyMatrix,nrItems,[...numerical.values()]);
  const ensembles=readNrEnsemble(keyGray,keyMatrix,nrItems,[...numerical.values()],nrWitnessBank);
+ const refined=readKeyNrRefined(keyGray,keyMatrix,nrItems,nrWitnessBank);
  const items=expected.map(item=>{
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
@@ -90,7 +91,8 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
   const e=ensembles.get(item.id);
   const guarded=arbitrateNrReadings([numerical.get(item.id),e?.margin,e?.cross,joint.get(item.id),legacy]);
   const selected=guarded.nrEnsembleTrace.multiple||guarded.nrEnsembleTrace.conflict||(!guarded.review&&guarded.status==='single')?guarded:prior;
-  return {...selected,geometryInferred:prior.geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:prior.nrJoint,nrJointLegacy:prior.nrJointLegacy,nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:compareNrEnsemble(guarded,numerical.get(item.id)),nrAblations:ablations.get(item.id)??{}};
+  const f=refined.get(item.id),choice=selectRefinedNrKey(selected,f);
+  return {...choice,nrKeyMeasurement:f?.trace,nrKeyRefined:compareNrEnsemble(f?.selected,selected),nrKeyMask:compareNrJoint(f?.mask,numerical.get(item.id)),geometryInferred:prior.geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:prior.nrJoint,nrJointLegacy:prior.nrJointLegacy,nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:compareNrEnsemble(guarded,numerical.get(item.id)),nrAblations:ablations.get(item.id)??{}};
 
  });
  // Symbol contradictions are structural failures, not editable mark readings.

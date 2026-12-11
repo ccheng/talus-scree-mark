@@ -611,3 +611,14 @@ export function readKeyNrRefined(gray,matrix,items,bank=[]){
   return [i.id,{selected,mask:r,one:a,cross:b,trace}];
  }));
 }
+
+// A failed outline check must not be bypassed. A refined proposal can
+// supersede an abstention, but not a prior decisive answer or multiple mark.
+export function selectRefinedNrKey(prior,refined){
+ const r=refined?.selected,t=refined?.trace;
+ if(!r||!t||t.refinedInk!==t.sites)return prior;
+ const a=arbitrateNrReadings([prior,r]);
+ if(a.nrEnsembleTrace.multiple||a.nrEnsembleTrace.conflict)return a;
+ if(!r.review&&r.status==='single')return a;
+ return prior;
+}
