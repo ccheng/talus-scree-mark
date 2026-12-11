@@ -30,43 +30,108 @@ function refResponse(raw){
  if(v.length>4||!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(v))return null;
  return v.padEnd(4,' ');
 }
+// Python NRbox audit contains one record per physical slot, not per answer.
+// Retain order explicitly, verify complete groups against discovered template.
+const referenceError=(code,message)=>Object.assign(new Error(message),{referenceCode:code});
+const reviewed=v=>!['0','false','no',''].includes(String(v??'').trim().toLowerCase());
+function pageNumber(v,offset){if(!/^\d+$/.test(v.trim()))throw referenceError('csv-page','Invalid CSV page index.');const n=Number(v)+offset;if(!Number.isSafeInteger(n)||n<1)throw referenceError('csv-page','Invalid CSV page index.');return n;}
+function slotResponse(v){const x=String(v??'').trim();return x===''||x==='-'?' ':/^[0-9.]$/.test(x)?x:null;}
 export function parseStudentNrReference(text){
- const rows=csvRows(text);const header=rows.shift()?.map(s=>s.trim().toLowerCase())??[];
- if(new Set(header).size!==header.length)throw Error('Duplicate comparison CSV headers.');
- const index=name=>header.indexOf(name);
- const python=['page','type','question','detected','review'].every(k=>index(k)>=0);
- const manual=['page','question','response'].every(k=>index(k)>=0)&&!python;
- if(!python&&!manual)throw Error('Use Page,Question,Response or the Python bubble audit CSV (Page,Type,Question,Detected,Review).');
- const records=new Map();let skipped=0;
+ const rows=csvRows(text),header=rows.shift()?.map(s=>s.trim().toLowerCase())??[];
+ if(new Set(header).size!==header.length)throw referenceError('csv-header','Duplicate comparison CSV headers.');
+ const ix=k=>header.indexOf(k),has=(...ks)=>ks.every(k=>ix(k)>=0);
+ const python=has('page','type','question','detected','review'),manual=has('page','question','response')&&!python;
+ const score=has('page','dv','pr_mc','pr_nr')||has('page','dv','pr_mc','pr_nr_confirmed','pr_nr_pending');
+ const handwriting=has('page','nr','handwriting','confidence','bubbles','key','status');
+ if(!python&&!manual&&!score&&!handwriting)throw referenceError('csv-header','CSV format not recognized. Choose a Python bubble audit, score summary, handwriting audit, or teacher response CSV.');
+ const records=new Map(),boxes=new Map();let skipped=0;const kind=score?'python-score':handwriting?'python-handwriting':python?'python-comparator':'teacher-reference';
  for(const row of rows){
-  if(row.length!==header.length)throw Error('Inconsistent comparison CSV columns.');
-  if(python&&row[index('type')].trim().toUpperCase()!=='NR')continue;
-  const pageText=row[index('page')].trim(),q=row[index('question')].trim().toUpperCase();
-  if(!/^\d+$/.test(pageText)||! /^(?:NR)?[1-9]\d*$/.test(q))throw Error('Invalid comparison CSV page or question identifier.');
-  const page=Number(pageText)+(python?1:0),id=q.startsWith('NR')?q:'NR'+q;
-  if(!Number.isSafeInteger(page)||page<1)throw Error('Invalid comparison CSV page.');
-  const k=page+':'+id;if(records.has(k))throw Error('Duplicate NR comparison row.');
-  let response=refResponse(row[index(python?'detected':'response')]);
-  if(python){
-   const review=row[index('review')].trim().toLowerCase();
-   if(!['0','false','no',''].includes(review))response=null;
+  if(row.length!==header.length)throw referenceError('csv-columns','Inconsistent comparison CSV columns.');
+  const get=k=>row[ix(k)]??'';
+  const type=get('type').trim().toUpperCase();
+  if(python&&!['NR','NRBOX'].includes(type))continue;
+  const page=pageNumber(get('page'),manual?0:1);
+  if(score){
+   const confirmed=get(has('pr_nr')?'pr_nr':'pr_nr_confirmed').trim(),pending=has('pr_nr_pending')?get('pr_nr_pending').trim():'0';
+   if(!/^\d+$/.test(confirmed)||!/^\d+$/.test(pending)||records.has(page))throw referenceError('csv-score','Invalid or duplicate score row.');
+   const response=Number(confirmed),unresolved=Number(pending);
+   if(!Number.isSafeInteger(response)||!Number.isSafeInteger(unresolved))throw referenceError('csv-score','Invalid NR score.');
+   records.set(page,{page,response,unresolved});continue;
   }
-  if(response===null)skipped++;
-  records.set(k,{page,id,response});
+  if(python&&type==='NRBOX'){
+   const entries=boxes.get(page)??[];
+   entries.push({label:get('question').trim().toUpperCase(),symbol:reviewed(get('review'))?null:slotResponse(get('detected'))});boxes.set(page,entries);continue;
+  }
+  const q=get(handwriting?'nr':'question').trim().toUpperCase();
+  if(!/^(?:NR)?[1-9]\d*$/.test(q))throw referenceError('csv-question','Invalid comparison question identifier.');
+  const id=q.startsWith('NR')?q:'NR'+q,k=page+':'+id;
+  if(records.has(k))throw referenceError('csv-duplicate','Duplicate NR comparison row.');
+  // Handwriting output is a separate unverified OCR comparator, not truth.
+  let response=refResponse(get(handwriting?'handwriting':python?'detected':'response'));
+  if(python&&reviewed(get('review')))response=null;
+  if(handwriting&&!get('handwriting').trim())response=null;
+  if(response===null)skipped++;records.set(k,{page,id,response});
  }
- if(!records.size)throw Error('No NR rows found in comparison CSV.');
- return {kind:python?'python-comparator':'teacher-reference',records,skipped};
+ if(!records.size&&!boxes.size)throw referenceError('csv-no-nr','No NR rows found in comparison CSV.');
+ if(records.size&&boxes.size)throw referenceError('csv-mixed','Mixed NR answer and NRbox rows are not supported.');
+ return {kind,records,boxes,skipped};
 }
 export function validateStudentNrReference(reference,template,pageCount){
  if(!reference)return null;
- const nr=new Map(template.items.filter(i=>i.kind==='nr').map(i=>[i.id,i]));
+ const items=template.items.filter(i=>i.kind==='nr'),nr=new Map(items.map(i=>[i.id,i]));
+ if(reference.kind==='python-score'){
+  for(const r of reference.records.values())if(r.page>pageCount||r.response+r.unresolved>nr.size)throw referenceError('csv-layout','Score CSV does not match the student stack or NR count.');
+  return {kind:reference.kind,rows:reference.records.size,skipped:0,expected:pageCount};
+ }
+ if(reference.boxes?.size){
+  let labels=null;const grouped=new Map();let skipped=0;
+  for(const [page,entries] of reference.boxes){
+   if(page>pageCount||entries.length!==items.length*4||entries.some(e=>!e.label))throw referenceError('csv-slot-count','NRbox CSV must contain four ordered slots per discovered NR question on every included page.');
+   const signature=JSON.stringify(entries.map(e=>e.label));
+   if(labels!==null&&labels!==signature)throw referenceError('csv-slot-order','NRbox question/slot labels change between pages.');
+   labels=signature;
+   // The Python audit contract is position order. Explicitly verify repeated
+   // question labels if present; sequential slot indices are also accepted.
+   const groups=items.map((item,j)=>entries.slice(j*4,j*4+4));
+   const repeated=groups.every(g=>g.every(e=>e.label===g[0].label));
+   if(repeated&&new Set(groups.map(g=>g[0].label)).size!==items.length)throw referenceError('csv-slot-order','NRbox question groups are not distinct.');
+   for(const [j,g] of groups.entries()){
+    const item=items[j],raw=g.some(e=>e.symbol===null)?null:g.map(e=>e.symbol).join('');
+    const response=raw===null?null:refResponse(raw);
+    if(response===null)skipped++;
+    grouped.set(page+':'+item.id,{page,id:item.id,response});
+   }
+  }
+  reference.records=grouped;reference.skipped=skipped;
+ }
  for(const r of reference.records.values()){
-  if(!nr.has(r.id)||r.page>pageCount)throw Error('Comparison CSV does not match the student stack or NR question identities.');
-  if(r.response!==null&&normalizeAnswer(nr.get(r.id),r.response).status==='invalid')throw Error('Comparison CSV contains a response outside the discovered NR layout.');
+  if(!nr.has(r.id)||r.page>pageCount)throw referenceError('csv-layout','Comparison CSV does not match the student stack or NR question identities.');
+  if(r.response!==null&&normalizeAnswer(nr.get(r.id),r.response).status==='invalid')throw referenceError('csv-layout','Comparison CSV contains a response outside the discovered NR layout.');
  }
  return {kind:reference.kind,rows:reference.records.size,skipped:reference.skipped,expected:pageCount*nr.size};
 }
+export function auditStudentNrScorePage(reference,page,template,observations,key){
+ const row=reference.records.get(page),items=template.items.filter(i=>i.kind==='nr'),byId=new Map((observations??[]).map(i=>[i.id,i]));
+ const out={matched:Number(!!row),missing:Number(!row),referenceReview:Number(!!row&&row.unresolved>0),engines:{}};
+ for(const name of studentAuditEngines){
+  const a={compared:0,agree:0,higher:0,lower:0,review:0};
+  if(row&&!row.unresolved){
+   a.compared=1;let credit=0,unresolved=false;
+   for(const i of items){const r=byId.get(i.id)?.nrStudentAudit?.[name];
+    const raw=r?.status==='blank'?'    ':typeof r?.rawText==='string'&&r.rawText.trim()?refResponse(r.rawText):null;
+    if(!r||r.review||!['single','blank'].includes(r.status)||raw===null){unresolved=true;continue;}
+    const p=normalizeAnswer(i,raw),expected=normalizeAnswer(i,key[i.id]);
+    if(p.status==='invalid'||expected.status!=='valid'){unresolved=true;continue;}
+    credit+=Number(p.status==='valid'&&p.value===expected.value);
+   }
+   if(unresolved)a.review=1;else if(credit===row.response)a.agree=1;else if(credit>row.response)a.higher=1;else a.lower=1;
+  }
+  out.engines[name]=a;
+ }
+ return out;
+}
 export function auditStudentNrPage(reference,page,template,observations,key){
+ if(reference.kind==='python-score')return auditStudentNrScorePage(reference,page,template,observations,key);
  const fields=()=>Object.fromEntries(studentAuditFields.map(k=>[k,0]));
  const out={matched:0,missing:0,referenceReview:0,engines:Object.fromEntries(studentAuditEngines.map(k=>[k,fields()]))};
  const byId=new Map((observations??[]).map(i=>[i.id,i]));
