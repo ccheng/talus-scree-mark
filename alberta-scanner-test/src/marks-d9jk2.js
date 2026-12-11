@@ -1,6 +1,7 @@
 import { grayAt, quantile } from './omr-image.js';
 import { project } from './projective.js';
 import { captureMcEvidence,captureNrEvidence } from './scanner-bubble-audit.js';
+import { evaluateMcRecovery } from './scanner-mc-recovery.js';
 
 export const thresholdVersion = 'reference-v1';
 export const thresholds = Object.freeze({
@@ -167,7 +168,7 @@ export function promoteScannerMc(gray,item,primary){
  const {reading,comparison}=evaluateScannerMc(gray,item,primary);
  const {inferred,confidence,...base}=primary;
  const trace={...primary.recognitionTrace,lowConfidence:reading?.review===true||!reading};
- const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading)};
+ const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading),mcRecovery:evaluateMcRecovery(gray,reading,primary)};
  if(!reading||comparison.conflict||primary.recognitionTrace?.unobservable){
   return {...fields,status:'ambiguous',symbol:null,rawText:null,review:true,reasons:[comparison.conflict?'mc-engine-disagreement':'insufficient-region-evidence']};
  }
