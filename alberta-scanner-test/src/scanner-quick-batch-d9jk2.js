@@ -296,7 +296,7 @@ export function quickBatchCsv({ results, answers }) {
     if (!grade) return [page, '', '', 'Unreadable', '', error, ...ids.map(() => '')];
     return [page, grade.score, grade.denominator, grade.status,
       grade.items.filter(item => item.pending).map(item => item.id).join(' '),
-      grade.items.filter(item => item.pending).map(item => item.id + ' ' + item.reason).join(' | '),
+      grade.items.filter(item => item.pending || item.recovered).map(item => item.id + ' ' + item.reason).join(' | '),
       ...grade.items.map(item => item.effective ?? '')];
   });
   const cell = value => {
