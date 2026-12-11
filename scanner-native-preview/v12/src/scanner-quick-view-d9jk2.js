@@ -43,11 +43,11 @@ export function setupQuickScanner() {
   const removeBlank=byId('quick-scanner-remove-blank');
   const auditDetails=document.createElement('details'),auditSummary=document.createElement('summary'),auditLabel=document.createElement('label'),auditFile=document.createElement('input'),auditConfirm=document.createElement('input'),auditConfirmLabel=document.createElement('label'),auditHelp=document.createElement('p');
   auditSummary.textContent='Optional NR comparison (local only)';
-  auditLabel.textContent='Teacher reference or Python bubble audit CSV ';
+  auditLabel.textContent='Comparison CSV';auditLabel.style.display='block';auditFile.style.display='block';auditFile.style.maxWidth='100%';auditConfirmLabel.style.display='flex';auditConfirmLabel.style.alignItems='flex-start';auditConfirmLabel.style.gap='.6rem';auditConfirmLabel.style.marginTop='.65rem';auditConfirm.style.flex='0 0 auto';auditConfirm.style.width='auto';auditConfirm.style.marginTop='.25rem';
   auditFile.type='file';auditFile.accept='.csv,text/csv';auditFile.name='nrReference';
   auditLabel.append(auditFile);
-  auditConfirm.type='checkbox';auditConfirmLabel.append(auditConfirm,document.createTextNode(' I verified that this CSV uses the exact same student-page order and question identities.'));
-  auditHelp.className='hint';auditHelp.textContent='Teacher CSV: Page,Question,Response (1-based pages; trailing blanks or hyphens). Python audit: Page,Type,Question,Detected,Review (0-based pages; flagged readings excluded). No responses are exported in diagnostics. Comparison does not change grades.';
+  auditConfirm.type='checkbox';const confirmationText=document.createElement('span');confirmationText.textContent='I verified the same student-page, question and NR slot order.';auditConfirmLabel.append(auditConfirm,confirmationText);
+  auditHelp.className='hint';auditHelp.textContent='Accepts Python bubble audit (NRbox), score summary, handwriting audit, or teacher response CSV. Pages normally start at 1; legacy files containing page 0 are recognized. NRbox slots are numbered from 1. Comparison stays on device and does not change grades.';
   auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
   const submit=form.querySelector('button[type=submit]');if(submit)submit.before(auditDetails);else form.append(auditDetails);
   auditFile.addEventListener('change',()=>{auditConfirm.checked=false;});
@@ -85,12 +85,16 @@ export function setupQuickScanner() {
     cancel.hidden = false;
     job = new AbortController();
     const diagnostics=createScannerDiagnostics(document.querySelector('meta[name="scree-release"]')?.content??'');
+    let startup='other';
     try {
-      let nrReference=null;
-      if(auditFile.files.length){if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');nrReference=parseStudentNrReference(await auditFile.files[0].text());}
+      let nrReference=null,comparisonWarning=null;
+      try{if(auditFile.files.length){startup='csv-confirmation';if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');startup='csv-size';if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');startup='csv-read';const source=await auditFile.files[0].text();startup='csv-invalid';nrReference=parseStudentNrReference(source);}}catch(error){job.signal.throwIfAborted();diagnostics.comparisonFailure(error.referenceCode??startup);comparisonWarning=error.message;}
+      startup='pdf-opening';
       const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference);
       diagnostics.finish(true);
-      const qualification=summarizeStudentQualification(JSON.parse(diagnostics.json()).nrStudentReference);
+      const comparison=JSON.parse(diagnostics.json()).nrStudentReference;
+      const warning=comparisonWarning??batch.comparisonWarning;
+      const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison);
       csv = quickBatchCsv(batch);
       download.hidden = false;
       const graded = batch.results.filter(page => page.grade).length;
@@ -99,6 +103,8 @@ export function setupQuickScanner() {
       status.textContent = graded + ' of ' + batch.results.length + ' pages graded · ' +
         flagged + ' need answer review · ' + unreadable + ' unreadable · ' +
         Object.keys(batch.answers).length + ' questions in the key';
+      if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines.maskEnsemble??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}
+      if(warning)status.textContent+=' · Comparison skipped or incomplete: '+warning;
       if(qualification)status.textContent+=' · NR comparison: '+qualification.exactResponses+'/'+qualification.matched+' exact; '+qualification.incorrect+' discrepancies; '+qualification.review+' unresolved; '+qualification.falseCredit+' credit and '+qualification.falseDenial+' denial disagreements'+(qualification.complete?'':' (incomplete reference)');
       for (const { page, grade, error } of batch.results) {
         if (!error && !grade?.pending) continue;
@@ -110,6 +116,7 @@ export function setupQuickScanner() {
       review.hidden = !pages.childElementCount;
     } catch (error) {
       const canceled=job.signal.aborted||error?.name==='AbortError';
+      if(!canceled){const report=JSON.parse(diagnostics.json());if(error.referenceCode||report.stage==='opening')diagnostics.startupFailure(error.referenceCode??startup);}
       diagnostics.finish(false,canceled);
       status.textContent = canceled ? 'Marking canceled.' : error.message;
     } finally {

@@ -256,8 +256,10 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
     diagnostics?.stage('marking');
     const key = { template, answers };
-    if(nrReference)diagnostics?.studentReferenceStart(validateStudentNrReference(nrReference,template,pdf.count));
-    const auditPage=(page,items)=>{if(nrReference)diagnostics?.studentReferencePage(auditStudentNrPage(nrReference,page,template,items,answers));};
+    let comparisonWarning=null;
+    const disableComparison=error=>{diagnostics?.comparisonFailure(error.referenceCode??'csv-invalid');comparisonWarning=error.referenceCode?error.message:'Comparison could not be completed.';nrReference=null;};
+    if(nrReference){try{diagnostics?.studentReferenceStart(validateStudentNrReference(nrReference,template,pdf.count));}catch(error){disableComparison(error);}}
+    const auditPage=(page,items)=>{if(nrReference){try{diagnostics?.studentReferencePage(auditStudentNrPage(nrReference,page,template,items,answers));}catch(error){disableComparison(error);}}};
     const results = [];
     for (let page = 1; page <= pdf.count; page++) {
       signal.throwIfAborted();
@@ -280,7 +282,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         results.push({ page, error: error.message });
       }
     }
-    return { results, answers };
+    return { results, answers, comparisonWarning };
   } finally {
     await pdf.close();
   }
