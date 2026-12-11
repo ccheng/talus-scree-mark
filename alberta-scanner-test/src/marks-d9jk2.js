@@ -264,7 +264,7 @@ function weightedMedian(values,weights){
  for(const [v,w] of ordered){sum+=w;if(sum>=half)return v;}
  return ordered.at(-1)?.[0];
 }
-export function inferNumericalGrid(sites,{maxIterations=12,vertical=true,tolerance=.012}={}){
+export function inferNumericalGrid(sites,{maxIterations=12,vertical=true,tolerance=.012,spatial=true,anchorOnePass=false}={}){
  const rows=new Map(),columns=new Map();
  for(const s of sites){const row=rows.get(s.symbol)??[];row.push(s);rows.set(s.symbol,row);const col=columns.get(s.slot)??[];col.push(s);columns.set(s.slot,col);}
  const usable=s=>s&&Number.isFinite(s.score)&&s.score>=0&&s.score<=1&&Number.isFinite(s.radius)&&s.radius>0&&Array.isArray(s.pattern)&&s.pattern.length>0&&s.pattern.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Number.isFinite(s.paper);
@@ -274,6 +274,14 @@ export function inferNumericalGrid(sites,{maxIterations=12,vertical=true,toleran
  const otherStrong=(s,old)=>columns.get(s.slot).some(t=>t!==s&&(old.get(t)?.photo??.5)>=.95);
  function fit(s,old,initial){
   if(!usable(s))return null;
+  if(anchorOnePass){
+   const candidates=peers(s).sort((a,b)=>a.score-b.score);
+   for(const a of candidates.slice(0,3)){
+    const near=candidates.filter(b=>Math.abs(a.score-b.score)<=.09&&patternDistance(a.pattern,b.pattern)<=.20);
+    if(new Set(near.map(t=>t.slot)).size>=2)return {baseline:weightedMedian(near.map(t=>t.score),near.map(()=>1)),pattern:a.pattern.map((_,k)=>weightedMedian(near.map(t=>t.pattern[k]),near.map(()=>1))),witnesses:near.length};
+   }
+   return null;
+  }
   const candidates=peers(s).filter(t=>initial||(old.get(t)?.photo??.5)<.85);
   const anchors=candidates.slice().sort((a,b)=>a.score-b.score);
   let best=null;
@@ -299,14 +307,14 @@ export function inferNumericalGrid(sites,{maxIterations=12,vertical=true,toleran
    const residual=Math.max(0,(s.score-f.baseline)/Math.max(.35,1-f.baseline));
    // Spatial added ink is supplementary; small shifts of a printed glyph are not a mark.
    const extra=s.pattern.reduce((n,v,k)=>n+Math.max(0,v-f.pattern[k]-.12),0)/s.pattern.length;
-   const signal=Math.max(residual,Math.max(0,extra-.07));
+   const signal=spatial?Math.max(residual,Math.max(0,extra-.07)):residual;
    const logit=(signal-.185)/.045,photo=sigmoid(logit);
    // A soft negative message only for uncertain evidence. Strong marks are never suppressed.
    const rivals=columns.get(s.slot).filter(t=>t!==s).map(t=>old.get(t)?.photo??.5);
    const pressure=vertical&&!initial&&photo>.15&&photo<.85?Math.min(.55,rivals.reduce((n,p)=>n+Math.max(0,p-.85),0)*3):0;
    const proposal=sigmoid(logit-pressure);
    const previous=old.get(s),p=initial||previous.baseline===null?proposal:photo>=.85||photo<=.15?proposal:.5*previous.p+.5*proposal;
-   next.set(s,{...f,p,photo,signal});
+   next.set(s,{...f,p,photo,signal,residual,extra});
   }
   return next;
  }
@@ -322,23 +330,38 @@ export function inferNumericalGrid(sites,{maxIterations=12,vertical=true,toleran
  for(const s of sites)if(initial.get(s).baseline===null&&state.get(s).baseline!==null)acquired++;
  return {state,initial,iterations,converged,delta,acquired};
 }
-export function interpretNumericalGrid(items,byChoice,inference,{initial=false}={}){
+export function interpretNumericalGrid(items,byChoice,inference,{initial=false,slotRule='strict'}={}){
  const states=initial?inference.initial:inference.state;
  return items.map(item=>{
-  let unknown=0,calibrated=0,filled=0;
+  let unknown=0,calibrated=0,filled=0,uncertainBubbles=0,spatialElevated=0,baselineChanged=0,weakSlots=0,rivalSlots=0,marginSlots=0;
   const slots=item.slots.map(slot=>{
    const choices=slot.choices.map(c=>{
     const s=byChoice.get(c),v=states.get(s);
     const supported=v?.baseline!==null&&v?.baseline!==undefined;
     if(supported)calibrated++;else unknown++;
     const state=!supported?'unknown':v.p>=.85?'filled':v.p<=.15&&v.photo<=.20?'unfilled':'uncertain';
-    if(state==='filled')filled++;
-    return {symbol:c.symbol,probability:supported?v.p:null,state};
+    if(state==='filled')filled++;if(state==='uncertain')uncertainBubbles++;
+    if(supported&&v.signal-v.residual>.025)spatialElevated++;
+    const first=inference.initial.get(s);if(supported&&first?.baseline!=null&&Math.abs(first.baseline-v.baseline)>.025)baselineChanged++;
+    return {symbol:c.symbol,probability:supported?v.p:null,state,signal:supported?v.signal:null};
    });
    const marks=choices.filter(c=>c.state==='filled');
    const uncertain=choices.some(c=>c.state==='unknown'||c.state==='uncertain');
    if(marks.length>=2)return {id:slot.id,status:'multiple',symbol:null,review:true,choices};
-   if(uncertain)return {id:slot.id,status:'ambiguous',symbol:null,review:true,choices};
+   if(slotRule==='margin'){
+    // Same conservative residual thresholds as the frozen one-pass classifier.
+    // Independent probabilities remain intact: no winner normalization, and
+    // two strong signals always win over any singleton proposal.
+    const ranked=choices.filter(c=>c.signal!=null).sort((a,b)=>b.signal-a.signal);
+    const top=ranked[0],rival=ranked[1]?.signal??0;
+    if(rival>=thresholds.minimumClearFill)return {id:slot.id,status:'multiple',symbol:null,review:true,choices};
+    if(ranked.length!==choices.length)return {id:slot.id,status:'ambiguous',symbol:null,review:true,choices};
+    if(top.signal<=thresholds.maximumBlankFill)return {id:slot.id,status:'blank',symbol:null,review:false,choices};
+    if(top.signal>=thresholds.minimumClearFill&&rival<=thresholds.maximumRivalFill&&top.signal-rival>=thresholds.minimumSeparation)return {id:slot.id,status:'single',symbol:top.symbol,review:false,choices};
+    if(top.signal<thresholds.minimumClearFill)weakSlots++;if(rival>thresholds.maximumRivalFill)rivalSlots++;if(top.signal-rival<thresholds.minimumSeparation)marginSlots++;
+    return {id:slot.id,status:'ambiguous',symbol:null,review:true,choices};
+   }
+   if(uncertain){const ranked=choices.filter(c=>c.signal!=null).sort((a,b)=>b.signal-a.signal);const top=ranked[0]?.signal??0,rival=ranked[1]?.signal??0;if(top>thresholds.maximumBlankFill&&top<thresholds.minimumClearFill)weakSlots++;if(rival>thresholds.maximumBlankFill)rivalSlots++;if(top-rival<thresholds.minimumSeparation)marginSlots++;return {id:slot.id,status:'ambiguous',symbol:null,review:true,choices};}
    return {id:slot.id,status:marks.length?'single':'blank',symbol:marks[0]?.symbol??null,review:false,choices};
   });
   const multiple=slots.some(s=>s.status==='multiple');
@@ -350,7 +373,7 @@ export function interpretNumericalGrid(items,byChoice,inference,{initial=false}=
   const status=multiple?'multiple':review?'ambiguous':blank?'blank':'single';
   return {id:item.id,kind:'nr',bounds:item.bounds,slots,status,rawText:review?null:raw,review,reasons:multiple?['multiple-marks']:!stable?['nr-inference-not-converged']:unknown?['nr-print-cohort-unavailable']:slots.some(s=>s.review)?['nr-uncertain-bubble']:invalid?['nr-format']:[],
    provisionalWrong:multiple,
-   nrJointTrace:{available:calibrated>0,converged:stable,iterations:inference.iterations,unknown,calibrated,filled,multiple,review,acquired:item.slots.flatMap(s=>s.choices).filter(c=>{const s=byChoice.get(c);return inference.initial.get(s)?.baseline===null&&states.get(s)?.baseline!=null;}).length}};
+   nrJointTrace:{available:calibrated>0,converged:stable,iterations:inference.iterations,unknown,calibrated,filled,multiple,review,uncertainBubbles,spatialElevated,baselineChanged,weakSlots,rivalSlots,marginSlots,unknownReview:unknown>0,nonconvergedReview:!stable,uncertainReview:slots.some(s=>s.status==='ambiguous'),formatReview:invalid&&!slots.some(s=>s.review),acquired:item.slots.flatMap(s=>s.choices).filter(c=>{const s=byChoice.get(c);return inference.initial.get(s)?.baseline===null&&states.get(s)?.baseline!=null;}).length}};
  });
 }
 export function readScannerNumericalJoint(gray,matrix,items,options={}){
@@ -362,8 +385,8 @@ export function readScannerNumericalJoint(gray,matrix,items,options={}){
   byChoice.set(c,s);sites.push(s);
  }
  const inference=inferNumericalGrid(sites,options);
- const output=interpretNumericalGrid(valid,byChoice,inference);
- const initial=interpretNumericalGrid(valid,byChoice,inference,{initial:true});
+ const output=interpretNumericalGrid(valid,byChoice,inference,{slotRule:options.slotRule});
+ const initial=interpretNumericalGrid(valid,byChoice,inference,{initial:true,slotRule:options.slotRule});
  const start=new Map(initial.map(i=>[i.id,i]));
  return items.map(i=>{
   const r=output.find(o=>o.id===i.id);
@@ -376,4 +399,23 @@ export function compareNrJoint(joint,control){
  const available=joint?.nrJointTrace?.available===true;
  const a=available&&!joint.review,b=!!control&&!control.review;
  return {...joint?.nrJointTrace,available,review:!a,controlReview:!b,agree:a&&b&&joint.status===control.status&&joint.rawText===control.rawText,conflict:a&&b&&(joint.status!==control.status||joint.rawText!==control.rawText),jointOnly:a&&!b,controlOnly:!a&&b,bothReview:!a&&!b};
+}
+
+// D9k.3a–b: isolate interpretation, spatial likelihood, glyph estimator,
+// and vertical feedback. Frozen D9k and D9k23 outputs remain controls.
+export const nrAblationOptions=Object.freeze({
+ margin:{slotRule:'margin'},
+ residual:{slotRule:'margin',spatial:false},
+ anchored:{slotRule:'margin',spatial:false,anchorOnePass:true},
+ noVertical:{slotRule:'margin',vertical:false}
+});
+export function compareNrAblation(gray,matrix,items,control){
+ const controls=new Map(control.map(r=>[r.id,r]));
+ const out=new Map(items.map(i=>[i.id,{}]));
+ for(const [name,options] of Object.entries(nrAblationOptions)){
+  for(const r of readScannerNumericalJoint(gray,matrix,items,options)){
+   const c=controls.get(r.id);out.get(r.id)[name]=compareNrJoint(r,c);
+  }
+ }
+ return out;
 }
