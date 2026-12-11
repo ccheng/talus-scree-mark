@@ -242,8 +242,9 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
  const source=scannerNumericalSourceItems(items,observations);
  const candidates=readScannerNumerical(gray,nrIdentity,source);
  const joint=new Map(readScannerNumericalJoint(gray,nrIdentity,source).map(r=>[r.id,r]));
- const ablations=compareNrAblation(gray,nrIdentity,source,candidates);
- const ensemble=readNrEnsemble(gray,nrIdentity,source,candidates,bank,exclude);
+ const residual=readScannerNumericalJoint(gray,nrIdentity,source,nrAblationOptions.residual);
+ const ablations=compareNrAblation(gray,nrIdentity,source,candidates,{residual});
+ const ensemble=readNrEnsemble(gray,nrIdentity,source,candidates,bank,exclude,residual);
  const masks=readStudentNrMask(gray,source);
  const byId=new Map(candidates.map(i=>[i.id,i]));
  return observations.map(o=>{
@@ -414,11 +415,11 @@ export const nrAblationOptions=Object.freeze({
  anchored:{slotRule:'margin',spatial:false,anchorOnePass:true},
  noVertical:{slotRule:'margin',vertical:false}
 });
-export function compareNrAblation(gray,matrix,items,control){
+export function compareNrAblation(gray,matrix,items,control,precomputed={}){
  const controls=new Map(control.map(r=>[r.id,r]));
  const out=new Map(items.map(i=>[i.id,{}]));
  for(const [name,options] of Object.entries(nrAblationOptions)){
-  for(const r of readScannerNumericalJoint(gray,matrix,items,options)){
+  for(const r of precomputed[name]??readScannerNumericalJoint(gray,matrix,items,options)){
    const c=controls.get(r.id);out.get(r.id)[name]=compareNrJoint(r,c);
   }
  }
@@ -501,8 +502,8 @@ export function arbitrateNrReadings(readings){
  const selected=multiple?{...base,status:'multiple',rawText:null,review:true,provisionalWrong:true,reasons:['multiple-marks']}:conflict?{...base,status:'ambiguous',rawText:null,review:true,provisionalWrong:false,reasons:['nr-engine-disagreement']}:decisive.length?{...base,review:false}: {...base,status:'ambiguous',rawText:null,review:true,reasons:['nr-ensemble-unresolved']};
  return {...selected,nrEnsembleTrace:{available:candidates.some(r=>r.nrJointTrace?.available||r.nrIndependentTrace?.available),review:selected.review===true,multiple,conflict,decisive:decisive.length,consensus:decisive.length>=2&&!multiple&&!conflict}};
 }
-export function readNrEnsemble(gray,matrix,items,onePass,bank=[],exclude=null){
- const margin=readScannerNumericalJoint(gray,matrix,items,{slotRule:'margin',spatial:false});
+export function readNrEnsemble(gray,matrix,items,onePass,bank=[],exclude=null,precomputedMargin=null){
+ const margin=precomputedMargin??readScannerNumericalJoint(gray,matrix,items,{slotRule:'margin',spatial:false});
  const cross=readScannerNumericalCross(gray,matrix,items,bank,exclude);
  const map=(rs)=>new Map(rs.map(r=>[r.id,r]));
  const a=map(onePass),b=map(margin),c=map(cross);
@@ -747,7 +748,7 @@ function keyRecoverySample(gray,p,r,paper,contrast){
  const pattern=core.map(v=>clamp01((paper-v)/contrast));
  return {pattern,score:keyMean(pattern),paperFraction:pattern.filter(v=>v<=.22).length/pattern.length,paper,contrast};
 }
-export function recoverKeyNrMask(gray,matrix,items,selective){
+export function recoverKeyNrMask(gray,matrix,items,selective,bank=[]){
  const sites=[],byChoice=new Map();
  for(const item of items)for(const [j,slot] of item.slots.entries())for(const c of slot.choices){
   const old=selective.get(item.id)?.mask?.slots?.[j]?.choices?.find(v=>v.symbol===c.symbol);
@@ -779,7 +780,11 @@ export function recoverKeyNrMask(gray,matrix,items,selective){
   if(sites.some(t=>t!==s&&t.p&&Math.hypot(t.p.x-region.x,t.p.y-region.y)<=.90*(t.r+region.radius)+.5)){stop('overlap');continue;}
   const cohort=keyPrintCohort({...s,region},witnesses);
   const peers=witnesses.filter(t=>t.symbol===s.symbol&&t.region.radius/region.radius>=.75&&t.region.radius/region.radius<=1.34);
-  if(new Set(peers.map(t=>t.slot)).size<2){stop('insufficientWitnesses');continue;}
+  if(new Set(peers.map(t=>t.slot)).size<2){
+   const fallback=externalKeyBlankWitness(gray,s,region,witnesses,bank);
+   if(fallback.accepted){const signal=fallback.signal,p=sigmoid((signal-.185)/.045);state.set(s,{baseline:0,p,photo:p,signal,residual:signal});recovery.set(s,{attempted:true,recovered:true,blank:true,weakOutline:!s.region,printMatch:true,external:true});continue;}
+   stop('insufficientWitnesses');recovery.get(s).externalReason=fallback.reason;continue;
+  }
   if(!cohort){stop('maskUnavailable');continue;}
   const contrast=pythonMedian(peers.map(t=>t.ink.contrast)),paper=pythonMedian(peers.map(t=>t.ink.paper));
   const samples=[];
@@ -803,7 +808,7 @@ export function recoverKeyNrMask(gray,matrix,items,selective){
  const output=interpretNumericalGrid(items,byChoice,{state,initial:state,converged:true,iterations:0},{slotRule:'margin'});
  return new Map(output.map((r,k)=>{
   const local=items[k].slots.flatMap(slot=>slot.choices.map(c=>recovery.get(byChoice.get(c)))).filter(Boolean);
-  return [r.id,{...r,nrRecoveryTrace:{candidates:local.length,attempted:local.filter(v=>v.attempted).length,invalidGeometry:local.filter(v=>v.reason==='invalidGeometry').length,unverifiedGeometry:local.filter(v=>v.reason==='unverifiedGeometry').length,gridUnsupported:local.filter(v=>v.reason==='gridUnsupported').length,overlap:local.filter(v=>v.reason==='overlap').length,insufficientWitnesses:local.filter(v=>v.reason==='insufficientWitnesses').length,maskUnavailable:local.filter(v=>v.reason==='maskUnavailable').length,incompleteSamples:local.filter(v=>v.reason==='incompleteSamples').length,printMismatch:local.filter(v=>v.reason==='printMismatch').length,unstableSignal:local.filter(v=>v.reason==='unstableSignal').length,recovered:local.filter(v=>v.recovered).length,blank:local.filter(v=>v.blank).length,filled:local.filter(v=>v.filled).length,weakOutline:local.filter(v=>v.weakOutline).length,printMatched:local.filter(v=>v.printMatch).length}}];
+  return [r.id,{...r,nrRecoveryTrace:{candidates:local.length,externalRecovered:local.filter(v=>v.external).length,externalNoCohort:local.filter(v=>v.externalReason==='noCohort').length,externalNoLocalScale:local.filter(v=>v.externalReason==='noLocalScale').length,externalIncompatible:local.filter(v=>v.externalReason==='incompatible').length,externalUnstable:local.filter(v=>v.externalReason==='unstable').length,attempted:local.filter(v=>v.attempted).length,invalidGeometry:local.filter(v=>v.reason==='invalidGeometry').length,unverifiedGeometry:local.filter(v=>v.reason==='unverifiedGeometry').length,gridUnsupported:local.filter(v=>v.reason==='gridUnsupported').length,overlap:local.filter(v=>v.reason==='overlap').length,insufficientWitnesses:local.filter(v=>v.reason==='insufficientWitnesses').length,maskUnavailable:local.filter(v=>v.reason==='maskUnavailable').length,incompleteSamples:local.filter(v=>v.reason==='incompleteSamples').length,printMismatch:local.filter(v=>v.reason==='printMismatch').length,unstableSignal:local.filter(v=>v.reason==='unstableSignal').length,recovered:local.filter(v=>v.recovered).length,blank:local.filter(v=>v.blank).length,filled:local.filter(v=>v.filled).length,weakOutline:local.filter(v=>v.weakOutline).length,printMatched:local.filter(v=>v.printMatch).length}}];
  }));
 }
 // Proposals are not classifications or grading authorization. A key-only
@@ -874,4 +879,37 @@ function nrAuditReading(r){
 }
 export function studentNrAuditReadings(primary,one,joint,ensemble,mask,combined){
  return Object.fromEntries(Object.entries({primary,onePass:one,joint,cross:ensemble?.cross,ensemble:ensemble?.combined,mask,maskEnsemble:combined}).map(([k,r])=>[k,nrAuditReading(r)]));
+}
+
+// D9k.4s: a separate blank-only fallback, never a source of positive
+// classifications. External scalar baselines alone are insufficient.
+// A same-symbol cohort from >=3 student pages must match the actual key
+// glyph AND paper exterior at all predetermined sampling perturbations.
+// Use local paper/contrast from independently negative neighbours. Radius
+// variation is diagnosed, not relaxed: only the existing compatible cohort.
+export function externalKeyBlankWitness(gray,target,region,local,bank){
+ const ext=crossPageCohort(target.symbol,region.radius,bank,null);
+ if(!ext)return {accepted:false,reason:'noCohort'};
+ const neighbours=local.filter(t=>t.itemId===target.itemId&&t.column===target.column&&t.region&&t.ink&&t.symbol!==target.symbol);
+ if(neighbours.length<3)return {accepted:false,reason:'noLocalScale'};
+ const paper=pythonMedian(neighbours.map(t=>t.ink.paper)),contrast=pythonMedian(neighbours.map(t=>t.ink.contrast));
+ if(!Number.isFinite(paper)||!Number.isFinite(contrast)||contrast<28)return {accepted:false,reason:'noLocalScale'};
+ // Only locations confidently paper in the external glyph. Require
+ // substantial printed content as well: a white crop is not a match.
+ const mask=ext.pattern.map(v=>v<=.20),print=ext.pattern.map(v=>v>=.50);
+ if(mask.filter(Boolean).length<8||print.filter(Boolean).length<1)return {accepted:false,reason:'incompatible'};
+ const samples=[];
+ for(const [dx,dy,k] of [[0,0,1],[.35,0,1],[-.35,0,1],[0,.35,1],[0,-.35,1],[0,0,.95],[0,0,1.05]]){
+  const pattern=coreOffsets.map(([u,v])=>clamp01((paper-grayAt(gray,region.x+dx+u*region.radius*k,region.y+dy+v*region.radius*k))/contrast));
+  if(pattern.some(x=>!Number.isFinite(x)))return {accepted:false,reason:'unstable'};
+  const score=keyMean(pattern),exterior=keyMean(pattern.filter((_,i)=>mask[i]));
+  const printed=keyMean(pattern.filter((_,i)=>print[i]));
+  const expectedPrint=keyMean(ext.pattern.filter((_,i)=>print[i]));
+  const expectedExterior=keyMean(ext.pattern.filter((_,i)=>mask[i]));
+  if(patternDistance(pattern,ext.pattern)>.13||Math.abs(score-ext.baseline)>.08||printed<.75*expectedPrint||score<.025)return {accepted:false,reason:'incompatible'};
+  const signal=Math.max(0,(exterior-expectedExterior)/(1-expectedExterior));
+  if(signal>thresholds.maximumBlankFill||exterior>.17)return {accepted:false,reason:'unstable'};
+  samples.push(signal);
+ }
+ return {accepted:true,signal:Math.max(...samples)};
 }

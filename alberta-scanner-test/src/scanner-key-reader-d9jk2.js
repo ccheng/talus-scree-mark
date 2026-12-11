@@ -73,7 +73,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const ensembles=readNrEnsemble(keyGray,keyMatrix,nrItems,[...numerical.values()],nrWitnessBank);
  const refined=readKeyNrRefined(keyGray,keyMatrix,nrItems,nrWitnessBank);
  const selective=readKeyNrRefined(keyGray,keyMatrix,nrItems,nrWitnessBank,{selective:true});
- const recovered=recoverKeyNrMask(keyGray,keyMatrix,nrItems,selective);
+ const recovered=recoverKeyNrMask(keyGray,keyMatrix,nrItems,selective,nrWitnessBank);
  const python=new Map(readKeyNrPythonControl(keyGray,keyMatrix,nrItems).map(r=>[r.id,r]));
  const items=expected.map(item=>{
   const key=map.get(item.id);
