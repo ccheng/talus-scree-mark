@@ -3,6 +3,7 @@ import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
+import {attachBatchEvidence} from './scanner-bubble-audit.js';
 import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { discoverScannerProfile } from './scanner-layout.js';
@@ -275,7 +276,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }
         const grade=gradeScan({ template, observation, history: [] }, key);
         diagnostics?.studentReading(observation);auditPage(page,observation.items);
-        results.push({ page, grade });
+        results.push({ page, grade:attachBatchEvidence(grade,observation.items) });
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});auditPage(page,[]);
@@ -295,7 +296,7 @@ export function quickBatchCsv({ results, answers }) {
     if (!grade) return [page, '', '', 'Unreadable', '', error, ...ids.map(() => '')];
     return [page, grade.score, grade.denominator, grade.status,
       grade.items.filter(item => item.pending).map(item => item.id).join(' '),
-      grade.items.filter(item => item.pending).map(item => item.id + ' ' + item.reason).join(' | '),
+      grade.items.filter(item => item.pending || item.recovered).map(item => item.id + ' ' + item.reason).join(' | '),
       ...grade.items.map(item => item.effective ?? '')];
   });
   const cell = value => {
