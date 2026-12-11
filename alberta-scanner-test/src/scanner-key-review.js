@@ -18,13 +18,20 @@ function showImage(image,label){
  box.append(caption,canvas);
  return box;
 }
+export function recoveredKeyField(item,observation){
+ const provisional=item.kind==='nr'&&observation?.review&&observation.status!=='multiple'&&typeof observation.provisionalText==='string'&&/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(observation.provisionalText);
+ const value=observation?.status==='single'&&!observation.review?observation.rawText:provisional?observation.provisionalText.trim():'';
+ const t=observation?.nrKeyProposalTrace;
+ const label=provisional?' — verify suggested answer'+(t?.controlMultiple?' (possible multiple marks)':t?.controlConflict?' (readers disagree)':t?.unknown?' (unresolved bubbles)':''):observation?.review||!value?' — check answer':observation?.geometryInferred?' — check fitted geometry':'';
+ return {value:value??'',label,provisional:!!provisional};
+}
 export function confirmRecoveredKey({template,observations,keyImage,studentReference,referenceSource='reconstructed'},signal){
  signal.throwIfAborted();
  return new Promise((resolve,reject)=>{
   const dialog=element('dialog'),heading=element('h2','Confirm the recovered answer key');
   dialog.className='recovered-key-dialog';
   dialog.setAttribute('aria-label','Confirm recovered answer key');
-  const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Correct uncertain readings before marking.');
+  const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Suggested answers are not verified; inspect unresolved bubbles and possible multiple marks. Correct uncertain readings before marking.');
   const images=element('details');images.open=true;
   images.append(element('summary','Compare the key and student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,referenceSource==='supplied'?'Student reference (supplied blank, registered)':'Student reference (reconstructed)'));
   const form=element('form'),rows=element('div'),status=element('p');
@@ -35,9 +42,10 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
    label.className='recovered-key-row';
    input.type='text';input.autocapitalize='characters';input.autocomplete='off';input.spellcheck=false;input.maxLength=item.kind==='mc'?5:4;
    input.className='recovered-key-answer';
-   const value=observation?.status==='single'&&!observation.review?observation.rawText:'';
-   input.value=value??'';
-   const text=element('span',item.id+(observation?.review||!value?' — check answer':observation?.geometryInferred?' — check fitted geometry':''));
+   const field=recoveredKeyField(item,observation);
+   input.value=field.value;
+   const text=element('span',item.id+field.label);
+   if(field.provisional)input.setAttribute('aria-label',item.id+' suggested answer, verify against key');
    label.append(text,input);rows.append(label);inputs.set(item.id,input);
   }
   const agree=element('input');agree.type='checkbox';

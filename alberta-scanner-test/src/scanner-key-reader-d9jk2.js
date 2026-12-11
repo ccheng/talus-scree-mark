@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation, readNrEnsemble, arbitrateNrReadings, compareNrEnsemble, readKeyNrRefined, selectRefinedNrKey, readKeyNrPythonControl } from './marks-d9jk2.js';
+import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation, readNrEnsemble, arbitrateNrReadings, compareNrEnsemble, readKeyNrRefined, selectRefinedNrKey, readKeyNrPythonControl, recoverKeyNrMask, selectLeadingNrKey } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -73,6 +73,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const ensembles=readNrEnsemble(keyGray,keyMatrix,nrItems,[...numerical.values()],nrWitnessBank);
  const refined=readKeyNrRefined(keyGray,keyMatrix,nrItems,nrWitnessBank);
  const selective=readKeyNrRefined(keyGray,keyMatrix,nrItems,nrWitnessBank,{selective:true});
+ const recovered=recoverKeyNrMask(keyGray,keyMatrix,nrItems,selective);
  const python=new Map(readKeyNrPythonControl(keyGray,keyMatrix,nrItems).map(r=>[r.id,r]));
  const items=expected.map(item=>{
   const key=map.get(item.id);
@@ -94,9 +95,14 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
   const guarded=arbitrateNrReadings([numerical.get(item.id),e?.margin,e?.cross,joint.get(item.id),legacy]);
   const selected=guarded.nrEnsembleTrace.multiple||guarded.nrEnsembleTrace.conflict||(!guarded.review&&guarded.status==='single')?guarded:prior;
   const f=refined.get(item.id),h=selective.get(item.id),p=python.get(item.id);
-  const v5=selectRefinedNrKey(selected,f),choice=selectRefinedNrKey(v5,h);
-  const nrAudit={grid:targetGroups.map(g=>g.map(c=>c.symbol)),onePass:numerical.get(item.id),joint:joint.get(item.id),cross:e?.cross,strictMask:f?.mask,selectiveMask:h?.mask,selectiveScalar:h?.one,pythonControl:p,final:choice};
-  return {...choice,nrAudit,nrKeySelectiveMeasurement:h?.trace,nrKeySelective:compareNrEnsemble(h?.selected,v5),nrKeySelectiveMask:compareNrJoint(h?.mask,numerical.get(item.id)),nrKeyMeasurement:f?.trace,nrKeyRefined:compareNrEnsemble(f?.selected,selected),nrKeyMask:compareNrJoint(f?.mask,numerical.get(item.id)),geometryInferred:prior.geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:prior.nrJoint,nrJointLegacy:prior.nrJointLegacy,nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:compareNrEnsemble(guarded,numerical.get(item.id)),nrAblations:ablations.get(item.id)??{}};
+  const v5=selectRefinedNrKey(selected,f),v6=selectRefinedNrKey(v5,h),leading=recovered.get(item.id);
+  const lead=selectLeadingNrKey(leading,[numerical.get(item.id),joint.get(item.id),e?.margin,e?.cross,legacy,f?.mask,h?.mask,p]);
+  // Preserve the qualified prior fallback only when the leading reader
+  // abstains and its actual bubble states do not contradict the prior.
+  const compatiblePrior=!v6.review&&v6.status==='single'&&typeof v6.rawText==='string'&&leading?.slots?.every((slot,j)=>slot.choices.every(c=>c.state!=='filled'||c.symbol===v6.rawText[j])&&slot.choices.every(c=>c.symbol!==v6.rawText[j]||c.state!=='unfilled'));
+  const choice=lead?.nrKeyProposalTrace?.primaryMultiple||lead?.provisionalText||lead&&!lead.review?lead:compatiblePrior?v6:lead??v6;
+  const nrAudit={grid:targetGroups.map(g=>g.map(c=>c.symbol)),onePass:numerical.get(item.id),joint:joint.get(item.id),cross:e?.cross,strictMask:f?.mask,selectiveMask:h?.mask,selectiveScalar:h?.one,pythonControl:p,recoveredMask:leading,final:choice};
+  return {...choice,nrAudit,nrKeyRecovery:leading?.nrRecoveryTrace,nrKeyRecoveredMask:compareNrJoint(leading,h?.mask),nrKeyProposal:lead?.nrKeyProposalTrace,nrKeySelectiveMeasurement:h?.trace,nrKeySelective:compareNrEnsemble(h?.selected,v5),nrKeySelectiveMask:compareNrJoint(h?.mask,numerical.get(item.id)),nrKeyMeasurement:f?.trace,nrKeyRefined:compareNrEnsemble(f?.selected,selected),nrKeyMask:compareNrJoint(f?.mask,numerical.get(item.id)),geometryInferred:prior.geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:prior.nrJoint,nrJointLegacy:prior.nrJointLegacy,nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:compareNrEnsemble(guarded,numerical.get(item.id)),nrAblations:ablations.get(item.id)??{}};
 
  });
  // Symbol contradictions are structural failures, not editable mark readings.

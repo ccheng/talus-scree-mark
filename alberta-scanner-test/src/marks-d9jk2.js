@@ -714,13 +714,14 @@ export function readKeyNrPythonControl(gray,matrix,items){
 // Post-confirmation scoring uses frozen observations only. Unknown and
 // uncertain are abstentions, never silently counted as negatives.
 export function auditConfirmedNr(items,answers){
- const names=['onePass','joint','cross','strictMask','selectiveMask','selectiveScalar','pythonControl','final'];
- const result=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0,tp:0,tn:0,fp:0,fn:0,unknownPositive:0,unknownNegative:0,uncertainPositive:0,uncertainNegative:0,unsupportedItems:0}]));
+ const names=['onePass','joint','cross','strictMask','selectiveMask','selectiveScalar','pythonControl','recoveredMask','final'];
+ const result=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0,tp:0,tn:0,fp:0,fn:0,unknownPositive:0,unknownNegative:0,uncertainPositive:0,uncertainNegative:0,unsupportedItems:0,proposed:0,proposalExact:0,proposalIncorrect:0}]));
  for(const item of items.filter(i=>i.kind==='nr')){
   const truth=typeof answers[item.id]==='string'?answers[item.id].trim().padEnd(4,' '):null;if(!truth||truth.length!==4)continue;
   for(const name of names){
    const a=result[name],r=item.nrAudit?.[name];a.items++;
    if(!r||r.review)a.review++;else if(r.rawText===truth)a.exact++;else a.incorrect++;
+   if(r?.review&&typeof r.provisionalText==='string'){a.proposed++;if(r.provisionalText===truth)a.proposalExact++;else a.proposalIncorrect++;}
    const grid=item.nrAudit?.grid;
    if(!r?.slots)a.unsupportedItems++;
    for(const [j,slot] of (grid??[]).entries())for(const symbol of slot){
