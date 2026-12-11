@@ -1,13 +1,13 @@
-// Immutable scanner v4: D9k.4–5 cross-page glyph and ensemble.
-export const releaseId = "0cc25c7a7054a68dbf375574";
+// Immutable scanner v5: D9k.4d–g key-native refinement.
+export const releaseId = "66ed5771b392f17d94c51496";
 export const shellAssets = {
-  "build-d9jk2.html": "4efcafbd172633f9c3e7243af8cc9f84dc7a648538014e968fcbd514d00c2fc0",
-  "src/cp29/adapter-d9jk2.js": "ac56469b7d085c1c51577591e7ed008d012d025afbd66250345713f5ea82f3c9",
+  "build-d9jk2.html": "ef22f2494f016b969cb5420e022894dca5bc1771d85aafe5aac7c38e08382374",
+  "src/cp29/adapter-d9jk2.js": "589a1fc6f53c048ee359ee5b0441f7528d2c262bf46636b50823656f5fd471de",
   "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
-  "src/cp29/local-d9jk2.js": "6c61c2ce192ec8558ba1d0a79e63024eb6c3f7c92ffc22cd527d96a8631c6aa6",
-  "src/marks-d9jk2.js": "81cec1f27ee5d1322b39cf7d3357bb461944c81a08163ec928e4780006b4b609",
-  "src/scanner-key-reader-d9jk2.js": "647a5c584c704cb063dbc83ac248f8942d1a09380e767563bf5137ce1b870b84",
-  "src/scanner-diagnostics-d9jk2.js": "00e2bac26fc440f70b3d03c6656defa6242fc19b54502dc31297135351757ae3",
+  "src/cp29/local-d9jk2.js": "15bc0d4e7e25267f84dd485e095157a892acb7ce84ad1b72572b1aab695d5b97",
+  "src/marks-d9jk2.js": "de52e36f3730ae9fd02c71f7ae27d180cf9d50ae14bbc43f768c6254935b39c9",
+  "src/scanner-key-reader-d9jk2.js": "e72532cc75e69d8eb0b19aab438455d0821b8df58d47c57732092cae0df3ff82",
+  "src/scanner-diagnostics-d9jk2.js": "eeb1dcfb872f68124d42ebb5174a8e55c21f112c3ca8b48ac50a0b93f8839003",
   "src/scanner-quick-batch-d9jk2.js": "e674fc495ca765e3e650bc6b6efb6cc638d27bafbd1f40e16f9c4fe69c3cf63e",
   "src/scanner-quick-view-d9jk2.js": "b31e207e0724146ce70ab5dc92d3cee8511d8947d1597cafb849a0e4bb782241",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "4efcafbd172633f9c3e7243af8cc9f84dc7a648538014e968fcbd514d00c2fc0",
+  "index.html": "ef22f2494f016b969cb5420e022894dca5bc1771d85aafe5aac7c38e08382374",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
