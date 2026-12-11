@@ -187,7 +187,9 @@ export function readCandidate(engine,profile,envelope,image,options={}){
      }),
     };
    });
-   return failure(image,profile,q.reason??'cp29-engine-error',{diagnostics:{cp29Outlines:outlines}});
+   const e=q.provenance?.expected,g=q.provenance?.geometry??[];
+   const registrationEvidence={tiles:e?.total??0,matched:e?.matched??0,missing:e?.missing??0,contradicted:e?.contradicted??0,bands:e?.bands?.length??0,loss:Number.isFinite(e?.loss)?e.loss:null,unobserved:g.reduce((n,b)=>n+(b.unobserved?.length??0),0),displaced:g.reduce((n,b)=>n+(b.displaced?.length??0),0),unavailable:g.filter(b=>!b.available).length};
+   return failure(image,profile,q.reason??'cp29-engine-error',{diagnostics:{cp29Outlines:outlines,registrationEvidence}});
   }
   const byId=new Map(q.items.map(i=>[i.id,i]));
   const original=profile.components.flatMap(b=>b.items);
@@ -236,4 +238,4 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  }catch{return failure(image,profile,'cp29-engine-error');}
 }
 
-export const scannerRecognitionRevision='D9k4s-v15';
+export const scannerRecognitionRevision='D9k4s-v16';
