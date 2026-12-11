@@ -33,7 +33,7 @@ const nrPrimary=i=>({id:i.id,kind:'nr',status:'ambiguous',rawText:null,review:tr
 import {gradeScan} from '../alberta-scanner-test/src/grading.js';
 import {attachBatchEvidence,recognitionAuditCsv} from '../alberta-scanner-test/src/scanner-bubble-audit.js';
 import {createScannerDiagnostics} from '../alberta-scanner-test/src/scanner-diagnostics-d9jk2.js';
-import {evaluateMcRecovery} from '../alberta-scanner-test/src/scanner-mc-recovery.js';
+import {evaluateMcRecovery} from '../alberta-scanner-test/src/scanner-mc-dominance-shadow.js';
 const primary=()=>mcPrimary('ambiguous',null,true);
 const template={id:'t',revision:1,items:[{id:'MC1',kind:'mc',choices:[...'ABCD']}]};
 const grade=r=>gradeScan({template,observation:{items:[r]},history:[]},{template,answers:{MC1:'A'}});
@@ -67,6 +67,6 @@ const checks=[
  ['missing geometry veto',()=>{const x=mixed(.9,.32);x.p.choices[0].evidence.source.x=NaN;const r=promoteScannerMc(x.image,x.item,x.p);assert(r.review&&r.mcRecovery.status==='unavailable');}],
  ['review reason explicitly says shadow proposal not graded',()=>{const r=run(.9,.32),g=attachBatchEvidence(grade(r),[r]);assert(g.items[0].reason.includes('experimental recovery candidate A')&&g.items[0].reason.includes('still requires review')&&g.pending===1);}],
  ['audit exposes per-bubble spatial features and shadow decisions',()=>{const r=run(.9,.32),g=attachBatchEvidence(grade(r),[r]),csv=recognitionAuditCsv({results:[{page:1,grade:g}]});assert(csv.includes('MC recovery candidate (not graded)')&&csv.includes('Spatial spread')&&csv.includes('scalar-candidate')&&csv.split('\r\n').length===6);}],
- ['aggregate diagnostic includes counts only',()=>{const r=run(.9,.32),d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[r]});const j=JSON.parse(d.json());assert(j.recognitionRevision==='D9k4s-v14'&&j.studentRecognition.mcRecovery.scalarCandidate===1&&j.studentRecognition.mc.review===1&&!d.json().includes('MC1')&&!d.json().includes('spatialFeatures'));}]
+ ['aggregate diagnostic includes counts only',()=>{const r=run(.9,.32),d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[r]});const j=JSON.parse(d.json());assert(j.recognitionRevision==='D9k4s-v14.1'&&j.studentRecognition.mcRecovery.scalarCandidate===1&&j.studentRecognition.mc.review===1&&!d.json().includes('MC1')&&!d.json().includes('spatialFeatures'));}]
 ];
 for(const [name,fn] of checks)test(name,fn);
