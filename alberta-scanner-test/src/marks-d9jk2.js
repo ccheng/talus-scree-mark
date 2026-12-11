@@ -583,11 +583,14 @@ function keyPrintCohort(s,sites){
  }
  return null;
 }
-export function readKeyNrRefined(gray,matrix,items,bank=[]){
+export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false}={}){
  const sites=[],byChoice=new Map(),originalSites=[];
  for(const i of items)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
   const original=glyphSite(gray,matrix,c);if(original)originalSites.push(original);
-  const fit=refineKeyNrRing(gray,matrix,c),s={...fit,original,symbol:c.symbol,slot:i.id+':'+j,ink:fit.region?keyInkSite(gray,fit):null};
+  const observed=original?observeBubble(gray,matrix,c):null;
+  const keep=selective&&original&&observed?.evidence?.source;
+  const fit=keep?{region:{symbol:c.symbol,...observed.evidence.source,radius:original.radius},outerRadius:original.radius/.90,originalUsable:true,shift:0,ratio:1,retained:true}:refineKeyNrRing(gray,matrix,c);
+  const s={...fit,original,symbol:c.symbol,slot:i.id+':'+j,ink:fit.region?keyInkSite(gray,fit):null};
   sites.push(s);byChoice.set(c,s);
  }
  const collisions=new Set(sites.filter(s=>s.region&&sites.some(t=>t!==s&&t.region&&Math.hypot(t.region.x-s.region.x,t.region.y-s.region.y)<=t.region.radius+s.region.radius)));
@@ -610,7 +613,7 @@ export function readKeyNrRefined(gray,matrix,items,bank=[]){
   const local=i.slots.flatMap(s=>s.choices.map(c=>byChoice.get(c))),fitted=local.filter(s=>s.region),ink=fitted.filter(s=>s.ink);
   const comparisons=local.flatMap(s=>{const o=s.original;if(!o)return [];const own=glyphBaseline(o,originalSites),ext=crossPageCohort(s.symbol,o.radius,bank,null);return [{own,ext,compatible:own!==null&&ext!==null,difference:own!==null&&ext!==null?own-ext.baseline:null}];});
   const differences=comparisons.filter(c=>c.compatible).map(c=>c.difference);
-  const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,originalGlyphUnavailable:local.filter(s=>!s.original).length,originalLocalCohortMissing:comparisons.filter(c=>c.own===null).length,originalExternalCohortMissing:comparisons.filter(c=>c.ext===null).length,photometricCompared:differences.length,photometricShifted:differences.filter(d=>Math.abs(d)>.08).length,meanBaselineDifference:differences.length?keyMean(differences):null,meanAbsoluteBaselineDifference:differences.length?keyMean(differences.map(Math.abs)):null,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
+  const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,originalGlyphUnavailable:local.filter(s=>!s.original).length,originalLocalCohortMissing:comparisons.filter(c=>c.own===null).length,originalExternalCohortMissing:comparisons.filter(c=>c.ext===null).length,photometricCompared:differences.length,photometricShifted:differences.filter(d=>Math.abs(d)>.08).length,meanBaselineDifference:differences.length?keyMean(differences):null,meanAbsoluteBaselineDifference:differences.length?keyMean(differences.map(Math.abs)):null,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,retained:fitted.filter(s=>s.retained).length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
   return [i.id,{selected,mask:r,one:a,cross:b,trace}];
  }));
 }
@@ -624,4 +627,88 @@ export function selectRefinedNrKey(prior,refined){
  if(a.nrEnsembleTrace.multiple||a.nrEnsembleTrace.conflict)return a;
  if(!r.review&&r.status==='single')return a;
  return prior;
+}
+
+// D9k.4k: source-documented V4.1 measurement/decision control.
+// The Python program uses known key labels for NR baselines; this key-only
+// adaptation estimates them BEFORE confirmation from repeated local glyphs.
+// Never import assessment-specific coordinates, answers, or tuning values.
+const pythonMedian=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?(b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2:NaN;};
+const pythonMad=a=>{const m=pythonMedian(a);return 1.4826*pythonMedian(a.map(v=>Math.abs(v-m)));};
+export function pythonDiskFeatures(gray,region){
+ const {x,y,radius}=region;if(![x,y,radius].every(Number.isFinite)||radius<2.5)return null;
+ // Python renders at 4 pixels/point; 7 px digits, 5 px decimal.
+ // Caller supplies source-pixel scale. This samples the documented disk
+ // at the same normalized lattice, not a new rasterization or ECC warp.
+ const R=region.symbol==='.'?5:7,points=[],quadrants=[[],[],[],[]];
+ for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)if(i*i+j*j<=R*R){
+  const v=1-grayAt(gray,x+i*radius/R,y+j*radius/R)/255;
+  if(!Number.isFinite(v))return null;
+  points.push({i,j,v});quadrants[(j>=0?2:0)+(i>=0?1:0)].push(v);
+ }
+ const values=points.map(p=>p.v),mean=keyMean(values),dark=points.filter(p=>p.v>.55),remaining=new Set(dark.map(p=>p.i+','+p.j));let largest=0;
+ while(remaining.size){const seed=remaining.values().next().value;remaining.delete(seed);const queue=[seed];for(let k=0;k<queue.length;k++){const [a,b]=queue[k].split(',').map(Number);for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){const key=(a+u)+','+(b+v);if(remaining.delete(key))queue.push(key);}}largest=Math.max(largest,queue.length);}
+ return {mean,median:pythonMedian(values),coverage:dark.length/values.length,sd:Math.sqrt(keyMean(values.map(v=>(v-mean)**2))),quadrant:Math.min(...quadrants.map(keyMean)),connected:largest/values.length};
+}
+export function pythonDocumentedChoose(features,residuals,noise,S){
+ const T=Math.max(.20,5*noise,.22*S),peak=Math.max(...residuals.filter(Number.isFinite));
+ return features.map((f,i)=>{const r=residuals[i];if(!f||!Number.isFinite(r))return {selected:false,review:true,state:'unknown'};
+ const strong=r>=Math.max(.35,T),spatial=(f.coverage>=.10||f.quadrant>=.12)&&(f.connected>=.04||f.median>=.15)&&f.sd<=.48;
+ const selected=strong||r>=T&&r>=.55*peak&&spatial;
+ return {selected,review:r>=.12&&r<.35,state:selected?'filled':r>=.12||r>=T?'uncertain':'unfilled'};});
+}
+export function readKeyNrPythonControl(gray,matrix,items){
+ const sites=[],byChoice=new Map();
+ for(const item of items)for(const [j,slot] of item.slots.entries())for(const c of slot.choices){
+  const p=project(matrix,c.x,c.y),edge=project(matrix,c.x+1,c.y),scale=p&&edge?Math.hypot(p.x-edge.x,p.y-edge.y):0;
+  const original=glyphSite(gray,matrix,c),fit=original?null:refineKeyNrRing(gray,matrix,c),center=original?p:fit?.region;
+  const radius=(c.symbol==='.'?5:7)*scale/4;
+  const f=center?pythonDiskFeatures(gray,{...center,radius,symbol:c.symbol}):null;
+  const site={f,symbol:c.symbol,slot:item.id+':'+j};sites.push(site);byChoice.set(c,site);
+ }
+ const rows=new Map(),columns=new Map();for(const s of sites){const row=rows.get(s.symbol)??[];row.push(s);rows.set(s.symbol,row);const col=columns.get(s.slot)??[];col.push(s);columns.set(s.slot,col);}
+ // Label-free lower-half same-glyph baseline: explicitly differs from
+ // Python's known-negative-key calibration. A full row of marks is not
+ // assumed blank: require at least two sparse witnesses.
+ for(const row of rows.values()){
+  const low=row.filter(s=>s.f&&s.f.mean<=.65&&s.f.coverage<=.65).sort((a,b)=>a.f.mean-b.f.mean);
+  const witness=low.filter(s=>s.f.mean-low[0]?.f.mean<=.10);
+  const base=witness.length>=2?pythonMedian(witness.slice(0,Math.max(2,Math.floor(witness.length/2))).map(s=>s.f.mean)):NaN;
+  for(const s of row)s.d1=s.f?s.f.mean-base:NaN;
+ }
+ for(const col of columns.values()){const med=pythonMedian(col.map(s=>s.d1).filter(Number.isFinite));for(const s of col)s.d2=s.d1-med;}
+ for(const row of rows.values()){const values=row.map(s=>s.d2).filter(Number.isFinite).sort((a,b)=>a-b);const h=pythonMedian(values.slice(0,Math.max(1,Math.floor(values.length/2))));for(const s of row)s.d3=s.d2-Math.max(-.15,Math.min(.15,h));}
+ const all=sites.map(s=>s.d3).filter(Number.isFinite),med=pythonMedian(all),noise=Math.max(.012,pythonMad(all.filter(v=>v<med))||0);
+ // S is not available from the Python key controls. Use a fixed neutral
+ // value so the published .20 floor is the operative threshold.
+ const S=.5;
+ const decisions=new Map();
+ for(const col of columns.values()){const d=pythonDocumentedChoose(col.map(s=>s.f),col.map(s=>s.d3),noise,S);col.forEach((s,k)=>decisions.set(s,d[k]));}
+ return items.map(item=>{
+  const slots=item.slots.map(slot=>{const choices=slot.choices.map(c=>({symbol:c.symbol,...decisions.get(byChoice.get(c))}));const selected=choices.filter(c=>c.selected),review=selected.length>1||choices.some(c=>c.review||c.state==='unknown');return {id:slot.id,choices,status:selected.length>1?'multiple':review?'ambiguous':selected.length?'single':'blank',symbol:selected.length===1?selected[0].symbol:null,review};});
+  const raw=slots.map(s=>s.symbol??' ').join(''),multiple=slots.some(s=>s.status==='multiple'),review=slots.some(s=>s.review)||raw!=='    '&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(raw);
+  return {id:item.id,kind:'nr',slots,rawText:review?null:raw,status:multiple?'multiple':review?'ambiguous':raw==='    '?'blank':'single',review,provisionalWrong:multiple};
+ });
+}
+// Post-confirmation scoring uses frozen observations only. Unknown and
+// uncertain are abstentions, never silently counted as negatives.
+export function auditConfirmedNr(items,answers){
+ const names=['onePass','joint','cross','strictMask','selectiveMask','selectiveScalar','pythonControl','final'];
+ const result=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0,tp:0,tn:0,fp:0,fn:0,unknownPositive:0,unknownNegative:0,uncertainPositive:0,uncertainNegative:0,unsupportedItems:0}]));
+ for(const item of items.filter(i=>i.kind==='nr')){
+  const truth=typeof answers[item.id]==='string'?answers[item.id].trim().padEnd(4,' '):null;if(!truth||truth.length!==4)continue;
+  for(const name of names){
+   const a=result[name],r=item.nrAudit?.[name];a.items++;
+   if(!r||r.review)a.review++;else if(r.rawText===truth)a.exact++;else a.incorrect++;
+   const grid=item.nrAudit?.grid;
+   if(!r?.slots)a.unsupportedItems++;
+   for(const [j,slot] of (grid??[]).entries())for(const symbol of slot){
+    const c=r?.slots?.[j]?.choices?.find(c=>c.symbol===symbol),positive=truth[j]===symbol;
+    let state=c?.state;
+    if(!state&&Number.isFinite(c?.score))state=c.score>=thresholds.minimumClearFill?'filled':c.score<=thresholds.maximumBlankFill?'unfilled':'uncertain';
+    if(state==='filled')a[positive?'tp':'fp']++;else if(state==='unfilled')a[positive?'fn':'tn']++;else if(state==='uncertain')a[positive?'uncertainPositive':'uncertainNegative']++;else a[positive?'unknownPositive':'unknownNegative']++;
+   }
+  }
+ }
+ return result;
 }
