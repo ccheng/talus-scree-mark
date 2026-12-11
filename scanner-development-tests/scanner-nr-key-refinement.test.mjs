@@ -37,3 +37,5 @@ const checks=[
  ['partial mark has review or filled, never forced blank',()=>{const a=readKeyNrRefined(raster([mark(0,0,'1',150)]),I,nr).get(nr[0].id);assert(a.selected.review||a.selected.rawText==='1   ');}]
 ];
 for(const [name,fn] of checks)test(name,fn);
+
+test('photometric comparison separates cohort and outline failures',()=>{const bank=[1,2,3].flatMap(p=>collectNrWitnessPage(raster(),I,nr,p));const a=readKeyNrRefined(raster(),I,nr,bank).get(nr[0].id);assert(a.trace.photometricCompared===42&&a.trace.originalGlyphUnavailable===0&&Math.abs(a.trace.meanBaselineDifference)<.001&&a.trace.meanAbsoluteBaselineDifference<.001);});

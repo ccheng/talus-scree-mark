@@ -584,9 +584,10 @@ function keyPrintCohort(s,sites){
  return null;
 }
 export function readKeyNrRefined(gray,matrix,items,bank=[]){
- const sites=[],byChoice=new Map();
+ const sites=[],byChoice=new Map(),originalSites=[];
  for(const i of items)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
-  const fit=refineKeyNrRing(gray,matrix,c),s={...fit,symbol:c.symbol,slot:i.id+':'+j,ink:fit.region?keyInkSite(gray,fit):null};
+  const original=glyphSite(gray,matrix,c);if(original)originalSites.push(original);
+  const fit=refineKeyNrRing(gray,matrix,c),s={...fit,original,symbol:c.symbol,slot:i.id+':'+j,ink:fit.region?keyInkSite(gray,fit):null};
   sites.push(s);byChoice.set(c,s);
  }
  const collisions=new Set(sites.filter(s=>s.region&&sites.some(t=>t!==s&&t.region&&Math.hypot(t.region.x-s.region.x,t.region.y-s.region.y)<=t.region.radius+s.region.radius)));
@@ -607,7 +608,9 @@ export function readKeyNrRefined(gray,matrix,items,bank=[]){
  return new Map(items.map((i,k)=>{
   const r=masked[k],a=byId.get(i.id),b=crossId.get(i.id),selected=arbitrateNrReadings([r,a,b]);
   const local=i.slots.flatMap(s=>s.choices.map(c=>byChoice.get(c))),fitted=local.filter(s=>s.region),ink=fitted.filter(s=>s.ink);
-  const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
+  const comparisons=local.flatMap(s=>{const o=s.original;if(!o)return [];const own=glyphBaseline(o,originalSites),ext=crossPageCohort(s.symbol,o.radius,bank,null);return [{own,ext,compatible:own!==null&&ext!==null,difference:own!==null&&ext!==null?own-ext.baseline:null}];});
+  const differences=comparisons.filter(c=>c.compatible).map(c=>c.difference);
+  const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,originalGlyphUnavailable:local.filter(s=>!s.original).length,originalLocalCohortMissing:comparisons.filter(c=>c.own===null).length,originalExternalCohortMissing:comparisons.filter(c=>c.ext===null).length,photometricCompared:differences.length,photometricShifted:differences.filter(d=>Math.abs(d)>.08).length,meanBaselineDifference:differences.length?keyMean(differences):null,meanAbsoluteBaselineDifference:differences.length?keyMean(differences.map(Math.abs)):null,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
   return [i.id,{selected,mask:r,one:a,cross:b,trace}];
  }));
 }
