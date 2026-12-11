@@ -7,7 +7,7 @@ const optionSymbol=s=>typeof s==='string'&&/^[A-Z0-9.]$/.test(s)?s:'';
 export function captureReading(engine,reading,groups,selected=false){
  const rs=reading?.slots??(reading?.choices?[reading]:[]);
  return {engine,selected,status:statusNames.has(reading?.status)?reading.status:'unavailable',
-  response:typeof reading?.rawText==='string'?reading.rawText:null,
+  response:typeof reading?.rawText==='string'&&/^[A-Z0-9. ]{1,4}$/.test(reading.rawText)?reading.rawText:null,
   groups:groups.map((g,j)=>{
    const r=rs[j],bySymbol=new Map((r?.choices??[]).map(c=>[c.symbol,c]));
    const choices=g.choices.map(c=>{const symbol=optionSymbol(c.symbol),v=bySymbol.get(symbol);return {symbol,score:finite(v?.score),signal:finite(v?.signal),probability:finite(v?.probability),state:markStates.has(v?.state)?v.state:'',usable:typeof v?.quality?.usable==='boolean'?v.quality.usable:null};});
@@ -15,7 +15,7 @@ export function captureReading(engine,reading,groups,selected=false){
    return {slot:groups.length===1?null:j+1,status:statusNames.has(r?.status)?r.status:'unavailable',margin:ranking.length>=2?ranking[0]-ranking[1]:null,choices};
   })};
 }
-export function captureMcEvidence(primary,reading){return [captureReading('scanner-independent-mc',reading,[primary],true)];}
+export function captureMcEvidence(primary,reading){return [captureReading('scanner-independent-mc',reading,[primary],!!reading)];}
 export function captureNrEvidence(primary,combined,one,margin,cross,mask){
  const readings=[['nr-one-pass',one],['nr-residual',margin],['nr-cross-page',cross],['nr-glyph-mask',mask]];
  const selected=combined?.slots;
@@ -56,12 +56,12 @@ export function csvCell(value){
  return '"'+(/^\s*[=+\-@]|^[\t\r\n]/.test(text)?"'":'')+text.replaceAll('"','""')+'"';
 }
 export function recognitionAuditCsv({results}){
- const fields=['Page','Question','Kind','Slot','Option','Reader','Evidence source used','Reader status','Slot status','Ink-fill score','Glyph-adjusted signal','Model probability (uncalibrated)','Bubble state','Usable','Separation','Recognized response','Operational status','Review','Points'];
+ const fields=['Page','Question','Kind','Slot','Option','Reader','Decision evidence source','Reader response','Reader status','Slot status','Ink-fill score','Glyph-adjusted signal','Model probability (uncalibrated)','Bubble state','Usable','Separation','Recognized response','Operational status','Review','Points'];
  const rows=[];
  for(const {page,grade} of results){
   if(!grade)continue;
   for(const i of grade.items){
-   for(const e of i.bubbleAudit??[])for(const g of e.groups)for(const c of g.choices)rows.push([page,i.id,g.slot===null?'MC':'NR',g.slot,c.symbol,e.engine,e.selected?'yes':'no',e.status,g.status,Number.isFinite(c.score)?fmt(c.score):'',Number.isFinite(c.signal)?fmt(c.signal):'',Number.isFinite(c.probability)?fmt(c.probability):'',c.state,c.usable===null?'':c.usable?'yes':'no',Number.isFinite(g.margin)?fmt(g.margin):'',i.raw??'',i.recognitionStatus,i.pending?'yes':'no',i.points]);
+   for(const e of i.bubbleAudit??[])for(const g of e.groups)for(const c of g.choices)rows.push([page,i.id,g.slot===null?'MC':'NR',g.slot,c.symbol,e.engine,e.selected?'yes':'no',e.response??'',e.status,g.status,Number.isFinite(c.score)?fmt(c.score):'',Number.isFinite(c.signal)?fmt(c.signal):'',Number.isFinite(c.probability)?fmt(c.probability):'',c.state,c.usable===null?'':c.usable?'yes':'no',Number.isFinite(g.margin)?fmt(g.margin):'',i.raw??'',i.recognitionStatus,i.pending?'yes':'no',i.points]);
   }
  }
  return [fields,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
