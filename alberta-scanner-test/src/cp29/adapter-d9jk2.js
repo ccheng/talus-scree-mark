@@ -222,7 +222,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    });
    return {...fields,status:review?'ambiguous':rawText==='    '?'blank':'single',slots};
   });
-  if(scannerGray){try{items=compareScannerNumerical(scannerGray,original,items);}catch{}}
+  if(scannerGray&&!options.nrWitnessOnly){try{items=compareScannerNumerical(scannerGray,original,items,options.nrWitnessBank??[],options.nrExcludePage??null);}catch{}}
   const registration={status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:q.scannerAligned?'scanner-print':options.scannerPdf?'pdf-page':options.corners?'manual-corners':'page-edges'};
   if(q.keyReview){
    if(options.allowPartialKey!==true)return failure(image,profile,'printed-content');
@@ -233,4 +233,4 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  }catch{return failure(image,profile,'cp29-engine-error');}
 }
 
-export const scannerRecognitionRevision='D9k3ab';
+export const scannerRecognitionRevision='D9k45';

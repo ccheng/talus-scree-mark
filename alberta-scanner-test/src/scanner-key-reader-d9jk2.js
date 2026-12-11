@@ -1,4 +1,4 @@
-import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation } from './marks-d9jk2.js';
+import { observeBubble, readBubbleRegions, thresholds, readScannerNumerical, readScannerNumericalJoint, compareNrJoint, compareNrAblation, readNrEnsemble, arbitrateNrReadings, compareNrEnsemble } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 
 const groups=i=>i.kind==='mc'?[i.choices]:i.slots.map(s=>s.choices);
@@ -50,7 +50,7 @@ export function selectJointNrKey(joint,onePass,legacy,geometryInferred=false){
  return {...selected,geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:trace,nrJointLegacy:legacyTrace};
 }
 
-export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray,blankMatrix,observe=observeBubble,read=readBubbleRegions}){
+export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray,blankMatrix,observe=observeBubble,read=readBubbleRegions,nrWitnessBank=[]}){
  if(geometry?.authorization!=='geometry-proposal-only'||!keyMatrix)return unresolved('missing-key-geometry');
  const expected=profile.components.flatMap(b=>b.items);
  const proposed=[];
@@ -70,6 +70,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
  const numerical=new Map(readScannerNumerical(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
  const joint=new Map(readScannerNumericalJoint(keyGray,keyMatrix,nrItems).map(i=>[i.id,i]));
  const ablations=compareNrAblation(keyGray,keyMatrix,nrItems,[...numerical.values()]);
+ const ensembles=readNrEnsemble(keyGray,keyMatrix,nrItems,[...numerical.values()],nrWitnessBank);
  const items=expected.map(item=>{
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
@@ -85,15 +86,19 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
    return {...c,blankInk:baseline.score};
   }));
   const legacy=unsafe?{id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['unreliable-blank-baseline']}:read(keyGray,keyMatrix,[{...key,slots:key.slots.map((s,j)=>({...s,choices:calibrated[j]}))}])[0];
-  return {...selectJointNrKey(joint.get(item.id),numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted')),nrAblations:ablations.get(item.id)??{}};
+  const prior=selectJointNrKey(joint.get(item.id),numerical.get(item.id),legacy,targetGroups.flat().some(c=>c.provenance==='fitted'));
+  const e=ensembles.get(item.id);
+  const guarded=arbitrateNrReadings([numerical.get(item.id),e?.margin,e?.cross,joint.get(item.id),legacy]);
+  const selected=guarded.nrEnsembleTrace.multiple||guarded.nrEnsembleTrace.conflict||(!guarded.review&&guarded.status==='single')?guarded:prior;
+  return {...selected,geometryInferred:prior.geometryInferred,nrIndependentTrace:prior.nrIndependentTrace,nrJoint:prior.nrJoint,nrJointLegacy:prior.nrJointLegacy,nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:compareNrEnsemble(guarded,numerical.get(item.id)),nrAblations:ablations.get(item.id)??{}};
 
  });
  // Symbol contradictions are structural failures, not editable mark readings.
  if(items.some(i=>i.reasons?.includes('key-symbol-mismatch')))return unresolved('key-symbol-mismatch');
  return {status:'review',authorization:'teacher-key-confirmation-required',items};
 }
-export function readIndependentScannerImage(profile,geometry,keyImage,keyMatrix,blankImage,blankMatrix){
- return readIndependentKey({profile,geometry,keyGray:toGrayImage(keyImage),keyMatrix,blankGray:toGrayImage(blankImage),blankMatrix});
+export function readIndependentScannerImage(profile,geometry,keyImage,keyMatrix,blankImage,blankMatrix,nrWitnessBank=[]){
+ return readIndependentKey({profile,geometry,keyGray:toGrayImage(keyImage),keyMatrix,blankGray:toGrayImage(blankImage),blankMatrix,nrWitnessBank});
 }
 
 // Only explicit teacher-confirmed complete answers can leave the recovery path.

@@ -1,3 +1,5 @@
+import { collectScannerNrWitnesses } from './marks-d9jk2.js';
+import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import { pageTransform } from './markerless-registration.js';
@@ -196,6 +198,22 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       blankFile=null;diagnostics?.resetBlankAttempt();progress('Continuing with a reconstructed reference…');
     }
     }
+    // Ephemeral per-batch cross-page print bank. Sample at most eight evenly
+    // spaced pages, use verified registration, never persist or export records.
+    const nrWitnessBank=[];
+    if(profile.components.some(b=>b.kind==='nr')){
+      const sampled=Math.min(8,pdf.count),indices=Array.from(new Set(Array.from({length:sampled},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,sampled-1)))));
+      let registered=0;
+      for(const index of indices){
+        signal.throwIfAborted();progress('Calibrating printed numerical bubbles…');
+        try{
+          const image=await pdf.render(index),o=await read(image,'read-profile',{studentMarking:true,nrWitnessOnly:true});
+          if(o.status!=='read')continue;
+          registered++;nrWitnessBank.push(...collectScannerNrWitnesses(toGrayImage(image),profile.components.flatMap(b=>b.items),o.items,index));
+        }catch(error){signal.throwIfAborted();}
+      }
+      diagnostics?.nrWitnesses({sampled:indices.length,registered,records:nrWitnessBank.length,glyphs:new Set(nrWitnessBank.map(v=>v.symbol)).size});
+    }
     progress('Locating and reading the answer key…');
     diagnostics?.stage('key-registration');
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
@@ -217,9 +235,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       diagnostics?.keyGeometry(geometry);
       signal.throwIfAborted();
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
-        pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix);
+        pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix,nrWitnessBank);
       diagnostics?.keyReading(candidate);
-      if(controlReference){const secondary=readIndependentScannerImage(profile,geometry,keyImage,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),controlReference,pageTransform(page,controlReference.pdfCorners));diagnostics?.referenceComparison('key',compareReferenceReadings(candidate,secondary));}
+      if(controlReference){const secondary=readIndependentScannerImage(profile,geometry,keyImage,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),controlReference,pageTransform(page,controlReference.pdfCorners),nrWitnessBank);diagnostics?.referenceComparison('key',compareReferenceReadings(candidate,secondary));}
       if (candidate.status !== 'review') {
         const original = keyRead.registration?.reasons?.join(', ') || unclear.join(', ') || 'key unreadable';
         throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
@@ -240,7 +258,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        const observation = await read(image, 'read-profile', { studentMarking: true });
+        const observation = await read(image, 'read-profile', { studentMarking: true,nrWitnessBank,nrExcludePage:page });
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
           diagnostics?.studentReading(observation);
