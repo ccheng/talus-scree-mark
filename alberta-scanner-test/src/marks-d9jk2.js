@@ -420,3 +420,95 @@ export function compareNrAblation(gray,matrix,items,control){
  }
  return out;
 }
+
+// D9k.4: batch-local glyph witnesses. No answer strings, IDs, coordinates,
+// page rasters or reference images in the witness bank. Page ordinal is used
+// only to exclude the target page from its own cross-page calibration.
+export function collectNrWitnessPage(gray,matrix,items,page){
+ const measured=[];
+ for(const i of items.filter(i=>i.kind==='nr'))for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
+  const v=glyphSite(gray,matrix,c);
+  if(v&&v.score<=.65&&v.paper>=.24)measured.push({...v,symbol:c.symbol,slot:i.id+':'+j});
+ }
+ const records=[];
+ for(const symbol of new Set(measured.map(v=>v.symbol))){
+  const row=measured.filter(v=>v.symbol===symbol).sort((a,b)=>a.score-b.score);
+  for(const a of row.slice(0,3)){
+   const near=row.filter(b=>Math.abs(a.score-b.score)<=.09&&patternDistance(a.pattern,b.pattern)<=.20&&b.radius/a.radius>=.75&&b.radius/a.radius<=1.34);
+   if(new Set(near.map(v=>v.slot)).size<2)continue;
+   const weights=near.map(()=>1);
+   records.push({symbol,page,score:weightedMedian(near.map(v=>v.score),weights),radius:weightedMedian(near.map(v=>v.radius),weights),pattern:a.pattern.map((_,k)=>weightedMedian(near.map(v=>v.pattern[k]),weights)),witnesses:near.length});
+   break;
+  }
+ }
+ return records;
+}
+export function collectScannerNrWitnesses(gray,items,observations,page){
+ return collectNrWitnessPage(gray,nrIdentity,scannerNumericalSourceItems(items,observations),page);
+}
+function crossPageCohort(symbol,radius,bank,exclude){
+ const eligible=bank.filter(v=>v.symbol===symbol&&v.page!==exclude&&v.witnesses>=2&&v.radius/radius>=.75&&v.radius/radius<=1.34&&Number.isFinite(v.score)&&v.score>=0&&v.score<=.65&&Array.isArray(v.pattern)&&v.pattern.length===coreOffsets.length&&v.pattern.every(x=>Number.isFinite(x)&&x>=0&&x<=1)).sort((a,b)=>a.score-b.score);
+ // Use one record per page, with a mutually compatible majority (at least 3).
+ for(const a of eligible.slice(0,3)){
+  const near=[...new Map(eligible.filter(b=>Math.abs(a.score-b.score)<=.08&&patternDistance(a.pattern,b.pattern)<=.18).map(b=>[b.page,b])).values()];
+  const pages=new Set(eligible.map(v=>v.page)).size;
+  if(near.length<3||near.length<Math.ceil(pages*.6))continue;
+  const w=near.map(()=>1);
+  return {baseline:weightedMedian(near.map(v=>v.score),w),pattern:a.pattern.map((_,k)=>weightedMedian(near.map(v=>v.pattern[k]),w)),pages:near.length};
+ }
+ return null;
+}
+export function readScannerNumericalCross(gray,matrix,items,bank=[],exclude=null){
+ const valid=items.filter(i=>i.kind==='nr'&&i.slots?.length===4&&i.slots.every(s=>s.choices.length>=10&&new Set(s.choices.map(c=>c.symbol)).size===s.choices.length&&'0123456789'.split('').every(d=>s.choices.some(c=>c.symbol===d))));
+ const byChoice=new Map(),sites=[];
+ for(const i of valid)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
+  const site=glyphSite(gray,matrix,c);
+  const s={...site,symbol:c.symbol,slot:i.id+':'+j};sites.push(s);byChoice.set(c,s);
+ }
+ const cohorts=new Map(sites.map(s=>[s,Number.isFinite(s.radius)?crossPageCohort(s.symbol,s.radius,bank,exclude):null]));
+ // Verify that the target form uses compatible print, using multiple
+ // distinct digits with locally sparse evidence. No target answer is used.
+ const compatible=new Set(sites.filter(s=>{const c=cohorts.get(s);return c&&s.score<=.65&&s.paper>=.24&&Math.abs(s.score-c.baseline)<=.10&&patternDistance(s.pattern,c.pattern)<=.22;}).map(s=>s.symbol));
+ const verified=compatible.size>=6;
+ const state=new Map();
+ for(const s of sites){
+  const c=verified?cohorts.get(s):null;
+  if(!c||!Number.isFinite(s.score)){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
+  const signal=Math.max(0,(s.score-c.baseline)/(1-c.baseline));
+  const p=sigmoid((signal-.185)/.045);
+  state.set(s,{...c,p,photo:p,signal,residual:signal});
+ }
+ const inf={state,initial:state,converged:true,iterations:0};
+ const r=interpretNumericalGrid(valid,byChoice,inf,{slotRule:'margin'});
+ return items.map(i=>{
+  const x=r.find(v=>v.id===i.id);
+  if(!x)return {id:i.id,kind:'nr',status:'unreadable',rawText:null,review:true,reasons:['nr-cross-geometry-unavailable'],nrJointTrace:{available:false,review:true,crossCompatible:false}};
+  return {...x,nrJointTrace:{...x.nrJointTrace,crossCompatible:verified,compatibleGlyphs:compatible.size,externalSites:x.nrJointTrace.calibrated}};
+ });
+}
+// D9k.5: no majority vote or forced answer. Preserve every strong
+// multiple-mark observation and every decisive disagreement.
+export function arbitrateNrReadings(readings){
+ const candidates=readings.filter(r=>r);
+ const multiple=candidates.some(r=>r.status==='multiple'||r.provisionalWrong||r.slots?.some(s=>s.status==='multiple'));
+ const decisive=candidates.filter(r=>!r.review&&['single','blank'].includes(r.status)&&typeof r.rawText==='string');
+ const conflict=decisive.some(r=>r.status!==decisive[0].status||r.rawText!==decisive[0].rawText);
+ const base=decisive[0]??candidates[0]??{};
+ const selected=multiple?{...base,status:'multiple',rawText:null,review:true,provisionalWrong:true,reasons:['multiple-marks']}:conflict?{...base,status:'ambiguous',rawText:null,review:true,provisionalWrong:false,reasons:['nr-engine-disagreement']}:decisive.length?{...base,review:false}: {...base,status:'ambiguous',rawText:null,review:true,reasons:['nr-ensemble-unresolved']};
+ return {...selected,nrEnsembleTrace:{available:candidates.some(r=>r.nrJointTrace?.available||r.nrIndependentTrace?.available),review:selected.review===true,multiple,conflict,decisive:decisive.length,consensus:decisive.length>=2&&!multiple&&!conflict}};
+}
+export function readNrEnsemble(gray,matrix,items,onePass,bank=[],exclude=null){
+ const margin=readScannerNumericalJoint(gray,matrix,items,{slotRule:'margin',spatial:false});
+ const cross=readScannerNumericalCross(gray,matrix,items,bank,exclude);
+ const map=(rs)=>new Map(rs.map(r=>[r.id,r]));
+ const a=map(onePass),b=map(margin),c=map(cross);
+ return new Map(items.map(i=>{
+  const o=a.get(i.id),m=b.get(i.id),x=c.get(i.id);
+  const local=arbitrateNrReadings([o,m]),combined=arbitrateNrReadings([o,m,x]);
+  return [i.id,{local,combined,cross:x,margin:m,localTrace:compareNrEnsemble(local,o),combinedTrace:compareNrEnsemble(combined,o),crossTrace:compareNrJoint(x,o)}];
+ }));
+}
+export function compareNrEnsemble(r,control){
+ const t=r?.nrEnsembleTrace??{},a=!r?.review&&!!r,b=!!control&&!control.review;
+ return {...t,controlReview:!b,agree:a&&b&&r.rawText===control.rawText&&r.status===control.status,decisionConflict:a&&b&&(r.rawText!==control.rawText||r.status!==control.status),ensembleOnly:a&&!b,controlOnly:!a&&b,bothReview:!a&&!b};
+}
