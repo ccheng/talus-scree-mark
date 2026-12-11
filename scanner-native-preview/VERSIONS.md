@@ -9,5 +9,6 @@ Each numbered directory is a complete, immutable scanner application snapshot. N
 | v3 | 97cfe772 | 009ed67b58511539d73a92d52983b2193e557084 | 965ab0b7f59f4e0b7ad5a86c23d37ae987280caf |
 | v4 | 0cc25c7a | 9cf039a0edc955f9c72e6b31be81fef7a4936d97 | cb01c38074fadd2878bdfd5cf30c9334076a6b68 |
 | v5 | 66ed5771 | 607bb9b5190ebf36d4763b5196ad4747398ecf2f | dcf00c5c088951b38abca14da0513ec86c4a7ee9 |
+| v6 | 62393571 | f1d0c2f487f359c94f4e33bb23108e5a6795bdaa | d24a4629d30e779aa358dd1b806fbd9c1136880b |
 
 The snapshot includes the application, model assets, fixtures, worker modules, web manifest, service worker and complete checksum manifest. Future releases must copy only the packaged application tree (not the parent tree containing earlier numbered releases), verify manifest paths and hashes, verify the new directory and latest pointer, and preserve all earlier numbered trees. Use an expected-head lease to publish. Do not include confidential assessment inputs or diagnostics. The latest entry is a simple online navigation page, not a second installation; bookmark or install the numbered release for offline use. All versions share a web origin: storage isolation depends on application-level key namespacing, not URL paths alone.
