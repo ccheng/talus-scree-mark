@@ -1,6 +1,12 @@
 # Immutable scanner development previews
 
-Each numbered directory is a complete, immutable scanner application snapshot. Never update an existing numbered directory. Allocate the next unused integer for every subsequent preview; atomically update latest/index.html and this ledger on gh-pages. The unnumbered scanner-native-preview entry remains a legacy preview, not the release pointer.
+Each numbered directory is a complete, immutable scanner application snapshot. Never update or reuse a numbered release. Allocate the next unused integer for every subsequent preview; atomically update latest/index.html and this ledger on gh-pages. The unnumbered scanner-native-preview entry remains a legacy preview, not the release pointer.
+
+## Live retention policy (Product Owner approved 2026-12-11)
+
+Keep the three newest numbered previews live. Before retiring any older directory, create and verify a dedicated archive branch pointing at the last gh-pages commit containing that exact snapshot; keep the commit and snapshot tree SHA in this ledger. Do not rewrite or delete archive branches. Retirement removes only the public deployment copy, not Git history or reproducibility. Archived paths may no longer resolve on Pages. Never publish the archive branch to Pages.
+
+Current live previews: v9, v10, v11. Archived previews: v1–v8, preserved at archive/scanner-native-v1-v11 (commit f5acd595432341c336dcd5505256ce0fb55edb36). The archive also contains v9–v11 unchanged.
 
 | Version | Build | Development source | Snapshot tree |
 | --- | --- | --- | --- |
@@ -16,4 +22,4 @@ Each numbered directory is a complete, immutable scanner application snapshot. N
 | v10 | 0c1e1de6 | f5c47fb7815e9886ef699338cf1295fbc2da7a10 | 82c57c76964c27b43d9b33f9ab404f182b829253 |
 | v11 | 4a2715b6 | 78af423c2b0d3e39072df8a952958c9958230127 | cde888ec993107918b019ba249cb0ffe56b268f0 |
 
-The snapshot includes the application, model assets, fixtures, worker modules, web manifest, service worker and complete checksum manifest. Future releases must copy only the packaged application tree (not the parent tree containing earlier numbered releases), verify manifest paths and hashes, verify the new directory and latest pointer, and preserve all earlier numbered trees. Use an expected-head lease to publish. Do not include confidential assessment inputs or diagnostics. The latest entry is a simple online navigation page, not a second installation; bookmark or install the numbered release for offline use. All versions share a web origin: storage isolation depends on application-level key namespacing, not URL paths alone.
+The snapshot includes the application, model assets, fixtures, worker modules, web manifest, service worker and complete checksum manifest. Future releases must copy only the packaged application tree (not the parent tree containing earlier numbered releases), verify manifest paths and hashes, verify the new directory and latest pointer, and preserve all earlier numbered trees in Git, with only the latest three live. Use an expected-head lease to publish. Do not include confidential assessment inputs or diagnostics. The latest entry is a simple online navigation page, not a second installation; bookmark or install the numbered release for offline use. All versions share a web origin: storage isolation depends on application-level key namespacing, not URL paths alone.
