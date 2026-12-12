@@ -348,7 +348,7 @@ export function attachHandwritingShadow(observation,template){
     handRowFusionOne:combineHandRows(combined.map(s=>s.one),rows,1,t),
     handRowRectFusion:combineHandRows(rect.map(s=>s.one),rectRows,2,t)};
   const strictRow=combineHandRows(combined.map(s=>s.two),rows,2,t);
-  const recovery=multimodalWeak(i,t,strictRow,combined.map(s=>s.two));
+  const recovery=rows.every(r=>r.status==='single'&&!r.review&&r.rawText===strictRow.rawText)?multimodalWeak(i,t,strictRow,combined.map(s=>s.two)):null;
   // The multimodal policy retains the current decision unless the
   // narrowly qualified weak-mark recovery is supported.
   extra.handMultimodalWeak=recovery??i.nrStudentAudit?.v27Integrated??{status:i.status,rawText:i.rawText,review:i.review};

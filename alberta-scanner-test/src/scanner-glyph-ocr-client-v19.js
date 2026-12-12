@@ -149,6 +149,17 @@ export function safeHandRowResult(r){
 export function auditKeyHandwriting(items,answers){
  const names=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus','handRowFusionTwo','handRowFusionOne','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
  const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0}]));
+ const slots=Object.fromEntries(['cnnA','cnnB','tinyA','tinyB','tinyEnhancedA','tinyEnhancedB'].map(n=>[n,{digitExact:0,digitMismatch:0,digitReview:0,dotExact:0,dotMismatch:0,dotReview:0,blankExact:0,blankMismatch:0,blankReview:0}]));
+ for(const i of items){const expected=answers[i.id];if(typeof expected!=='string'||expected.length!==4)continue;
+  for(let j=0;j<4;j++){const s=i.handwritingShadow?.poseSlots?.[j],want=expected[j],kind=want===' '?'blank':want==='.'?'dot':'digit';
+   const cnn=k=>{const p=s?.poses?.[k],label=p?.label;return label==='blank'&&p.confidence>=.85?' ':typeof label==='string'&&/^[0-9.]$/.test(label)&&p.confidence>=(label==='.'?.8:.65)?label:null;};
+   const tiny=k=>{const p=s?.tiny?.[k];return p?.status==='blank-evidence'?' ':p?.status==='glyph'&&p.confidence>=.8?p.label:null;};
+   for(const [n,v] of [['cnnA',cnn(0)],['cnnB',cnn(1)],['tinyA',tiny(0)],['tinyB',tiny(1)],['tinyEnhancedA',tiny(2)],['tinyEnhancedB',tiny(3)]]){
+    slots[n][kind+(v===null?'Review':v===want?'Exact':'Mismatch')]++;
+   }
+  }
+ }
+ out.slots=slots;
  for(const i of items)for(const n of names){
   const a=out[n],r=i.handwritingShadow?.variants?.[n];a.items++;
   if(r?.status!=='single'||r.review||typeof answers[i.id]!=='string')a.review++;

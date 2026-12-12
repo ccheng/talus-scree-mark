@@ -71,6 +71,10 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   const rectangle=k<2?[.8,.9].map(scale=>{
    const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
    const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
+   // Reject if local warp variation could consume the unused edge margin.
+   const margin=(1-scale)*Math.min(box.width,box.height)*S/2;
+   const cornerDrift=[0,37,1406,1443].map(i=>{const [x,y]=coords(i),v=model(x,y);return Math.hypot(v.dx-c.dx,v.dy-c.dy);});
+   if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
    const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
    const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
    return rectangleInk(a,b,scale);
