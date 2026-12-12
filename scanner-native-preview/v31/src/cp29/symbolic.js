@@ -59,26 +59,41 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
  });
  const byRow=Object.fromEntries(Array.from({length:10},(_,i)=>[i,glyphs.filter(g=>g.expected===String(i)&&g.state==='contradicted').length]));
  const contradictGlyph=Object.values(byRow).some(n=>n>=3),contradictLine=qualified>=5&&failures>=2;
- const hand=block.writingBoxes.map(box=>[0,1].map(k=>{
-  const model=geo.models[k===0?geo.degree-1:2-geo.degree]??pred;
+ const hand=typeof api.hand==='function'?block.writingBoxes.map(box=>[0,1,2].map(k=>{
+  try {
+  // Third sampling hypothesis uses the registered page pose without local warp.
+  const model=k===2?()=>({dx:0,dy:0}):geo.models[k===0?geo.degree-1:2-geo.degree]??pred;
   const paper=Float32Array.from({length:38*38},(_,i)=>{const x=(box.x+box.width*(i%38+5.5)/48)*S,y=(box.y+box.height*(Math.floor(i/38)+5.5)/48)*S,t=model(x,y);return E.sample(p,x+t.dx,y+t.dy);});
-  return api.hand(paper);
- }));
+  if(!paper.every(Number.isFinite))return null;
+  const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
+  const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
+  let classification=null;try{classification=api.hand(paper);}catch{}
+  return {...classification,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  } catch { return null; } // Optional handwriting must not invalidate bubble registration.
+ })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
+}
+export function summarizeHandPose(p){
+ if(!p||!p.probabilities)return null;
+ const ranked=Object.entries(p.probabilities).filter(([s,v])=>/^(?:[0-9.]|blank|other)$/.test(s)&&Number.isFinite(v)&&v>=0&&v<=1).sort((a,b)=>b[1]-a[1]);
+ if(ranked.length!==13)return null;
+ const [[label,confidence],[runnerUp,runnerConfidence]]=ranked;
+ const crop=Object.fromEntries(['background','inkFraction','edgeInkFraction'].filter(k=>Number.isFinite(p.crop?.[k])&&p.crop[k]>=0&&p.crop[k]<=1).map(k=>[k,p.crop[k]]));
+ return {label,confidence,runnerUp,runnerConfidence,crop};
 }
 export function handPolicy(q,item,evidence){
  // Handwriting never substitutes for bubbles. Agreement-only rescue is
  // explicitly experimental, and requires strong independent bubble support.
  const obs=evidence.hand.map(pair=>{
   const [a,b]=pair;
-  if(a.confident&&b.confident&&a.symbol===b.symbol)return {symbol:a.symbol,confidence:Math.min(a.confidence,b.confidence)};
-  if(a.gate.blank>=.95&&b.gate.blank>=.95)return {symbol:' ',confidence:Math.min(a.gate.blank,b.gate.blank)};
+  if(a?.confident&&b?.confident&&a.symbol===b.symbol)return {symbol:a.symbol,confidence:Math.min(a.confidence,b.confidence)};
+  if(a?.gate?.blank>=.95&&b?.gate?.blank>=.95)return {symbol:' ',confidence:Math.min(a.gate.blank,b.gate.blank)};
   return {symbol:null,confidence:0};
  });
  const word=obs.map(o=>o.symbol??'?').join(''),best=q.best??q.answer,conflict=typeof best==='string'&&obs.some((o,j)=>o.symbol!==null&&o.symbol!==' '&&o.symbol!==best[j]);
  const observable=item.groups.every(g=>g.frames.every(f=>f.observable)),agree=typeof best==='string'&&validNR(word)&&word===best&&word.trim()!==''&&obs.every(o=>o.symbol!==null),samePose=q.poses?.every(p=>p.best===best);
  const veto=conflict?{...q,answer:null,review:true,reason:'writing-disagrees'}:q;
  const rescue=q.review&&observable&&samePose&&agree&&q.p>=.80&&q.exception<=.02&&q.invalid<=.10&&!conflict;
- return {obs,word,conflict,agree,veto,corroborated:rescue?{...q,answer:best,review:false,reason:'experimental-handwriting-corroboration'}:veto,rescue};
+ return {obs,word,conflict,agree,poses:evidence.hand.map(pair=>pair.map(summarizeHandPose)),veto,corroborated:rescue?{...q,answer:best,review:false,reason:'experimental-handwriting-corroboration'}:veto,rescue};
 }
 export {raster};

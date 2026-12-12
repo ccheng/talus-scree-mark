@@ -1,6 +1,6 @@
 import { parseStudentNrReference, summarizeStudentQualification } from './scanner-nr-reference-audit.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
-import { recognitionAuditCsv } from './scanner-bubble-audit.js';
+import { recognitionAuditCsv, compactRecognitionAuditCsv } from './scanner-bubble-audit.js';
 import { confirmRecoveredKey } from './scanner-key-review.js';
 import { createScannerDiagnostics } from './scanner-diagnostics-d9jk2.js';
 
@@ -27,7 +27,16 @@ export function setupQuickScanner() {
   const cancel = byId('quick-scanner-cancel');
   const download = byId('quick-scanner-csv');
   const bubbleDownload=byId('quick-scanner-bubble-audit');
-  let bubbleCsv;
+  let bubbleCsv,forensicBatch;
+  bubbleDownload.textContent='Download compact recognition audit (CSV)';
+  const forensicDetails=document.createElement('details'),forensicSummary=document.createElement('summary'),forensicHelp=document.createElement('p'),forensicDownload=document.createElement('button'),forensicKeep=document.createElement('input'),forensicLabel=document.createElement('label'),forensicText=document.createElement('span');
+  forensicSummary.textContent='Advanced: full forensic audit';
+  forensicHelp.className='hint';forensicHelp.textContent='Optional: every bubble measurement from every reader. This can use substantial memory and produce a very large confidential CSV.';
+  forensicKeep.type='checkbox';forensicKeep.checked=false;forensicKeep.style.width='auto';forensicKeep.style.flex='0 0 auto';
+  forensicLabel.style.display='flex';forensicLabel.style.gap='.6rem';forensicText.textContent='Retain full forensic evidence for this run';forensicLabel.append(forensicKeep,forensicText);
+  forensicDownload.type='button';forensicDownload.hidden=true;forensicDownload.textContent='Download full forensic audit (CSV)';
+  forensicDetails.append(forensicSummary,forensicLabel,forensicHelp,forensicDownload);
+  form.append(forensicDetails);
   const review = byId('quick-scanner-review');
   const diagnosticDownload=byId('quick-scanner-diagnostics');
   let diagnosticJson;
@@ -38,7 +47,7 @@ export function setupQuickScanner() {
 
   function clearResults() {
     download.hidden = review.hidden = diagnosticDownload.hidden = bubbleDownload.hidden = true;
-    bubbleCsv=undefined;
+    bubbleCsv=undefined;forensicBatch=undefined;forensicDownload.hidden=true;
     diagnosticJson=undefined;
     pages.replaceChildren();
     status.textContent = '';
@@ -79,8 +88,16 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
   bubbleDownload.onclick=()=>{
     if(!bubbleCsv)return;
     const url=URL.createObjectURL(new Blob([bubbleCsv],{type:'text/csv;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='scree-recognition-audit.csv';link.click();
+    const link=document.createElement('a');link.href=url;link.download='scree-recognition-compact.csv';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  forensicDownload.onclick=()=>{
+    if(!forensicBatch)return;
+    try {
+      const full=recognitionAuditCsv(forensicBatch),url=URL.createObjectURL(new Blob([full],{type:'text/csv;charset=utf-8'}));
+      const link=document.createElement('a');link.href=url;link.download='scree-recognition-audit.csv';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch{status.textContent+=' · Full forensic CSV could not be generated.';}
   };
   diagnosticDownload.onclick=()=>{
     if(!diagnosticJson)return;
@@ -113,7 +130,10 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison,batch.integratedNr?'v27Integrated':'operational');
       csv = quickBatchCsv(batch);
       download.hidden = false;
-      try{if(batch.results.some(p=>p.grade)){bubbleCsv=recognitionAuditCsv(batch);bubbleDownload.hidden=false;}}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
+      if(batch.results.some(p=>p.grade)){
+        if(forensicKeep.checked){forensicBatch=batch;forensicDownload.hidden=false;forensicDetails.open=true;}
+        try{bubbleCsv=compactRecognitionAuditCsv(batch);bubbleDownload.hidden=false;}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
+      }
       const graded = batch.results.filter(page => page.grade).length;
       const unreadable = batch.results.length - graded;
       const flagged = batch.results.filter(page => page.grade?.pending).length;
