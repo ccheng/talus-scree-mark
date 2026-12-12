@@ -107,11 +107,11 @@ export function setupQuickScanner() {
       const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison);
       csv = quickBatchCsv(batch);
       download.hidden = false;
-      try{bubbleCsv=recognitionAuditCsv(batch);bubbleDownload.hidden=false;}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
+      try{if(batch.results.some(p=>p.grade)){bubbleCsv=recognitionAuditCsv(batch);bubbleDownload.hidden=false;}}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
       const graded = batch.results.filter(page => page.grade).length;
       const unreadable = batch.results.length - graded;
       const flagged = batch.results.filter(page => page.grade?.pending).length;
-      status.textContent = graded + ' of ' + batch.results.length + ' pages graded · ' +
+      status.textContent = (graded===0?'Batch failed — no student pages could be registered. ':unreadable?'Partial batch — ':'') + graded + ' of ' + batch.results.length + ' pages graded · ' +
         flagged + ' need answer review · ' + unreadable + ' unreadable · ' +
         Object.keys(batch.answers).length + ' questions in the key';
       if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines.maskEnsemble??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}

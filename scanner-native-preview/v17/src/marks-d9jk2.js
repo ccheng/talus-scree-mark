@@ -1,7 +1,8 @@
 import { grayAt, quantile } from './omr-image.js';
 import { project } from './projective.js';
 import { captureMcEvidence,captureNrEvidence } from './scanner-bubble-audit.js';
-import { evaluateMcRecovery } from './scanner-mc-dominance-shadow.js';
+import { evaluateMcRecovery,qualifyMcRecovery } from './scanner-mc-dominance-shadow.js';
+import {tolerantGlyphMask,qualifyNrMaskRecovery} from './scanner-nr-mask-tolerance-v17.js';
 
 export const thresholdVersion = 'reference-v1';
 export const thresholds = Object.freeze({
@@ -164,15 +165,18 @@ export function evaluateScannerMc(gray,item,primary){
 }
 
 export function compareScannerMcShadow(gray,item,primary){return evaluateScannerMc(gray,item,primary).comparison;}
-export function promoteScannerMc(gray,item,primary){
+export function promoteScannerMc(gray,item,primary,{recover=true}={}){
  const {reading,comparison}=evaluateScannerMc(gray,item,primary);
  const {inferred,confidence,...base}=primary;
  const trace={...primary.recognitionTrace,lowConfidence:reading?.review===true||!reading};
- const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading),mcRecovery:evaluateMcRecovery(gray,reading,primary)};
+ const mcRecovery=evaluateMcRecovery(gray,reading,primary);
+ const fields={...base,mcShadow:comparison,recognitionEngine:'scanner-independent-mc',recognitionTrace:trace,bubbleAudit:captureMcEvidence(primary,reading),mcRecovery};
  if(!reading||comparison.conflict||primary.recognitionTrace?.unobservable){
   return {...fields,status:'ambiguous',symbol:null,rawText:null,review:true,reasons:[comparison.conflict?'mc-engine-disagreement':'insufficient-region-evidence']};
  }
- return {...fields,status:reading.status,symbol:reading.symbol,rawText:reading.rawText,review:reading.review,reasons:reading.reasons};
+ const mcOperationalRecovery=qualifyMcRecovery(mcRecovery,reading);
+ if(recover&&mcOperationalRecovery.accepted){const symbol=mcRecovery.candidate;return {...fields,mcOperationalRecovery,status:'single',symbol,rawText:symbol,review:false,reasons:['dominant-mark-recovery',mcOperationalRecovery.method],recognitionEngine:'scanner-dominant-mark-recovery',recognitionTrace:{...trace,lowConfidence:false}};}
+ return {...fields,...(recover?{mcOperationalRecovery}:{}),status:reading.status,symbol:reading.symbol,rawText:reading.rawText,review:reading.review,reasons:reading.reasons};
 }
 
 // D9k: derive printed-glyph evidence from repeated symbols on the SAME scan.
@@ -269,6 +273,7 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
  const ablations=compareNrAblation(gray,nrIdentity,source,candidates,{residual});
  const ensemble=readNrEnsemble(gray,nrIdentity,source,candidates,bank,exclude,residual);
  const masks=readStudentNrMask(gray,source);
+ const tolerantMasks=promote&&[...masks.values()].some(r=>r.status==='multiple')?readStudentNrMask(gray,source,{tolerant:true}):new Map();
  const byId=new Map(candidates.map(i=>[i.id,i]));
  return observations.map(o=>{
   if(o.kind!=='nr')return o;
@@ -278,8 +283,14 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
   const j=joint.get(o.id);
   const e=ensemble.get(o.id),m=masks.get(o.id);
   const combined=arbitrateNrReadings([e?.combined,m]);
-  const operational=promote?selectOperationalScannerNr(o,combined,e?.combined,m):o;
-  return {...operational,...(promote?{bubbleAudit:captureNrEvidence(o,combined,r,e?.margin,e?.cross,m)}:{}),nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:{...studentNrAuditReadings(o,r,j,e,m,combined),operational:nrAuditReading(operational)},nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+  let operational=promote?selectOperationalScannerNr(o,combined,e?.combined,m):o;
+  const tolerant=tolerantMasks.get(o.id);
+  let nrMaskRecovery=null;
+  if(promote&&operational.nrOperational?.reason==='multiple-marks'&&m?.status==='multiple'){
+   nrMaskRecovery=qualifyNrMaskRecovery(o,r,e?.margin,e?.cross,e?.combined,m,tolerant);
+   if(nrMaskRecovery.accepted){const revised=arbitrateNrReadings([e?.combined,tolerant]),next=selectOperationalScannerNr(o,revised,e?.combined,tolerant);if(next.nrOperational?.accepted)operational={...next,recognitionEngine:'scanner-nr-tolerant-mask',nrOperational:{accepted:true,reason:'glyph-mask-tolerance-recovery'}};else nrMaskRecovery={accepted:false,reason:'operational-veto'};}
+  }
+  return {...operational,...(promote?{nrMaskRecovery,bubbleAudit:captureNrEvidence(o,combined,r,e?.margin,e?.cross,m,tolerant,nrMaskRecovery?.accepted===true)}:{}),nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:{...studentNrAuditReadings(o,r,j,e,m,combined),operational:nrAuditReading(operational)},nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
 
@@ -610,7 +621,7 @@ function keyPrintCohort(s,sites){
  }
  return null;
 }
-export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,maskOnly=false}={}){
+export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,maskOnly=false,tolerant=false}={}){
  const sites=[],byChoice=new Map(),originalSites=[];
  for(const i of items)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
   const original=glyphSite(gray,matrix,c);if(original)originalSites.push(original);
@@ -628,9 +639,9 @@ export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,mask
  const byId=new Map(one.map(r=>[r.id,r])),crossId=new Map(cross.map(r=>[r.id,r]));
  const state=new Map();
  for(const s of sites){
-  const cohort=s.ink&&s.region?keyPrintCohort(s,sites):null;
+  const cohort=s.ink&&s.region?(tolerant?tolerantGlyphMask(s,sites,keyCore):keyPrintCohort(s,sites)):null;
   if(!cohort){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
-  const value=keyMean(s.ink.pattern.filter((_,i)=>cohort.mask[i])),signal=clamp01((value-cohort.baseline)/(1-cohort.baseline));
+  const signal=tolerant?cohort.signal:clamp01((keyMean(s.ink.pattern.filter((_,i)=>cohort.mask[i]))-cohort.baseline)/(1-cohort.baseline));
   const p=sigmoid((signal-.185)/.045);
   state.set(s,{baseline:cohort.baseline,p,photo:p,signal,residual:signal});
  }
@@ -895,8 +906,8 @@ export function supportedKeyGridSite(s,sites){
 }
 // Student masks supply scanner-only ensemble evidence. No key values or grades enter
 // photometry. Preserve geometry from the already registered CP29 source.
-export function readStudentNrMask(gray,source){
- return new Map([...readKeyNrRefined(gray,nrIdentity,source,[],{selective:true,maskOnly:true})].map(([id,v])=>[id,v.mask]));
+export function readStudentNrMask(gray,source,{tolerant=false}={}){
+ return new Map([...readKeyNrRefined(gray,nrIdentity,source,[],{selective:true,maskOnly:true,tolerant})].map(([id,v])=>[id,v.mask]));
 }
 function nrAuditReading(r){
  return r?{status:r.status,review:r.review===true,rawText:typeof r.rawText==='string'?r.rawText:null}:null;
