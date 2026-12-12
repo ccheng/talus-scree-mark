@@ -113,14 +113,15 @@ export async function readTiny({pixels,width,height,mode='full'}){
 // Only a single ASCII alphanumeric/decimal glyph may leave this interface.
 export async function readTinyGlyphBatch(crops){
  if(!Array.isArray(crops)||!crops.length||crops.length>12)throw Error('Invalid glyph batch');
- const images=crops.map(({pixels,width,height})=>{
-  if(!(pixels instanceof Uint8Array)||!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>96||height>96||pixels.length!==width*height)throw Error('Invalid glyph crop');
+ const images=crops.map(({pixels,width,height,sequence})=>{
+  if(!(pixels instanceof Uint8Array)||!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>(sequence===true?192:96)||height>96||pixels.length!==width*height)throw Error('Invalid glyph crop');
   const c=canvas(width,height),g=c.getContext('2d'),d=g.createImageData(width,height);
   for(let i=0;i<pixels.length;i++){d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=pixels[i];d.data[4*i+3]=255;}
   g.putImageData(d,0,0);return trim(c).image;
  });
- return (await recognize(images,Math.min(6,images.length))).map(r=>{
+ return (await recognize(images,Math.min(6,images.length))).map((r,i)=>{
   const t=String(r.string??'').trim(),score=Number.isFinite(r.score)&&r.score>=0&&r.score<=1?r.score:null;
+  if(crops[i].sequence===true)return {sequence:/^[0-9.]{1,4}$/.test(t)?t:null,status:!t?'empty':/^[0-9.]{1,4}$/.test(t)?'sequence':'other',score};
   return {glyph:/^[A-Za-z0-9.]$/.test(t)?t:null,status:!t?'empty':/^[A-Za-z0-9.]$/.test(t)?'glyph':'other',score};
  });
 }

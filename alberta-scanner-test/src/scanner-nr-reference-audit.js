@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -222,9 +222,27 @@ function handReading(symbols,t){
  const ok=parsed?.status==='valid'||parsed?.status==='blank';
  return {rawText:ok?word:null,status:ok?(parsed.status==='blank'?'blank':'single'):'ambiguous',review:!ok};
 }
+// Unconditioned slot fusion. Any accepted competing label causes abstention.
+export function fuseHandSlot(older,tiny,minimum=2){
+ const votes=tiny.filter(v=>v!==null),distinct=new Set(votes);
+ if(older!==null)distinct.add(older);
+ if(distinct.size!==1)return {symbol:null,conflict:distinct.size>1};
+ const symbol=[...distinct][0];
+ return {symbol:older!==null||votes.length>=minimum?symbol:null,conflict:false};
+}
+function rowCandidate(row,spatial,t){
+ if(!row||typeof row.sequence!=='string'||!/^[0-9.]{1,4}$/.test(row.sequence)||!validProbability(row.confidence)||row.confidence<.80)return handReading([],t);
+ // Sequence OCR loses box alignment. Only accept four characters, or
+ // uniquely place a shorter sequence using independent blank evidence.
+ const active=spatial.map(v=>!v);
+ if(active.filter(Boolean).length!==row.sequence.length)return handReading([],t);
+ let k=0;const symbols=active.map(v=>v?row.sequence[k++]:' ');
+ if(symbols.some((v,j)=>v!==' '&&!t?.slots[j]?.includes(v)))return handReading([],t);
+ return handReading(symbols,t);
+}
 export function attachHandwritingShadow(observation,template){
  const templates=new Map(template.items.map(t=>[t.id,t]));
- const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0};
+ const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0,fusionTwoComplete:0,fusionOneComplete:0,fusionSpatialComplete:0,fusionTwoSlots:0,fusionOneSlots:0,fusionSpatialSlots:0,fusionConflicts:0,spatialBlankSlots:0,tinyRowAComplete:0,tinyRowBComplete:0};
  const items=observation.items.map(i=>{
   if(i.kind!=='nr')return i;
   summary.items++;
@@ -274,6 +292,20 @@ export function attachHandwritingShadow(observation,template){
   const tinyVariants=Object.fromEntries(tinyHandNames.map((n,k)=>[n,k<4?tinyRead(k):tinyConsensus]));
   ['tinyRawAComplete','tinyRawBComplete','tinyEnhancedAComplete','tinyEnhancedBComplete','tinyEnhancedConsensusComplete'].forEach((n,k)=>summary[n]+=Number(tinyVariants[tinyHandNames[k]].status==='single'));
   Object.assign(variants,tinyVariants);
+  const spatial=poseSlots.map((s,j)=>source?.spatialBlank?.[j]?.length===2&&source.spatialBlank[j].every(v=>v===true));
+  const combined=poseSlots.map((s,j)=>{
+   const a=poseSymbol(s.poses[0],t,j,relaxedThreshold),b=poseSymbol(s.poses[1],t,j,relaxedThreshold),older=a!==null&&a===b?a:null;
+   const tiny=s.tiny.map(p=>tinyHandSymbol(p,t,j)),two=fuseHandSlot(older,tiny,2),one=fuseHandSlot(older,tiny,1),spatialRead=fuseHandSlot(older,spatial[j]?[...tiny,' ',' ']:tiny,2);
+   summary.fusionTwoSlots+=Number(two.symbol!==null);summary.fusionOneSlots+=Number(one.symbol!==null);summary.fusionSpatialSlots+=Number(spatialRead.symbol!==null);summary.fusionConflicts+=Number(two.conflict);summary.spatialBlankSlots+=Number(spatial[j]);
+   s.fusion={two,one,spatial:spatialRead,spatialBlank:spatial[j]};
+   return s.fusion;
+  });
+  const rowEvidence=Array.from({length:2},(_,k)=>{const v=source?.tinyRows?.[k];return {sequence:typeof v?.sequence==='string'&&/^[0-9.]{1,4}$/.test(v.sequence)?v.sequence:null,confidence:validProbability(v?.confidence)?v.confidence:null};});
+  const more={handFusionTwo:handReading(combined.map(s=>s.two.symbol),t),handFusionOne:handReading(combined.map(s=>s.one.symbol),t),handFusionSpatial:handReading(combined.map(s=>s.spatial.symbol),t),tinyHandRowA:rowCandidate(rowEvidence[0],spatial,t),tinyHandRowB:rowCandidate(rowEvidence[1],spatial,t)};
+  ['fusionTwoComplete','fusionOneComplete','fusionSpatialComplete','tinyRowAComplete','tinyRowBComplete'].forEach((n,k)=>summary[n]+=Number(Object.values(more)[k].status==='single'));
+  Object.assign(variants,more);
+  // Row evidence is compact, bounded, and local only.
+  poseSlots[0].rowEvidence=rowEvidence;
   return {...i,handwritingShadow:{...reading,relation,slots,poseSlots,variants},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading,...variants}};
  });
  return {observation:{...observation,items},summary};
