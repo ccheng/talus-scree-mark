@@ -58,6 +58,6 @@ test('Python audit appends feature columns and preserves earlier fields',()=>{
  const a={engine:'synthetic',selected:false,shadow:true,status:'single',response:'1   ',groups:[{slot:1,status:'single',choices:[{symbol:'1',pythonDisk:{mode:'local',baseline:'key',mean:.6,d1:.5,d2:.4,d3:.3,noise:.012,S:.5,T:.2}}]}]};
  const grade={items:[{id:'N',raw:'1   ',recognitionStatus:'single',pending:false,points:1,bubbleAudit:[a]}]};
  const csv=recognitionAuditCsv({results:[{page:1,grade}]});
- assert(csv.includes('Python sampling mode')&&csv.includes('Python threshold T')&&csv.includes('local,key,0.6'));
- assert(csv.includes('Aperture witness observations,Python sampling mode'));
+ assert(csv.includes('Python sampling mode')&&csv.includes('Python threshold T')&&csv.includes('"local","key","0.600"'));
+ assert(csv.includes('"Aperture witness observations","Python sampling mode"'));
 });
