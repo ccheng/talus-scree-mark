@@ -8,6 +8,7 @@ import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { discoverScannerProfile } from './scanner-layout.js';
 import { deriveScannerReference } from './scanner-reference.js';
+import {reconstructAffineScannerReference,geometryCorners,holdoutIndices,shouldSelectAffine,retryableRegistration,printOnlyFailure,alternativeReferencePlan} from './scanner-affine-reference-v16.js';
 import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader-d9jk2.js';
 import { scannerPageRows,alignMarkedScannerPages,scannerPageFit } from './scanner-marked-consensus.js';
@@ -89,11 +90,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   try {
     diagnostics?.stage('marked-discovery');
     const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
-    let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,batch;
+    let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,readStudent,batch;
     // Keep the open PDFs and original student evidence across a fallback.
     for(;;){
     try{
     supplied=null;controlReference=null;controlEnvelope=null;
+    let affineBootstrap=false,affineSelected=false,printAlternative=null,printAlternativeTried=false;
     if(blankFile){
       diagnostics?.stage('supplied-blank');
       progress('Registering the supplied blank student form…');
@@ -113,7 +115,13 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       supplied={rows,fit,reject};
     }else{
       diagnostics?.stage('reconstruction');
-      blank=await deriveScannerReference(pdf,signal,(index,count)=>progress('Aligning student sample '+index+' of '+count+'…'),diagnostics);
+      try{blank=await deriveScannerReference(pdf,signal,(index,count)=>progress('Aligning student sample '+index+' of '+count+'…'),diagnostics);}
+      catch(error){
+        signal.throwIfAborted();if(error?.scannerCode!=='translation-reference-unmatched')throw error;
+        const rebuilt=await reconstructAffineScannerReference(pdf,markedPages,signal,(i,n)=>progress('Rebuilding reference with native geometry '+i+' of '+n+'…'));
+        if(!rebuilt||holdoutIndices(pdf.count,markedPages).length<2)throw error;
+        blank=rebuilt.image;affineBootstrap=true;diagnostics?.referenceBootstrap({samples:rebuilt.used});
+      }
     }
     page = blank.pdfPage;
     if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
@@ -164,6 +172,81 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       profile, envelope:model, image: serializeImage(image), nativePage: page,
       options: { batch, corners: image.pdfCorners, scannerPdf: true, ...options },
     }, signal);
+    // A native pose is only a proposal: run the same full CP29 gate again.
+    readStudent=async(image,options,model=envelope,kind='student')=>{
+      const first=await read(image,'read-profile',options,model);diagnostics?.registrationTrial(kind==='student'?'student-primary':kind,first);
+      if(!retryableRegistration(first)||supplied||!markedPages[0]?.rows)return first;
+      try{
+        const native=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
+        const fit=scannerPageFit(markedPages[0].rows,scannerPageRows(native),page),corners=geometryCorners(image,page,fit);
+        if(!corners){diagnostics?.registrationRetry('no-pose');return first;}
+        const retry=await read(image,'read-profile',{...options,corners},model);diagnostics?.registrationTrial(kind==='student'?'student-geometry':kind+'-geometry',retry);
+        diagnostics?.registrationRetry(retry.status==='read'?'accepted':'rejected');
+        return retry; // preserve the actual final failed gate, not the initial failure
+      }catch(error){signal.throwIfAborted();diagnostics?.registrationRetry('error');return first;}
+    };
+    // Test the existing model first on pages excluded from the affine candidate.
+    // Select a replacement only when ALL held-out pages pass the unchanged CP29
+    // geometry, printed-content and symbolic checks, and the control fails.
+    if(!supplied&&markedPages.length>=4){
+      const held=holdoutIndices(pdf.count,markedPages),baseline=[],candidate=[];
+      const stats={held:held.length,baselineRead:0,affineRead:0,affineSamples:0,selected:'control'};
+      if(held.length>=2){
+        progress('Verifying registration on held-out student pages…');
+        for(const index of held){signal.throwIfAborted();try{const image=await pdf.render(index),r=await readStudent(image,{studentMarking:true,nrWitnessOnly:true},envelope,'control');baseline.push(r.status==='read');}catch(error){signal.throwIfAborted();baseline.push(false);}}
+        stats.baselineRead=baseline.filter(Boolean).length;
+        if(baseline.some(v=>!v)){
+          try{
+            const built=await reconstructAffineScannerReference(pdf,markedPages,signal,(i,n)=>progress('Rebuilding reference with native geometry '+i+' of '+n+'…'));
+            if(built){
+              stats.affineSamples=built.used;
+              const altBlank=built.image,altReference=makeReference(altBlank);
+              const altEnvelope=await requestCandidate('enroll-scanner-profile',{profile,reference:altReference,nativePage:page},signal);
+              for(const index of held){signal.throwIfAborted();const image=await pdf.render(index);const r=await readStudent(image,{studentMarking:true,nrWitnessOnly:true},altEnvelope,'affine');candidate.push(r.status==='read');}
+              stats.affineRead=candidate.filter(Boolean).length;
+              if(shouldSelectAffine(baseline,candidate)){blank=altBlank;reference=altReference;envelope=altEnvelope;stats.selected='affine';affineSelected=true;diagnostics?.referenceEnrollment('affine-validated');}
+            }
+          }catch(error){signal.throwIfAborted();stats.candidateError=true;}
+        }
+      }
+      diagnostics?.registrationPreflight(stats);
+      if(affineBootstrap&&stats.baselineRead!==held.length&&stats.selected!=='affine')throw Error('The native affine reference did not pass held-out registration checks.');
+      if(affineBootstrap&&stats.baselineRead===held.length)affineSelected=true;
+    }
+    // Never displace an accepted v16 page. For a residual print-only failure,
+    // build a third-brightest affine challenger excluding that page. All
+    // validation and target reads use the unchanged full registration engine.
+    const readStrict=readStudent;
+    readStudent=async(image,options,model=envelope,kind='student')=>{
+      const first=await readStrict(image,options,model,kind);
+      if(kind!=='student'||supplied||!affineSelected||!printOnlyFailure(first)||!Number.isSafeInteger(options.scannerPageIndex))return first;
+      const target=options.scannerPageIndex;
+      if(!printAlternativeTried){
+        printAlternativeTried=true;
+        const plan=alternativeReferencePlan(pdf.count,markedPages,target);
+        if(plan){
+          const stats={held:plan.held.length,read:0,construction:plan.construction.length,qualified:false};
+          try{
+            progress('Checking a print-preserving reference…');
+            const built=await reconstructAffineScannerReference(pdf,plan.construction,signal,()=>{},{rank:'print-preserving'});
+            if(built){
+              const altEnvelope=await requestCandidate('enroll-scanner-profile',{profile,reference:makeReference(built.image),nativePage:page},signal);
+              for(const index of plan.held){
+                signal.throwIfAborted();const witness=await pdf.render(index);
+                const trial=await readStrict(witness,{studentMarking:true,nrWitnessOnly:true},altEnvelope,'print-alternative');
+                stats.read+=Number(trial.status==='read');
+              }
+              if(stats.read===stats.held){stats.qualified=true;printAlternative={envelope:altEnvelope,construction:new Set(plan.construction.map(a=>a.index))};}
+            }
+          }catch(error){signal.throwIfAborted();stats.error=true;}
+          diagnostics?.printAlternative(stats);
+        }
+      }
+      if(!printAlternative||printAlternative.construction.has(target))return first;
+      const retry=await readStrict(image,options,printAlternative.envelope,'print-recovery');
+      diagnostics?.printRecovery(retry.status==='read');
+      return retry.status==='read'?retry:first;
+    };
     if(supplied){
       progress('Checking the supplied blank against the student stack…');
       const check=await read(await pdf.render(1),'read-profile',{studentMarking:true});
@@ -209,7 +292,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       for(const index of indices){
         signal.throwIfAborted();progress('Calibrating printed numerical bubbles…');
         try{
-          const image=await pdf.render(index),o=await read(image,'read-profile',{studentMarking:true,nrWitnessOnly:true});
+          const image=await pdf.render(index),o=await readStudent(image,{studentMarking:true,nrWitnessOnly:true,scannerPageIndex:index});
           if(o.status!=='read')continue;
           registered++;nrWitnessBank.push(...collectScannerNrWitnesses(toGrayImage(image),profile.components.flatMap(b=>b.items),o.items,index));
         }catch(error){signal.throwIfAborted();}
@@ -267,7 +350,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        const observation = await read(image, 'read-profile', { studentMarking: true,nrWitnessBank,nrExcludePage:page });
+        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page});
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
           diagnostics?.studentReading(observation);auditPage(page,[]);
