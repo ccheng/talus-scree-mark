@@ -173,7 +173,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
   const scannerPdf=options.scannerPdf===true,allowPartialKey=options.allowPartialKey===true;
   const studentCapture=options.studentMarking===true&&!allowPartialKey?(scannerPdf?'scanner':'photo'):null;
   const handwriting=options.handwritingShadow===true&&studentCapture==='scanner'&&!options.nrWitnessOnly;
-  const recognitionOptions={corners:options.corners??null,handwriting,allowPartialKey,
+  const recognitionOptions={corners:options.corners??null,handwriting,inspectInk:handwriting&&options.inspectInk===true,allowPartialKey,
    scannerPdf,scannerKeyPaperCorners:scannerPdf&&allowPartialKey?options.scannerKeyPaperCorners??null:null,
    studentCapture,scannerBlank:scannerPdf&&!allowPartialKey?options.scannerBlank??null:null};
   let q;

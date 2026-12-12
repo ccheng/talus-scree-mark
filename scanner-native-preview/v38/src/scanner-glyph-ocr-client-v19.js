@@ -94,7 +94,7 @@ export async function readPageTinyHandwriting(job,observation,progress){
  const entries=[],rows=[],byId=new Map(),rowById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
-  const {tinyPapers,...rest}=source;
+  const {tinyPapers,inkInspection,...rest}=source;
   const tinySlots=Array.from({length:4},(_,j)=>Array.from({length:4},(_,k)=>{
    const q=tinyHandCrop(tinyPapers?.[j]?.[k%2],k>=2);
    if(q&&job)entries.push({id:i.id,j,k,...q});
@@ -186,7 +186,7 @@ export function auditKeyHandwriting(items,answers,template,normalize=normalizeAn
 // Frozen pre-confirmation key experiment. Strict proposal + actual
 // bubble states + all four independent-of-bubbles Tiny OCR readings.
 // Unknown negatives remain explicit. No existing key decision is mutated.
-export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry){
+export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbitration=null){
  const hand=new Map((handItems??[]).map(i=>[i.id,i])),nr=template.items.filter(i=>i.kind==='nr');
  const gd=geometry?.nr?.diagnostics;
  const supported=geometry?.authorization==='geometry-proposal-only'&&geometry?.nr?.authorization==='geometry-proposal-only'&&gd?.complete===nr.length&&gd?.numbered===nr.length&&gd?.structureSupported===nr.length;
@@ -225,19 +225,116 @@ export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry){
   }
   // A weaker reader's multiple-mark report is still a veto. Do not
   // promote it simply because handwriting and the proposal agree.
-  if(trace.controlMultiple!==false)return out('control-multiple',null,unknown);
+  if(trace.controlMultiple!==false){if(trace.controlMultiple!==true||trace.controlConflict!==false||arbitration?.get(t.id)!==true)return out('control-multiple',null,unknown);return out('rival-arbitrated',word,unknown);}
   if(trace.controlConflict!==false)return out('control-conflict',null,unknown);
   return out('corroborated',word,unknown);
  });
 }
 export function auditKeyMultimodal(frozen,answers,template){
- const reasons=['geometry','primary-multiple','already-decisive','no-proposal','missing-bubble-evidence','bubble-conflict','unknown-excess','hand-unresolved','hand-conflict','control-multiple','control-conflict','corroborated'];
+ const reasons=['geometry','primary-multiple','already-decisive','no-proposal','missing-bubble-evidence','bubble-conflict','unknown-excess','hand-unresolved','hand-conflict','control-multiple','control-conflict','corroborated','rival-arbitrated'];
  const out={items:0,candidates:0,exact:0,equivalentOnly:0,numericExact:0,incorrect:0,review:0,unknown:0,fullyObserved:0,reasons:Object.fromEntries(reasons.map(n=>[n,0]))};
  for(const r of frozen){out.items++;if(reasons.includes(r.reason))out.reasons[r.reason]++;
-  if(r.reason!=='corroborated'){out.review++;continue;}
+  if(!['corroborated','rival-arbitrated'].includes(r.reason)){out.review++;continue;}
   out.candidates++;out.unknown+=r.unknown;out.fullyObserved+=Number(r.unknown===0);
   const t=template.items.find(i=>i.id===r.id),result=keyHandwritingComparison(r.rawText,answers[r.id],t,normalizeAnswer);
   out[result]++;out.numericExact+=Number(result==='exact'||result==='equivalentOnly');
  }
  return out;
+}
+
+
+export function keyRivalPattern(gray,matrix,c,project,grayAt){
+ if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return null;
+ const sample=(u,v)=>{const p=project(matrix,c.x+c.radius*u,c.y+c.radius*v);return p?grayAt(gray,p.x,p.y):NaN;};
+ const bg=Array.from({length:24},(_,k)=>sample(1.4*Math.cos(k*Math.PI/12),1.4*Math.sin(k*Math.PI/12))).sort((a,b)=>a-b);
+ const ring=Array.from({length:24},(_,k)=>Math.min(...[.85,.95,1.05].map(r=>sample(r*Math.cos(k*Math.PI/12),r*Math.sin(k*Math.PI/12))))).sort((a,b)=>a-b);
+ if(![...bg,...ring].every(Number.isFinite))return null;
+ const paper=bg[14],contrast=paper-ring[6];if(paper<150||contrast<28)return null;
+ const xy=[];for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=36)xy.push([x/8,y/8]);
+ const poses=[[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08]].map(([dx,dy])=>xy.map(([x,y])=>Math.max(0,Math.min(1,(paper-sample(x+dx,y+dy))/contrast))));
+ if(poses.some(p=>p.some(v=>!Number.isFinite(v))))return null;
+ return poses;
+}
+export function compareRivalInk(target,witnesses){
+ if(!Array.isArray(target)||target.length!==5||target.some(p=>!Array.isArray(p)||p.length!==113||p.some(v=>!Number.isFinite(v))))return {status:'unavailable'};
+ const eligible=witnesses.filter(w=>Array.isArray(w)&&w.length===5&&w.every(p=>Array.isArray(p)&&p.length===113&&p.every(Number.isFinite)));
+ if(eligible.length<2)return {status:'insufficient'};
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const near=eligible.filter((w,i)=>eligible.some((v,j)=>i!==j&&mean(w[0].map((x,k)=>Math.abs(x-v[0][k])))<=.15));
+ if(near.length<2)return {status:'insufficient'};
+ const mask=target[0].map((_,k)=>near.every(w=>w.every(p=>p[k]<=.25)));
+ if(mask.filter(Boolean).length<12)return {status:'insufficient'};
+ const scores=target.map(p=>mean(p.filter((_,k)=>mask[k]))),cover=target.map(p=>mean(p.filter((_,k)=>mask[k]).map(v=>Number(v>=.35))));
+ const lo=Math.min(...scores),hi=Math.max(...scores),lowCoverage=Math.min(...cover),highCoverage=Math.max(...cover);
+ const status=hi<=.16&&highCoverage<=.12?'low-ink':lo>=.35&&lowCoverage>=.35?'high-ink':'uncertain';
+ return {status,lo,hi,lowCoverage,highCoverage,sites:mask.filter(Boolean).length,witnesses:near.length};
+}
+export function inspectKeyRivals(items,geometry,gray,matrix,project,grayAt,arbitration=null){
+ const out={items:0,sites:0,lowInk:0,highInk:0,uncertain:0,unavailable:0,insufficient:0,selectedLowInk:0,selectedHighInk:0,selectedUncertain:0,selectedUnavailable:0,selectedInsufficient:0};
+ const controls=['onePass','joint','cross','strictMask','selectiveMask','selectiveScalar','pythonControl','margin','legacy'];
+ const actual=new Map((geometry?.nr?.blocks??[]).flatMap(b=>b.items).map(i=>[i.id,i]));
+ const sites=[];
+ for(const i of items??[]){
+  if(i.kind!=='nr')continue;
+  const g=actual.get(i.id),slots=i.nrAudit?.recoveredMask?.slots;
+  if(!g||!slots)continue;
+  for(let j=0;j<4;j++)for(const c of g.slots[j]?.choices??[]){
+   const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
+   if(!state)continue;
+   const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,pattern:keyRivalPattern(gray,matrix,c,project,grayAt),disputed:i.nrKeyProposal?.controlMultiple===true});
+  }
+ }
+ const measured=new Map();
+ const counts={'low-ink':'LowInk','high-ink':'HighInk',uncertain:'Uncertain',unavailable:'Unavailable',insufficient:'Insufficient'};
+ const rivals=sites.filter(s=>s.disputed&&s.flagged&&s.state!=='filled');out.items=new Set(rivals.map(s=>s.id)).size;
+ for(const s of [...rivals,...sites.filter(s=>s.disputed&&s.state==='filled')]){
+  const peers=sites.filter(p=>p!==s&&p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j)).map(p=>p.pattern);
+  const r=compareRivalInk(s.pattern,peers),k=counts[r.status];measured.set(s,r.status);
+  if(s.state==='filled')out['selected'+k]++;else{out.sites++;out[k[0].toLowerCase()+k.slice(1)]++;}
+ }
+ // Only arbitrate if every control that reported multiple actually
+ // exposes its filled rivals. Unlocalized or incomplete warnings remain vetoes.
+ if(arbitration)for(const i of items??[]){
+  if(i.kind!=='nr'||i.nrKeyProposal?.controlMultiple!==true)continue;
+  const reason=keyRivalDecision(i,sites.filter(s=>s.id===i.id).map(s=>({...s,measurement:measured.get(s)??null})));
+  (out.arbitrationReasons??={})[reason]=(out.arbitrationReasons[reason]??0)+1;arbitration.set(i.id,reason==='accepted');
+ }
+ return out;
+}
+export function keyControlStrong(v){return v?.state==='filled'||Number.isFinite(v?.signal)&&v.signal>=.265||Number.isFinite(v?.score)&&v.score>=.265;}
+export function qualifiedKeyRivalArbitration(i,sites){return keyRivalDecision(i,sites)==='accepted';}
+export function keyRivalDecision(i,sites){
+ const trace=i?.nrKeyProposal,word=i?.provisionalText;
+ if(trace?.primaryMultiple!==false||trace?.controlMultiple!==true||trace?.controlConflict!==false||typeof word!=='string'||word.length!==4||i.geometryInferred===true)return 'precondition';
+ const controls=['onePass','joint','cross','margin','legacy','strictMask','selectiveMask','pythonControl'];
+ const lead=i.nrAudit?.recoveredMask?.slots;
+ if(!Array.isArray(lead)||lead.length!==4)return 'leading-grid';
+ const site=(j,symbol)=>sites.find(s=>s.j===j&&s.symbol===symbol);
+ const selected=sites.filter(s=>s.state==='filled');
+ if(selected.length!==[...word].filter(v=>v!==' ').length||selected.some(s=>s.symbol!==word[s.j]||s.measurement!=='high-ink'))return 'selected-ink';
+ const rivals=new Set();let warnings=0;
+ for(const name of controls){
+  const r=i.nrAudit?.[name];if(!r)continue;
+  const multiple=r.status==='multiple'||r.provisionalWrong||r.slots?.some(s=>s.status==='multiple');
+  if(!multiple)continue;
+  warnings++;
+  if(!Array.isArray(r.slots)||r.slots.length!==4)return 'missing-control-slots';
+  let localized=false;
+  for(let j=0;j<4;j++){
+   const s=r.slots[j];if(!Array.isArray(s?.choices))return 'missing-control-choices';
+   if(s.status!=='multiple'&&s.choices.filter(keyControlStrong).length<2)continue;
+   const filled=s.choices.filter(keyControlStrong);
+   if(filled.length<2||!filled.some(c=>c.symbol===word[j]))return 'unlocalized-multiple';
+   for(const c of filled.filter(c=>c.symbol!==word[j])){
+    const v=site(j,c.symbol);if(!v)return 'rival-missing';if(v.state!=='unfilled')return 'rival-leading-state';if(v.measurement!=='low-ink')return 'rival-ink';
+    rivals.add(v);localized=true;
+   }
+  }
+  if(!localized)return 'unlocalized-multiple';
+ }
+ // Any extra flagged site not measured as low-ink keeps the veto.
+ if(!warnings||!rivals.size)return 'no-warning';
+ if(!sites.filter(s=>s.flagged&&s.state!=='filled').every(s=>s.state==='unfilled'&&s.measurement==='low-ink'))return 'extra-rival';
+ return 'accepted';
 }

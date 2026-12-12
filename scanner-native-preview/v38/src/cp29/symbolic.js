@@ -5,13 +5,12 @@ import * as structure from '../psa-nr/semantic-structure.js';
 import {hog324} from '../psa-nr/hog.js';
 import {infer} from '../cpas-recognition/digit-cnn.js';
 import {classifyHandwriting} from '../cpas-recognition/handwriting.js';
-import {verifiedAsset,json,floats} from './assets.js';
+import {verifiedAsset,json,floats,loadVerifiedHandwriting} from './assets.js';
 const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length);
 export async function loadSymbolic(load){
  const bank=floats(await verifiedAsset(load,'psa-mc/glyph-bank.f32','7d41987761e78fd7f5ac597d2b80537630b4afe7ff9d3ed8dcc02ba82c83cf8b'));
  const labels=json(await verifiedAsset(load,'psa-mc/glyph-bank.json','82d02d2b2a97ad67d2d66e9b085a878ed7829396040606229f514177e5cd0ba4')).labels;
- const weights=floats(await verifiedAsset(load,'cpas/adapted.f32','cd0bb644a9d9a311d927f4e454eb1b1e4302978f64c95e3c9280858081d6563a'));
- const gate=json(await verifiedAsset(load,'cpas/handwriting-gate.json','e540ef15976f7069a1ec5aecdb1ace2b0a2b5b3f',true));
+ const {gate,weights}=await loadVerifiedHandwriting(load);
  return {L,C,structure,classify:L.createClassifier({hog324,infer,weights,bank,labels}),hand:paper=>classifyHandwriting(paper,gate,weights)};
 }
 const raster=im=>Uint8Array.from(im.pixels,v=>Math.round(255*v));
@@ -50,7 +49,7 @@ export function enrollSymbolic(ref,block,S,E,api,rasterRef){
  const glyphs=block.items[0].slots.flatMap((sl,col)=>sl.choices.filter(c=>c.symbol!=='.').map(c=>{const v={...c,x:c.x*S,y:c.y*S,radius:c.radius*S};return {c:v,col,observed:glyphObservation(ref,rasterRef,v,[v.x,v.y],api)};}));
  return {lines,glyphs};
 }
-export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
+export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,inspectInk=false){
  const pred=geo.predict,lines=enrolled.lines.map(({line,support})=>({reference:support,completed:lineSupport(p,line,pred,E.sample)}));
  const failures=lines.filter(q=>q.reference>=.60&&q.completed<.40).length,qualified=lines.filter(q=>q.reference>=.60).length;
  const glyphs=enrolled.glyphs.map(({c,col,observed})=>{const t=pred(c.x,c.y),photo=glyphObservation(p,rasterPhoto,c,[c.x+t.dx,c.y+t.dy],api);
@@ -59,7 +58,13 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
  });
  const byRow=Object.fromEntries(Array.from({length:10},(_,i)=>[i,glyphs.filter(g=>g.expected===String(i)&&g.state==='contradicted').length]));
  const contradictGlyph=Object.values(byRow).some(n=>n>=3),contradictLine=qualified>=5&&failures>=2;
- const hand=typeof api.hand==='function'?block.writingBoxes.map(box=>[0,1,2].map(k=>{
+ const studentSample=(x,y)=>E.sample(p,x,y),referenceSample=(x,y)=>E.sample(ref,x,y);
+ let fittedReference=null,fittedGrids=[];
+ if(typeof api.hand==='function'&&block.writingBoxes.length===4)try{
+  fittedReference=fitWritingGrid(block.writingBoxes,S,()=>({dx:0,dy:0}),referenceSample);
+  fittedGrids=[0,1].map(k=>fitWritingGrid(block.writingBoxes,S,geo.models[k===0?geo.degree-1:2-geo.degree]??pred,studentSample));
+ }catch{}
+ const hand=typeof api.hand==='function'?block.writingBoxes.map((box,j)=>[0,1,2].map(k=>{
   try {
   // Third sampling hypothesis uses the registered page pose without local warp.
   const model=k===2?()=>({dx:0,dy:0}):geo.models[k===0?geo.degree-1:2-geo.degree]??pred;
@@ -68,7 +73,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
   const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
   let classification=null;try{classification=api.hand(paper);}catch{}
-  let weighted=null,central=null;
+  let weighted=null,central=null,residualBlank=null,inkInspection=null;
   const rectangle=k<2?[.8,.9].map(scale=>{
    const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
    const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
@@ -78,10 +83,12 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
    if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
    const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
    const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
-   if(scale===.9){weighted=rectangleWeightedInk(a,b);central=rectangleCentralInk(a,b);}
+   if(scale===.9){weighted=rectangleWeightedInk(a,b);central=rectangleCentralInk(a,b);residualBlank=rectangleResidualBlank(a,b);if(inspectInk&&residualBlank?.preliminary&&!residualBlank.blank)inkInspection=inkComponentInspection(a,b);}
    return rectangleInk(a,b,scale);
   }):null;
-  return {...classification,rectangle,weighted,central,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  const fitted=k<2?fittedRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample):null;
+  if(inkInspection){inkInspection.fitReason=fitted?.reason??'missing';if(fitted?.qualified){const aa=sampleFittedCell(fittedGrids[k],j,studentSample),bb=sampleFittedCell(fittedReference,j,referenceSample);if(aa&&bb)inkInspection.fitted=inkComponentInspection(aa,bb);}}
+  return {...classification,rectangle,weighted,central,residualBlank,fitted,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -214,4 +221,119 @@ export function rectangleCentralInk(sample,baseline){
   if(supported)matchedPrint++;else suspicious++;
  }
  return {qualified,preliminary,blank:preliminary&&suspicious===0,coreInk,corePeak,suspicious,matchedPrint,noise};
+}
+
+
+// v36: separate raw marks from reference-supported low-contrast
+// components. One uniform physical policy for all four writing boxes.
+export function rectangleResidualBlank(sample,baseline){
+ const prior=rectangleCentralInk(sample,baseline);
+ if(!prior)return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),ref=Array.from(baseline,v=>Math.max(0,rb-v));
+ const edge=i=>i%38<2||i%38>=36||Math.floor(i/38)<2||Math.floor(i/38)>=36;
+ const seen=new Uint8Array(1444);let faintNoise=0,referenceNoise=0,print=0,unexplained=0,compactDark=0,coreStroke=0;
+ for(let i=0;i<1444;i++){
+  if(seen[i]||raw[i]<.045)continue;
+  const a=[i];seen[i]=1;let x0=38,x1=-1,y0=38,y1=-1,peak=0,outer=true;
+  for(let k=0;k<a.length;k++){
+   const j=a[k],x=j%38,y=Math.floor(j/38);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);peak=Math.max(peak,raw[j]);outer&&=edge(j);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,n=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!seen[n]&&raw[n]>=.045){seen[n]=1;a.push(n);}}
+  }
+  if(a.length===1&&peak<.085){faintNoise++;continue;}
+  // Low-contrast residue must be present in the reference at the exact
+  // pixels. Never discount compact dark deposits, even if matched.
+  if(peak<.085&&a.every(j=>ref[j]>=.045&&Math.abs(raw[j]-ref[j])<=.025)){referenceNoise++;continue;}
+  const vertical=outer&&x1-x0<=1&&y1-y0>=19,horizontal=outer&&y1-y0<=1&&x1-x0>=19;
+  // Accept a border trace only if the ENTIRE component is geometrically
+  // consistent with reference print, not merely if some pixels match.
+  if((vertical||horizontal)&&peak<.35&&[-2,-1,0,1,2].some(d=>a.every(j=>{
+   const x=j%38+(vertical?d:0),y=Math.floor(j/38)+(horizontal?d:0);
+   return x>=0&&x<38&&y>=0&&y<38&&ref[x+38*y]>=.045&&Math.abs(raw[j]-ref[x+38*y])<=.035;
+  }))){print++;continue;}
+  unexplained++;if(!outer)coreStroke++;if(peak>=.085&&Math.max(x1-x0,y1-y0)<=5)compactDark++;
+ }
+ return {qualified:prior.qualified,preliminary:prior.preliminary,blank:prior.preliminary&&unexplained===0,coreInk:prior.coreInk,corePeak:prior.corePeak,faintNoise,referenceNoise,print,unexplained,compactDark,coreStroke};
+}
+
+export function inkComponentInspection(sample,baseline){
+ if(sample?.length!==1444||baseline?.length!==1444||![...sample,...baseline].every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),labels=new Uint16Array(1444),components=[];
+ for(let i=0;i<1444;i++){
+  if(labels[i]||raw[i]<.045)continue;
+  const n=components.length+1,a=[i];labels[i]=n;let peak=0,mass=0,refMass=0,x0=38,x1=-1,y0=38,y1=-1;
+  for(let k=0;k<a.length;k++){const j=a[k],x=j%38,y=Math.floor(j/38);peak=Math.max(peak,raw[j]);mass+=raw[j];refMass+=Math.max(0,rb-baseline[j]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,m=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!labels[m]&&raw[m]>=.045){labels[m]=n;a.push(m);}}
+  }
+  components.push({id:n,area:a.length,peak,mass,refMass,x0,x1,y0,y1});
+ }
+ const bytes=a=>Uint8Array.from(a,v=>Math.round(v*255));
+ return {sample:bytes(sample),reference:bytes(baseline),labels,components};
+}
+
+
+export function fitWritingGrid(boxes,S,model,sample){
+ const fail=reason=>({qualified:false,reason});
+ if(!Array.isArray(boxes)||boxes.length!==4||!Number.isFinite(S)||S<=0||boxes.some(b=>![b.x,b.y,b.width,b.height].every(Number.isFinite)||b.width*S<12||b.height*S<12))return fail('geometry');
+ const a=boxes[0],z=boxes[3],pitch=Math.min(...boxes.map(b=>Math.min(b.width,b.height)*S));
+ if(boxes.slice(1).some((b,j)=>Math.abs(b.x-boxes[j].x-boxes[j].width)*S>.12*pitch||Math.abs(b.y-a.y)*S>.12*pitch||Math.abs(b.height-a.height)*S>.12*pitch))return fail('geometry');
+ const point=(x,y)=>{x*=S;y*=S;const p=model(x,y);return [x+p.dx,y+p.dy];};
+ const boundaries=[...boxes.map(b=>[point(b.x,b.y),point(b.x,b.y+b.height)]),[point(z.x+z.width,z.y),point(z.x+z.width,z.y+z.height)],
+ [point(a.x,a.y),point(z.x+z.width,z.y)],[point(a.x,a.y+a.height),point(z.x+z.width,z.y+z.height)]];
+ const fit=([p,q],lineIndex)=>{
+  if(![...p,...q].every(Number.isFinite))return null;
+  const dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);if(length<12)return null;
+  const nx=-dy/length,ny=dx/length,limit=Math.min(6,Math.max(2,pitch*.16)),step=.5,at=(t,o)=>sample(p[0]+t*dx+o*nx,p[1]+t*dy+o*ny);
+  const trials=[];
+  for(let o=-limit;o<=limit+.01;o+=step){
+   const train=[],held=[],segments=[[],[],[],[]];
+   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=Math.min(left,right)-center;(k%4===0?held:train).push(value);segments[Math.min(3,Math.floor((k-1)/8))].push(value);}
+   const support=train.filter(x=>x>=.08).length/train.length,hold=held.filter(x=>x>=.08).length/held.length;
+   const score=mean(train.map(x=>Math.max(0,Math.min(.8,x))));
+   const segmentSupport=Math.min(...segments.map(a=>a.filter(x=>x>=.08).length/a.length));
+   trials.push({o,support,hold,score,segmentSupport});
+  }
+  trials.sort((a,b)=>b.score-a.score);const best=trials[0];
+  if(!best||best.support<.70||best.hold<.625||best.score<.085||lineIndex>=5&&best.segmentSupport<.625)return null;
+  if(trials.some(t=>Math.abs(t.o-best.o)>=2&&t.support>=.70&&t.hold>=.625&&t.score>=best.score*.88))return null;
+  // Measure physical line thickness using the median along-line profile.
+  // Use the fitted line itself, not arbitrary interior ink, to set margins.
+  const median=arr=>{const z=arr.slice().sort((a,b)=>a-b);return z[Math.floor(z.length/2)];};
+  const profile=o=>median(Array.from({length:24},(_,k)=>at(.08+.84*(k+.5)/24,o)));
+  const center=profile(best.o),paper=Math.min(profile(best.o-3),profile(best.o+3));
+  if(!Number.isFinite(center)||!Number.isFinite(paper)||paper-center<.08)return null;
+  const threshold=center+.75*(paper-center);
+  let lo=0,hi=0;while(lo<3&&profile(best.o-lo)<threshold)lo+=.25;while(hi<3&&profile(best.o+hi)<threshold)hi+=.25;
+  if(lo>=3||hi>=3)return null;
+  return {p:[p[0]+best.o*nx,p[1]+best.o*ny],q:[q[0]+best.o*nx,q[1]+best.o*ny],nx,ny,lo,hi,shift:best.o,support:Math.min(best.support,best.hold)};
+ };
+ const lines=boundaries.map(fit);if(lines.some(x=>!x))return fail('line-evidence');
+ // Inset only past the measured print thickness + a half-pixel guard.
+ const intersect=(a,b)=>{const u=[a.q[0]-a.p[0],a.q[1]-a.p[1]],v=[b.q[0]-b.p[0],b.q[1]-b.p[1]],det=u[0]*v[1]-u[1]*v[0];if(Math.abs(det)<.5*Math.hypot(...u)*Math.hypot(...v))return null;const x=b.p[0]-a.p[0],y=b.p[1]-a.p[1],t=(x*v[1]-y*v[0])/det;return [a.p[0]+t*u[0],a.p[1]+t*u[1]];};
+ const shift=(a,sign)=>{const dist=sign*(sign>0?a.hi+.5:a.lo+.5);return {...a,p:[a.p[0]+dist*a.nx,a.p[1]+dist*a.ny],q:[a.q[0]+dist*a.nx,a.q[1]+dist*a.ny]};};
+ const cells=[];
+ for(let j=0;j<4;j++){
+  // Vertical normals point left; horizontal normals point down.
+  const left=shift(lines[j],-1),right=shift(lines[j+1],1),top=shift(lines[5],1),bottom=shift(lines[6],-1);
+  const corners=[intersect(left,top),intersect(right,top),intersect(right,bottom),intersect(left,bottom)];
+  if(corners.some(p=>!p||!p.every(Number.isFinite)))return fail('intersection');
+  const [tl,tr,br,bl]=corners,ww=(tr[0]-tl[0]+br[0]-bl[0])/2,hh=(bl[1]-tl[1]+br[1]-tr[1])/2;
+  if(ww<.65*boxes[j].width*S||ww>1.15*boxes[j].width*S||hh<.65*boxes[j].height*S||hh>1.15*boxes[j].height*S)return fail('interior-size');
+  cells.push(corners);
+ }
+ return {qualified:true,reason:'fit',cells,maxShift:Math.max(...lines.map(l=>Math.abs(l.shift))),minSupport:Math.min(...lines.map(l=>l.support))};
+}
+export function sampleFittedCell(grid,j,sample){
+ if(!grid?.qualified||!grid.cells?.[j])return null;
+ const [a,b,c,d]=grid.cells[j];
+ const values=Float32Array.from({length:1444},(_,i)=>{const u=(i%38+.5)/38,v=(Math.floor(i/38)+.5)/38;return sample((1-v)*((1-u)*a[0]+u*b[0])+v*((1-u)*d[0]+u*c[0]),(1-v)*((1-u)*a[1]+u*b[1])+v*((1-u)*d[1]+u*c[1]));});
+ return values.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?values:null;
+}
+export function fittedRectangleEvidence(grid,reference,j,sample,refSample){
+ if(!grid?.qualified||!reference?.qualified)return {qualified:false,reason:!grid?.qualified?'student-'+(grid?.reason??'missing'):'reference-'+(reference?.reason??'missing')};
+ const a=sampleFittedCell(grid,j,sample),b=sampleFittedCell(reference,j,refSample);
+ if(!a||!b)return {qualified:false,reason:'sample'};
+ const ink=rectangleResidualBlank(a,b);
+ return {qualified:true,reason:'fit',maxShift:grid.maxShift,referenceShift:reference.maxShift,minSupport:Math.min(grid.minSupport,reference.minSupport),ink};
 }
