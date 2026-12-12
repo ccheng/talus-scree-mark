@@ -1,10 +1,10 @@
-// Immutable scanner v22: controlled aperture, geometry and key shadow experiments.
-export const releaseId = "cc57e576e6d024398666ae31";
+// Immutable scanner v23: v22 worker-protocol correction; recognition algorithms unchanged.
+export const releaseId = "a75ef1d4d2518ea54b4f927e";
 export const shellAssets = {
-  "build-d9jk2.html": "b6b4a9974e43380f8a9dffe24e563c6aaf555403adbd557f89a09ae375d6bdb1",
+  "build-d9jk2.html": "9fca58a2872556f07ba482039ede267a3b341811c2c46e2ae0055094d9f676a8",
   "src/cp29/adapter-d9jk2.js": "03a0a07649b1723a78ac0c437ff5ada10fa8621ffea9c0b81f1ae8dc35814f45",
   "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
-  "src/cp29/local-d9jk2.js": "034266b7492f767a1683d01696bc3c90a7eb569da3ab5f2d0dae4685203e36cb",
+  "src/cp29/local-d9jk2.js": "75eaef3ed24c99ceab6246f4c87329c58eb7b0d64131dca07fe47a6aae253a7a",
   "src/marks-d9jk2.js": "5d84e3defc427f820bcbf62976f47843c88c6568d0972a20cceb3c39315b650b",
   "src/scanner-key-reader-d9jk2.js": "3834b78944939f46a2bd7b35e5f734487b0077120cb1195064ad734d57704aff",
   "src/scanner-diagnostics-d9jk2.js": "ce697401a60ba5df6adbbc026d76011f5916521a094585db5a48a50132b5f1b6",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "b6b4a9974e43380f8a9dffe24e563c6aaf555403adbd557f89a09ae375d6bdb1",
+  "index.html": "9fca58a2872556f07ba482039ede267a3b341811c2c46e2ae0055094d9f676a8",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
