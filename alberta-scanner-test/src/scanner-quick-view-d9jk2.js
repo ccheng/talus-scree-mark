@@ -55,7 +55,7 @@ export function setupQuickScanner() {
   auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
   const integration=document.createElement('input'),integrationLabel=document.createElement('label'),integrationText=document.createElement('span');
   integration.type='checkbox';integration.checked=true;integration.style.width='auto';integration.style.flex='0 0 auto';
-  integrationText.textContent='Use adaptive NR recognition (v26 preview)';integrationLabel.style.display='flex';integrationLabel.style.gap='.6rem';integrationLabel.style.alignItems='center';integrationLabel.append(integration,integrationText);
+  integrationText.textContent='Use adaptive NR recognition (v27 preview)';integrationLabel.style.display='flex';integrationLabel.style.gap='.6rem';integrationLabel.style.alignItems='center';integrationLabel.append(integration,integrationText);
   const integrationHelp=document.createElement('p');integrationHelp.className='hint';integrationHelp.textContent='Uncheck to use the previous grading reader. The adaptive and legacy comparisons are recorded either way. Review flagged responses before using grades.';
   const submit=form.querySelector('button[type=submit]');
   if(submit)submit.before(integrationLabel,integrationHelp);else form.append(integrationLabel,integrationHelp);
@@ -110,7 +110,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       diagnostics.finish(true);
       const comparison=JSON.parse(diagnostics.json()).nrStudentReference;
       const warning=comparisonWarning??batch.comparisonWarning;
-      const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison,batch.integratedNr?'v26Integrated':'operational');
+      const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison,batch.integratedNr?'v27Integrated':'operational');
       csv = quickBatchCsv(batch);
       download.hidden = false;
       try{if(batch.results.some(p=>p.grade)){bubbleCsv=recognitionAuditCsv(batch);bubbleDownload.hidden=false;}}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
@@ -120,7 +120,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       status.textContent = (graded===0?'Batch failed — no student pages could be registered. ':unreadable?'Partial batch — ':'') + graded + ' of ' + batch.results.length + ' pages graded · ' +
         flagged + ' need answer review · ' + unreadable + ' unreadable · ' +
         Object.keys(batch.answers).length + ' questions in the key · '+(batch.integratedNr?'adaptive NR preview':'legacy NR');
-      if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines[batch.integratedNr?'v26Integrated':'operational']??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}
+      if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines[batch.integratedNr?'v27Integrated':'operational']??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}
       if(batch.integrationFailedPages)status.textContent+=' · '+batch.integrationFailedPages+' pages retained legacy grades after an integration error; check diagnostics.';
       if(warning)status.textContent+=' · Comparison skipped or incomplete: '+warning;
       if(qualification)status.textContent+=' · NR comparison: '+qualification.exactResponses+'/'+qualification.matched+' exact; '+qualification.incorrect+' discrepancies; '+qualification.review+' unresolved; '+qualification.falseCredit+' credit and '+qualification.falseDenial+' denial disagreements'+(qualification.complete?'':' (incomplete reference)');
