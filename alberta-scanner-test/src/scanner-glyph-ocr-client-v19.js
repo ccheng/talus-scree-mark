@@ -146,11 +146,25 @@ export function safeHandRowResult(r){
  return {sequence:r?.status==='sequence'&&typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:Number.isFinite(r?.score)&&r.score>=0&&r.score<=1?r.score:null};
 }
 
-export function auditKeyHandwriting(items,answers){
+// The teacher-confirmed field is trimmed by the UI. Restore trailing
+// blank columns before physical transcription comparison; compare numerical
+// equivalence separately using the application's actual grading normalizer.
+export function keyHandwritingComparison(prediction,confirmed,item,normalize){
+ if(typeof prediction!=='string'||typeof confirmed!=='string'||!item||typeof normalize!=='function')return 'review';
+ const a=normalize(item,prediction),b=normalize(item,confirmed);
+ if(a.status!=='valid'||b.status!=='valid')return 'review';
+ if(prediction.padEnd(4,' ')===confirmed.padEnd(4,' '))return 'exact';
+ return a.value===b.value?'equivalentOnly':'incorrect';
+}
+export function auditKeyHandwriting(items,answers,template,normalize){
  const names=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus','handRowFusionTwo','handRowFusionOne','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
- const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0}]));
+ const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,equivalentOnly:0,numericExact:0,incorrect:0,review:0}]));
+ const fallback={kind:'nr',slots:['0123456789','0123456789.','0123456789.','0123456789'].map(s=>Array.from(s))};
+ const itemFor=i=>template?.items?.find(t=>t.id===i.id)??fallback;
+ // Backward-compatible default for isolated callers; production passes normalizeAnswer.
+ const norm=normalize??((item,s)=>{if(typeof s!=='string'||s.length>4||!/^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)? *$/.test(s)||[...s.trimEnd()].some((v,j)=>!item.slots[j]?.includes(v)))return {status:'invalid'};const [whole,frac='']=s.trimEnd().split('.'),tail=frac.replace(/0+$/,'');return {status:'valid',value:tail?whole+'.'+tail:whole};});
  const slots=Object.fromEntries(['cnnA','cnnB','tinyA','tinyB','tinyEnhancedA','tinyEnhancedB'].map(n=>[n,{digitExact:0,digitMismatch:0,digitReview:0,dotExact:0,dotMismatch:0,dotReview:0,blankExact:0,blankMismatch:0,blankReview:0}]));
- for(const i of items){const expected=answers[i.id];if(typeof expected!=='string'||expected.length!==4)continue;
+ for(const i of items){const value=answers[i.id];if(norm(itemFor(i),value).status!=='valid')continue;const expected=value.padEnd(4,' ');
   for(let j=0;j<4;j++){const s=i.handwritingShadow?.poseSlots?.[j],want=expected[j],kind=want===' '?'blank':want==='.'?'dot':'digit';
    const cnn=k=>{const p=s?.poses?.[k],label=p?.label;return label==='blank'&&p.confidence>=.85?' ':typeof label==='string'&&/^[0-9.]$/.test(label)&&p.confidence>=(label==='.'?.8:.65)?label:null;};
    const tiny=k=>{const p=s?.tiny?.[k];return p?.status==='blank-evidence'?' ':p?.status==='glyph'&&p.confidence>=.8?p.label:null;};
@@ -162,9 +176,8 @@ export function auditKeyHandwriting(items,answers){
  out.slots=slots;
  for(const i of items)for(const n of names){
   const a=out[n],r=i.handwritingShadow?.variants?.[n];a.items++;
-  if(r?.status!=='single'||r.review||typeof answers[i.id]!=='string')a.review++;
-  else if(r.rawText===answers[i.id])a.exact++;
-  else a.incorrect++;
+  const result=r?.status!=='single'||r.review?'review':keyHandwritingComparison(r.rawText,answers[i.id],itemFor(i),norm);
+  a[result]++;if(result==='exact'||result==='equivalentOnly')a.numericExact++;
  }
  return out;
 }

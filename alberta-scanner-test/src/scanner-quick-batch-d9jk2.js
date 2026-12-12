@@ -413,7 +413,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
-      if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
+      if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
