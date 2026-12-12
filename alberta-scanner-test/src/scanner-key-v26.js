@@ -37,7 +37,7 @@ function corroborateMask(item,grid,fixed,local){
    return {symbol,state:prior==='unknown'&&negative?'unfilled':prior,signal:finite(x?.signal)&&finite(y?.signal)?Math.max(x.signal,y.signal):null};
   });
   const filled=choices.filter(c=>c.state==='filled'),unknown=choices.some(c=>!['filled','unfilled'].includes(c.state));
-  const contrary=choices.some(c=>c.state==='unfilled'&&(a?.choices?.find(x=>x.symbol===c.symbol)?.state==='filled'||b?.choices?.find(x=>x.symbol===c.symbol)?.state==='filled'));
+  const contrary=choices.some(c=>{const x=a?.choices?.find(x=>x.symbol===c.symbol),y=b?.choices?.find(x=>x.symbol===c.symbol);return c.state==='unfilled'&&(x?.state==='filled'||y?.state==='filled')||c.state==='filled'&&x?.state==='unfilled'&&y?.state==='unfilled';});
   const status=filled.length>1?'multiple':unknown||contrary?'ambiguous':filled.length===1?'single':'blank';
   return {choices,status,review:!['single','blank'].includes(status),symbol:status==='single'?filled[0].symbol:null};
  });
