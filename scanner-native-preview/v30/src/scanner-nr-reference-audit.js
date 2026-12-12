@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -177,7 +177,7 @@ export function summarizeStudentQualification(report,reader='maskEnsemble'){
 // Descriptive qualification for the frozen leading reader and converged
 // candidate. No single batch, comparator, or boolean authorizes promotion.
 export function summarizeV25Qualification(report){
- const names=['v24Adaptive18','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated'];
+ const names=['v24Adaptive18','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration'];
  if(!report||report.incomplete||!['python-comparator','teacher-reference'].includes(report.kind)||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
  const out={referenceKind:report.kind,independentTeacherReference:report.kind==='teacher-reference',expected:report.expected,matched:report.matched,referenceReview:report.referenceReview,missing:report.missing,readers:{}};
  const coverage=[report.matched,report.missing,report.referenceReview].every(n=>Number.isSafeInteger(n)&&n>=0)&&report.matched+report.missing+report.referenceReview===report.expected;
@@ -188,4 +188,75 @@ export function summarizeV25Qualification(report){
   out.readers[n]={consistent,complete,zeroObservedErrors,exact:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial,allResponsesExact:complete&&zeroObservedErrors&&a.review===0};
  }
  return out;
+}
+
+// Shadow transcription: no change to grading, review status, or reader selection.
+// Neither answer key nor external reference enters this function.
+const handLabels=/^(?:[0-9.]|blank|other)$/;
+const validProbability=x=>Number.isFinite(x)&&x>=0&&x<=1;
+const strictThreshold=s=>s==='blank'?.95:s==='.'?.9219172932330828:.85;
+const relaxedThreshold=s=>s==='blank'?.85:s==='.'?.80:.65;
+const handPoseNames=['handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus'];
+function cleanHandPose(p){
+ if(!p||typeof p.label!=='string'||!handLabels.test(p.label)||!validProbability(p.confidence))return null;
+ return {label:p.label,confidence:p.confidence,runnerUp:typeof p.runnerUp==='string'&&handLabels.test(p.runnerUp)?p.runnerUp:null,runnerConfidence:validProbability(p.runnerConfidence)?p.runnerConfidence:null,crop:Object.fromEntries(['background','inkFraction','edgeInkFraction'].filter(k=>validProbability(p.crop?.[k])).map(k=>[k,p.crop[k]]))};
+}
+function poseSymbol(p,t,j,threshold){
+ if(!p||p.label==='other'||p.confidence<threshold(p.label))return null;
+ return p.label==='blank'?' ':t?.slots[j]?.includes(p.label)?p.label:null;
+}
+function handReading(symbols,t){
+ const word=symbols.length===4&&symbols.every(s=>s!==null)?symbols.join(''):null;
+ const parsed=word!==null&&t?normalizeAnswer(t,word):null;
+ const ok=parsed?.status==='valid'||parsed?.status==='blank';
+ return {rawText:ok?word:null,status:ok?(parsed.status==='blank'?'blank':'single'):'ambiguous',review:!ok};
+}
+export function attachHandwritingShadow(observation,template){
+ const templates=new Map(template.items.map(t=>[t.id,t]));
+ const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0};
+ const items=observation.items.map(i=>{
+  if(i.kind!=='nr')return i;
+  summary.items++;
+  const t=templates.get(i.id),source=i.handwritingObservation;
+  const available=Array.isArray(source?.observations)&&source.observations.length===4;
+  const slots=available?source.observations.map((s,j)=>{
+   const confidence=Number.isFinite(s?.confidence)&&s.confidence>=0&&s.confidence<=1?s.confidence:0;
+   const symbol=s?.symbol===' '&&confidence>=.95?' ':typeof s?.symbol==='string'&&/^[0-9.]$/.test(s.symbol)&&confidence>=(s.symbol==='.' ? .9219172932330828 : .85)&&t?.slots[j]?.includes(s.symbol)?s.symbol:null;
+   return {symbol,confidence:symbol===null?0:confidence};
+  }):[];
+  const candidate=available&&slots.every(s=>s.symbol!==null)?slots.map(s=>s.symbol).join(''):null;
+  const parsed=candidate!==null&&t?normalizeAnswer(t,candidate):null;
+  const accepted=parsed?.status==='valid'||parsed?.status==='blank';
+  const reading={rawText:accepted?candidate:null,status:accepted?(parsed.status==='blank'?'blank':'single'):'ambiguous',review:!accepted};
+  let relation;
+  if(!available){relation='unavailable';summary.unavailable++;}
+  else if(!accepted){relation='uncertain';summary.uncertain++;}
+  else if(reading.status==='blank'){relation='blank-writing';summary.blankWriting++;}
+  else {
+   summary.complete++;
+   if(i.review||!['single','blank'].includes(i.status)){relation='bubble-review';summary.bubbleReview++;}
+   else if(i.status==='blank'){relation='written-only';summary.writtenOnly++;}
+   else if(i.rawText===candidate){relation='agree';summary.agree++;}
+   else {relation='disagree';summary.disagree++;}
+  }
+  const poseSlots=Array.from({length:4},(_,j)=>{
+   const p=Array.from({length:3},(_,k)=>cleanHandPose(source?.poses?.[j]?.[k]));
+   const [a,b]=p;let reason;
+   if(slots[j]?.symbol!=null)reason='strictSlots';
+   else if(!a||!b)reason='noPose';
+   else if(a.label!==b.label)reason='poseDisagreement';
+   else if(a.label==='other')reason='bothOther';
+   else if(a.confidence<strictThreshold(a.label)||b.confidence<strictThreshold(b.label))reason='belowThreshold';
+   else if(a.label!=='blank'&&!t?.slots[j]?.includes(a.label))reason='invalidSlot';
+   else reason='otherAbstention';
+   summary.slots++;summary[reason]++;
+   return {reason,poses:p};
+  });
+  const single=k=>handReading(poseSlots.map((s,j)=>poseSymbol(s.poses[k],t,j,strictThreshold)),t);
+  const relaxed=handReading(poseSlots.map((s,j)=>{const a=poseSymbol(s.poses[0],t,j,relaxedThreshold),b=poseSymbol(s.poses[1],t,j,relaxedThreshold);return a!==null&&a===b?a:null;}),t);
+  const variants=Object.fromEntries(handPoseNames.map((n,k)=>[n,k<3?single(k):relaxed]));
+  ['poseAComplete','poseBComplete','globalComplete','relaxedComplete'].forEach((n,k)=>summary[n]+=Number(variants[handPoseNames[k]].status==='single'));
+  return {...i,handwritingShadow:{...reading,relation,slots,poseSlots,variants},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading,...variants}};
+ });
+ return {observation:{...observation,items},summary};
 }

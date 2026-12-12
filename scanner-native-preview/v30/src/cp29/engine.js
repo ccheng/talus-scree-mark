@@ -312,7 +312,7 @@ function mapsFor(components,geometry,m){
   }
   const keyReview=!scannerKeyVerified&&allowPartialKey===true&&canReviewKeyPrint(identity,expected,other,components,S);
   if(identity.state!=='consistent'&&!keyReview&&!scannerKeyVerified)return {status:'retake',reason:identity.reason,provenance,items:[]};
-  const symbolicAPI=handwriting?api:{...api,hand:()=>null};
+  const symbolicAPI=handwriting?api:{...api,hand:null};
   const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,symbolicAPI,rasterPhoto)]));
   const symbolChecks=[...sym.values()].map(({hand,...s})=>s);
   provenance.symbolic=symbolChecks;
@@ -352,7 +352,7 @@ function mapsFor(components,geometry,m){
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
    const advisory=handwriting&&item.kind==='nr'&&sym.get(item.id)?.hand.length===4?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
-   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
+   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
  // Native full-page discovery, using the same pinned engines and asset
