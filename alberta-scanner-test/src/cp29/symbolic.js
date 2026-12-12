@@ -49,7 +49,7 @@ export function enrollSymbolic(ref,block,S,E,api,rasterRef){
  const glyphs=block.items[0].slots.flatMap((sl,col)=>sl.choices.filter(c=>c.symbol!=='.').map(c=>{const v={...c,x:c.x*S,y:c.y*S,radius:c.radius*S};return {c:v,col,observed:glyphObservation(ref,rasterRef,v,[v.x,v.y],api)};}));
  return {lines,glyphs};
 }
-export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
+export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,inspectInk=false){
  const pred=geo.predict,lines=enrolled.lines.map(({line,support})=>({reference:support,completed:lineSupport(p,line,pred,E.sample)}));
  const failures=lines.filter(q=>q.reference>=.60&&q.completed<.40).length,qualified=lines.filter(q=>q.reference>=.60).length;
  const glyphs=enrolled.glyphs.map(({c,col,observed})=>{const t=pred(c.x,c.y),photo=glyphObservation(p,rasterPhoto,c,[c.x+t.dx,c.y+t.dy],api);
@@ -67,7 +67,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
   const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
   let classification=null;try{classification=api.hand(paper);}catch{}
-  let weighted=null,central=null,residualBlank=null;
+  let weighted=null,central=null,residualBlank=null,inkInspection=null;
   const rectangle=k<2?[.8,.9].map(scale=>{
    const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
    const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
@@ -77,10 +77,10 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
    if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
    const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
    const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
-   if(scale===.9){weighted=rectangleWeightedInk(a,b);central=rectangleCentralInk(a,b);residualBlank=rectangleResidualBlank(a,b);}
+   if(scale===.9){weighted=rectangleWeightedInk(a,b);central=rectangleCentralInk(a,b);residualBlank=rectangleResidualBlank(a,b);if(inspectInk&&residualBlank?.preliminary&&!residualBlank.blank)inkInspection=inkComponentInspection(a,b);}
    return rectangleInk(a,b,scale);
   }):null;
-  return {...classification,rectangle,weighted,central,residualBlank,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  return {...classification,rectangle,weighted,central,residualBlank,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -246,4 +246,20 @@ export function rectangleResidualBlank(sample,baseline){
   unexplained++;if(!outer)coreStroke++;if(peak>=.085&&Math.max(x1-x0,y1-y0)<=5)compactDark++;
  }
  return {qualified:prior.qualified,preliminary:prior.preliminary,blank:prior.preliminary&&unexplained===0,coreInk:prior.coreInk,corePeak:prior.corePeak,faintNoise,referenceNoise,print,unexplained,compactDark,coreStroke};
+}
+
+export function inkComponentInspection(sample,baseline){
+ if(sample?.length!==1444||baseline?.length!==1444||![...sample,...baseline].every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),labels=new Uint16Array(1444),components=[];
+ for(let i=0;i<1444;i++){
+  if(labels[i]||raw[i]<.045)continue;
+  const n=components.length+1,a=[i];labels[i]=n;let peak=0,mass=0,refMass=0,x0=38,x1=-1,y0=38,y1=-1;
+  for(let k=0;k<a.length;k++){const j=a[k],x=j%38,y=Math.floor(j/38);peak=Math.max(peak,raw[j]);mass+=raw[j];refMass+=Math.max(0,rb-baseline[j]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,m=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!labels[m]&&raw[m]>=.045){labels[m]=n;a.push(m);}}
+  }
+  components.push({id:n,area:a.length,peak,mass,refMass,x0,x1,y0,y1});
+ }
+ const bytes=a=>Uint8Array.from(a,v=>Math.round(v*255));
+ return {sample:bytes(sample),reference:bytes(baseline),labels,components};
 }

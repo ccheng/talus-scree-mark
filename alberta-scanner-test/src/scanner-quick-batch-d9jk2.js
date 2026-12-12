@@ -106,7 +106,7 @@ async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
 import {compareReferenceReadings,compareNumericalGeometry} from './scanner-reference-comparison.js';
 import {pagePsaProposals} from './psa-nr-discovery.js';
 
-export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{integratedNr=true}={}) {
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{integratedNr=true,onInkInspection=null}={}) {
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose PDF files for the key and student stack.');
   diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
   progress('Opening the answer key and student stack…');
@@ -471,8 +471,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true});
+        let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true,inspectInk:typeof onInkInspection==='function'});
         if(observation.status==='read'){
+          if(typeof onInkInspection==='function')try{for(const i of observation.items)for(const [j,pair] of (i.handwritingObservation?.inkInspection??[]).entries())for(const [k,crop] of pair.entries())if(crop)onInkInspection({page,id:i.id,slot:j+1,pose:k+1,crop});}catch(error){signal.throwIfAborted();}
           const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'));
           signal.throwIfAborted();observation=h.observation;
           if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}

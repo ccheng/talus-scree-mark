@@ -94,7 +94,7 @@ export async function readPageTinyHandwriting(job,observation,progress){
  const entries=[],rows=[],byId=new Map(),rowById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
-  const {tinyPapers,...rest}=source;
+  const {tinyPapers,inkInspection,...rest}=source;
   const tinySlots=Array.from({length:4},(_,j)=>Array.from({length:4},(_,k)=>{
    const q=tinyHandCrop(tinyPapers?.[j]?.[k%2],k>=2);
    if(q&&job)entries.push({id:i.id,j,k,...q});
