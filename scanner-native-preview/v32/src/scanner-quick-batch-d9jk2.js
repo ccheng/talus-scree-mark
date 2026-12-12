@@ -1,10 +1,11 @@
 import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
-import { toGrayImage } from './omr-image.js';
+import { toGrayImage, grayAt } from './omr-image.js';
+import { proposedWritingBoxes } from './completed-handwriting.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -37,7 +38,7 @@ import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
 import {readScannerSemantics} from './scanner-ocr.js';
 import {reconstructPhotometricReference} from './scanner-photometric-reference.js';
 import {applyAffine} from './scanner-grid-fit.js';
-import {invertProjective} from './projective.js';
+import {invertProjective,project} from './projective.js';
 import {fitSuppliedBlank,warpSuppliedBlank,validateSuppliedBlank,blankConsensusWitness} from './scanner-supplied-blank.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
@@ -380,11 +381,35 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
       }
       if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
+      // Separate key geometry, never student coordinates. Freeze OCR before teacher confirmation.
+      let keyHandwriting=null,keyGlyphJob=null;
+      try{
+        if(geometry.nr?.blocks?.length){
+          progress('Checking handwritten numerical responses on the answer key…');
+          const page=keyImage.pdfPage,matrix=pageTransform(page,keyImage.pdfCorners),gray=toGrayImage(keyImage),components=geometry.nr.blocks;
+          const boxes=proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:matrix},{allowInk:true,extendedFrame:true,robustFrame:true,stableInterior:true});
+          const items=components.flatMap(b=>b.items).map(i=>({id:i.id,kind:'nr',handwritingObservation:{tinyPapers:i.slots.map(s=>[.08,.14].map(inset=>{
+            const b=boxes?.[s.id];if(!b)return null;
+            const samples=Array.from({length:1444},(_,k)=>{
+              const p=project(matrix,b.x+b.width*(inset+(1-2*inset)*(k%38+.5)/38),b.y+b.height*(inset+(1-2*inset)*(Math.floor(k/38)+.5)/38));
+              return p?grayAt(gray,p.x,p.y):NaN;
+            });
+            return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
+          }))}}));
+          keyGlyphJob=startGlyphResearch(signal);
+          const h=await readPageTinyHandwriting(keyGlyphJob,{items},(n,total)=>progress('Checking handwritten key · '+n+'/'+total+'…'));
+          signal.throwIfAborted();
+          keyHandwriting=attachHandwritingShadow(h.observation,template).observation.items;
+          if(h.failed)diagnostics?.keyHandwritingFailure();
+        }
+      }catch(error){signal.throwIfAborted();diagnostics?.keyHandwritingFailure();}
+      finally{keyGlyphJob?.close();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
+      if(keyHandwriting)diagnostics?.keyHandwriting(auditKeyHandwriting(keyHandwriting,answers));
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
@@ -434,7 +459,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true});
+        let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true});
+        if(observation.status==='read'){
+          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'));
+          signal.throwIfAborted();observation=h.observation;
+          if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
+        }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
           diagnostics?.studentReading(observation);auditPage(page,[]);
@@ -592,8 +622,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try {
         const h=attachHandwritingShadow(audited,template);
         audited=h.observation;diagnostics?.handwritingShadow(h.summary);
-        const byId=new Map(audited.items.map(i=>[i.id,i.handwritingShadow]));
-        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)??null}))};
+        const byId=new Map(audited.items.map(i=>[i.id,i]));
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
       auditPage(p.page,audited.items);
     }
