@@ -57,6 +57,17 @@ export function collectPythonStudentSites(image,observation,measurements,page,re
  }
  return collect(image,sites);
 }
+// v26: direct-key registration is an additional calibration source, not a
+// change to the frozen key-recovery or student measurement algorithms.
+export function collectPythonRegisteredKeySites(image,observation){
+ if(observation?.status!=='read'||observation.registration?.status!=='registered')return [];
+ const sites=[];
+ for(const i of observation.items??[])for(const [j,g] of groups(i).entries())for(const c of g.choices??[]){
+  sites.push({key:key(i.id,j,c.symbol),itemId:i.id,slot:j,kind:i.kind,symbol:c.symbol,p:c.evidence?.source,
+   allowed:i.review===false&&i.recognitionTrace?.unobservable!==true&&c.evidence?.choiceObservable===true});
+ }
+ return collect(image,sites);
+}
 function label(s,answers){
  const a=answers[s.itemId];
  if(typeof a!=='string')return null;
