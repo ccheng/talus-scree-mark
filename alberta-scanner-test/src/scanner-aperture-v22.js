@@ -10,7 +10,9 @@ export const v22Readers=Object.freeze([
  {key:'v22Common125',name:'v22-common-1.25',factors:[1.25,1.15,1,.85],relative:false},
  {key:'v22Common140',name:'v22-common-1.40',factors:[1.4,1.25,1.15,1,.85],relative:false},
  {key:'v22Relative125',name:'v22-relative-1.25',factors:[1.25,1.15,1,.85],relative:true},
- {key:'v22Relative140',name:'v22-relative-1.40',factors:[1.4,1.25,1.15,1,.85],relative:true}
+ {key:'v22Relative140',name:'v22-relative-1.40',factors:[1.4,1.25,1.15,1,.85],relative:true},
+ {key:'v22Recovered115',name:'v22-recovered-1.15',factors:[1.15],relative:false,recovered:true},
+ {key:'v22RecoveredRelative115',name:'v22-recovered-relative-1.15',factors:[1.15],relative:true,recovered:true}
 ]);
 // Compare a complete slot at one requested aperture; never combine scores
 // from different requested radii or relax the v21 baseline compatibility gate.
@@ -37,20 +39,25 @@ export function relativeApertureGroup(measured){
   return {...base,status:'single',symbol:h.symbol,review:false};
  return base;
 }
-export function attachV22Shadow(observation,measurements,bank,geometry){
- const peers=new Map(),deltas=new Map();
+export function attachV22Shadow(observation,measurements,bank,geometry,recovered=measurements){
+ const peers=new Map(),deltas=new Map(),recoveryDeltas=new Map();
  for(const w of bank){const k=w.kind+':'+w.symbol,p=peers.get(k)??[];p.push(w);peers.set(k,p);}
  for(const s of measurements){
   if(s.kind!=='nr')continue;
   const p=peers.get(s.kind+':'+s.symbol)??[];
   deltas.set(s.key,Object.fromEntries(apertureEngines.filter(e=>e.mode==='whole').map(e=>[e.key,hierarchicalDelta(s,p,e,geometry)])));
  }
+ for(const site of recovered){
+  if(site.kind!=='nr'||!site.measure||deltas.get(site.key)?.aperture115Whole?.signal!=null)continue;
+  const p=peers.get(site.kind+':'+site.symbol)??[];
+  recoveryDeltas.set(site.key,hierarchicalDelta(site,p,apertureEngines.find(e=>e.key==='aperture115Whole'),geometry));
+ }
  const summary=Object.fromEntries(v22Readers.map(e=>[e.key,{items:0,review:0,slots:0,fallbackSlots:0,missingSlots:0,relativeRecovered:0}]));
  const items=observation.items.map(item=>{
   if(item.kind!=='nr')return item;
   const readings={},audits=[];
   for(const e of v22Readers){
-   const slots=item.slots??[],a=summary[e.key],selected=slots.map((g,j)=>selectCommonAperture(g.choices,e.factors,(s,k)=>deltas.get(key(item.id,j,s))?.[k]));
+   const slots=item.slots??[],a=summary[e.key],selected=slots.map((g,j)=>selectCommonAperture(g.choices,e.factors,(s,k)=>(e.recovered?recoveryDeltas.get(key(item.id,j,s)):null)??deltas.get(key(item.id,j,s))?.[k]));
    const decisions=selected.map(s=>{
     a.slots++;if(s.factor===null)a.missingSlots++;else if(s.factor!==e.factors[0])a.fallbackSlots++;
     const base=decideApertureGroup(s.measured.map(c=>({symbol:c.symbol,signal:c.delta?.signal??null})));
@@ -63,7 +70,7 @@ export function attachV22Shadow(observation,measurements,bank,geometry){
    const audit=captureReading(e.name,r,slots,false);audit.shadow=true;
    for(const [j,g] of audit.groups.entries())for(const c of g.choices){
     const d=selected[j]?.measured.find(s=>s.symbol===c.symbol)?.delta;
-    if(d)c.aperture=d;
+    if(d)c.aperture={...d,requested:selected[j].factor};
    }
    audits.push(audit);readings[e.key]={status:r.status,review:r.review,rawText:r.rawText};
   }
