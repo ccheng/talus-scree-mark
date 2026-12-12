@@ -241,3 +241,56 @@ export function auditKeyMultimodal(frozen,answers,template){
  }
  return out;
 }
+
+
+export function keyRivalPattern(gray,matrix,c,project,grayAt){
+ if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return null;
+ const sample=(u,v)=>{const p=project(matrix,c.x+c.radius*u,c.y+c.radius*v);return p?grayAt(gray,p.x,p.y):NaN;};
+ const bg=Array.from({length:24},(_,k)=>sample(1.4*Math.cos(k*Math.PI/12),1.4*Math.sin(k*Math.PI/12))).sort((a,b)=>a-b);
+ const ring=Array.from({length:24},(_,k)=>Math.min(...[.85,.95,1.05].map(r=>sample(r*Math.cos(k*Math.PI/12),r*Math.sin(k*Math.PI/12))))).sort((a,b)=>a-b);
+ if(![...bg,...ring].every(Number.isFinite))return null;
+ const paper=bg[14],contrast=paper-ring[6];if(paper<150||contrast<28)return null;
+ const xy=[];for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=36)xy.push([x/8,y/8]);
+ const poses=[[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08]].map(([dx,dy])=>xy.map(([x,y])=>Math.max(0,Math.min(1,(paper-sample(x+dx,y+dy))/contrast))));
+ if(poses.some(p=>p.some(v=>!Number.isFinite(v))))return null;
+ return poses;
+}
+export function compareRivalInk(target,witnesses){
+ if(!Array.isArray(target)||target.length!==5||target.some(p=>!Array.isArray(p)||p.length!==113||p.some(v=>!Number.isFinite(v))))return {status:'unavailable'};
+ const eligible=witnesses.filter(w=>Array.isArray(w)&&w.length===5&&w.every(p=>Array.isArray(p)&&p.length===113&&p.every(Number.isFinite)));
+ if(eligible.length<2)return {status:'insufficient'};
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const near=eligible.filter((w,i)=>eligible.some((v,j)=>i!==j&&mean(w[0].map((x,k)=>Math.abs(x-v[0][k])))<=.15));
+ if(near.length<2)return {status:'insufficient'};
+ const mask=target[0].map((_,k)=>near.every(w=>w.every(p=>p[k]<=.25)));
+ if(mask.filter(Boolean).length<12)return {status:'insufficient'};
+ const scores=target.map(p=>mean(p.filter((_,k)=>mask[k]))),cover=target.map(p=>mean(p.filter((_,k)=>mask[k]).map(v=>Number(v>=.35))));
+ const lo=Math.min(...scores),hi=Math.max(...scores),lowCoverage=Math.min(...cover),highCoverage=Math.max(...cover);
+ const status=hi<=.16&&highCoverage<=.12?'low-ink':lo>=.35&&lowCoverage>=.35?'high-ink':'uncertain';
+ return {status,lo,hi,lowCoverage,highCoverage,sites:mask.filter(Boolean).length,witnesses:near.length};
+}
+export function inspectKeyRivals(items,geometry,gray,matrix,project,grayAt){
+ const out={items:0,sites:0,lowInk:0,highInk:0,uncertain:0,unavailable:0,insufficient:0,selectedLowInk:0,selectedHighInk:0,selectedUncertain:0,selectedUnavailable:0,selectedInsufficient:0};
+ const controls=['onePass','joint','cross','strictMask','selectiveMask','selectiveScalar','pythonControl'];
+ const actual=new Map((geometry?.nr?.blocks??[]).flatMap(b=>b.items).map(i=>[i.id,i]));
+ const sites=[];
+ for(const i of items??[]){
+  if(i.kind!=='nr')continue;
+  const g=actual.get(i.id),slots=i.nrAudit?.recoveredMask?.slots;
+  if(!g||!slots)continue;
+  for(let j=0;j<4;j++)for(const c of g.slots[j]?.choices??[]){
+   const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
+   if(!state)continue;
+   const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&(v.state==='filled'||Number.isFinite(v.score)&&v.score>=.265)));
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,pattern:keyRivalPattern(gray,matrix,c,project,grayAt),disputed:i.nrKeyProposal?.controlMultiple===true});
+  }
+ }
+ const counts={'low-ink':'LowInk','high-ink':'HighInk',uncertain:'Uncertain',unavailable:'Unavailable',insufficient:'Insufficient'};
+ const rivals=sites.filter(s=>s.disputed&&s.flagged&&s.state!=='filled');out.items=new Set(rivals.map(s=>s.id)).size;
+ for(const s of [...rivals,...sites.filter(s=>s.disputed&&s.state==='filled')]){
+  const peers=sites.filter(p=>p!==s&&p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j)).map(p=>p.pattern);
+  const r=compareRivalInk(s.pattern,peers),k=counts[r.status];
+  if(s.state==='filled')out['selected'+k]++;else{out.sites++;out[k[0].toLowerCase()+k.slice(1)]++;}
+ }
+ return out;
+}

@@ -7,7 +7,7 @@ import { summarizeHandPose } from './cp29/symbolic.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal,inspectKeyRivals} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -398,8 +398,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
             });
             return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
           }))}}));
-          const model=await handwritingAssets();
-          if(model)for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>{try{return p?summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights)):null;}catch{return null;}}));}
+          const model=await handwritingAssets(),cnnTrace={modelLoaded:Number(!!model),attempted:0,missingCrop:0,unavailable:0,exception:0,invalidSummary:0,digitTop:0,dotTop:0,blankTop:0,otherTop:0,lowConfidence:0,accepted:0};
+          for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>{if(!p){cnnTrace.missingCrop++;return null;}if(!model){cnnTrace.unavailable++;return null;}cnnTrace.attempted++;try{const r=summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights));if(!r){cnnTrace.invalidSummary++;return null;}cnnTrace[/^[0-9]$/.test(r.label)?'digitTop':r.label==='.'?'dotTop':r.label==='blank'?'blankTop':'otherTop']++;const accepted=r.label!=='other'&&r.confidence>=(r.label==='blank'?.95:r.label==='.'?.9219172932330828:.85);cnnTrace[accepted?'accepted':'lowConfidence']++;return r;}catch{cnnTrace.exception++;return null;}}));}
+          diagnostics?.keyCnnTrace(cnnTrace);
           keyGlyphJob=startGlyphResearch(signal);
           const h=await readPageTinyHandwriting(keyGlyphJob,{items},(n,total)=>progress('Checking handwritten key · '+n+'/'+total+'…'));
           signal.throwIfAborted();
@@ -408,6 +409,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }
       }catch(error){signal.throwIfAborted();diagnostics?.keyHandwritingFailure();}
       finally{keyGlyphJob?.close();}
+      try{diagnostics?.keyRivals(inspectKeyRivals(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt));}catch(error){signal.throwIfAborted();diagnostics?.keyRivalFailure();}
       let multimodalKey=null;
       try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
