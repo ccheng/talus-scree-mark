@@ -26,7 +26,7 @@ async function cachedScannerAsset(name,release){
  if(digest!==scannerDigests[name])throw Error('Tiny OCR asset integrity failed');
  return bytes;
 }
-export async function loadTiny({scanner=false,releaseId}={}){
+export async function loadTiny({scanner=false,releaseId,recognitionOnly=false}={}){
  const t=clock();ort=await import(asset('ort.wasm.min.mjs'));ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths=asset('');
  if(scanner){
   const read=name=>cachedScannerAsset(name,releaseId);
@@ -34,10 +34,10 @@ export async function loadTiny({scanner=false,releaseId}={}){
   meta=await json('provenance.json');dict=await json('dict.json');
   ort.env.wasm.wasmBinary=await read('ort-wasm-simd-threaded.wasm');
   rec=await ort.InferenceSession.create(new Uint8Array(await read('rec-inference.onnx')),opts);
-  det=await ort.InferenceSession.create(new Uint8Array(await read('det-inference.onnx')),opts);
+  if(!recognitionOnly)det=await ort.InferenceSession.create(new Uint8Array(await read('det-inference.onnx')),opts);
  }else{
   meta=await fetchJSON('provenance.json');dict=await fetchJSON('dict.json');
-  rec=await ort.InferenceSession.create(asset('rec-inference.onnx'),opts);det=await ort.InferenceSession.create(asset('det-inference.onnx'),opts);
+  rec=await ort.InferenceSession.create(asset('rec-inference.onnx'),opts);if(!recognitionOnly)det=await ort.InferenceSession.create(asset('det-inference.onnx'),opts);
  }
  return {ms:clock()-t,meta};
 };
@@ -107,4 +107,20 @@ export async function readTiny({pixels,width,height,mode='full'}){
  const c=canvas(width,height),g=c.getContext('2d'),d=g.createImageData(width,height);for(let i=0;i<pixels.length;i++){d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=pixels[i];d.data[4*i+3]=255;}g.putImageData(d,0,0);
  if(mode==='rec'){const q=trim(c),r=(await recognize([q.image],1))[0];return r.score>=.5&&r.string?[{...r,bbox:norm(q.box,c)}]:[];}
  return full(c,6);
+}
+
+// Unconditioned recognition: no expected glyph enters inference or crop selection.
+// Only a single ASCII alphanumeric/decimal glyph may leave this interface.
+export async function readTinyGlyphBatch(crops){
+ if(!Array.isArray(crops)||!crops.length||crops.length>12)throw Error('Invalid glyph batch');
+ const images=crops.map(({pixels,width,height})=>{
+  if(!(pixels instanceof Uint8Array)||!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>96||height>96||pixels.length!==width*height)throw Error('Invalid glyph crop');
+  const c=canvas(width,height),g=c.getContext('2d'),d=g.createImageData(width,height);
+  for(let i=0;i<pixels.length;i++){d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=pixels[i];d.data[4*i+3]=255;}
+  g.putImageData(d,0,0);return trim(c).image;
+ });
+ return (await recognize(images,Math.min(6,images.length))).map(r=>{
+  const t=String(r.string??'').trim(),score=Number.isFinite(r.score)&&r.score>=0&&r.score<=1?r.score:null;
+  return {glyph:/^[A-Za-z0-9.]$/.test(t)?t:null,status:!t?'empty':/^[A-Za-z0-9.]$/.test(t)?'glyph':'other',score};
+ });
 }
