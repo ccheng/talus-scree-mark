@@ -1,15 +1,15 @@
-// Immutable scanner v27: evidence-sensitive arbitration and targeted acquisition; worker protocol revision unchanged.
-export const releaseId = "201ff1ccb2862e63985b6c8b";
+// Immutable scanner v28: cross-layout key calibration and last-site/weak-mark shadows; v27 operational grading unchanged.
+export const releaseId = "65e6e335fe21c3e8641592f3";
 export const shellAssets = {
-  "build-d9jk2.html": "612fcd5146bcbd9a3e714e43b8b05a236417ded21afab11bf4f698b8659187e0",
+  "build-d9jk2.html": "3cb32f5f3a923a11754bad6c386a17de4486a446473c0c4a537e309bbe38526d",
   "src/cp29/adapter-d9jk2.js": "bbbdc51b9d2d3014f2dfcb96d2d4d20a29e87193cf090d9091b488c8bceb5031",
   "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
   "src/cp29/local-d9jk2.js": "75eaef3ed24c99ceab6246f4c87329c58eb7b0d64131dca07fe47a6aae253a7a",
   "src/marks-d9jk2.js": "5d84e3defc427f820bcbf62976f47843c88c6568d0972a20cceb3c39315b650b",
   "src/scanner-key-reader-d9jk2.js": "3834b78944939f46a2bd7b35e5f734487b0077120cb1195064ad734d57704aff",
-  "src/scanner-diagnostics-d9jk2.js": "88adcd38597ca6b4d962f082c4a85083e4486d71113ed0e15cee17bdb6c3dee3",
-  "src/scanner-quick-batch-d9jk2.js": "b73a64cf9fb062a0f2bc0163756e59be12ee8c3013e855663e5bb2d415bcd346",
-  "src/scanner-quick-view-d9jk2.js": "7d0bb1b5d5c4d7d85e914077b53bd59da39481b10274e057151c329cb2d75775",
+  "src/scanner-diagnostics-d9jk2.js": "9c4e08473ff10477ee96d429487f4206d42d45cd1526f69a17b3ae1bb2d13ff6",
+  "src/scanner-quick-batch-d9jk2.js": "6c88375f2860f27bbdf84814e83a27897610770a34d89e29878c420c2b67600a",
+  "src/scanner-quick-view-d9jk2.js": "f0938c6437cf9ea0fdb18daec67acf43c0311a99b48d3c1f90c592b485da375f",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "612fcd5146bcbd9a3e714e43b8b05a236417ded21afab11bf4f698b8659187e0",
+  "index.html": "3cb32f5f3a923a11754bad6c386a17de4486a446473c0c4a537e309bbe38526d",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -226,7 +226,7 @@ export const shellAssets = {
   "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6",
   "src/scanner-supplied-blank.js": "bdec4d159dd9fd249600d90c1269769cb804fca6786511525129475aa65b60c1",
   "src/scanner-reference-comparison.js": "9530c6fc8279e007cf86b37c95c25c04907b38d81d61e8fe135fb4c12d95c95a",
-  "src/scanner-nr-reference-audit.js": "11410d88101435e2b84d625afeed4f019b659c04fdaedcb0b80307668a130c5a",
+  "src/scanner-nr-reference-audit.js": "47bc81f54b5e4a9630403809029afa24af22f4b216187480e5d31bc093020b10",
   "src/scanner-bubble-audit.js": "4bc5c17d1e8b6e013dcfa817975169ca96459e3f8b3b7c2807869e98c17c9854",
   "src/scanner-mc-dominance-shadow.js": "c59b7541f05fadc1021a08082e9254a9520f9e29a42b70d737eb9505daefc810",
   "src/scanner-affine-reference-v16.js": "45ed2090f9d480a0628bb14ecdadf85506a99c904b583a015043192bd00f2f05",
@@ -250,5 +250,7 @@ export const shellAssets = {
   "src/scanner-reproducibility-v26.js": "52ced8be4b18fb2e5a90173aa28bf7cdc818556459ea8a2e7a1fe33a3c5d39f6",
   "src/scanner-integration-v27.js": "68c83c67b223bb6150776e8fa819ffcca53108c785e3cc5e01d7853423bcfdd4",
   "src/scanner-key-v27.js": "9373017f74ac6298e96448483fede749b1820931edbfdc6db8ee663e7729ec18",
-  "src/scanner-geometry-v27.js": "ea2868fea71e44f5050eaa41e29bd971215c85279a884edc26f017c90ed1fd5a"
+  "src/scanner-geometry-v27.js": "ea2868fea71e44f5050eaa41e29bd971215c85279a884edc26f017c90ed1fd5a",
+  "src/scanner-key-v28.js": "ae2ddcd030b61eca48b5f7250768f60185e73345a755d932266347677aa1993b",
+  "src/scanner-student-v28.js": "5ab783964816f08a3f098ae8d6a51a1a9988beec7ff6f80d1638912e97a684b9"
 };
