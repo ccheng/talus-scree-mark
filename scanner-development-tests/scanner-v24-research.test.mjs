@@ -35,3 +35,20 @@ test('disk sampling uses qualified geometry and does not retain raster coordinat
 test('key measurement has independent geometry and does not require answer labels',()=>{const f=fixture(),g={authorization:'geometry-proposal-only',nr:{blocks:[{items:[{id:'N',slots:f.item.slots.map(s=>({choices:s.choices.map(c=>({symbol:c.symbol,x:c.evidence.source.x,y:c.evidence.source.y}))}))}]}]}},r=collectPythonKeySites(image,g,[1,0,0,0,1,0,0,0,1]);assert(r.length===12&&r.every(s=>s.features.fixed&&s.features.fixed.mean===0));});
 test('missing calibration produces review and immutable prior decisions',()=>{const f=fixture(),snap=JSON.stringify(f.observation),v=attachV24Variance(f.observation,[],[],f.g),p=attachPythonStudentShadow(v.observation,[],[],null,1);assert(JSON.stringify(f.observation)===snap&&p.observation.items[0].review&&p.observation.items[0].bubbleAudit.length===9&&p.observation.items[0].bubbleAudit.every(a=>a.shadow&&!a.selected));});
 test('all nine v24 readers are in independent comparator and aggregate diagnostics',()=>{const names=[...v24VarianceReaders,...pythonReaders].map(e=>e.key);assert(names.length===9&&names.every(n=>studentAuditEngines.includes(n)));const d=createScannerDiagnostics('12345678');d.v24Page(Object.fromEntries(names.map(n=>[n,{items:1,review:1,secret:'DO_NOT_EXPORT'}])));d.v24KeyOracle({items:1,review:1,secret:'DO_NOT_EXPORT'});const j=JSON.parse(d.json());assert(names.every(n=>j.v24.readers[n].items===1)&&!d.json().includes('DO_NOT_EXPORT'));});
+
+test('actual synthetic raster rings qualify the corrected recovery path',()=>{
+ const f=fixture(),raster={...image,pixels:new Uint8ClampedArray(image.pixels)};
+ for(const g of f.item.slots)for(const c of g.choices){const {x,y}=c.evidence.source;
+  for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const d=Math.hypot(dx,dy),coverage=Math.max(0,Math.min(1,8.4-d,d-5.8)),v=Math.round(255*(1-coverage));for(let k=0;k<3;k++)raster.pixels[((y+dy)*raster.width+x+dx)*4+k]=v;}}
+ const a=recoverV22Acquisition(raster,prepareRecoveryObservation(f.observation),f.g,[],1);
+ assert(a.summary.qualifiedItems===1&&a.summary.recovered===12&&a.measurements.every(s=>s.measure));
+});
+test('documented-method student shadow resolves synthetic strong marks without changing operational review',()=>{
+ const keySites=[...mc,...nr('N','1'),...nr('O','2')],cal=Object.fromEntries(['fixed','local'].map(m=>[m,calibratePythonKey(keySites,answers,m)]));
+ const student=[...mc,...nr('N','1'),...nr('O','2')].map((s,k)=>({...s,features:Object.fromEntries(['fixed','local'].map(m=>[m,feature(s.features[m].mean+((k*17)%13)*.001)]))}));
+ const items=['N','O'].map(id=>({id,kind:'nr',review:true,rawText:null,slots:Array.from({length:4},()=>({choices:Array.from({length:10},(_,k)=>({symbol:String(k)}))}))}));
+ const o={items},before=JSON.stringify(o),r=attachPythonStudentShadow(o,student,[],cal,1);
+ assert(JSON.stringify(o)===before&&r.observation.items.every(i=>i.review&&i.rawText===null));
+ assert(r.observation.items[0].nrStudentAudit.v24PythonLocalKey.rawText==='1111'&&r.observation.items[1].nrStudentAudit.v24PythonLocalKey.rawText==='2222');
+ assert(r.observation.items.every(i=>i.nrStudentAudit.v24PythonLocalPeer.review));
+});
