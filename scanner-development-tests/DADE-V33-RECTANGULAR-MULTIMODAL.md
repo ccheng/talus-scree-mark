@@ -1,0 +1,10 @@
+# v33 — rectangular photometry and multimodal NR qualification
+
+Base v32: 6fed419e, packaged 7bff13035bd8fbf6fd30eb12fce976fb1d3b16cd. Implementation: bb4db52d6b9b6f6429d9ef5f5e4f66e36630c99b.
+
+- Rectangular apertures at 0.80 and 0.90 linear scale sample 64% and 81% of the box area, respectively. No expansion or full-box sampling. Compare registered reference and student pixels; compensate paper brightness, measure raw and residual ink and peak darkness; reject contaminated references, coherent faint strokes, dark isolated dots, and local warp variation exceeding margin. Require both poses. The smaller-aperture blank variant also requires the larger aperture to corroborate. Thresholds are experimental, not calibrated.
+- Preserve v32 baseline readers. Row-plus-slot fusion rejects any accepted conflicting symbol or row; compare two-row and one-row variants. Rectangular blank evidence has its own shadow variant.
+- Multimodal weak recovery only tests the existing guarded v28 weak candidate when v27 abstains for insufficient corroboration, both row OCR readers agree, and at least three separately read slots agree without conflict. No changes to operational grades.
+- Independently acquired key crops now also use the older local CNN/gate. Key predictions are frozen before confirmation; aggregate slot digit/dot/blank exact, mismatch and review counters support diagnosis without exposing answers. Key geometry and key confirmation requirements unchanged.
+- 23 targeted controls passed in an extracted-source JS harness. OCR integration controls use simulated predictions; full browser integration and physical rectangle/key accuracy not yet tested. Prior v32 audit retrospective combination reproduced 26/34 coverage (25 agreements and one unresolved-bubble candidate; no disagreements). No new ground truth, no unseen assessment qualification.
+- 252-entry offline manifest updates six JS and two HTML hashes. Other 244 asset identities unchanged. No confidential data committed. No production acceptance.
