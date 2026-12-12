@@ -8,6 +8,6 @@ const checks=[
  ['complete exact comparison is descriptive, not promotion',()=>{const q=summarizeStudentQualification(sample);assert(q.complete&&q.exact&&q.referenceKind==='python-comparator'&&!('promoted' in q));}],
  ['incomplete reference cannot qualify as exact full batch',()=>{const r={...sample,matched:1,missing:1,engines:{maskEnsemble:{...sample.engines.maskEnsemble,compared:1,exact:1,gradeAgree:1}}};assert(!summarizeStudentQualification(r).complete&&!summarizeStudentQualification(r).exact);}],
  ['inconsistent counts cannot qualify',()=>{const q=summarizeStudentQualification({...sample,engines:{maskEnsemble:{...sample.engines.maskEnsemble,exact:1}}});assert(!q.consistent&&!q.exact);}],
- ['external witness reasons exported as aggregate counters',()=>{const d=createScannerDiagnostics('12345678');d.keyReading({status:'review',items:[{id:'NR1',kind:'nr',review:true,nrKeyRecovery:{candidates:1,externalRecovered:1,recovered:1}}]});const j=JSON.parse(d.json());assert(j.recognitionRevision==='D9k4s-v18'&&j.keyReading.nrKeyRecovery.externalRecovered===1&&!JSON.stringify(j).includes('NR1'));}]
+ ['external witness reasons exported as aggregate counters',()=>{const d=createScannerDiagnostics('12345678');d.keyReading({status:'review',items:[{id:'NR1',kind:'nr',review:true,nrKeyRecovery:{candidates:1,externalRecovered:1,recovered:1}}]});const j=JSON.parse(d.json());assert(j.recognitionRevision==='D9k4s-v19'&&j.keyReading.nrKeyRecovery.externalRecovered===1&&!JSON.stringify(j).includes('NR1'));}]
 ];
 for(const [name,fn] of checks)test(name,fn);
