@@ -29,12 +29,14 @@ export function setupQuickScanner() {
   const bubbleDownload=byId('quick-scanner-bubble-audit');
   let bubbleCsv,forensicBatch;
   bubbleDownload.textContent='Download compact recognition audit (CSV)';
-  const forensicDetails=document.createElement('details'),forensicSummary=document.createElement('summary'),forensicHelp=document.createElement('p'),forensicDownload=document.createElement('button');
+  const forensicDetails=document.createElement('details'),forensicSummary=document.createElement('summary'),forensicHelp=document.createElement('p'),forensicDownload=document.createElement('button'),forensicKeep=document.createElement('input'),forensicLabel=document.createElement('label'),forensicText=document.createElement('span');
   forensicSummary.textContent='Advanced: full forensic audit';
-  forensicHelp.className='hint';forensicHelp.textContent='Optional: every bubble measurement from every reader. This can produce a very large confidential CSV. Generated only when requested.';
-  forensicDownload.type='button';forensicDownload.textContent='Download full forensic audit (CSV)';
-  forensicDetails.append(forensicSummary,forensicHelp,forensicDownload);forensicDetails.hidden=true;
-  form.after(forensicDetails);
+  forensicHelp.className='hint';forensicHelp.textContent='Optional: every bubble measurement from every reader. This can use substantial memory and produce a very large confidential CSV.';
+  forensicKeep.type='checkbox';forensicKeep.checked=false;forensicKeep.style.width='auto';forensicKeep.style.flex='0 0 auto';
+  forensicLabel.style.display='flex';forensicLabel.style.gap='.6rem';forensicText.textContent='Retain full forensic evidence for this run';forensicLabel.append(forensicKeep,forensicText);
+  forensicDownload.type='button';forensicDownload.hidden=true;forensicDownload.textContent='Download full forensic audit (CSV)';
+  forensicDetails.append(forensicSummary,forensicLabel,forensicHelp,forensicDownload);
+  form.append(forensicDetails);
   const review = byId('quick-scanner-review');
   const diagnosticDownload=byId('quick-scanner-diagnostics');
   let diagnosticJson;
@@ -45,7 +47,7 @@ export function setupQuickScanner() {
 
   function clearResults() {
     download.hidden = review.hidden = diagnosticDownload.hidden = bubbleDownload.hidden = true;
-    bubbleCsv=undefined;forensicBatch=undefined;forensicDetails.hidden=true;forensicDetails.open=false;
+    bubbleCsv=undefined;forensicBatch=undefined;forensicDownload.hidden=true;
     diagnosticJson=undefined;
     pages.replaceChildren();
     status.textContent = '';
@@ -129,7 +131,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       csv = quickBatchCsv(batch);
       download.hidden = false;
       if(batch.results.some(p=>p.grade)){
-        forensicBatch=batch;forensicDetails.hidden=false;
+        if(forensicKeep.checked){forensicBatch=batch;forensicDownload.hidden=false;forensicDetails.open=true;}
         try{bubbleCsv=compactRecognitionAuditCsv(batch);bubbleDownload.hidden=false;}catch{bubbleCsv=undefined;bubbleDownload.hidden=true;}
       }
       const graded = batch.results.filter(page => page.grade).length;
