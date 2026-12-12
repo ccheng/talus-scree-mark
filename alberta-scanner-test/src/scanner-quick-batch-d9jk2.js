@@ -2,6 +2,8 @@ import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
+import { handwritingAssets,classifyHandwriting } from './cpas-recognition/handwriting.js';
+import { summarizeHandPose } from './cp29/symbolic.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
@@ -396,6 +398,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
             });
             return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
           }))}}));
+          const model=await handwritingAssets();
+          if(model)for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>p?summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights)):null));}
           keyGlyphJob=startGlyphResearch(signal);
           const h=await readPageTinyHandwriting(keyGlyphJob,{items},(n,total)=>progress('Checking handwritten key · '+n+'/'+total+'…'));
           signal.throwIfAborted();

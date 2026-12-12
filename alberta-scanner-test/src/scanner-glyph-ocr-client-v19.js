@@ -147,7 +147,7 @@ export function safeHandRowResult(r){
 }
 
 export function auditKeyHandwriting(items,answers){
- const names=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
+ const names=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus','handRowFusionTwo','handRowFusionOne','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
  const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0}]));
  for(const i of items)for(const n of names){
   const a=out[n],r=i.handwritingShadow?.variants?.[n];a.items++;
