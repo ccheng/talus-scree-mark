@@ -157,7 +157,8 @@ export function auditPythonKeyHeldOut(sites,items,answers){
  const out={items:0,exact:0,incorrect:0,review:0,sites:0,calibrated:0};
  for(const item of items.filter(i=>i.kind==='nr')){
   const c=calibratePythonKey(sites,answers,'local',{excludeItem:item.id});
-  const target=sites.filter(s=>s.kind==='mc'||s.itemId===item.id),p=pythonPageResiduals(target,'local',c),r=pythonReadItem(item,p);
+  const target=sites.filter(s=>s.kind==='mc'||s.itemId===item.id),p=pythonPageResiduals(target,'local',c),grid=item.nrAudit?.grid;
+  const proposed=Array.isArray(grid)?{...item,slots:grid.map(g=>({choices:g.map(symbol=>({symbol}))}))}:item,r=pythonReadItem(proposed,p);
   const truth=typeof answers[item.id]==='string'?answers[item.id].trim().padEnd(4,' '):null;
   if(!truth||truth.length!==4)continue;
   out.items++;if(r.review)out.review++;else if(r.rawText===truth)out.exact++;else out.incorrect++;
