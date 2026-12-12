@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {crossSlotBaseline,crossSlotResiduals,blindV26Key,auditV26Key} from '../alberta-scanner-test/src/scanner-key-v26.js';
+import {collectPythonRegisteredKeySites} from '../alberta-scanner-test/src/scanner-python-method-v24.js';
 const key=(id,j,s)=>JSON.stringify([id,j,s]),feature=mean=>({mean,median:mean,coverage:mean,sd:.02,quadrant:mean,connected:mean});
 const site=(id,kind,slot,symbol,mean,negative=true)=>({key:key(id,slot,symbol),itemId:id,kind,slot,symbol,negative,features:{fixed:feature(mean),local:feature(mean)}});
 test('same physical slot is excluded and duplicate witnesses are not independent',()=>{const t=site('N','nr',0,'1',.7),a=site('N','nr',1,'1',.1),b=site('N','nr',2,'1',.12);assert(crossSlotBaseline(t,[t,a,a], 'fixed')===null);assert(Math.abs(crossSlotBaseline(t,[t,a,b],'fixed')-.11)<1e-8);});
@@ -15,3 +16,10 @@ test('blind cross-slot candidates and negative corroboration resolve synthetic k
 test('corroboration never converts a spatially filled unknown into negative',()=>{const {items,sites}=fixture();const changed=sites.map(s=>s.key===key('N',0,'9')?site('N','nr',0,'9',.85):s),p=blindV26Key(changed,items).find(x=>x.id==='N');assert(p.readings.negativeCorroboration.review&&p.readings.negativeCorroboration.slots[0].choices.find(c=>c.symbol==='9').state==='unknown');});
 test('missing raw measurements are retained as unknown',()=>{const {items,sites}=fixture();const p=blindV26Key(sites.filter(s=>s.key!==key('N',0,'9')),items).find(x=>x.id==='N');assert(p.readings.crossSlotFixed.review&&p.readings.negativeCorroboration.review);});
 test('cross-slot baseline can calibrate symbol with negatives in other slots of the same item',()=>{const t=site('N','nr',0,'1',.7),a=site('N','nr',1,'1',.1),b=site('N','nr',2,'1',.11);assert(crossSlotBaseline(t,[t,a,b],'local')!==null);});
+
+test('direct key calibration measures only registered observable choices',()=>{
+ const image={width:120,height:120,pdfPage:{width:30,height:30},pixels:new Uint8ClampedArray(120*120*4).fill(255)};
+ const obs={status:'read',registration:{status:'registered'},items:[{id:'M',kind:'mc',review:false,recognitionTrace:{unobservable:false},choices:['A','B','C','D'].map((symbol,j)=>({symbol,evidence:{source:{x:24+j*24,y:40},choiceObservable:j!==3}}))}]};
+ const r=collectPythonRegisteredKeySites(image,obs);assert(r.length===4&&r.slice(0,3).every(s=>s.features.fixed?.mean===0)&&!r[3].features.fixed&&!r[3].features.local);
+ assert(collectPythonRegisteredKeySites(image,{...obs,registration:{status:'partial'}}).length===0);
+});
