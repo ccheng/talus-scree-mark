@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -197,6 +197,17 @@ const validProbability=x=>Number.isFinite(x)&&x>=0&&x<=1;
 const strictThreshold=s=>s==='blank'?.95:s==='.'?.9219172932330828:.85;
 const relaxedThreshold=s=>s==='blank'?.85:s==='.'?.80:.65;
 const handPoseNames=['handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus'];
+const tinyHandNames=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus'];
+function cleanTinyHand(p){
+ if(!p||!['glyph','blank-evidence','empty-uncertain','other','unavailable'].includes(p.status))return null;
+ const label=p.status==='blank-evidence'&&p.label==='blank'?'blank':p.status==='glyph'&&typeof p.label==='string'&&/^[0-9.]$/.test(p.label)?p.label:null;
+ return {label,confidence:validProbability(p.confidence)?p.confidence:null,status:p.status};
+}
+function tinyHandSymbol(p,t,j){
+ if(p?.status==='blank-evidence'&&p.label==='blank')return ' ';
+ if(p?.status!=='glyph'||p.confidence===null||p.confidence<.80||!t?.slots[j]?.includes(p.label))return null;
+ return p.label;
+}
 function cleanHandPose(p){
  if(!p||typeof p.label!=='string'||!handLabels.test(p.label)||!validProbability(p.confidence))return null;
  return {label:p.label,confidence:p.confidence,runnerUp:typeof p.runnerUp==='string'&&handLabels.test(p.runnerUp)?p.runnerUp:null,runnerConfidence:validProbability(p.runnerConfidence)?p.runnerConfidence:null,crop:Object.fromEntries(['background','inkFraction','edgeInkFraction'].filter(k=>validProbability(p.crop?.[k])).map(k=>[k,p.crop[k]]))};
@@ -213,7 +224,7 @@ function handReading(symbols,t){
 }
 export function attachHandwritingShadow(observation,template){
  const templates=new Map(template.items.map(t=>[t.id,t]));
- const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0};
+ const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0};
  const items=observation.items.map(i=>{
   if(i.kind!=='nr')return i;
   summary.items++;
@@ -250,12 +261,19 @@ export function attachHandwritingShadow(observation,template){
    else if(a.label!=='blank'&&!t?.slots[j]?.includes(a.label))reason='invalidSlot';
    else reason='otherAbstention';
    summary.slots++;summary[reason]++;
-   return {reason,poses:p};
+   const tiny=Array.from({length:4},(_,k)=>cleanTinyHand(source?.tinySlots?.[j]?.[k]));
+   for(const r of tiny){summary.tinySlots++;if(r)summary.tinyAvailable++;if(r?.status==='glyph')summary.tinyGlyph++;else if(r?.status==='blank-evidence')summary.tinyBlank++;else summary.tinyUncertain++;}
+   return {reason,poses:p,tiny};
   });
   const single=k=>handReading(poseSlots.map((s,j)=>poseSymbol(s.poses[k],t,j,strictThreshold)),t);
   const relaxed=handReading(poseSlots.map((s,j)=>{const a=poseSymbol(s.poses[0],t,j,relaxedThreshold),b=poseSymbol(s.poses[1],t,j,relaxedThreshold);return a!==null&&a===b?a:null;}),t);
   const variants=Object.fromEntries(handPoseNames.map((n,k)=>[n,k<3?single(k):relaxed]));
   ['poseAComplete','poseBComplete','globalComplete','relaxedComplete'].forEach((n,k)=>summary[n]+=Number(variants[handPoseNames[k]].status==='single'));
+  const tinyRead=k=>handReading(poseSlots.map((s,j)=>tinyHandSymbol(s.tiny[k],t,j)),t);
+  const tinyConsensus=handReading(poseSlots.map((s,j)=>{const a=tinyHandSymbol(s.tiny[2],t,j),b=tinyHandSymbol(s.tiny[3],t,j);return a!==null&&a===b?a:null;}),t);
+  const tinyVariants=Object.fromEntries(tinyHandNames.map((n,k)=>[n,k<4?tinyRead(k):tinyConsensus]));
+  ['tinyRawAComplete','tinyRawBComplete','tinyEnhancedAComplete','tinyEnhancedBComplete','tinyEnhancedConsensusComplete'].forEach((n,k)=>summary[n]+=Number(tinyVariants[tinyHandNames[k]].status==='single'));
+  Object.assign(variants,tinyVariants);
   return {...i,handwritingShadow:{...reading,relation,slots,poseSlots,variants},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading,...variants}};
  });
  return {observation:{...observation,items},summary};

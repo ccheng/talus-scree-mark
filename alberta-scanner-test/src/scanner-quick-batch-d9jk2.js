@@ -4,7 +4,7 @@ import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -434,7 +434,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true});
+        let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true});
+        if(observation.status==='read'){
+          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'));
+          signal.throwIfAborted();observation=h.observation;
+          if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
+        }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
           diagnostics?.studentReading(observation);auditPage(page,[]);
