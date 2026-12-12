@@ -10,7 +10,7 @@ import {structuralProposal} from '../psa-nr/structural-recovery.js';
 import {observeBubble,measureNumericalBlankInk} from './observations.js';
 import {observe as causalObserve,fitSheet as causalFit,withBlankControl} from './causal.js';
 import {evidence as nrEvidence,fitPrior as nrFitPrior,decode as nrDecode,decision as nrDecision} from './structured-nr.js';
-import {loadSymbolic,enrollSymbolic,inspectSymbolic,handPolicy,raster} from './symbolic.js';
+import {loadSymbolic,enrollSymbolic,inspectSymbolic,handPolicy,raster,summarizeHandPose} from './symbolic.js';
 import {loadBank,discoverNative as nativeMC} from '../psa-mc/raster.js';
 import {loadSVM} from '../psa-nr/svm.js';
 import {discoverPageNumerical} from '../psa-nr/verifier.js';
@@ -352,7 +352,7 @@ function mapsFor(components,geometry,m){
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
    const advisory=handwriting&&item.kind==='nr'&&sym.get(item.id)?.hand.length===4?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
-   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,rectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.rectangle??null)),weightedRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.weighted??null)),centralRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.central??null)),residualRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.residualBlank??null)),inkInspection:inspectInk?sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.inkInspection??null)):null,tinyPapers:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.tinyPaper??null)),conflict:advisory.conflict,agreement:advisory.agree}:null};
+   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,rectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.rectangle??null)),weightedRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.weighted??null)),centralRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.central??null)),residualRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.residualBlank??null)),fittedRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.fitted??null)),inkInspection:inspectInk?sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.inkInspection??null)):null,tinyPapers:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.tinyPaper??null)),conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
  // Native full-page discovery, using the same pinned engines and asset
@@ -383,5 +383,15 @@ function mapsFor(components,geometry,m){
   }
   return {status:'review',pixelScale:d.pageScale,mc,nr,regions,automaticAcceptance:false};
  }
- return {discoverPage,discoverNRRegion,enroll,recognize};
+ function readKeyHandwriting(crops){
+  const trace={modelLoaded:1,workerLoaded:1,weightsFailure:0,gateFailure:0,otherLoadFailure:0,attempted:0,missingCrop:0,unavailable:0,exception:0,invalidSummary:0,digitTop:0,dotTop:0,blankTop:0,otherTop:0,lowConfidence:0,accepted:0};
+  if(!Array.isArray(crops)||crops.length>400)throw Error('Invalid key crop batch');
+  const poses=crops.map(p=>{if(!(p instanceof Uint8Array)||p.length!==1444){trace.missingCrop++;return null;}trace.attempted++;try{
+   const r=summarizeHandPose(api.hand(Float32Array.from(p,x=>x/255)));if(!r){trace.invalidSummary++;return null;}
+   trace[/^[0-9]$/.test(r.label)?'digitTop':r.label==='.'?'dotTop':r.label==='blank'?'blankTop':'otherTop']++;
+   trace[r.label!=='other'&&r.confidence>=(r.label==='blank'?.95:r.label==='.'?.9219172932330828:.85)?'accepted':'lowConfidence']++;return r;
+  }catch{trace.exception++;return null;}});
+  return {poses,trace};
+ }
+ return {discoverPage,discoverNRRegion,enroll,recognize,readKeyHandwriting};
 }

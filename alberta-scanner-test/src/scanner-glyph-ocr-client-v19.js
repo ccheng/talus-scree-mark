@@ -281,7 +281,7 @@ export function inspectKeyRivals(items,geometry,gray,matrix,project,grayAt,arbit
   for(let j=0;j<4;j++)for(const c of g.slots[j]?.choices??[]){
    const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
    if(!state)continue;
-   const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&(v.state==='filled'||Number.isFinite(v.score)&&v.score>=.265)));
+   const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
    sites.push({id:i.id,j,symbol:c.symbol,state,flagged,pattern:keyRivalPattern(gray,matrix,c,project,grayAt),disputed:i.nrKeyProposal?.controlMultiple===true});
   }
  }
@@ -297,39 +297,44 @@ export function inspectKeyRivals(items,geometry,gray,matrix,project,grayAt,arbit
  // exposes its filled rivals. Unlocalized or incomplete warnings remain vetoes.
  if(arbitration)for(const i of items??[]){
   if(i.kind!=='nr'||i.nrKeyProposal?.controlMultiple!==true)continue;
-  arbitration.set(i.id,qualifiedKeyRivalArbitration(i,sites.filter(s=>s.id===i.id).map(s=>({...s,measurement:measured.get(s)??null}))));
+  const reason=keyRivalDecision(i,sites.filter(s=>s.id===i.id).map(s=>({...s,measurement:measured.get(s)??null})));
+  (out.arbitrationReasons??={})[reason]=(out.arbitrationReasons[reason]??0)+1;arbitration.set(i.id,reason==='accepted');
  }
  return out;
 }
-export function qualifiedKeyRivalArbitration(i,sites){
+export function keyControlStrong(v){return v?.state==='filled'||Number.isFinite(v?.signal)&&v.signal>=.265||Number.isFinite(v?.score)&&v.score>=.265;}
+export function qualifiedKeyRivalArbitration(i,sites){return keyRivalDecision(i,sites)==='accepted';}
+export function keyRivalDecision(i,sites){
  const trace=i?.nrKeyProposal,word=i?.provisionalText;
- if(trace?.primaryMultiple!==false||trace?.controlMultiple!==true||trace?.controlConflict!==false||typeof word!=='string'||word.length!==4||i.geometryInferred===true)return false;
+ if(trace?.primaryMultiple!==false||trace?.controlMultiple!==true||trace?.controlConflict!==false||typeof word!=='string'||word.length!==4||i.geometryInferred===true)return 'precondition';
  const controls=['onePass','joint','cross','margin','legacy','strictMask','selectiveMask','pythonControl'];
  const lead=i.nrAudit?.recoveredMask?.slots;
- if(!Array.isArray(lead)||lead.length!==4)return false;
+ if(!Array.isArray(lead)||lead.length!==4)return 'leading-grid';
  const site=(j,symbol)=>sites.find(s=>s.j===j&&s.symbol===symbol);
  const selected=sites.filter(s=>s.state==='filled');
- if(selected.length!==[...word].filter(v=>v!==' ').length||selected.some(s=>s.symbol!==word[s.j]||s.measurement!=='high-ink'))return false;
+ if(selected.length!==[...word].filter(v=>v!==' ').length||selected.some(s=>s.symbol!==word[s.j]||s.measurement!=='high-ink'))return 'selected-ink';
  const rivals=new Set();let warnings=0;
  for(const name of controls){
   const r=i.nrAudit?.[name];if(!r)continue;
   const multiple=r.status==='multiple'||r.provisionalWrong||r.slots?.some(s=>s.status==='multiple');
   if(!multiple)continue;
   warnings++;
-  if(!Array.isArray(r.slots)||r.slots.length!==4)return false;
+  if(!Array.isArray(r.slots)||r.slots.length!==4)return 'missing-control-slots';
   let localized=false;
   for(let j=0;j<4;j++){
-   const s=r.slots[j];if(!Array.isArray(s?.choices))return false;
-   if(s.status!=='multiple'&&s.choices.filter(c=>c.state==='filled').length<2)continue;
-   const filled=s.choices.filter(c=>c.state==='filled');
-   if(filled.length<2||!filled.some(c=>c.symbol===word[j]))return false;
+   const s=r.slots[j];if(!Array.isArray(s?.choices))return 'missing-control-choices';
+   if(s.status!=='multiple'&&s.choices.filter(keyControlStrong).length<2)continue;
+   const filled=s.choices.filter(keyControlStrong);
+   if(filled.length<2||!filled.some(c=>c.symbol===word[j]))return 'unlocalized-multiple';
    for(const c of filled.filter(c=>c.symbol!==word[j])){
-    const v=site(j,c.symbol);if(!v||v.state!=='unfilled'||v.measurement!=='low-ink')return false;
+    const v=site(j,c.symbol);if(!v)return 'rival-missing';if(v.state!=='unfilled')return 'rival-leading-state';if(v.measurement!=='low-ink')return 'rival-ink';
     rivals.add(v);localized=true;
    }
   }
-  if(!localized)return false;
+  if(!localized)return 'unlocalized-multiple';
  }
  // Any extra flagged site not measured as low-ink keeps the veto.
- return warnings>0&&rivals.size>0&&sites.filter(s=>s.flagged&&s.state!=='filled').every(s=>s.state==='unfilled'&&s.measurement==='low-ink');
+ if(!warnings||!rivals.size)return 'no-warning';
+ if(!sites.filter(s=>s.flagged&&s.state!=='filled').every(s=>s.state==='unfilled'&&s.measurement==='low-ink'))return 'extra-rival';
+ return 'accepted';
 }
