@@ -2,10 +2,12 @@ import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
+import { handwritingAssets,classifyHandwriting } from './cpas-recognition/handwriting.js';
+import { summarizeHandPose } from './cp29/symbolic.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -396,6 +398,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
             });
             return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
           }))}}));
+          const model=await handwritingAssets();
+          if(model)for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>{try{return p?summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights)):null;}catch{return null;}}));}
           keyGlyphJob=startGlyphResearch(signal);
           const h=await readPageTinyHandwriting(keyGlyphJob,{items},(n,total)=>progress('Checking handwritten key · '+n+'/'+total+'…'));
           signal.throwIfAborted();
@@ -404,12 +408,15 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }
       }catch(error){signal.throwIfAborted();diagnostics?.keyHandwritingFailure();}
       finally{keyGlyphJob?.close();}
+      let multimodalKey=null;
+      try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
-      if(keyHandwriting)diagnostics?.keyHandwriting(auditKeyHandwriting(keyHandwriting,answers));
+      if(multimodalKey)try{diagnostics?.keyMultimodal(auditKeyMultimodal(multimodalKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
