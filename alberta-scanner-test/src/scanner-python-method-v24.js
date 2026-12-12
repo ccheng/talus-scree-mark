@@ -143,7 +143,13 @@ export function attachPythonStudentShadow(observation,sites,bank,calibrations,pa
    const r=pythonReadItem(i,prepared.get(e.key)),a=summary[e.key];
    a.items++;a.review+=Number(r.review);
    for(const g of r.slots)for(const c of g.choices??[]){a.sites++;a.calibrated+=Number(finite(c.signal));}
-   const audit=captureReading(e.name,r,i.slots,false);audit.shadow=true;audits.push(audit);
+   const audit=captureReading(e.name,r,i.slots,false);audit.shadow=true;
+   const p=prepared.get(e.key),lookup=new Map(sites.map(s=>[s.key,s]));
+   for(const [j,g] of audit.groups.entries())for(const c of g.choices){
+    const id=key(i.id,j,c.symbol),s=p?.byKey.get(id),f=lookup.get(id)?.features?.[e.mode];
+    c.pythonDisk={mode:e.mode,baseline:e.baseline,mean:f?.mean,median:f?.median,coverage:f?.coverage,sd:f?.sd,quadrant:f?.quadrant,connected:f?.connected,d1:s?.d1,d2:s?.d2,d3:s?.d3,noise:p?.noise,S:p?.S,T:p?Math.max(.20,5*p.noise,.22*p.S):null};
+   }
+   audits.push(audit);
    readings[e.key]={status:r.status,review:r.review,rawText:r.rawText};
   }
   return {...i,nrStudentAudit:{...i.nrStudentAudit,...readings},bubbleAudit:[...(i.bubbleAudit??[]),...audits]};
