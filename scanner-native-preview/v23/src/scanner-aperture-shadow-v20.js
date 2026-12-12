@@ -126,27 +126,29 @@ function existing(o,j,symbol){
  const value=c?.signal??c?.score;
  return finite(value)?value:null;
 }
-export function collectAperturePage(image,observation,geometry,page){
+export function collectAperturePage(image,observation,geometry,page,onDisposition=()=>{}){
  const gray=toGrayImage(image),sites=[];
  for(const item of observation.items)for(const [j,g] of groups(item).entries())for(const c of g.choices??[]){
   const k=key(item.id,j,c.symbol),b=geometry.byKey.get(k),p=c.evidence?.source,nominal=c.evidence?.sourceRadius;
-  if(!p||![p.x,p.y,nominal].every(finite)||nominal<2.5)continue;
+  if(!p||![p.x,p.y,nominal].every(finite)||nominal<2.5){onDisposition(item.kind,'source-missing');continue;}
   const ratio=b?.ratio??1;
   const ocr=item.bubbleAudit?.find(e=>e.engine==='nr-ocr-witness')?.groups?.[j]?.choices?.find(x=>x.symbol===c.symbol)?.glyphOcr;
   const ocrMatch=ocr?.interior?.status==='match'&&ocr.interior.score>=.8;
   sites.push({key:k,itemId:item.id,slot:j,kind:item.kind,symbol:c.symbol,x:p.x,y:p.y,radius:nominal*ratio,page,ref:b,low:existing(item,j,c.symbol),ocrMatch,unobservable:item.recognitionTrace?.unobservable===true});
  }
  for(const s of sites){
-  if(s.unobservable||!finite(s.ref?.cap)||!finite(s.ref?.ratio))continue;
+  if(s.unobservable){onDisposition(s.kind,'unobservable');continue;}
+  if(!finite(s.ref?.cap)||!finite(s.ref?.ratio)){onDisposition(s.kind,'reference-geometry');continue;}
   const cap=boundedAperture(s,sites);
   // All cross-page measurements use exactly the same aperture in radius
   // units. Do not compare an unexpectedly clipped target with a full witness.
-  if(!finite(cap)||cap+1e-8<s.ref.cap-.035)continue;
+  if(!finite(cap)||cap+1e-8<s.ref.cap-.035){onDisposition(s.kind,'aperture-cap');continue;}
   const used=s.ref.cap;
   // A small tolerance in projected spacing is allowed only if the actual
   // apertures remain disjoint (strict midpoint).
-  if(sites.some(n=>n!==s&&Math.hypot(n.x-s.x,n.y-s.y)<Math.max(2*used*s.radius,used*s.radius+1.08*n.radius)))continue;
+  if(sites.some(n=>n!==s&&Math.hypot(n.x-s.x,n.y-s.y)<Math.max(2*used*s.radius,used*s.radius+1.08*n.radius))){onDisposition(s.kind,'overlap');continue;}
   s.measure=integrateApertures(gray,s,sites,used);
+  onDisposition(s.kind,s.measure?'measured':'integration-failed');
  }
  // Strip all geometry and pixel-bearing references before retaining the bank.
  return sites.map(({key,itemId,slot,kind,symbol,page,low,ocrMatch,measure})=>({key,itemId,slot,kind,symbol,page,low,ocrMatch,measure}));
