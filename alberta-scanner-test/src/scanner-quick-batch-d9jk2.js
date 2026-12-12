@@ -592,8 +592,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try {
         const h=attachHandwritingShadow(audited,template);
         audited=h.observation;diagnostics?.handwritingShadow(h.summary);
-        const byId=new Map(audited.items.map(i=>[i.id,i.handwritingShadow]));
-        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)??null}))};
+        const byId=new Map(audited.items.map(i=>[i.id,i]));
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
       auditPage(p.page,audited.items);
     }

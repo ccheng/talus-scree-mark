@@ -55,7 +55,7 @@ export function attachBatchEvidence(grade,observations){
   const integration=raw?.v27Integration??raw?.v26Integration,integrated=integration?.enabled===true;
   const recovered=raw?.mcOperationalRecovery?.accepted===true||(integrated?integration.recovered===true:nrRecovered);
   return {...item,...(integrated&&(item.pending||recovered)?{reason:integration.reason}:item.pending||recovered?{reason:reviewEvidenceReason(nrRecovered?'glyph-mask-tolerance-recovery':recovered?'dominant-mark-recovery ('+raw.mcOperationalRecovery.method+')':item.reason,raw)}:{}),recovered,mcOperationalRecovery:raw?.mcOperationalRecovery??null,nrMaskRecovery:raw?.nrMaskRecovery??null,
-   bubbleAudit:raw?.bubbleAudit??[],v26Integration:raw?.v26Integration??null,v27Integration:raw?.v27Integration??null,recognitionStatus:raw?.status??'unavailable',mcRecovery:raw?.mcRecovery??null};
+   bubbleAudit:raw?.bubbleAudit??[],v26Integration:raw?.v26Integration??null,v27Integration:raw?.v27Integration??null,recognitionKind:raw?.kind??null,recognitionStatus:raw?.status??'unavailable',mcRecovery:raw?.mcRecovery??null};
  })};
 }
 export function csvCell(value){
@@ -69,6 +69,29 @@ export function recognitionAuditCsv({results}){
   if(!grade)continue;
   for(const i of grade.items){
    for(const e of i.bubbleAudit??[])for(const g of e.groups)for(const c of g.choices){const integration=i.v27Integration??i.v26Integration,activeReader=i.v27Integration?'v27-integrated':'v26-integrated',r=i.mcRecovery,f=r?.spatialFeatures?.find(v=>v.symbol===c.symbol)?.features;const number=v=>Number.isFinite(v)?fmt(v):'',yn=v=>typeof v==='boolean'?(v?'yes':'no'):'';rows.push([page,i.id,g.slot===null?'MC':'NR',g.slot,c.symbol,e.engine,(integration?.enabled&&e.engine!==activeReader?false:e.selected)?'yes':'no',e.response??'',e.status,g.status,Number.isFinite(c.score)?fmt(c.score):'',Number.isFinite(c.signal)?fmt(c.signal):'',Number.isFinite(c.probability)?fmt(c.probability):'',c.state,c.usable===null?'':c.usable?'yes':'no',Number.isFinite(g.margin)?fmt(g.margin):'',i.raw??'',i.recognitionStatus,i.pending?'yes':'no',i.points,r?.status??'',r?.candidate??'',yn(r?.absolute),yn(r?.relative),yn(r?.capped),yn(r?.spatial),number(r?.dominance),number(f?.mean),number(f?.spread),number(f?.coverage20),number(f?.coverage50),number(f?.coverage75),yn(i.mcOperationalRecovery?.accepted),i.mcOperationalRecovery?.method??'',i.mcOperationalRecovery?.reason??'',yn(i.nrMaskRecovery?.accepted),i.nrMaskRecovery?.reason??'',yn(e.shadow===true),number(c.weightMass),number(c.effectiveSamples),number(c.weightedCapacity),number(c.weightedPrint),number(c.weightedUncertainty),number(c.weightedBias),number(c.weightedWitnesses),c.glyphOcr?.circle?.status??'',c.glyphOcr?.circle?.glyph??'',number(c.glyphOcr?.circle?.score),c.glyphOcr?.interior?.status??'',c.glyphOcr?.interior?.glyph??'',number(c.glyphOcr?.interior?.score),number(c.glyphRawInk),number(c.glyphWitnessBaseline),number(c.glyphWitnessCount),Number.isFinite(c.aperture?.requested)?c.aperture.requested:/^(aperture|hierarchical)-/.test(e.engine)?e.engine.split('-')[1]:'',number(c.aperture?.factor),number(c.aperture?.area),number(c.aperture?.raw),number(c.aperture?.baseline),number(c.aperture?.signal),number(c.aperture?.spread),number(c.aperture?.witnesses),number(c.aperture?.ocrWitnesses),['same-position','same-symbol','verified-blank','uncalibrated'].includes(c.aperture?.source)?c.aperture.source:'',number(c.aperture?.paper),number(c.aperture?.positions),number(c.aperture?.observations),['fixed','local'].includes(c.pythonDisk?.mode)?c.pythonDisk.mode:'',['key','peer'].includes(c.pythonDisk?.baseline)?c.pythonDisk.baseline:'',...['mean','median','coverage','sd','quadrant','connected','d1','d2','d3','noise','S','T'].map(n=>number(c.pythonDisk?.[n])),integration?integration.enabled?'adaptive-preview':'legacy':'',integration?.reason??'',integration?.legacy?.rawText??'',integration?.legacy?.status??'',yn(integration?.legacy?.review),integration&&e.engine!==activeReader&&e.engine!=='v26-integrated'?yn(e.selected===true):'',i.v27Integration?'v27':i.v26Integration?'v26':'',i.v27Integration?i.v26Integration?.reason??'':'',i.handwritingShadow?.rawText??'',i.handwritingShadow?.relation??'',i.handwritingShadow?.slots?.[g.slot-1]?.symbol??'',number(i.handwritingShadow?.slots?.[g.slot-1]?.confidence)]);}
+  }
+ }
+ return [fields,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+}
+
+
+// Default audit: one row per question, with compact, whitelisted reader
+// decisions; the original per-bubble export remains a separate forensic tool.
+export function compactRecognitionAuditCsv({results}){
+ const fields=['Page','Question','Kind','Recognized response','Effective response','Operational status','Review','Points','Reason','Bubble readers (JSON)','NR readers (JSON)','Handwriting response','Handwriting relation','Handwriting slots (JSON)','Handwriting pose evidence (JSON)','Handwriting variants (JSON)'];
+ const raw=s=>typeof s==='string'&&/^[A-Z0-9. ]{1,4}$/.test(s)?s:null;
+ const status=s=>statusNames.has(s)?s:'unavailable';
+ const reading=r=>({response:raw(r?.rawText),status:status(r?.status),review:r?.review===true});
+ const readers=o=>Object.fromEntries(Object.entries(o??{}).filter(([n,r])=>/^[a-zA-Z0-9-]{1,80}$/.test(n)&&r&&typeof r==='object').map(([n,r])=>[n,reading(r)]));
+ const encode=v=>v==null?'':JSON.stringify(v);
+ const rows=[];
+ for(const {page,grade,error} of results){
+  if(!grade){rows.push([page,'','','','','unreadable','','','Page unreadable',...Array(7).fill('')]);continue;}
+  for(const i of grade.items){
+   const integration=i.v27Integration??i.v26Integration,active=i.v27Integration?'v27-integrated':'v26-integrated';
+   const bubbles=(i.bubbleAudit??[]).map(e=>({reader:e.engine,response:raw(e.response),status:status(e.status),selected:integration?.enabled&&e.engine!==active?false:e.selected===true,shadow:e.shadow===true}));
+   const h=i.handwritingShadow;
+   rows.push([page,i.id,i.recognitionKind??(h?'nr':i.id?.startsWith('NR')?'nr':'mc'),raw(i.raw),raw(i.effective),i.recognitionStatus,i.pending?'yes':'no',i.points,i.pending||i.recovered?i.reason??'':'',encode(bubbles),encode(readers(i.nrReaderSummary)),raw(h?.rawText),h?.relation??'',encode(h?.slots),encode(h?.poseSlots),encode(h?.variants?readers(h.variants):null)]);
   }
  }
  return [fields,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
