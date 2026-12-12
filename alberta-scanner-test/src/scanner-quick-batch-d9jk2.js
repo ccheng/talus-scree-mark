@@ -533,8 +533,13 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const v=attachV26Integrated(audited,template,{enabled:integratedNr});
         // Regrade atomically only after all frozen comparison readers finish.
         // Reference CSV is never supplied to this integration or grading step.
-        const nextGrade=integratedNr?gradeScan({template,observation:v.observation,history:[]},key):p.result.grade;
-        p.result.grade=attachBatchEvidence(nextGrade,v.observation.items);
+        if(integratedNr){
+          const nextGrade=gradeScan({template,observation:v.observation,history:[]},key);
+          p.result.grade=attachBatchEvidence(nextGrade,v.observation.items);
+        }else{
+          const byId=new Map(v.observation.items.map(i=>[i.id,i]));
+          p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,bubbleAudit:byId.get(g.id)?.bubbleAudit??g.bubbleAudit,v26Integration:byId.get(g.id)?.v26Integration??null}))};
+        }
         audited=v.observation;diagnostics?.v26Integration(v.summary);
       }catch(error){signal.throwIfAborted();integrationFailedPages++;diagnostics?.v26Failure('integration');}
       auditPage(p.page,audited.items);
