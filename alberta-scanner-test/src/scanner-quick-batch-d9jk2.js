@@ -1,4 +1,4 @@
-import { validateStudentNrReference, auditStudentNrPage } from './scanner-nr-reference-audit.js';
+import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
@@ -434,7 +434,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page});
+        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true});
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
           diagnostics?.studentReading(observation);auditPage(page,[]);
@@ -589,6 +589,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           audited=v.observation;diagnostics?.v28Students(v.summary);
         }catch(error){signal.throwIfAborted();diagnostics?.v28Failure('student-comparison');}
       }
+      try {
+        const h=attachHandwritingShadow(audited,template);
+        audited=h.observation;diagnostics?.handwritingShadow(h.summary);
+        const byId=new Map(audited.items.map(i=>[i.id,i.handwritingShadow]));
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)??null}))};
+      } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
       auditPage(p.page,audited.items);
     }
     return { results, answers, comparisonWarning, integratedNr, integrationFailedPages };

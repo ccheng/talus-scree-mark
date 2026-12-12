@@ -60,9 +60,11 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
  const byRow=Object.fromEntries(Array.from({length:10},(_,i)=>[i,glyphs.filter(g=>g.expected===String(i)&&g.state==='contradicted').length]));
  const contradictGlyph=Object.values(byRow).some(n=>n>=3),contradictLine=qualified>=5&&failures>=2;
  const hand=block.writingBoxes.map(box=>[0,1].map(k=>{
+  try {
   const model=geo.models[k===0?geo.degree-1:2-geo.degree]??pred;
   const paper=Float32Array.from({length:38*38},(_,i)=>{const x=(box.x+box.width*(i%38+5.5)/48)*S,y=(box.y+box.height*(Math.floor(i/38)+5.5)/48)*S,t=model(x,y);return E.sample(p,x+t.dx,y+t.dy);});
   return api.hand(paper);
+  } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  }));
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
 }
@@ -71,8 +73,8 @@ export function handPolicy(q,item,evidence){
  // explicitly experimental, and requires strong independent bubble support.
  const obs=evidence.hand.map(pair=>{
   const [a,b]=pair;
-  if(a.confident&&b.confident&&a.symbol===b.symbol)return {symbol:a.symbol,confidence:Math.min(a.confidence,b.confidence)};
-  if(a.gate.blank>=.95&&b.gate.blank>=.95)return {symbol:' ',confidence:Math.min(a.gate.blank,b.gate.blank)};
+  if(a?.confident&&b?.confident&&a.symbol===b.symbol)return {symbol:a.symbol,confidence:Math.min(a.confidence,b.confidence)};
+  if(a?.gate?.blank>=.95&&b?.gate?.blank>=.95)return {symbol:' ',confidence:Math.min(a.gate.blank,b.gate.blank)};
   return {symbol:null,confidence:0};
  });
  const word=obs.map(o=>o.symbol??'?').join(''),best=q.best??q.answer,conflict=typeof best==='string'&&obs.some((o,j)=>o.symbol!==null&&o.symbol!==' '&&o.symbol!==best[j]);

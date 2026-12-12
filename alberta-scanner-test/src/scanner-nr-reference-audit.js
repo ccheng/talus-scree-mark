@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -188,4 +188,39 @@ export function summarizeV25Qualification(report){
   out.readers[n]={consistent,complete,zeroObservedErrors,exact:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial,allResponsesExact:complete&&zeroObservedErrors&&a.review===0};
  }
  return out;
+}
+
+// Shadow transcription: no change to grading, review status, or reader selection.
+// Neither answer key nor external reference enters this function.
+export function attachHandwritingShadow(observation,template){
+ const templates=new Map(template.items.map(t=>[t.id,t]));
+ const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0};
+ const items=observation.items.map(i=>{
+  if(i.kind!=='nr')return i;
+  summary.items++;
+  const t=templates.get(i.id),source=i.handwritingObservation;
+  const available=Array.isArray(source?.observations)&&source.observations.length===4;
+  const slots=available?source.observations.map((s,j)=>{
+   const confidence=Number.isFinite(s?.confidence)&&s.confidence>=0&&s.confidence<=1?s.confidence:0;
+   const symbol=s?.symbol===' '&&confidence>=.95?' ':typeof s?.symbol==='string'&&/^[0-9.]$/.test(s.symbol)&&confidence>=(s.symbol==='.' ? .9219172932330828 : .85)&&t?.slots[j]?.includes(s.symbol)?s.symbol:null;
+   return {symbol,confidence:symbol===null?0:confidence};
+  }):[];
+  const candidate=available&&slots.every(s=>s.symbol!==null)?slots.map(s=>s.symbol).join(''):null;
+  const parsed=candidate!==null&&t?normalizeAnswer(t,candidate):null;
+  const accepted=parsed?.status==='valid'||parsed?.status==='blank';
+  const reading={rawText:accepted?candidate:null,status:accepted?(parsed.status==='blank'?'blank':'single'):'ambiguous',review:!accepted};
+  let relation;
+  if(!available){relation='unavailable';summary.unavailable++;}
+  else if(!accepted){relation='uncertain';summary.uncertain++;}
+  else if(reading.status==='blank'){relation='blank-writing';summary.blankWriting++;}
+  else {
+   summary.complete++;
+   if(i.review||!['single','blank'].includes(i.status)){relation='bubble-review';summary.bubbleReview++;}
+   else if(i.status==='blank'){relation='written-only';summary.writtenOnly++;}
+   else if(i.rawText===candidate){relation='agree';summary.agree++;}
+   else {relation='disagree';summary.disagree++;}
+  }
+  return {...i,handwritingShadow:{...reading,relation,slots},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading}};
+ });
+ return {observation:{...observation,items},summary};
 }
