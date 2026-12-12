@@ -16,7 +16,7 @@ import {recoverV25Geometry,attachV25Geometry} from './scanner-geometry-v25.js';
 import {attachV26Integrated} from './scanner-integration-v26.js';
 import {blindV26Key,auditV26Key} from './scanner-key-v26.js';
 import {compareRepeatRows,profileGeometrySummary} from './scanner-reproducibility-v26.js';
-import {collectPythonKeySites,calibratePythonKey,collectPythonStudentSites,attachPythonStudentShadow,auditPythonKeyHeldOut} from './scanner-python-method-v24.js';
+import {collectPythonKeySites,collectPythonRegisteredKeySites,calibratePythonKey,collectPythonStudentSites,attachPythonStudentShadow,auditPythonKeyHeldOut} from './scanner-python-method-v24.js';
 import {measureKeyShadow,auditKeyShadow} from './scanner-key-aperture-v22.js';
 import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
@@ -379,9 +379,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       diagnostics?.v26Key(auditV26Key(blindV26,answers));
       try{
         pythonCalibrations=Object.fromEntries(['fixed','local'].map(mode=>[mode,calibratePythonKey(pythonKeySites,answers,mode)]));
-        diagnostics?.v24PythonCalibration(pythonCalibrations);
+        diagnostics?.v24PythonCalibration(pythonCalibrations);diagnostics?.v26KeyCalibration('independent',pythonCalibrations);
         diagnostics?.v24KeyOracle(auditPythonKeyHeldOut(pythonKeySites,candidate.items,answers));
       }catch(error){signal.throwIfAborted();diagnostics?.v24Failure('key-calibration');}
+    }
+    if(keyRead.status==='read'&&!unclear.length){
+      try{
+        const direct=collectPythonRegisteredKeySites(keyImage,keyRead);
+        pythonCalibrations=Object.fromEntries(['fixed','local'].map(mode=>[mode,calibratePythonKey(direct,answers,mode)]));
+        diagnostics?.v26KeyCalibration('registered',pythonCalibrations);
+      }catch(error){signal.throwIfAborted();diagnostics?.v26Failure('key-calibration');}
     }
     if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
     diagnostics?.stage('marking');
