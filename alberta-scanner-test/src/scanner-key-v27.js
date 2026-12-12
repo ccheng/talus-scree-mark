@@ -42,7 +42,7 @@ export function collectKeyCoreSites(image,geometry,matrix){
 }
 function weakAgainstWitness(s,rows,mode){
  const f=s.features?.[mode],base=crossSlotBaseline(s,rows,mode);
- return finite(f?.mean)&&finite(base)&&f.mean-base<=.06&&f.mean<=base+.06;
+ return finite(f?.mean)&&finite(base)&&Math.abs(f.mean-base)<=.06;
 }
 function sparse(s){
  return ['small','large'].every(m=>{const f=s.features?.[m];return !!f&&[f.mean,f.coverage,f.connected,f.median].every(finite)&&f.mean<=.10&&f.coverage<=.10&&f.connected<=.08&&f.median<=.05;});
