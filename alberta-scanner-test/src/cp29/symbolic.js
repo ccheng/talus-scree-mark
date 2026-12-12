@@ -150,7 +150,7 @@ export function rectangleWeightedInk(sample,baseline){
  // Only a long, continuous, independently present edge-parallel print
  // trace can be discounted. A short mark cannot be treated as print.
  const supported=edges.map((edge,k)=>{
-  const bins=Array.from({length:38},(_,j)=>raw.some((v,i)=>edge(i)&&(k<2?Math.floor(i/38):i%38)===j&&v>=.06&&ref[i]>=.06));
+  const bins=new Uint8Array(38);for(let i=0;i<1444;i++)if(edge(i)&&raw[i]>=.06&&ref[i]>=.06)bins[k<2?Math.floor(i/38):i%38]=1;
   let run=0,max=0;for(const b of bins){run=b?run+1:0;max=Math.max(max,run);}return max>=20;
  });
  const unexplained=raw.map((v,i)=>{

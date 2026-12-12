@@ -1,6 +1,7 @@
 // One local OCR worker for the complete experiment. No expected labels,
 // student responses, page metadata or key values enter model inference.
 import {glyphAlphabet,glyphCropModes,glyphCrop,glyphEvidence,makePageGlyphSites,attachGlyphShadow,glyphSummary} from './scanner-glyph-ocr-shadow-v19.js';
+import { normalizeAnswer } from './grading.js';
 export function startGlyphResearch(signal){
  const releaseId=document.querySelector('meta[name="scree-release"]')?.content;
  if(!/^[a-f0-9]{24}$/.test(releaseId??''))throw Error('Local glyph model release unavailable');
@@ -156,13 +157,12 @@ export function keyHandwritingComparison(prediction,confirmed,item,normalize){
  if(prediction.padEnd(4,' ')===confirmed.padEnd(4,' '))return 'exact';
  return a.value===b.value?'equivalentOnly':'incorrect';
 }
-export function auditKeyHandwriting(items,answers,template,normalize){
+export function auditKeyHandwriting(items,answers,template,normalize=normalizeAnswer){
  const names=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus','handRowFusionTwo','handRowFusionOne','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
  const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,equivalentOnly:0,numericExact:0,incorrect:0,review:0}]));
  const fallback={kind:'nr',slots:['0123456789','0123456789.','0123456789.','0123456789'].map(s=>Array.from(s))};
  const itemFor=i=>template?.items?.find(t=>t.id===i.id)??fallback;
- // Backward-compatible default for isolated callers; production passes normalizeAnswer.
- const norm=normalize??((item,s)=>{if(typeof s!=='string'||s.length>4||!/^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)? *$/.test(s)||[...s.trimEnd()].some((v,j)=>!item.slots[j]?.includes(v)))return {status:'invalid'};const [whole,frac='']=s.trimEnd().split('.'),tail=frac.replace(/0+$/,'');return {status:'valid',value:tail?whole+'.'+tail:whole};});
+ const norm=normalize;
  const slots=Object.fromEntries(['cnnA','cnnB','tinyA','tinyB','tinyEnhancedA','tinyEnhancedB'].map(n=>[n,{digitExact:0,digitMismatch:0,digitReview:0,dotExact:0,dotMismatch:0,dotReview:0,blankExact:0,blankMismatch:0,blankReview:0}]));
  for(const i of items){const value=answers[i.id];if(norm(itemFor(i),value).status!=='valid')continue;const expected=value.padEnd(4,' ');
   for(let j=0;j<4;j++){const s=i.handwritingShadow?.poseSlots?.[j],want=expected[j],kind=want===' '?'blank':want==='.'?'dot':'digit';
