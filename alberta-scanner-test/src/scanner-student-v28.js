@@ -1,0 +1,119 @@
+// v28 shadow-only last-site and weak-mark ablations. Never affects grading.
+import {toGrayImage} from './omr-image.js';
+import {refineKeyNrRing} from './marks-d9jk2.js';
+import {boundedAperture,integrateApertures,apertureEngines} from './scanner-aperture-shadow-v20.js';
+import {hierarchicalDelta} from './scanner-aperture-hierarchy-v21.js';
+import {attachV24Variance} from './scanner-variance-v24.js';
+import {thresholdCorroboration} from './scanner-integration-v27.js';
+import {captureReading} from './scanner-bubble-audit.js';
+import {normalizeAnswer} from './grading.js';
+const finite=Number.isFinite,I=[1,0,0,0,1,0,0,0,1],key=(id,j,s)=>JSON.stringify([id,j,s]),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const median=a=>{const b=a.filter(finite).sort((x,y)=>x-y);return b.length?(b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2:null;};
+const engine=apertureEngines.find(e=>e.key==='aperture115Whole');
+export const v28StudentNames=['v28LastRing','v28LastEnvelope','v28WeakCorroboration'];
+export const v28SiteFields=['items','targets','gridQualified','gridRejected','ringQualified','ringRejected','ringMeasured','envelopeSampled','envelopeRejected','overlapRejected','measurementRejected'];
+function shape(s,f){return !!f?.region&&[f.region.x,f.region.y,f.outerRadius,f.edgeRms].every(finite)&&Math.abs(f.outerRadius/s.radius-1)<=.12&&f.edgeRms<=.09;}
+// Fit translation from nearby independently measured rings. Each anchor
+// must predict the others; require same-slot support and another slot.
+export function localPrediction(target,sites,fits){
+ const a=sites.filter(s=>s.key!==target.key&&s.observable===true&&shape(s,fits.get(s.key))&&dist(s,target)<=6*target.nominal).sort((a,b)=>dist(a,target)-dist(b,target)).slice(0,12);
+ if(a.length<4||a.filter(s=>s.slot===target.slot).length<2||new Set(a.map(s=>s.slot)).size<2)return null;
+ const offsets=a.map(s=>({s,x:fits.get(s.key).region.x-s.x,y:fits.get(s.key).region.y-s.y}));
+ const dx=median(offsets.map(o=>o.x)),dy=median(offsets.map(o=>o.y)),inliers=offsets.filter(o=>Math.hypot(o.x-dx,o.y-dy)<=.12*target.nominal);
+ if(inliers.length<4||inliers.length<.75*a.length||inliers.filter(o=>o.s.slot===target.slot).length<2||new Set(inliers.map(o=>o.s.slot)).size<2||Math.hypot(dx,dy)>.4*target.nominal)return null;
+ for(const h of inliers){
+  const p=inliers.filter(o=>o!==h),x=median(p.map(o=>o.x)),y=median(p.map(o=>o.y));
+  if(Math.hypot(h.x-x,h.y-y)>.12*target.nominal)return null;
+ }
+ const uncertainty=Math.max(.10*target.nominal,...inliers.map(o=>Math.hypot(o.x-dx,o.y-dy)));
+ return {x:target.x+dx,y:target.y+dy,uncertainty};
+}
+export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing}={}){
+ const gray=toGrayImage(image),summary=Object.fromEntries(v28SiteFields.map(k=>[k,0])),sites=[];
+ const base=new Map((v27?.observable??original).map(s=>[s.key,s])),rings=new Map(base),envelopes=[];
+ for(const i of observation.items)for(const [j,g] of (i.kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
+  const k=key(i.id,j,c.symbol),ref=geometry.byKey.get(k),p=c.evidence?.source,n=c.evidence?.sourceRadius;
+  if(!p||![p.x,p.y,n].every(finite)||n<2.5)continue;
+  sites.push({key:k,itemId:i.id,slot:j,kind:i.kind,symbol:c.symbol,page,x:p.x,y:p.y,nominal:n,radius:n*(ref?.ratio??1),ref,observable:c.evidence?.choiceObservable});
+ }
+ function measure(s,q){
+  const c={...s,x:q.x,y:q.y},cap=boundedAperture(c,sites),used=s.ref?.cap;
+  if(!finite(used)||!finite(cap)||cap+1e-8<used-.035||sites.some(n=>n.key!==s.key&&dist(n,c)<Math.max(2*used*c.radius,used*c.radius+1.08*n.radius))){summary.overlapRejected++;return null;}
+  const m=integrateApertures(gray,c,sites,used);if(!m){summary.measurementRejected++;return null;}
+  return {key:s.key,itemId:s.itemId,slot:s.slot,kind:s.kind,symbol:s.symbol,page,low:null,ocrMatch:false,measure:m};
+ }
+ for(const i of observation.items.filter(i=>i.kind==='nr'&&i.recognitionTrace?.unobservable)){
+  summary.items++;
+  const ss=sites.filter(s=>s.itemId===i.id&&s.kind==='nr'),expected=i.slots?.flatMap(g=>g.choices)??[];
+  if(ss.length!==expected.length||ss.some(s=>typeof s.observable!=='boolean'||!finite(s.ref?.ratio)||!finite(s.ref?.cap)))continue;
+  const missing=ss.filter(s=>!s.observable&&!base.get(s.key)?.measure);
+  // Only single missing competitor; no simultaneous extrapolation.
+  if(missing.length!==1||ss.some(s=>s.observable&&!base.get(s.key)?.measure))continue;
+  const s=missing[0];summary.targets++;
+  const fits=new Map(ss.filter(s=>s.observable).map(s=>[s.key,fitRing(gray,I,{x:s.x,y:s.y,radius:s.nominal,symbol:s.symbol})]));
+  const pred=localPrediction(s,ss,fits);if(!pred){summary.gridRejected++;continue;}summary.gridQualified++;
+  const f=fitRing(gray,I,{x:pred.x,y:pred.y,radius:s.nominal,symbol:s.symbol});
+  if(shape(s,f)&&finite(f.shift)&&f.shift<=.18*s.nominal&&dist(f.region,s)<=.45*s.nominal){
+   summary.ringQualified++;const m=measure(s,f.region);if(m){rings.set(s.key,m);summary.ringMeasured++;}
+  }else summary.ringRejected++;
+  // Sample a bounded neighbourhood, not a mathematical continuous bound.
+  // Keep individual measurements for later independent same-position
+  // witness checks. No image or coordinate is retained.
+  const samples=[];for(const x of [-1,0,1])for(const y of [-1,0,1]){
+   const m=measure(s,{x:pred.x+x*pred.uncertainty,y:pred.y+y*pred.uncertainty});if(m)samples.push(m);
+  }
+  if(samples.length===9){envelopes.push({key:s.key,samples});summary.envelopeSampled++;}else summary.envelopeRejected++;
+ }
+ return {rings:[...rings.values()],base:[...base.values()],envelopes,summary};
+}
+export function negativeEnvelope(samples,bank,geometry){
+ if(samples.length!==9||new Set(samples.map(s=>s.key)).size!==1)return null;
+ const rows=samples.map(s=>({s,d:hierarchicalDelta(s,bank.filter(w=>w.kind===s.kind&&w.symbol===s.symbol),engine,geometry)}));
+ if(rows.some(({d})=>d?.source!=='same-position'||d.witnesses<3||!finite(d.signal)||!finite(d.spread)||d.spread<0||d.signal+d.spread/2>.105))return null;
+ return rows.sort((a,b)=>(b.d.signal+b.d.spread/2)-(a.d.signal+a.d.spread/2))[0].s;
+}
+export function weakV28(i,t){
+ const prior=i.nrStudentAudit?.v27Integrated,legacy=i.nrStudentAudit?.operational??i,fixed=i.nrStudentAudit?.v25FixedCandidate;
+ const valid=r=>r?.review===false&&r.status==='single'&&typeof r.rawText==='string'&&r.rawText.length===4&&normalizeAnswer(t,r.rawText).status==='valid';
+ if(prior?.review!==true||!valid(legacy)||!valid(fixed)||legacy.rawText!==fixed.rawText||i.recognitionTrace?.unobservable===true||i.slots?.length!==4||!i.slots.every((g,j)=>g.choices?.length===t.slots[j].length&&t.slots[j].every(sym=>g.choices.some(c=>c.symbol===sym&&c.evidence?.choiceObservable===true))))return null;
+ const a=i.bubbleAudit?.find(e=>e.engine==='v24-adaptive-.18'),answer=legacy.rawText;if(a?.status!=='ambiguous'||a.groups?.length!==4)return null;
+ let weak=0;
+ for(let j=0;j<4;j++){
+  const g=a.groups[j],want=answer[j],cs=g.choices;
+  if(cs?.length!==t.slots[j].length||new Set(cs.map(c=>c.symbol)).size!==cs.length||!t.slots[j].every(sym=>cs.some(c=>c.symbol===sym&&finite(c.signal)&&finite(c.aperture?.spread)&&c.aperture.spread>=0)))return null;
+  const ranked=cs.slice().sort((a,b)=>b.signal-a.signal),h=ranked[0];
+  if(want===' '){if(g.status!=='blank')return null;continue;}
+  if(h.symbol!==want)return null;if(g.status==='single')continue;
+  if(g.status!=='ambiguous'||h.signal<.13||h.signal>=.18)return null;
+  const lo=h.signal-h.aperture.spread/2,hi=Math.max(0,...ranked.slice(1).map(c=>c.signal+c.aperture.spread/2));
+  if(lo<.10||hi>.05||lo-hi<.08)return null;weak++;
+ }
+ if(weak!==1)return null;
+ for(const [reader,candidate] of [['fixed-key','fixed'],['local-key','local'],['local-peer','peer']]){
+  const q=thresholdCorroboration(i.bubbleAudit.find(e=>e.engine==='v24-python-'+reader),i.bubbleAudit.find(e=>e.engine==='v25-'+candidate+'-candidate'),t,answer);
+  if(!q)return null;
+ }
+ return {status:'single',rawText:answer,review:false};
+}
+export function attachV28Students(observation,template,measurements,bank,geometry,recovery){
+ const byId=new Map(template.items.map(t=>[t.id,t])),added=new Map(),summary={envelopes:0,envelopeQualified:0,weakRecovered:0};
+ const envelope=new Map((recovery?.base??measurements).map(s=>[s.key,s]));
+ for(const e of recovery?.envelopes??[]){summary.envelopes++;const s=negativeEnvelope(e.samples,bank,geometry);if(s){envelope.set(s.key,s);summary.envelopeQualified++;}}
+ for(const [name,reader,src] of [['v28LastRing','v28-last-ring',recovery?.rings],['v28LastEnvelope','v28-last-envelope',[...envelope.values()]]]){
+  const has=src?.some(s=>s.measure&&!measurements.find(m=>m.key===s.key)?.measure);
+  const o=has?attachV24Variance(observation,measurements,bank,geometry,src).observation:observation;
+  for(const i of o.items.filter(i=>i.kind==='nr')){
+   const r=i.nrStudentAudit?.v24GeometryAdaptive18,e=[...(i.bubbleAudit??[])].reverse().find(a=>a.engine==='v24-geometry-adaptive-.18');if(!r||!e)continue;
+   const v=added.get(i.id)??{readings:{},audits:[]};v.readings[name]=r;v.audits.push({...e,engine:reader,selected:false,shadow:true});added.set(i.id,v);
+  }
+ }
+ const items=observation.items.map(i=>{
+  if(i.kind!=='nr')return i;
+  const v=added.get(i.id)??{readings:{},audits:[]},t=byId.get(i.id),w=t?weakV28(i,t):null,prior=i.nrStudentAudit?.v27Integrated;
+  if(prior){const r=w??prior;summary.weakRecovered+=Number(!!w);v.readings.v28WeakCorroboration=r;
+   const e=i.bubbleAudit?.find(e=>e.engine===(w?'v25-fixed-candidate':'v27-integrated'));
+   v.audits.push(e?{...e,engine:'v28-weak-corroboration',selected:false,shadow:true}:{...captureReading('v28-weak-corroboration',r,i.slots??[],false),shadow:true});}
+  return {...i,nrStudentAudit:{...i.nrStudentAudit,...v.readings},bubbleAudit:[...(i.bubbleAudit??[]),...v.audits]};
+ });
+ return {observation:{...observation,items},summary};
+}
