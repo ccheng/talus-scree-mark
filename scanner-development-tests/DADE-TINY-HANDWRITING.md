@@ -1,0 +1,8 @@
+# Tiny OCR handwriting comparison
+
+Base: v30, packaged source daf753fac235cdc56051ab519b58335f46032f0e.
+Implementation: a3412f77f599ccd742a4d191bf4e213cd7325b33.
+
+The existing verified local PP-OCRv6 Tiny recognition-only worker receives the same 38×38 grayscale samples used by the digit CNN (8-bit quantization), from the two local geometric hypotheses. Each is tested raw and with deterministic percentile contrast stretching. No expected glyph, key or bubble response enters OCR or crop selection. Single ASCII digits and dots only; letters and multi-symbol results abstain. An empty OCR string is accepted as a blank candidate only if low-ink evidence independently passes. All thresholds are research-only. Four per-pose candidates and a contrast-enhanced two-pose consensus are recorded, with optional reference comparison. No handwriting variant changes bubble decisions, grades or review states. Sample bytes are stripped before ordinary batch evidence; none enter exports or persistence. Aggregate JSON includes only counts. Compact CSV contains confidential symbol predictions. No new dependencies or model bytes.
+
+Five source-level targeted controls passed with a simulated OCR worker; actual PP-OCR inference on handwritten samples remains unverified. Local environment cannot reach the deployed model URL and has no ONNX runtime; browser/offline execution and physical accuracy remain outstanding. No assessment materials committed.
