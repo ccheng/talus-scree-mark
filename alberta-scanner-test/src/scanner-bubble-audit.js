@@ -10,17 +10,19 @@ export function captureReading(engine,reading,groups,selected=false){
   response:typeof reading?.rawText==='string'&&/^[A-Z0-9. ]{1,4}$/.test(reading.rawText)?reading.rawText:null,
   groups:groups.map((g,j)=>{
    const r=rs[j],bySymbol=new Map((r?.choices??[]).map(c=>[c.symbol,c]));
-   const choices=g.choices.map(c=>{const symbol=optionSymbol(c.symbol),v=bySymbol.get(symbol);return {symbol,score:finite(v?.score),signal:finite(v?.signal),probability:finite(v?.probability),state:markStates.has(v?.state)?v.state:'',usable:typeof v?.quality?.usable==='boolean'?v.quality.usable:null};});
+   const choices=g.choices.map(c=>{const symbol=optionSymbol(c.symbol),v=bySymbol.get(symbol);return {symbol,score:finite(v?.score),signal:finite(v?.signal),probability:finite(v?.probability),state:markStates.has(v?.state)?v.state:'',usable:typeof v?.quality?.usable==='boolean'?v.quality.usable:null,...Object.fromEntries(['weightMass','effectiveSamples','weightedCapacity','weightedPrint','weightedUncertainty','weightedBias','weightedWitnesses'].map(k=>[k,finite(v?.[k])]))};});
    const ranking=choices.map(c=>c.signal??c.score).filter(Number.isFinite).sort((a,b)=>b-a);
    return {slot:groups.length===1?null:j+1,status:statusNames.has(r?.status)?r.status:'unavailable',margin:ranking.length>=2?ranking[0]-ranking[1]:null,choices};
   })};
 }
 export function captureMcEvidence(primary,reading){return [captureReading('scanner-independent-mc',reading,[primary],!!reading)];}
-export function captureNrEvidence(primary,combined,one,margin,cross,mask,tolerant=null,recovered=false){
+export function captureNrEvidence(primary,combined,one,margin,cross,mask,tolerant=null,recovered=false,shadow=null){
  const readings=[['nr-one-pass',one],['nr-residual',margin],['nr-cross-page',cross],['nr-glyph-mask',mask]];
  const selected=combined?.slots;
  if(tolerant)readings.push(['nr-glyph-mask-tolerant',tolerant]);
- return readings.map(([engine,r])=>captureReading(engine,r,primary.slots??[],recovered?engine==='nr-glyph-mask-tolerant':!!selected&&r?.slots===selected));
+ const operational=readings.map(([engine,r])=>captureReading(engine,r,primary.slots??[],recovered?engine==='nr-glyph-mask-tolerant':!!selected&&r?.slots===selected));
+ if(shadow){if(!tolerant)operational.push({...captureReading('nr-glyph-mask-tolerant',shadow.tolerant,primary.slots??[],false),shadow:true});for(const name of ['feathered','empirical'])operational.push({...captureReading('nr-glyph-mask-'+name,shadow[name],primary.slots??[],false),shadow:true});}
+ return operational;
 }
 const fmt=n=>Number.isFinite(n)?n.toFixed(3):'NA';
 export function reviewEvidenceReason(reason,raw){
@@ -34,7 +36,7 @@ export function reviewEvidenceReason(reason,raw){
  }
  // Show the strongest two candidates of each unresolved slot per reader.
  // Include all slots when a reader abstains or conflicts at response level.
- const relevant=evidence.filter(e=>e.status!=='unavailable');
+ const relevant=evidence.filter(e=>e.status!=='unavailable'&&!e.shadow);
  const summaries=relevant.map(e=>{
   const groups=e.groups.filter(g=>g.status!=='single'&&g.status!=='blank');
   const chosen=groups.length?groups:e.groups;
@@ -60,12 +62,12 @@ export function csvCell(value){
  return '"'+(/^\s*[=+\-@]|^[\t\r\n]/.test(text)?"'":'')+text.replaceAll('"','""')+'"';
 }
 export function recognitionAuditCsv({results}){
- const fields=['Page','Question','Kind','Slot','Option','Reader','Decision evidence source','Reader response','Reader status','Slot status','Ink-fill score','Glyph-adjusted signal','Model probability (uncalibrated)','Bubble state','Usable','Separation','Recognized response','Operational status','Review','Points','MC recovery shadow status','MC recovery candidate','MC absolute rule','MC relative rule','MC capped rule','MC spatial rule','MC dominance','Spatial mean','Spatial spread','Spatial coverage 20','Spatial coverage 50','Spatial coverage 75','MC operational recovery','MC recovery method','MC recovery disposition','NR tolerant mask recovery','NR recovery disposition'];
+ const fields=['Page','Question','Kind','Slot','Option','Reader','Decision evidence source','Reader response','Reader status','Slot status','Ink-fill score','Glyph-adjusted signal','Model probability (uncalibrated)','Bubble state','Usable','Separation','Recognized response','Operational status','Review','Points','MC recovery shadow status','MC recovery candidate','MC absolute rule','MC relative rule','MC capped rule','MC spatial rule','MC dominance','Spatial mean','Spatial spread','Spatial coverage 20','Spatial coverage 50','Spatial coverage 75','MC operational recovery','MC recovery method','MC recovery disposition','NR tolerant mask recovery','NR recovery disposition','Experimental shadow reader','Weighted mass','Effective samples','Weighted paper capacity','Weighted printed ink','Weighted glyph uncertainty','Weighted residual bias','Weighted witness slots'];
  const rows=[];
  for(const {page,grade} of results){
   if(!grade)continue;
   for(const i of grade.items){
-   for(const e of i.bubbleAudit??[])for(const g of e.groups)for(const c of g.choices){const r=i.mcRecovery,f=r?.spatialFeatures?.find(v=>v.symbol===c.symbol)?.features;const number=v=>Number.isFinite(v)?fmt(v):'',yn=v=>typeof v==='boolean'?(v?'yes':'no'):'';rows.push([page,i.id,g.slot===null?'MC':'NR',g.slot,c.symbol,e.engine,e.selected?'yes':'no',e.response??'',e.status,g.status,Number.isFinite(c.score)?fmt(c.score):'',Number.isFinite(c.signal)?fmt(c.signal):'',Number.isFinite(c.probability)?fmt(c.probability):'',c.state,c.usable===null?'':c.usable?'yes':'no',Number.isFinite(g.margin)?fmt(g.margin):'',i.raw??'',i.recognitionStatus,i.pending?'yes':'no',i.points,r?.status??'',r?.candidate??'',yn(r?.absolute),yn(r?.relative),yn(r?.capped),yn(r?.spatial),number(r?.dominance),number(f?.mean),number(f?.spread),number(f?.coverage20),number(f?.coverage50),number(f?.coverage75),yn(i.mcOperationalRecovery?.accepted),i.mcOperationalRecovery?.method??'',i.mcOperationalRecovery?.reason??'',yn(i.nrMaskRecovery?.accepted),i.nrMaskRecovery?.reason??'']);}
+   for(const e of i.bubbleAudit??[])for(const g of e.groups)for(const c of g.choices){const r=i.mcRecovery,f=r?.spatialFeatures?.find(v=>v.symbol===c.symbol)?.features;const number=v=>Number.isFinite(v)?fmt(v):'',yn=v=>typeof v==='boolean'?(v?'yes':'no'):'';rows.push([page,i.id,g.slot===null?'MC':'NR',g.slot,c.symbol,e.engine,e.selected?'yes':'no',e.response??'',e.status,g.status,Number.isFinite(c.score)?fmt(c.score):'',Number.isFinite(c.signal)?fmt(c.signal):'',Number.isFinite(c.probability)?fmt(c.probability):'',c.state,c.usable===null?'':c.usable?'yes':'no',Number.isFinite(g.margin)?fmt(g.margin):'',i.raw??'',i.recognitionStatus,i.pending?'yes':'no',i.points,r?.status??'',r?.candidate??'',yn(r?.absolute),yn(r?.relative),yn(r?.capped),yn(r?.spatial),number(r?.dominance),number(f?.mean),number(f?.spread),number(f?.coverage20),number(f?.coverage50),number(f?.coverage75),yn(i.mcOperationalRecovery?.accepted),i.mcOperationalRecovery?.method??'',i.mcOperationalRecovery?.reason??'',yn(i.nrMaskRecovery?.accepted),i.nrMaskRecovery?.reason??'',yn(e.shadow===true),number(c.weightMass),number(c.effectiveSamples),number(c.weightedCapacity),number(c.weightedPrint),number(c.weightedUncertainty),number(c.weightedBias),number(c.weightedWitnesses)]);}
   }
  }
  return [fields,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
