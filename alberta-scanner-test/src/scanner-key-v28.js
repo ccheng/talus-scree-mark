@@ -73,6 +73,7 @@ export function transferPrediction(target,controls,witnesses,mode,glyphSpecific)
  const pairs=[...by].map(([symbol,g])=>({x:witnesses.get(symbol).features,y:center(g.map(s=>s.features[mode]))}));
  const pred={};
  for(const k of fields){
+  const xs=pairs.map(p=>p.x[k]);if(student[k]<Math.min(...xs)-limits[k]||student[k]>Math.max(...xs)+limits[k])return null;
   const slopes=[];for(let a=0;a<pairs.length;a++)for(let b=a+1;b<pairs.length;b++){const dx=pairs[b].x[k]-pairs[a].x[k];if(Math.abs(dx)>=.035)slopes.push((pairs[b].y[k]-pairs[a].y[k])/dx);}
   const slope=slopes.length>=4?median(slopes):1;
   if(!finite(slope)||slope<.45||slope>2.2)return null;

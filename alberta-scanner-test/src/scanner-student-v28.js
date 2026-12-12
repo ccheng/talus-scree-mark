@@ -75,7 +75,7 @@ export function negativeEnvelope(samples,bank,geometry){
 export function weakV28(i,t){
  const prior=i.nrStudentAudit?.v27Integrated,legacy=i.nrStudentAudit?.operational??i,fixed=i.nrStudentAudit?.v25FixedCandidate;
  const valid=r=>r?.review===false&&r.status==='single'&&typeof r.rawText==='string'&&r.rawText.length===4&&normalizeAnswer(t,r.rawText).status==='valid';
- if(prior?.review!==true||!valid(legacy)||!valid(fixed)||legacy.rawText!==fixed.rawText||i.recognitionTrace?.unobservable===true||i.slots?.length!==4||!i.slots.every((g,j)=>g.choices?.length===t.slots[j].length&&t.slots[j].every(sym=>g.choices.some(c=>c.symbol===sym&&c.evidence?.choiceObservable===true))))return null;
+ if(prior?.review!==true||i.v27Integration?.reason!=='insufficient-corroboration'||!valid(legacy)||!valid(fixed)||legacy.rawText!==fixed.rawText||i.recognitionTrace?.unobservable===true||i.slots?.length!==4||!i.slots.every((g,j)=>g.choices?.length===t.slots[j].length&&t.slots[j].every(sym=>g.choices.some(c=>c.symbol===sym&&c.evidence?.choiceObservable===true))))return null;
  const a=i.bubbleAudit?.find(e=>e.engine==='v24-adaptive-.18'),answer=legacy.rawText;if(a?.status!=='ambiguous'||a.groups?.length!==4)return null;
  let weak=0;
  for(let j=0;j<4;j++){
@@ -86,7 +86,7 @@ export function weakV28(i,t){
   if(h.symbol!==want)return null;if(g.status==='single')continue;
   if(g.status!=='ambiguous'||h.signal<.13||h.signal>=.18)return null;
   const lo=h.signal-h.aperture.spread/2,hi=Math.max(0,...ranked.slice(1).map(c=>c.signal+c.aperture.spread/2));
-  if(lo<.10||hi>.05||lo-hi<.08)return null;weak++;
+  if(lo<.105||hi>.05||lo-hi<.08)return null;weak++;
  }
  if(weak!==1)return null;
  for(const [reader,candidate] of [['fixed-key','fixed'],['local-key','local'],['local-peer','peer']]){
