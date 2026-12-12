@@ -207,7 +207,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    const fields={id:i.id,kind:i.kind,bounds:i.bounds,rawText,review,confidence:v.p,reasons:review?[v.reviewCause??'cp29-uncertain']:[],recognitionTrace:trace};
    const choices=(group,index)=>group.choices.map((c,j)=>{
     const evidence=v.evidence[index][j];if(evidence.symbol!==c.symbol)throw Error('Choice mismatch');
-    return {symbol:c.symbol,score:null,evidence:{source:evidence.source,sourceRadius:evidence.sourceRadius}};
+    return {symbol:c.symbol,score:null,evidence:{source:evidence.source,sourceRadius:evidence.sourceRadius,observable:typeof v.observability?.[index]?.[j]==='boolean'?v.observability[index][j]:null}};
    });
    if(i.kind==='mc'){
     if(rawText!==null&&!i.choices.some(c=>c.symbol===rawText))throw Error('Unknown MC answer');
@@ -238,4 +238,4 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  }catch{return failure(image,profile,'cp29-engine-error');}
 }
 
-export const scannerRecognitionRevision='D9k4s-v19';
+export const scannerRecognitionRevision='D9k4s-v22';
