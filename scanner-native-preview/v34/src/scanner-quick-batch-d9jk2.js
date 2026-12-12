@@ -1,10 +1,13 @@
 import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
-import { toGrayImage } from './omr-image.js';
+import { toGrayImage, grayAt } from './omr-image.js';
+import { proposedWritingBoxes } from './completed-handwriting.js';
+import { handwritingAssets,classifyHandwriting } from './cpas-recognition/handwriting.js';
+import { summarizeHandPose } from './cp29/symbolic.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -37,7 +40,7 @@ import {searchUnresolvedScannerRings} from './scanner-targeted-ring.js';
 import {readScannerSemantics} from './scanner-ocr.js';
 import {reconstructPhotometricReference} from './scanner-photometric-reference.js';
 import {applyAffine} from './scanner-grid-fit.js';
-import {invertProjective} from './projective.js';
+import {invertProjective,project} from './projective.js';
 import {fitSuppliedBlank,warpSuppliedBlank,validateSuppliedBlank,blankConsensusWitness} from './scanner-supplied-blank.js';
 
 async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
@@ -380,11 +383,37 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         throw new Error('Independent key layout could not be verified (' + candidate.reason + '). Original key check: ' + original + '. Check the form in Prepare an assessment.');
       }
       if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
+      // Separate key geometry, never student coordinates. Freeze OCR before teacher confirmation.
+      let keyHandwriting=null,keyGlyphJob=null;
+      try{
+        if(geometry.nr?.blocks?.length){
+          progress('Checking handwritten numerical responses on the answer key…');
+          const page=keyImage.pdfPage,matrix=pageTransform(page,keyImage.pdfCorners),gray=toGrayImage(keyImage),components=geometry.nr.blocks;
+          const boxes=proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:matrix},{allowInk:true,extendedFrame:true,robustFrame:true,stableInterior:true});
+          const items=components.flatMap(b=>b.items).map(i=>({id:i.id,kind:'nr',handwritingObservation:{tinyPapers:i.slots.map(s=>[.08,.14].map(inset=>{
+            const b=boxes?.[s.id];if(!b)return null;
+            const samples=Array.from({length:1444},(_,k)=>{
+              const p=project(matrix,b.x+b.width*(inset+(1-2*inset)*(k%38+.5)/38),b.y+b.height*(inset+(1-2*inset)*(Math.floor(k/38)+.5)/38));
+              return p?grayAt(gray,p.x,p.y):NaN;
+            });
+            return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
+          }))}}));
+          const model=await handwritingAssets();
+          if(model)for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>{try{return p?summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights)):null;}catch{return null;}}));}
+          keyGlyphJob=startGlyphResearch(signal);
+          const h=await readPageTinyHandwriting(keyGlyphJob,{items},(n,total)=>progress('Checking handwritten key · '+n+'/'+total+'…'));
+          signal.throwIfAborted();
+          keyHandwriting=attachHandwritingShadow(h.observation,template).observation.items;
+          if(h.failed)diagnostics?.keyHandwritingFailure();
+        }
+      }catch(error){signal.throwIfAborted();diagnostics?.keyHandwritingFailure();}
+      finally{keyGlyphJob?.close();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
+      if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));

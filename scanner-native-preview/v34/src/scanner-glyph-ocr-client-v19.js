@@ -1,6 +1,7 @@
 // One local OCR worker for the complete experiment. No expected labels,
 // student responses, page metadata or key values enter model inference.
 import {glyphAlphabet,glyphCropModes,glyphCrop,glyphEvidence,makePageGlyphSites,attachGlyphShadow,glyphSummary} from './scanner-glyph-ocr-shadow-v19.js';
+import { normalizeAnswer } from './grading.js';
 export function startGlyphResearch(signal){
  const releaseId=document.querySelector('meta[name="scree-release"]')?.content;
  if(!/^[a-f0-9]{24}$/.test(releaseId??''))throw Error('Local glyph model release unavailable');
@@ -90,7 +91,7 @@ export function tinyHandResult(result,blankEvidence){
 // Consume and erase all crop bytes before any observation can enter the
 // ordinary evidence, diagnostics or grading paths. Failures remain advisory.
 export async function readPageTinyHandwriting(job,observation,progress){
- const entries=[],byId=new Map();
+ const entries=[],rows=[],byId=new Map(),rowById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
   const {tinyPapers,...rest}=source;
@@ -100,7 +101,10 @@ export async function readPageTinyHandwriting(job,observation,progress){
    return null;
   }));
   byId.set(i.id,tinySlots);
-  return {...i,handwritingObservation:{...rest,tinySlots}};
+  const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
+  const tinyRows=[null,null];rowById.set(i.id,tinyRows);
+  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
+  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows}};
  })};
  let failed=false;
  if(entries.length){
@@ -110,5 +114,70 @@ export async function readPageTinyHandwriting(job,observation,progress){
    entries.forEach((e,n)=>{byId.get(e.id)[e.j][e.k]=tinyHandResult(reads[n],e.blankEvidence);});
   }catch{failed=true;}
  }
+ if(rows.length&&!failed){
+  try{const reads=await job.readRaw(rows.map(e=>e.crop),progress);if(reads.length!==rows.length)throw Error('Handwriting row count');rows.forEach((e,n)=>{rowById.get(e.id)[e.k]=safeHandRowResult(reads[n]);});}catch{failed=true;}
+ }
  return {observation:clean,failed};
+}
+
+// Spatial blank control: robust interior background, no coherent dark stroke.
+// Keep the v31 blank gate frozen for its original readers.
+export function handBlankSpatial(paper){
+ if(!(paper instanceof Uint8Array)||paper.length!==1444)return false;
+ const values=Array.from(paper).sort((a,b)=>a-b),bg=values[Math.floor(values.length*.9)];
+ if(bg<180)return false;
+ const weak=new Uint8Array(1444);let strong=0,weakCount=0;
+ for(let i=0;i<1444;i++){const d=bg-paper[i];weak[i]=Number(d>=10);weakCount+=weak[i];strong+=Number(d>=25);}
+ if(strong>0||weakCount>18)return false;
+ // Reject even a small contiguous faint stroke or dot.
+ for(let y=0;y<38;y++)for(let x=0;x<38;x++){
+  const i=y*38+x;if(!weak[i])continue;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<38&&y+dy>=0&&y+dy<38&&weak[i+dy*38+dx])return false;
+ }
+ return true;
+}
+export function tinyHandRow(papers){
+ if(!Array.isArray(papers)||papers.length!==4)return null;
+ const parts=papers.map(p=>tinyHandCrop(p,true));if(parts.some(p=>!p))return null;
+ const width=164,height=38,pixels=new Uint8Array(width*height).fill(255);
+ for(let j=0;j<4;j++)for(let y=0;y<38;y++)pixels.set(parts[j].crop.pixels.subarray(y*38,y*38+38),y*width+j*42);
+ return {pixels,width,height,sequence:true};
+}
+export function safeHandRowResult(r){
+ return {sequence:r?.status==='sequence'&&typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:Number.isFinite(r?.score)&&r.score>=0&&r.score<=1?r.score:null};
+}
+
+// The teacher-confirmed field is trimmed by the UI. Restore trailing
+// blank columns before physical transcription comparison; compare numerical
+// equivalence separately using the application's actual grading normalizer.
+export function keyHandwritingComparison(prediction,confirmed,item,normalize){
+ if(typeof prediction!=='string'||typeof confirmed!=='string'||!item||typeof normalize!=='function')return 'review';
+ const a=normalize(item,prediction),b=normalize(item,confirmed);
+ if(a.status!=='valid'||b.status!=='valid')return 'review';
+ if(prediction.padEnd(4,' ')===confirmed.padEnd(4,' '))return 'exact';
+ return a.value===b.value?'equivalentOnly':'incorrect';
+}
+export function auditKeyHandwriting(items,answers,template,normalize=normalizeAnswer){
+ const names=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus','handRowFusionTwo','handRowFusionOne','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
+ const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,equivalentOnly:0,numericExact:0,incorrect:0,review:0}]));
+ const fallback={kind:'nr',slots:['0123456789','0123456789.','0123456789.','0123456789'].map(s=>Array.from(s))};
+ const itemFor=i=>template?.items?.find(t=>t.id===i.id)??fallback;
+ const norm=normalize;
+ const slots=Object.fromEntries(['cnnA','cnnB','tinyA','tinyB','tinyEnhancedA','tinyEnhancedB'].map(n=>[n,{digitExact:0,digitMismatch:0,digitReview:0,dotExact:0,dotMismatch:0,dotReview:0,blankExact:0,blankMismatch:0,blankReview:0}]));
+ for(const i of items){const value=answers[i.id];if(norm(itemFor(i),value).status!=='valid')continue;const expected=value.padEnd(4,' ');
+  for(let j=0;j<4;j++){const s=i.handwritingShadow?.poseSlots?.[j],want=expected[j],kind=want===' '?'blank':want==='.'?'dot':'digit';
+   const cnn=k=>{const p=s?.poses?.[k],label=p?.label;return label==='blank'&&p.confidence>=.85?' ':typeof label==='string'&&/^[0-9.]$/.test(label)&&p.confidence>=(label==='.'?.8:.65)?label:null;};
+   const tiny=k=>{const p=s?.tiny?.[k];return p?.status==='blank-evidence'?' ':p?.status==='glyph'&&p.confidence>=.8?p.label:null;};
+   for(const [n,v] of [['cnnA',cnn(0)],['cnnB',cnn(1)],['tinyA',tiny(0)],['tinyB',tiny(1)],['tinyEnhancedA',tiny(2)],['tinyEnhancedB',tiny(3)]]){
+    slots[n][kind+(v===null?'Review':v===want?'Exact':'Mismatch')]++;
+   }
+  }
+ }
+ out.slots=slots;
+ for(const i of items)for(const n of names){
+  const a=out[n],r=i.handwritingShadow?.variants?.[n];a.items++;
+  const result=r?.status!=='single'||r.review?'review':keyHandwritingComparison(r.rawText,answers[i.id],itemFor(i),norm);
+  a[result]++;if(result==='exact'||result==='equivalentOnly')a.numericExact++;
+ }
+ return out;
 }

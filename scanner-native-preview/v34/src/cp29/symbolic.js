@@ -68,7 +68,20 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
   const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
   let classification=null;try{classification=api.hand(paper);}catch{}
-  return {...classification,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  let weighted=null;
+  const rectangle=k<2?[.8,.9].map(scale=>{
+   const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
+   const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
+   // Reject if local warp variation could consume the unused edge margin.
+   const margin=(1-scale)*Math.min(box.width,box.height)*S/2;
+   const cornerDrift=[0,37,1406,1443].map(i=>{const [x,y]=coords(i),v=model(x,y);return Math.hypot(v.dx-c.dx,v.dy-c.dy);});
+   if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
+   const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
+   const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
+   if(scale===.9)weighted=rectangleWeightedInk(a,b);
+   return rectangleInk(a,b,scale);
+  }):null;
+  return {...classification,rectangle,weighted,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -97,3 +110,67 @@ export function handPolicy(q,item,evidence){
  return {obs,word,conflict,agree,poses:evidence.hand.map(pair=>pair.map(summarizeHandPose)),veto,corroborated:rescue?{...q,answer:best,review:false,reason:'experimental-handwriting-corroboration'}:veto,rescue};
 }
 export {raster};
+
+
+// Rectangular photometry: width AND height scaled about the centre.
+// Never extend beyond the writing box. Compare corresponding pixels in
+// the registered reference and student, with independent raw-ink vetoes.
+export function rectangleInk(sample,baseline,scale){
+ if(![.8,.9].includes(scale)||sample?.length!==1444||baseline?.length!==1444||
+  !Array.from(sample).every(v=>Number.isFinite(v)&&v>=0&&v<=1)||!Array.from(baseline).every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],sbg=q(sample),rbg=q(baseline);
+ const dark=Array.from(sample,v=>Math.max(0,sbg-v)),refDark=Array.from(baseline,v=>Math.max(0,rbg-v));
+ const delta=dark.map((v,j)=>Math.max(0,v-refDark[j]));
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const fraction=(a,t)=>mean(a.map(v=>Number(v>=t)));
+ const cluster=(a,t)=>{for(let y=0;y<38;y++)for(let x=0;x<38;x++){
+  const i=y*38+x;if(a[i]<t)continue;
+  if(x<37&&a[i+1]>=t||y<37&&a[i+38]>=t||x<37&&y<37&&a[i+39]>=t||x>0&&y<37&&a[i+37]>=t)return true;
+ }return false;};
+ const rawPeak=Math.max(...dark),refPeak=Math.max(...refDark),residualPeak=Math.max(...delta);
+ const rawInk=mean(dark),referenceInk=mean(refDark),residualInk=mean(delta);
+ // A contaminated reference is never a trusted negative witness. Raw
+ // high-contrast isolated dots veto blank even if subtraction erases them.
+ const qualified=sbg>=.72&&rbg>=.72&&referenceInk<=.012&&refPeak<.22&&fraction(refDark,.07)<=.025;
+ const blank=qualified&&rawPeak<.19&&residualPeak<.15&&rawInk<=.012&&residualInk<=.007&&fraction(dark,.045)<=.025&&!cluster(delta,.055)&&!cluster(dark,.085);
+ return {scale,qualified,blank,rawInk,referenceInk,residualInk,rawPeak,refPeak,residualPeak};
+}
+
+
+// v34: 0.90 rectangle with a central 0.80-equivalent region and separate
+// two-pixel peripheral bands. Downweight peripheral density, NOT isolated
+// dark deposits or coherent strokes. Never subtract an unexplained mark.
+export function rectangleWeightedInk(sample,baseline){
+ if(sample?.length!==1444||baseline?.length!==1444||
+ !Array.from(sample).every(v=>Number.isFinite(v)&&v>=0&&v<=1)||!Array.from(baseline).every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),ref=Array.from(baseline,v=>Math.max(0,rb-v));
+ const peripheral=i=>i%38<2||i%38>=36||Math.floor(i/38)<2||Math.floor(i/38)>=36;
+ const edges=[i=>i%38<2,i=>i%38>=36,i=>Math.floor(i/38)<2,i=>Math.floor(i/38)>=36];
+ // Only a long, continuous, independently present edge-parallel print
+ // trace can be discounted. A short mark cannot be treated as print.
+ const supported=edges.map((edge,k)=>{
+  const bins=new Uint8Array(38);for(let i=0;i<1444;i++)if(edge(i)&&raw[i]>=.06&&ref[i]>=.06)bins[k<2?Math.floor(i/38):i%38]=1;
+  let run=0,max=0;for(const b of bins){run=b?run+1:0;max=Math.max(max,run);}return max>=20;
+ });
+ const unexplained=raw.map((v,i)=>{
+  // No spatial dilation: the same pixel must match the reference.
+  const matched=peripheral(i)&&edges.some((edge,k)=>supported[k]&&edge(i))&&ref[i]>=.06&&Math.abs(v-ref[i])<=.035;
+  // Preserve dark point veto even on a supported printed edge.
+  return matched&&v<.19?Math.max(0,v-ref[i]):v;
+ });
+ const residual=raw.map((v,i)=>Math.max(0,v-ref[i]));
+ const stat=(values,outer)=>{const a=values.filter((_,i)=>peripheral(i)===outer);return {mean:a.reduce((s,v)=>s+v,0)/a.length,peak:Math.max(...a)};};
+ const c=stat(raw,false),cr=stat(ref,false),cd=stat(residual,false),e=stat(unexplained,true),er=stat(ref,true),ed=stat(residual,true);
+ const connected=(values,outer,threshold)=>values.some((v,i)=>{
+  if(peripheral(i)!==outer||v<threshold)return false;
+  const x=i%38,y=Math.floor(i/38);
+  return [[1,0],[0,1],[1,1],[-1,1]].some(([dx,dy])=>x+dx>=0&&x+dx<38&&y+dy<38&&values[i+dx+38*dy]>=threshold);
+ });
+ const weightedInk=(c.mean+.20*e.mean)/1.20,weightedResidual=(cd.mean+.20*ed.mean)/1.20;
+ const qualified=bg>=.72&&rb>=.72&&cr.mean<=.012&&cr.peak<.22&&er.mean<=.10&&er.peak<.65;
+ const centralClear=c.mean<=.012&&c.peak<.19&&cd.peak<.15&&cd.mean<=.007&&!connected(raw,false,.085)&&!connected(residual,false,.055);
+ const edgeClear=e.peak<.15&&ed.peak<.15&&e.mean<=.045&&!connected(unexplained,true,.075)&&!connected(residual,true,.065);
+ const blank=qualified&&centralClear&&edgeClear&&weightedInk<=.012&&weightedResidual<=.009;
+ return {qualified,blank,centralClear,edgeClear,centralInk:c.mean,centralPeak:c.peak,centralResidual:cd.mean,edgeInk:e.mean,edgePeak:e.peak,edgeResidual:ed.mean,edgeReference:er.mean,weightedInk,weightedResidual,printSupported:supported.some(Boolean)};
+}
