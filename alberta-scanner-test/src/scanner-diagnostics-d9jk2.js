@@ -1,3 +1,4 @@
+import {summarizeV25Qualification} from './scanner-nr-reference-audit.js';
 // Diagnostic exports are intentionally limited to aggregate structural evidence.
 // Never serialize files, raster data, OCR tokens, question identities, marks,
 // error text, coordinates, profile IDs or recognition results.
@@ -54,5 +55,5 @@ export function createScannerDiagnostics(build){
   if(!['reference-native','reference-letter-prior','first-native','first-marked-native'].includes(label))return;
   if(report.probes.length>=4)return;
   report.probes.push({label,status:status==='ok'?'ok':'unavailable',pixelScale:finite(scale),referenceBasisPx:finite(basis),marked:marked===true,...(status==='ok'?{mc:mcSummary(mc,scale)}:{})});
- },fail(reason){report.failure=reasons.includes(reason)?reason:'unclassified';},finish(ok,canceled=false){const s=report.studentRecognition;report.outcome=canceled?'canceled':!ok?'failed':s?.pages>0&&s.read===0?'failed':s?.failed>0?'partial':'complete';if(ok){report.stage='complete';if(s?.pages>0&&s.read===0)report.failure='all-student-pages-unreadable';}},json(){return JSON.stringify(report,null,2)+'\n';}};
+ },fail(reason){report.failure=reasons.includes(reason)?reason:'unclassified';},finish(ok,canceled=false){const s=report.studentRecognition;report.outcome=canceled?'canceled':!ok?'failed':s?.pages>0&&s.read===0?'failed':s?.failed>0?'partial':'complete';if(ok){report.stage='complete';if(s?.pages>0&&s.read===0)report.failure='all-student-pages-unreadable';}},json(){const q=summarizeV25Qualification(report.nrStudentReference);return JSON.stringify(q?{...report,v25Qualification:q}:report,null,2)+'\n';}};
 }
