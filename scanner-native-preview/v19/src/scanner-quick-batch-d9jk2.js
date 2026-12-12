@@ -4,11 +4,12 @@ import { toGrayImage } from './omr-image.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch} from './scanner-glyph-ocr-client-v19.js';
 import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { discoverScannerProfile } from './scanner-layout.js';
 import { deriveScannerReference } from './scanner-reference.js';
-import {reconstructAffineScannerReference,geometryCorners,holdoutIndices,shouldSelectAffine,retryableRegistration} from './scanner-affine-reference-v16.js';
+import {reconstructAffineScannerReference,geometryCorners,holdoutIndices,shouldSelectAffine,retryableRegistration,printOnlyFailure,alternativeReferencePlan} from './scanner-affine-reference-v16.js';
 import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
 import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader-d9jk2.js';
 import { scannerPageRows,alignMarkedScannerPages,scannerPageFit } from './scanner-marked-consensus.js';
@@ -87,6 +88,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   const keyImage = await importPdfSheet(keyFile, signal);
   diagnostics?.pages(keyImage,null);
   const pdf = await openPdf(stackFile, signal);
+  let glyphJob=null;
   try {
     diagnostics?.stage('marked-discovery');
     const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
@@ -95,7 +97,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     for(;;){
     try{
     supplied=null;controlReference=null;controlEnvelope=null;
-    let affineBootstrap=false;
+    let affineBootstrap=false,affineSelected=false,printAlternative=null,printAlternativeTried=false;
     if(blankFile){
       diagnostics?.stage('supplied-blank');
       progress('Registering the supplied blank student form…');
@@ -182,7 +184,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         if(!corners){diagnostics?.registrationRetry('no-pose');return first;}
         const retry=await read(image,'read-profile',{...options,corners},model);diagnostics?.registrationTrial(kind==='student'?'student-geometry':kind+'-geometry',retry);
         diagnostics?.registrationRetry(retry.status==='read'?'accepted':'rejected');
-        return retry.status==='read'?retry:first;
+        return retry; // preserve the actual final failed gate, not the initial failure
       }catch(error){signal.throwIfAborted();diagnostics?.registrationRetry('error');return first;}
     };
     // Test the existing model first on pages excluded from the affine candidate.
@@ -204,14 +206,49 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
               const altEnvelope=await requestCandidate('enroll-scanner-profile',{profile,reference:altReference,nativePage:page},signal);
               for(const index of held){signal.throwIfAborted();const image=await pdf.render(index);const r=await readStudent(image,{studentMarking:true,nrWitnessOnly:true},altEnvelope,'affine');candidate.push(r.status==='read');}
               stats.affineRead=candidate.filter(Boolean).length;
-              if(shouldSelectAffine(baseline,candidate)){blank=altBlank;reference=altReference;envelope=altEnvelope;stats.selected='affine';diagnostics?.referenceEnrollment('affine-validated');}
+              if(shouldSelectAffine(baseline,candidate)){blank=altBlank;reference=altReference;envelope=altEnvelope;stats.selected='affine';affineSelected=true;diagnostics?.referenceEnrollment('affine-validated');}
             }
           }catch(error){signal.throwIfAborted();stats.candidateError=true;}
         }
       }
       diagnostics?.registrationPreflight(stats);
       if(affineBootstrap&&stats.baselineRead!==held.length&&stats.selected!=='affine')throw Error('The native affine reference did not pass held-out registration checks.');
+      if(affineBootstrap&&stats.baselineRead===held.length)affineSelected=true;
     }
+    // Never displace an accepted v16 page. For a residual print-only failure,
+    // build a third-brightest affine challenger excluding that page. All
+    // validation and target reads use the unchanged full registration engine.
+    const readStrict=readStudent;
+    readStudent=async(image,options,model=envelope,kind='student')=>{
+      const first=await readStrict(image,options,model,kind);
+      if(kind!=='student'||supplied||!affineSelected||!printOnlyFailure(first)||!Number.isSafeInteger(options.scannerPageIndex))return first;
+      const target=options.scannerPageIndex;
+      if(!printAlternativeTried){
+        printAlternativeTried=true;
+        const plan=alternativeReferencePlan(pdf.count,markedPages,target);
+        if(plan){
+          const stats={held:plan.held.length,read:0,construction:plan.construction.length,qualified:false};
+          try{
+            progress('Checking a print-preserving reference…');
+            const built=await reconstructAffineScannerReference(pdf,plan.construction,signal,()=>{},{rank:'print-preserving'});
+            if(built){
+              const altEnvelope=await requestCandidate('enroll-scanner-profile',{profile,reference:makeReference(built.image),nativePage:page},signal);
+              for(const index of plan.held){
+                signal.throwIfAborted();const witness=await pdf.render(index);
+                const trial=await readStrict(witness,{studentMarking:true,nrWitnessOnly:true},altEnvelope,'print-alternative');
+                stats.read+=Number(trial.status==='read');
+              }
+              if(stats.read===stats.held){stats.qualified=true;printAlternative={envelope:altEnvelope,construction:new Set(plan.construction.map(a=>a.index))};}
+            }
+          }catch(error){signal.throwIfAborted();stats.error=true;}
+          diagnostics?.printAlternative(stats);
+        }
+      }
+      if(!printAlternative||printAlternative.construction.has(target))return first;
+      const retry=await readStrict(image,options,printAlternative.envelope,'print-recovery');
+      diagnostics?.printRecovery(retry.status==='read');
+      return retry.status==='read'?retry:first;
+    };
     if(supplied){
       progress('Checking the supplied blank against the student stack…');
       const check=await read(await pdf.render(1),'read-profile',{studentMarking:true});
@@ -257,7 +294,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       for(const index of indices){
         signal.throwIfAborted();progress('Calibrating printed numerical bubbles…');
         try{
-          const image=await pdf.render(index),o=await readStudent(image,{studentMarking:true,nrWitnessOnly:true});
+          const image=await pdf.render(index),o=await readStudent(image,{studentMarking:true,nrWitnessOnly:true,scannerPageIndex:index});
           if(o.status!=='read')continue;
           registered++;nrWitnessBank.push(...collectScannerNrWitnesses(toGrayImage(image),profile.components.flatMap(b=>b.items),o.items,index));
         }catch(error){signal.throwIfAborted();}
@@ -309,13 +346,23 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const disableComparison=error=>{diagnostics?.comparisonFailure(error.referenceCode??'csv-invalid');comparisonWarning=error.referenceCode?error.message:'Comparison could not be completed.';nrReference=null;};
     if(nrReference){try{diagnostics?.studentReferenceStart(validateStudentNrReference(nrReference,template,pdf.count));}catch(error){disableComparison(error);}}
     const auditPage=(page,items)=>{if(nrReference){try{diagnostics?.studentReferencePage(auditStudentNrPage(nrReference,page,template,items,answers));}catch(error){disableComparison(error);}}};
+    // Shadow research only, after key confirmation and registration setup.
+    // Research failures must never prevent grading a valid page.
+    if(template.items.some(i=>i.kind==='nr')){
+      try{
+        glyphJob=startGlyphResearch(signal);
+        progress('Checking Tiny OCR on synthetic alphanumeric bubbles…');
+        const controls=await runSyntheticGlyphResearch(glyphJob,(n,total)=>progress('Checking synthetic glyphs '+n+' of '+total+'…'));
+        diagnostics?.glyphOcrControls(controls);
+      }catch(error){signal.throwIfAborted();glyphJob?.close();glyphJob=null;diagnostics?.glyphOcrFailure('controls');}
+    }
     const results = [];
     for (let page = 1; page <= pdf.count; page++) {
       signal.throwIfAborted();
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
         const image=await pdf.render(page);
-        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page});
+        const observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page});
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
           diagnostics?.studentReading(observation);auditPage(page,[]);
@@ -323,8 +370,15 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           continue;
         }
         const grade=gradeScan({ template, observation, history: [] }, key);
-        diagnostics?.studentReading(observation);auditPage(page,observation.items);
-        results.push({ page, grade:attachBatchEvidence(grade,observation.items) });
+        let audited=observation;
+        if(glyphJob){
+          try{
+            const research=await runPageGlyphResearch(glyphJob,image,profile,observation,(n,total)=>progress('Checking glyphs on student page '+page+' · '+n+'/'+total+'…'));
+            audited=research.observation;diagnostics?.glyphOcrPage(research.summary);
+          }catch(error){signal.throwIfAborted();glyphJob.close();glyphJob=null;diagnostics?.glyphOcrFailure('student');}
+        }
+        diagnostics?.studentReading(observation);auditPage(page,audited.items);
+        results.push({ page, grade:attachBatchEvidence(grade,audited.items) });
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});auditPage(page,[]);
@@ -333,6 +387,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     }
     return { results, answers, comparisonWarning };
   } finally {
+    glyphJob?.close();
     await pdf.close();
   }
 }

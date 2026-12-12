@@ -2,6 +2,8 @@ import { grayAt, quantile } from './omr-image.js';
 import { project } from './projective.js';
 import { captureMcEvidence,captureNrEvidence } from './scanner-bubble-audit.js';
 import { evaluateMcRecovery,qualifyMcRecovery } from './scanner-mc-dominance-shadow.js';
+import {tolerantGlyphMask,qualifyNrMaskRecovery} from './scanner-nr-mask-tolerance-v17.js';
+import {weightedGlyphModes,glyphWitnessCohort,weightedGlyphMeasurement} from './scanner-nr-weighted-shadow-v18.js';
 
 export const thresholdVersion = 'reference-v1';
 export const thresholds = Object.freeze({
@@ -264,7 +266,7 @@ export function selectOperationalScannerNr(primary,combined,ensemble,mask){
  return {...base,status:combined.status,rawText:raw,review:false,reasons:[],slots,recognitionEngine:'scanner-nr-mask-ensemble',recognitionTrace:{...trace,lowConfidence:false},nrOperational:{accepted:true,reason:'accepted'}};
 }
 
-export function compareScannerNumerical(gray,items,observations,bank=[],exclude=null,{promote=false}={}){
+export function compareScannerNumerical(gray,items,observations,bank=[],exclude=null,{promote=false,weightedShadow=promote}={}){
  const source=scannerNumericalSourceItems(items,observations);
  const candidates=readScannerNumerical(gray,nrIdentity,source);
  const joint=new Map(readScannerNumericalJoint(gray,nrIdentity,source).map(r=>[r.id,r]));
@@ -272,6 +274,11 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
  const ablations=compareNrAblation(gray,nrIdentity,source,candidates,{residual});
  const ensemble=readNrEnsemble(gray,nrIdentity,source,candidates,bank,exclude,residual);
  const masks=readStudentNrMask(gray,source);
+ const tolerantMasks=promote&&[...masks.values()].some(r=>r.status==='multiple')?readStudentNrMask(gray,source,{tolerant:true}):new Map();
+ // Run independent shadow measurements after the frozen baseline readers.
+ // Any research failure leaves the v17 operational decision untouched.
+ let weighted=new Map(),weightedError=false;
+ if(promote&&weightedShadow){try{weighted=readStudentNrWeightedShadow(gray,source);}catch{weightedError=true;}}
  const byId=new Map(candidates.map(i=>[i.id,i]));
  return observations.map(o=>{
   if(o.kind!=='nr')return o;
@@ -281,8 +288,16 @@ export function compareScannerNumerical(gray,items,observations,bank=[],exclude=
   const j=joint.get(o.id);
   const e=ensemble.get(o.id),m=masks.get(o.id);
   const combined=arbitrateNrReadings([e?.combined,m]);
-  const operational=promote?selectOperationalScannerNr(o,combined,e?.combined,m):o;
-  return {...operational,...(promote?{bubbleAudit:captureNrEvidence(o,combined,r,e?.margin,e?.cross,m)}:{}),nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:{...studentNrAuditReadings(o,r,j,e,m,combined),operational:nrAuditReading(operational)},nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
+  let operational=promote?selectOperationalScannerNr(o,combined,e?.combined,m):o;
+  const tolerant=tolerantMasks.get(o.id);
+  let nrMaskRecovery=null;
+  if(promote&&operational.nrOperational?.reason==='multiple-marks'&&m?.status==='multiple'){
+   nrMaskRecovery=qualifyNrMaskRecovery(o,r,e?.margin,e?.cross,e?.combined,m,tolerant);
+   if(nrMaskRecovery.accepted){const revised=arbitrateNrReadings([e?.combined,tolerant]),next=selectOperationalScannerNr(o,revised,e?.combined,tolerant);if(next.nrOperational?.accepted)operational={...next,recognitionEngine:'scanner-nr-tolerant-mask',nrOperational:{accepted:true,reason:'glyph-mask-tolerance-recovery'}};else nrMaskRecovery={accepted:false,reason:'operational-veto'};}
+  }
+  const shadow=weighted.get(o.id),extra=promote&&weightedShadow?{tolerant:shadow?.tolerant,feathered:shadow?.feathered,empirical:shadow?.empirical}:null;
+  const weightedTrials=extra?Object.fromEntries(weightedGlyphModes.map(name=>{const reader=extra[name],trial=qualifyNrMaskRecovery(o,r,e?.margin,e?.cross,e?.combined,m,reader);return [name,{...compareNrJoint(reader,operational),wouldRecover:!operational.nrOperational?.accepted&&trial.accepted===true,trialReason:trial.reason}];})):null;
+  return {...operational,...(promote?{nrMaskRecovery,bubbleAudit:captureNrEvidence(o,combined,r,e?.margin,e?.cross,m,tolerant,nrMaskRecovery?.accepted===true,extra),...(extra?{nrWeightedShadow:{...weightedTrials,tolerant:compareNrJoint(extra.tolerant,operational),error:weightedError}}:{})}:{}),nrStudentMask:compareNrJoint(m,e?.combined),nrStudentMaskEnsemble:compareNrEnsemble(combined,e?.combined),nrStudentAudit:{...studentNrAuditReadings(o,r,j,e,m,combined),operational:nrAuditReading(operational),...(extra?Object.fromEntries(Object.entries(extra).map(([name,v])=>[name,nrAuditReading(v)])):{})},nrCross:e?.crossTrace,nrEnsembleLocal:e?.localTrace,nrEnsembleCross:e?.combinedTrace,nrAblations:ablations.get(o.id)??{},nrJoint:compareNrJoint(j,r),nrJointCp29:compareNrJoint(j,o),nrShadow:{available,independentReview:available&&r.review,primaryReview:o.review===true,agree,conflict:a&&b&&!agree,independentOnly:a&&!b,primaryOnly:available&&!a&&b,bothReview:available&&!a&&!b}};
  });
 }
 
@@ -613,7 +628,7 @@ function keyPrintCohort(s,sites){
  }
  return null;
 }
-export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,maskOnly=false}={}){
+export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,maskOnly=false,tolerant=false,weightedShadow=false}={}){
  const sites=[],byChoice=new Map(),originalSites=[];
  for(const i of items)for(const [j,slot] of i.slots.entries())for(const c of slot.choices){
   const original=glyphSite(gray,matrix,c);if(original)originalSites.push(original);
@@ -631,20 +646,35 @@ export function readKeyNrRefined(gray,matrix,items,bank=[],{selective=false,mask
  const byId=new Map(one.map(r=>[r.id,r])),crossId=new Map(cross.map(r=>[r.id,r]));
  const state=new Map();
  for(const s of sites){
-  const cohort=s.ink&&s.region?keyPrintCohort(s,sites):null;
+  const cohort=s.ink&&s.region?(tolerant?tolerantGlyphMask(s,sites,keyCore):keyPrintCohort(s,sites)):null;
   if(!cohort){state.set(s,{baseline:null,p:.5,photo:.5});continue;}
-  const value=keyMean(s.ink.pattern.filter((_,i)=>cohort.mask[i])),signal=clamp01((value-cohort.baseline)/(1-cohort.baseline));
+  const signal=tolerant?cohort.signal:clamp01((keyMean(s.ink.pattern.filter((_,i)=>cohort.mask[i]))-cohort.baseline)/(1-cohort.baseline));
   const p=sigmoid((signal-.185)/.045);
   state.set(s,{baseline:cohort.baseline,p,photo:p,signal,residual:signal});
  }
  const masked=interpretNumericalGrid(items,byChoice,{state,initial:state,converged:true,iterations:0},{slotRule:'margin'});
+ const shadows={};
+ if(weightedShadow){
+  const cohorts=new Map(sites.map(s=>[s,glyphWitnessCohort(s,sites,keyCore)]));
+  for(const mode of ['tolerant',...weightedGlyphModes]){
+   const shadowState=new Map(),metrics=new Map();
+   for(const s of sites){
+    const v=mode==='tolerant'?(s.ink&&s.region?tolerantGlyphMask(s,sites,keyCore):null):(cohorts.get(s)?weightedGlyphMeasurement(s,sites,keyCore,mode,cohorts.get(s)):null);
+    if(!v){shadowState.set(s,{baseline:null,p:.5,photo:.5});continue;}
+    const p=sigmoid((v.signal-.185)/.045);
+    shadowState.set(s,{baseline:v.baseline,p,photo:p,signal:v.signal,residual:v.signal});
+    if(mode!=='tolerant')metrics.set(s,v);
+   }
+   shadows[mode]=interpretNumericalGrid(items,byChoice,{state:shadowState,initial:shadowState,converged:true,iterations:0},{slotRule:'margin'}).map((r,k)=>({...r,slots:r.slots.map((slot,j)=>({...slot,choices:slot.choices.map((c,z)=>{const v=metrics.get(byChoice.get(items[k].slots[j].choices[z]));return v?{...c,weightMass:v.weightMass,effectiveSamples:v.effectiveSamples,weightedCapacity:v.capacity,weightedPrint:v.baseline,weightedUncertainty:v.uncertainty,weightedBias:v.bias,weightedWitnesses:v.witnesses}:c;})}))}));
+  }
+ }
  return new Map(items.map((i,k)=>{
   const r=masked[k],a=byId.get(i.id),b=crossId.get(i.id),selected=arbitrateNrReadings([r,a,b]);
   const local=i.slots.flatMap(s=>s.choices.map(c=>byChoice.get(c))),fitted=local.filter(s=>s.region),ink=fitted.filter(s=>s.ink);
   const comparisons=maskOnly?[]:local.flatMap(s=>{const o=s.original;if(!o)return [];const own=glyphBaseline(o,originalSites),ext=crossPageCohort(s.symbol,o.radius,bank,null);return [{own,ext,compatible:own!==null&&ext!==null,difference:own!==null&&ext!==null?own-ext.baseline:null}];});
   const differences=comparisons.filter(c=>c.compatible).map(c=>c.difference);
   const trace={sites:local.length,originalUnusable:local.filter(s=>!s.originalUsable).length,originalGlyphUnavailable:local.filter(s=>!s.original).length,originalLocalCohortMissing:comparisons.filter(c=>c.own===null).length,originalExternalCohortMissing:comparisons.filter(c=>c.ext===null).length,photometricCompared:differences.length,photometricShifted:differences.filter(d=>Math.abs(d)>.08).length,meanBaselineDifference:differences.length?keyMean(differences):null,meanAbsoluteBaselineDifference:differences.length?keyMean(differences.map(Math.abs)):null,edgeMissing:local.filter(s=>s.reason==='outer-edge').length,edgeAmbiguous:local.filter(s=>s.reason==='ambiguous-edge').length,overlap:local.filter(s=>s.reason==='overlap').length,sourceRadiusFailure:local.filter(s=>s.reason==='source-radius').length,retained:fitted.filter(s=>s.retained).length,refined:fitted.length,refinedInk:ink.length,recoveredOutline:ink.filter(s=>!s.originalUsable).length,shifted:fitted.filter(s=>s.shift>=.65).length,radiusChanged:fitted.filter(s=>Math.abs(s.ratio-1)>=.10).length,maskCalibrated:r.nrJointTrace.calibrated,maskMissing:r.nrJointTrace.unknown,meanShift:fitted.length?keyMean(fitted.map(s=>s.shift)):null,meanRadiusRatio:fitted.length?keyMean(fitted.map(s=>s.ratio)):null,meanContrast:ink.length?keyMean(ink.map(s=>s.ink.contrast)):null,meanPaper:ink.length?keyMean(ink.map(s=>s.ink.paper)):null};
-  return [i.id,{selected,mask:r,one:a,cross:b,trace}];
+  return [i.id,{selected,mask:r,one:a,cross:b,trace,...(weightedShadow?{shadow:Object.fromEntries(Object.entries(shadows).map(([mode,rs])=>[mode,rs[k]]))}:{})}];
  }));
 }
 
@@ -898,8 +928,11 @@ export function supportedKeyGridSite(s,sites){
 }
 // Student masks supply scanner-only ensemble evidence. No key values or grades enter
 // photometry. Preserve geometry from the already registered CP29 source.
-export function readStudentNrMask(gray,source){
- return new Map([...readKeyNrRefined(gray,nrIdentity,source,[],{selective:true,maskOnly:true})].map(([id,v])=>[id,v.mask]));
+export function readStudentNrMask(gray,source,{tolerant=false}={}){
+ return new Map([...readKeyNrRefined(gray,nrIdentity,source,[],{selective:true,maskOnly:true,tolerant})].map(([id,v])=>[id,v.mask]));
+}
+export function readStudentNrWeightedShadow(gray,source){
+ return new Map([...readKeyNrRefined(gray,nrIdentity,source,[],{selective:true,maskOnly:true,weightedShadow:true})].map(([id,v])=>[id,v.shadow]));
 }
 function nrAuditReading(r){
  return r?{status:r.status,review:r.review===true,rawText:typeof r.rawText==='string'?r.rawText:null}:null;
