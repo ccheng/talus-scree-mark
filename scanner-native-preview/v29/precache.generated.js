@@ -1,15 +1,15 @@
-// Immutable scanner v26: controlled adaptive NR integration; worker protocol revision unchanged.
-export const releaseId = "553b70982620a6f2f357d7c4";
+// Immutable scanner v29: handwriting shadow; operational v27 grading unchanged.
+export const releaseId = "4fe4e871ad1f9b73612bfb02";
 export const shellAssets = {
-  "build-d9jk2.html": "f27ee9b8f5b30700df45f3beb84025a018c154f676953433c5a5c0b9ee7afbea",
-  "src/cp29/adapter-d9jk2.js": "bbbdc51b9d2d3014f2dfcb96d2d4d20a29e87193cf090d9091b488c8bceb5031",
+  "build-d9jk2.html": "f8cd0253d4dfbd31e0df7fc03ac2671c34eaec30410d88c72de19e2207aa7e90",
+  "src/cp29/adapter-d9jk2.js": "4ef1d3f3b80777f38c534e364fd996639307697bf19349fe8deb6601edf9a31a",
   "src/cp29/worker-d9jk2.js": "8607afaff3cb4c03491d973ec6540d2d00423e38ffc3346b670cda158693e675",
   "src/cp29/local-d9jk2.js": "75eaef3ed24c99ceab6246f4c87329c58eb7b0d64131dca07fe47a6aae253a7a",
   "src/marks-d9jk2.js": "5d84e3defc427f820bcbf62976f47843c88c6568d0972a20cceb3c39315b650b",
   "src/scanner-key-reader-d9jk2.js": "3834b78944939f46a2bd7b35e5f734487b0077120cb1195064ad734d57704aff",
-  "src/scanner-diagnostics-d9jk2.js": "610d4b6db68bd3dbb0a471d8c6927fb33486e49da5368180055df6697f56d51a",
-  "src/scanner-quick-batch-d9jk2.js": "e3f680c603e0a3153386e63cbc6a144e2eab84dc0424a1d47d5cf392d1a9d521",
-  "src/scanner-quick-view-d9jk2.js": "cd56ef67c11f88e422143f4b026be1faa3e16b25b8d0c66a3fc3f675c6e3629c",
+  "src/scanner-diagnostics-d9jk2.js": "25ebcee6569aa9d5f75f1907bb4cb1c9ea8fd14cd2cee708f73409f64a9fc2bc",
+  "src/scanner-quick-batch-d9jk2.js": "7bfc3788cdf625e1a679815434c89e374e37ed30f4e0777fbe90a760153ccfb1",
+  "src/scanner-quick-view-d9jk2.js": "f0938c6437cf9ea0fdb18daec67acf43c0311a99b48d3c1f90c592b485da375f",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "f27ee9b8f5b30700df45f3beb84025a018c154f676953433c5a5c0b9ee7afbea",
+  "index.html": "f8cd0253d4dfbd31e0df7fc03ac2671c34eaec30410d88c72de19e2207aa7e90",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -82,7 +82,7 @@ export const shellAssets = {
   "src/cp29/causal.js": "0c3fd830aec90243b8888576afce61a3b418d0f4f83f1c9ee8be00539a8eb799",
   "src/cp29/structured-nr.js": "3edc951253a54322a7b9c2716e67dfe09aac00bca058190f93ed1f9e7474a586",
   "src/cp29/nr-grammar.js": "a45420fb0e3feca3fe3b75d1824fe484a79fb227897a69f688a43a0006637a9b",
-  "src/cp29/symbolic.js": "7f27c8f9b4440c7c4911b74a38524f4ba4e690b51a51a0a69a5e0dde5cb5c8f3",
+  "src/cp29/symbolic.js": "894cecedae5e111b88a1e426f2b8d33b992d1ad058f9f6d279d65b9069a2f2d3",
   "src/cp29/assets.js": "919d39a67a70effab3a1d1ce06bfc38d2e1e31cedbd575183f6e0ecacac6fe9e",
   "src/cp29/worker.js": "3058bcab886ab04dd5e0cb692f97b54b95692ce083780b4f36f78f468ac42c76",
   "src/cp29/adapter.js": "89ba268afd5d1712bd4999865c150d482366772e435ec4cbbcbccb9ecfaa7f60",
@@ -226,8 +226,8 @@ export const shellAssets = {
   "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6",
   "src/scanner-supplied-blank.js": "bdec4d159dd9fd249600d90c1269769cb804fca6786511525129475aa65b60c1",
   "src/scanner-reference-comparison.js": "9530c6fc8279e007cf86b37c95c25c04907b38d81d61e8fe135fb4c12d95c95a",
-  "src/scanner-nr-reference-audit.js": "8685d9f45388d87724246ab052d92318958114e7d270614d4f2e77df47a035a0",
-  "src/scanner-bubble-audit.js": "713fdb6c56972277170908f92460321196b0d6b60e74df14ecc99f5e82851b59",
+  "src/scanner-nr-reference-audit.js": "9d8639b1ddc3b4b8aba768121a47bceb3ebb7d4d0eb3ad73b44ac031ef97c31f",
+  "src/scanner-bubble-audit.js": "2defcd2c81a86fe57cf00a363b2ffd63b70b52c37492bf51241c8152f8460f52",
   "src/scanner-mc-dominance-shadow.js": "c59b7541f05fadc1021a08082e9254a9520f9e29a42b70d737eb9505daefc810",
   "src/scanner-affine-reference-v16.js": "45ed2090f9d480a0628bb14ecdadf85506a99c904b583a015043192bd00f2f05",
   "src/scanner-nr-mask-tolerance-v17.js": "b4ba6757256a08b8013d94cc266213e8a9ae624f09a22d21d5f27f52ba9f1bac",
@@ -247,5 +247,10 @@ export const shellAssets = {
   "src/scanner-geometry-v25.js": "6faad6e1285547c92c521f22f9c949e468308a1bff6e632b9a7d13f7ac05dfe6",
   "src/scanner-integration-v26.js": "a27f725261295a39e20dff70058b61783263aa5eae56b6f262221f1d0fbf6c8b",
   "src/scanner-key-v26.js": "6740e5a0521f98ae87a07b368906616d37e118f0989fc8d0ef8aac98f3487bed",
-  "src/scanner-reproducibility-v26.js": "6b8a98ecf00d767df8300b2fa753c1c50d7e2306bd05a1eaa0dbcac9b7bcf718"
+  "src/scanner-reproducibility-v26.js": "52ced8be4b18fb2e5a90173aa28bf7cdc818556459ea8a2e7a1fe33a3c5d39f6",
+  "src/scanner-integration-v27.js": "68c83c67b223bb6150776e8fa819ffcca53108c785e3cc5e01d7853423bcfdd4",
+  "src/scanner-key-v27.js": "9373017f74ac6298e96448483fede749b1820931edbfdc6db8ee663e7729ec18",
+  "src/scanner-geometry-v27.js": "ea2868fea71e44f5050eaa41e29bd971215c85279a884edc26f017c90ed1fd5a",
+  "src/scanner-key-v28.js": "ae2ddcd030b61eca48b5f7250768f60185e73345a755d932266347677aa1993b",
+  "src/scanner-student-v28.js": "5ab783964816f08a3f098ae8d6a51a1a9988beec7ff6f80d1638912e97a684b9"
 };

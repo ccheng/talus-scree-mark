@@ -15,7 +15,7 @@ export function profileGeometrySummary(profile){
  const out={};
  for(const kind of ['mc','nr']){
   const items=profile.components.filter(b=>b.kind===kind).flatMap(b=>b.items),sites=items.flatMap(i=>kind==='mc'?i.choices:i.slots.flatMap(g=>g.choices));
-  out[kind]={items:items.length,sites:sites.length,measured:sites.filter(c=>c.provenance==='measured').length,fitted:sites.filter(c=>c.provenance==='fitted').length,radius:stats(sites.map(c=>c.radius)),nearestGap:stats(sites.map(c=>Math.min(...sites.filter(n=>n!==c).map(n=>Math.hypot(n.x-c.x,n.y-c.y)-n.radius-c.radius))))};
+  out[kind]={items:items.length,sites:sites.length,measured:sites.filter(c=>['measured','observed'].includes(c.provenance)).length,fitted:sites.filter(c=>['fitted','inferred'].includes(c.provenance)).length,manual:sites.filter(c=>c.provenance==='manual').length,unspecified:sites.filter(c=>!['measured','observed','fitted','inferred','manual'].includes(c.provenance)).length,geometryValid:sites.filter(c=>[c.x,c.y,c.radius].every(finite)&&c.radius>0).length,radius:stats(sites.map(c=>c.radius)),nearestGap:stats(sites.map(c=>Math.min(...sites.filter(n=>n!==c).map(n=>Math.hypot(n.x-c.x,n.y-c.y)-n.radius-c.radius))))};
  }
  return out;
 }

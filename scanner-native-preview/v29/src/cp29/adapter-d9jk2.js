@@ -172,9 +172,16 @@ export function readCandidate(engine,profile,envelope,image,options={}){
  try{
   const scannerPdf=options.scannerPdf===true,allowPartialKey=options.allowPartialKey===true;
   const studentCapture=options.studentMarking===true&&!allowPartialKey?(scannerPdf?'scanner':'photo'):null;
-  const q=engine.recognize(envelope.model,image,{corners:options.corners??null,handwriting:false,allowPartialKey,
+  const handwriting=options.handwritingShadow===true&&studentCapture==='scanner'&&!options.nrWitnessOnly;
+  const recognitionOptions={corners:options.corners??null,handwriting,allowPartialKey,
    scannerPdf,scannerKeyPaperCorners:scannerPdf&&allowPartialKey?options.scannerKeyPaperCorners??null:null,
-   studentCapture,scannerBlank:scannerPdf&&!allowPartialKey?options.scannerBlank??null:null});
+   studentCapture,scannerBlank:scannerPdf&&!allowPartialKey?options.scannerBlank??null:null};
+  let q;
+  try { q=engine.recognize(envelope.model,image,recognitionOptions); }
+  catch(error) {
+   if(!handwriting)throw error;
+   q=engine.recognize(envelope.model,image,{...recognitionOptions,handwriting:false});
+  }
   if(q.status!=='research-read'){
    const components=envelope.model.components;
    const outlines=(q.provenance?.geometry??[]).filter(g=>!g.available||g.unobserved.length||g.displaced.length).map(g=>{
@@ -229,6 +236,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    try{if(!scannerGray)throw Error('Scanner image unavailable');items=compareScannerNumerical(scannerGray,original,items,options.nrWitnessBank??[],options.nrExcludePage??null,{promote:true});}
    catch{items=items.map(i=>i.kind==='nr'?selectOperationalScannerNr(i,null,null,null):i);}
   }
+  if(handwriting)items=items.map(i=>i.kind==='nr'?{...i,handwritingObservation:byId.get(i.id)?.handwriting??null}:i);
   const registration={status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:q.scannerAligned?'scanner-print':options.scannerPdf?'pdf-page':options.corners?'manual-corners':'page-edges'};
   if(q.keyReview){
    if(options.allowPartialKey!==true)return failure(image,profile,'printed-content');
