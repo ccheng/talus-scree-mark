@@ -5,13 +5,12 @@ import * as structure from '../psa-nr/semantic-structure.js';
 import {hog324} from '../psa-nr/hog.js';
 import {infer} from '../cpas-recognition/digit-cnn.js';
 import {classifyHandwriting} from '../cpas-recognition/handwriting.js';
-import {verifiedAsset,json,floats} from './assets.js';
+import {verifiedAsset,json,floats,loadVerifiedHandwriting} from './assets.js';
 const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length);
 export async function loadSymbolic(load){
  const bank=floats(await verifiedAsset(load,'psa-mc/glyph-bank.f32','7d41987761e78fd7f5ac597d2b80537630b4afe7ff9d3ed8dcc02ba82c83cf8b'));
  const labels=json(await verifiedAsset(load,'psa-mc/glyph-bank.json','82d02d2b2a97ad67d2d66e9b085a878ed7829396040606229f514177e5cd0ba4')).labels;
- const weights=floats(await verifiedAsset(load,'cpas/adapted.f32','cd0bb644a9d9a311d927f4e454eb1b1e4302978f64c95e3c9280858081d6563a'));
- const gate=json(await verifiedAsset(load,'cpas/handwriting-gate.json','e540ef15976f7069a1ec5aecdb1ace2b0a2b5b3f',true));
+ const {gate,weights}=await loadVerifiedHandwriting(load);
  return {L,C,structure,classify:L.createClassifier({hog324,infer,weights,bank,labels}),hand:paper=>classifyHandwriting(paper,gate,weights)};
 }
 const raster=im=>Uint8Array.from(im.pixels,v=>Math.round(255*v));
@@ -50,7 +49,7 @@ export function enrollSymbolic(ref,block,S,E,api,rasterRef){
  const glyphs=block.items[0].slots.flatMap((sl,col)=>sl.choices.filter(c=>c.symbol!=='.').map(c=>{const v={...c,x:c.x*S,y:c.y*S,radius:c.radius*S};return {c:v,col,observed:glyphObservation(ref,rasterRef,v,[v.x,v.y],api)};}));
  return {lines,glyphs};
 }
-export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
+export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,inspectInk=false){
  const pred=geo.predict,lines=enrolled.lines.map(({line,support})=>({reference:support,completed:lineSupport(p,line,pred,E.sample)}));
  const failures=lines.filter(q=>q.reference>=.60&&q.completed<.40).length,qualified=lines.filter(q=>q.reference>=.60).length;
  const glyphs=enrolled.glyphs.map(({c,col,observed})=>{const t=pred(c.x,c.y),photo=glyphObservation(p,rasterPhoto,c,[c.x+t.dx,c.y+t.dy],api);
@@ -68,7 +67,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
   const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
   let classification=null;try{classification=api.hand(paper);}catch{}
-  let weighted=null;
+  let weighted=null,central=null,residualBlank=null,inkInspection=null;
   const rectangle=k<2?[.8,.9].map(scale=>{
    const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
    const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
@@ -78,10 +77,10 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
    if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
    const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
    const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
-   if(scale===.9)weighted=rectangleWeightedInk(a,b);
+   if(scale===.9){weighted=rectangleWeightedInk(a,b);central=rectangleCentralInk(a,b);residualBlank=rectangleResidualBlank(a,b);if(inspectInk&&residualBlank?.preliminary&&!residualBlank.blank)inkInspection=inkComponentInspection(a,b);}
    return rectangleInk(a,b,scale);
   }):null;
-  return {...classification,rectangle,weighted,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  return {...classification,rectangle,weighted,central,residualBlank,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -173,4 +172,94 @@ export function rectangleWeightedInk(sample,baseline){
  const edgeClear=e.peak<.15&&ed.peak<.15&&e.mean<=.045&&!connected(unexplained,true,.075)&&!connected(residual,true,.065);
  const blank=qualified&&centralClear&&edgeClear&&weightedInk<=.012&&weightedResidual<=.009;
  return {qualified,blank,centralClear,edgeClear,centralInk:c.mean,centralPeak:c.peak,centralResidual:cd.mean,edgeInk:e.mean,edgePeak:e.peak,edgeResidual:ed.mean,edgeReference:er.mean,weightedInk,weightedResidual,printSupported:supported.some(Boolean)};
+}
+
+
+// Central rectangular preliminary classification, followed by explicit
+// peripheral component inspection. 0.90 aperture; 34x34 central pixels.
+// Keep the v34 detector frozen. No inference uses bubble or key answers.
+export function rectangleCentralInk(sample,baseline){
+ if(sample?.length!==1444||baseline?.length!==1444||!Array.from(sample).every(v=>Number.isFinite(v)&&v>=0&&v<=1)||!Array.from(baseline).every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),ref=Array.from(baseline,v=>Math.max(0,rb-v));
+ const outer=i=>i%38<2||i%38>=36||Math.floor(i/38)<2||Math.floor(i/38)>=36;
+ const core=raw.filter((_,i)=>!outer(i)),rc=ref.filter((_,i)=>!outer(i));
+ const coreInk=mean(core),corePeak=Math.max(...core);
+ const qualified=bg>=.72&&rb>=.72&&mean(rc)<=.012&&Math.max(...rc)<.22;
+ const preliminary=qualified&&coreInk<.012&&corePeak<.20;
+ // Analyze all pixels, so a stroke crossing the central/peripheral
+ // boundary cannot be suppressed by partitioning the component.
+ const seen=new Uint8Array(1444);let suspicious=0,matchedPrint=0,noise=0;
+ for(let i=0;i<1444;i++){
+  if(seen[i]||raw[i]<.045)continue;
+  const queue=[i];seen[i]=1;let peak=0,x0=38,y0=38,x1=-1,y1=-1,hasEdge=false,hasCore=false;
+  for(let k=0;k<queue.length;k++){
+   const j=queue[k],x=j%38,y=Math.floor(j/38);peak=Math.max(peak,raw[j]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);hasEdge||=outer(j);hasCore||=!outer(j);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,n=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!seen[n]&&raw[n]>=.045){seen[n]=1;queue.push(n);}}
+  }
+  // Isolated very faint specks are noise; even a single dark speck
+  // or a coherent two-pixel stroke remains possible writing.
+  if(queue.length===1&&peak<.085){noise++;continue;}
+  // Only a long thin edge-parallel trace with matching reference
+  // evidence at a SINGLE consistent normal shift is treated as print.
+  // A compact near-edge decimal or a connected inward stroke is vetoed.
+  const vertical=(x1-x0<=1)&&(x1<=1||x0>=36),horizontal=(y1-y0<=1)&&(y1<=1||y0>=36);
+  const long=(vertical?y1-y0:horizontal?x1-x0:0)>=19;
+  const supported=hasEdge&&!hasCore&&long&&peak<.35&&[-2,-1,0,1,2].some(d=>queue.every(j=>{
+   const x=j%38+(vertical?d:0),y=Math.floor(j/38)+(horizontal?d:0);
+   if(x<0||x>=38||y<0||y>=38)return false;
+   const v=ref[x+38*y];return v>=.045&&Math.abs(raw[j]-v)<=.035;
+  }));
+  if(supported)matchedPrint++;else suspicious++;
+ }
+ return {qualified,preliminary,blank:preliminary&&suspicious===0,coreInk,corePeak,suspicious,matchedPrint,noise};
+}
+
+
+// v36: separate raw marks from reference-supported low-contrast
+// components. One uniform physical policy for all four writing boxes.
+export function rectangleResidualBlank(sample,baseline){
+ const prior=rectangleCentralInk(sample,baseline);
+ if(!prior)return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),ref=Array.from(baseline,v=>Math.max(0,rb-v));
+ const edge=i=>i%38<2||i%38>=36||Math.floor(i/38)<2||Math.floor(i/38)>=36;
+ const seen=new Uint8Array(1444);let faintNoise=0,referenceNoise=0,print=0,unexplained=0,compactDark=0,coreStroke=0;
+ for(let i=0;i<1444;i++){
+  if(seen[i]||raw[i]<.045)continue;
+  const a=[i];seen[i]=1;let x0=38,x1=-1,y0=38,y1=-1,peak=0,outer=true;
+  for(let k=0;k<a.length;k++){
+   const j=a[k],x=j%38,y=Math.floor(j/38);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);peak=Math.max(peak,raw[j]);outer&&=edge(j);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,n=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!seen[n]&&raw[n]>=.045){seen[n]=1;a.push(n);}}
+  }
+  if(a.length===1&&peak<.085){faintNoise++;continue;}
+  // Low-contrast residue must be present in the reference at the exact
+  // pixels. Never discount compact dark deposits, even if matched.
+  if(peak<.085&&a.every(j=>ref[j]>=.045&&Math.abs(raw[j]-ref[j])<=.025)){referenceNoise++;continue;}
+  const vertical=outer&&x1-x0<=1&&y1-y0>=19,horizontal=outer&&y1-y0<=1&&x1-x0>=19;
+  // Accept a border trace only if the ENTIRE component is geometrically
+  // consistent with reference print, not merely if some pixels match.
+  if((vertical||horizontal)&&peak<.35&&[-2,-1,0,1,2].some(d=>a.every(j=>{
+   const x=j%38+(vertical?d:0),y=Math.floor(j/38)+(horizontal?d:0);
+   return x>=0&&x<38&&y>=0&&y<38&&ref[x+38*y]>=.045&&Math.abs(raw[j]-ref[x+38*y])<=.035;
+  }))){print++;continue;}
+  unexplained++;if(!outer)coreStroke++;if(peak>=.085&&Math.max(x1-x0,y1-y0)<=5)compactDark++;
+ }
+ return {qualified:prior.qualified,preliminary:prior.preliminary,blank:prior.preliminary&&unexplained===0,coreInk:prior.coreInk,corePeak:prior.corePeak,faintNoise,referenceNoise,print,unexplained,compactDark,coreStroke};
+}
+
+export function inkComponentInspection(sample,baseline){
+ if(sample?.length!==1444||baseline?.length!==1444||![...sample,...baseline].every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),labels=new Uint16Array(1444),components=[];
+ for(let i=0;i<1444;i++){
+  if(labels[i]||raw[i]<.045)continue;
+  const n=components.length+1,a=[i];labels[i]=n;let peak=0,mass=0,refMass=0,x0=38,x1=-1,y0=38,y1=-1;
+  for(let k=0;k<a.length;k++){const j=a[k],x=j%38,y=Math.floor(j/38);peak=Math.max(peak,raw[j]);mass+=raw[j];refMass+=Math.max(0,rb-baseline[j]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,m=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!labels[m]&&raw[m]>=.045){labels[m]=n;a.push(m);}}
+  }
+  components.push({id:n,area:a.length,peak,mass,refMass,x0,x1,y0,y1});
+ }
+ const bytes=a=>Uint8Array.from(a,v=>Math.round(v*255));
+ return {sample:bytes(sample),reference:bytes(baseline),labels,components};
 }

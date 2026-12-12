@@ -286,7 +286,7 @@ function mapsFor(components,geometry,m){
   const smallAnchors=Object.fromEntries(components.filter(b=>b.smallMc).map(b=>[b.id,smallMcAnchors(ref,b,components,S,E)]));
   return {rm,ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,smallAnchors,defs:groupDefs(components)};
  }
- function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false,studentCapture=null,scannerBlank=null,measureBlank=false,scannerKeyPaperCorners=null}={}){
+ function recognize(enrollment,photo,{corners=null,handwriting=false,allowPartialKey=false,scannerPdf=false,studentCapture=null,scannerBlank=null,measureBlank=false,scannerKeyPaperCorners=null,inspectInk=false}={}){
   const {ref,tiles,altTiles,components,calibrated,nrBlocks,symbolic,defs}=enrollment;
   const calibration=measureBlank?markingCalibration.scanner:markingCalibration[studentCapture];
   corners=corners??proposePageCorners(photo);
@@ -296,7 +296,7 @@ function mapsFor(components,geometry,m){
   if(scannerPdf&&identity.state!=='consistent'&&['unobserved-geometry','printed-content'].includes(identity.reason)){
    const corrected=scannerCorners(m,expected);
    if(corrected){
-    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false,studentCapture,scannerBlank,measureBlank});
+    const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false,studentCapture,scannerBlank,measureBlank,inspectInk});
     if(retry.status==='research-read')return {...retry,scannerAligned:true};
    }
   }
@@ -313,7 +313,7 @@ function mapsFor(components,geometry,m){
   const keyReview=!scannerKeyVerified&&allowPartialKey===true&&canReviewKeyPrint(identity,expected,other,components,S);
   if(identity.state!=='consistent'&&!keyReview&&!scannerKeyVerified)return {status:'retake',reason:identity.reason,provenance,items:[]};
   const symbolicAPI=handwriting?api:{...api,hand:null};
-  const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,symbolicAPI,rasterPhoto)]));
+  const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,symbolicAPI,rasterPhoto,inspectInk&&handwriting)]));
   const symbolChecks=[...sym.values()].map(({hand,...s})=>s);
   provenance.symbolic=symbolChecks;
   if(symbolChecks.some(s=>s.contradictLine||s.contradictGlyph))return {status:'retake',reason:'structural-symbolic-contradiction',provenance,items:[]};
@@ -352,7 +352,7 @@ function mapsFor(components,geometry,m){
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
    const advisory=handwriting&&item.kind==='nr'&&sym.get(item.id)?.hand.length===4?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
-   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,rectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.rectangle??null)),weightedRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.weighted??null)),tinyPapers:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.tinyPaper??null)),conflict:advisory.conflict,agreement:advisory.agree}:null};
+   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,rectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.rectangle??null)),weightedRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.weighted??null)),centralRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.central??null)),residualRectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.residualBlank??null)),inkInspection:inspectInk?sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.inkInspection??null)):null,tinyPapers:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.tinyPaper??null)),conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
  // Native full-page discovery, using the same pinned engines and asset
