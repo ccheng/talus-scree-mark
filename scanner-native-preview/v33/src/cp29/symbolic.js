@@ -67,7 +67,19 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   if(!paper.every(Number.isFinite))return null;
   const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
   const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
-  return {...api.hand(paper),crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)}};
+  let classification=null;try{classification=api.hand(paper);}catch{}
+  const rectangle=k<2?[.8,.9].map(scale=>{
+   const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
+   const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
+   // Reject if local warp variation could consume the unused edge margin.
+   const margin=(1-scale)*Math.min(box.width,box.height)*S/2;
+   const cornerDrift=[0,37,1406,1443].map(i=>{const [x,y]=coords(i),v=model(x,y);return Math.hypot(v.dx-c.dx,v.dy-c.dy);});
+   if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
+   const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
+   const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
+   return rectangleInk(a,b,scale);
+  }):null;
+  return {...classification,rectangle,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -96,3 +108,28 @@ export function handPolicy(q,item,evidence){
  return {obs,word,conflict,agree,poses:evidence.hand.map(pair=>pair.map(summarizeHandPose)),veto,corroborated:rescue?{...q,answer:best,review:false,reason:'experimental-handwriting-corroboration'}:veto,rescue};
 }
 export {raster};
+
+
+// Rectangular photometry: width AND height scaled about the centre.
+// Never extend beyond the writing box. Compare corresponding pixels in
+// the registered reference and student, with independent raw-ink vetoes.
+export function rectangleInk(sample,baseline,scale){
+ if(![.8,.9].includes(scale)||sample?.length!==1444||baseline?.length!==1444||
+  !Array.from(sample).every(v=>Number.isFinite(v)&&v>=0&&v<=1)||!Array.from(baseline).every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],sbg=q(sample),rbg=q(baseline);
+ const dark=Array.from(sample,v=>Math.max(0,sbg-v)),refDark=Array.from(baseline,v=>Math.max(0,rbg-v));
+ const delta=dark.map((v,j)=>Math.max(0,v-refDark[j]));
+ const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ const fraction=(a,t)=>mean(a.map(v=>Number(v>=t)));
+ const cluster=(a,t)=>{for(let y=0;y<38;y++)for(let x=0;x<38;x++){
+  const i=y*38+x;if(a[i]<t)continue;
+  if(x<37&&a[i+1]>=t||y<37&&a[i+38]>=t||x<37&&y<37&&a[i+39]>=t||x>0&&y<37&&a[i+37]>=t)return true;
+ }return false;};
+ const rawPeak=Math.max(...dark),refPeak=Math.max(...refDark),residualPeak=Math.max(...delta);
+ const rawInk=mean(dark),referenceInk=mean(refDark),residualInk=mean(delta);
+ // A contaminated reference is never a trusted negative witness. Raw
+ // high-contrast isolated dots veto blank even if subtraction erases them.
+ const qualified=sbg>=.72&&rbg>=.72&&referenceInk<=.012&&refPeak<.22&&fraction(refDark,.07)<=.025;
+ const blank=qualified&&rawPeak<.19&&residualPeak<.15&&rawInk<=.012&&residualInk<=.007&&fraction(dark,.045)<=.025&&!cluster(delta,.055)&&!cluster(dark,.085);
+ return {scale,qualified,blank,rawInk,referenceInk,residualInk,rawPeak,refPeak,residualPeak};
+}

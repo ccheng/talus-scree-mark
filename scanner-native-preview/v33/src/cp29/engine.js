@@ -352,7 +352,7 @@ function mapsFor(components,geometry,m){
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
    const advisory=handwriting&&item.kind==='nr'&&sym.get(item.id)?.hand.length===4?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
-   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,conflict:advisory.conflict,agreement:advisory.agree}:null};
+   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,poses:advisory.poses,rectangle:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.rectangle??null)),tinyPapers:sym.get(item.id).hand.map(pair=>pair.slice(0,2).map(p=>p?.tinyPaper??null)),conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
  // Native full-page discovery, using the same pinned engines and asset

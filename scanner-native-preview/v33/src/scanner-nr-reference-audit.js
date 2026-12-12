@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB','handRect80','handRect90','handRowFusionTwo','handRowFusionOne','handRowRectFusion','handMultimodalWeak'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -197,6 +197,17 @@ const validProbability=x=>Number.isFinite(x)&&x>=0&&x<=1;
 const strictThreshold=s=>s==='blank'?.95:s==='.'?.9219172932330828:.85;
 const relaxedThreshold=s=>s==='blank'?.85:s==='.'?.80:.65;
 const handPoseNames=['handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus'];
+const tinyHandNames=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus'];
+function cleanTinyHand(p){
+ if(!p||!['glyph','blank-evidence','empty-uncertain','other','unavailable'].includes(p.status))return null;
+ const label=p.status==='blank-evidence'&&p.label==='blank'?'blank':p.status==='glyph'&&typeof p.label==='string'&&/^[0-9.]$/.test(p.label)?p.label:null;
+ return {label,confidence:validProbability(p.confidence)?p.confidence:null,status:p.status};
+}
+function tinyHandSymbol(p,t,j){
+ if(p?.status==='blank-evidence'&&p.label==='blank')return ' ';
+ if(p?.status!=='glyph'||p.confidence===null||p.confidence<.80||!t?.slots[j]?.includes(p.label))return null;
+ return p.label;
+}
 function cleanHandPose(p){
  if(!p||typeof p.label!=='string'||!handLabels.test(p.label)||!validProbability(p.confidence))return null;
  return {label:p.label,confidence:p.confidence,runnerUp:typeof p.runnerUp==='string'&&handLabels.test(p.runnerUp)?p.runnerUp:null,runnerConfidence:validProbability(p.runnerConfidence)?p.runnerConfidence:null,crop:Object.fromEntries(['background','inkFraction','edgeInkFraction'].filter(k=>validProbability(p.crop?.[k])).map(k=>[k,p.crop[k]]))};
@@ -211,9 +222,54 @@ function handReading(symbols,t){
  const ok=parsed?.status==='valid'||parsed?.status==='blank';
  return {rawText:ok?word:null,status:ok?(parsed.status==='blank'?'blank':'single'):'ambiguous',review:!ok};
 }
+// Unconditioned slot fusion. Any accepted competing label causes abstention.
+export function fuseHandSlot(older,tiny,minimum=2){
+ const votes=tiny.filter(v=>v!==null),distinct=new Set(votes);
+ if(older!==null)distinct.add(older);
+ if(distinct.size!==1)return {symbol:null,conflict:distinct.size>1};
+ const symbol=[...distinct][0];
+ return {symbol:older!==null||votes.length>=minimum?symbol:null,conflict:false};
+}
+function rowCandidate(row,spatial,t){
+ if(!row||typeof row.sequence!=='string'||!/^[0-9.]{1,4}$/.test(row.sequence)||!validProbability(row.confidence)||row.confidence<.80)return handReading([],t);
+ // Sequence OCR loses box alignment. Only accept four characters, or
+ // uniquely place a shorter sequence using independent blank evidence.
+ const active=spatial.map(v=>!v);
+ if(active.filter(Boolean).length!==row.sequence.length)return handReading([],t);
+ let k=0;const symbols=active.map(v=>v?row.sequence[k++]:' ');
+ if(symbols.some((v,j)=>v!==' '&&!t?.slots[j]?.includes(v)))return handReading([],t);
+ return handReading(symbols,t);
+}
+// Combine complete row candidates with partial slot predictions; never
+// override an accepted slot or silently resolve competing row strings.
+export function combineHandRows(slots,rows,minimum,t){
+ const accepted=rows.filter(r=>r?.status==='single'&&!r.review&&typeof r.rawText==='string'&&r.rawText.length===4);
+ if(slots.some(s=>s.conflict)||new Set(accepted.map(r=>r.rawText)).size>1)return handReading([],t);
+ const row=accepted.length>=minimum?accepted[0].rawText:null;
+ if(accepted.some(r=>slots.some((s,j)=>s.symbol!==null&&s.symbol!==r.rawText[j])))return handReading([],t);
+ return handReading(slots.map((s,j)=>s.symbol??row?.[j]??null),t);
+}
+function rectangleEvidence(raw){
+ return Array.from({length:2},(_,k)=>Array.from({length:2},(_,a)=>{
+  const p=raw?.[k]?.[a],scale=a===0?.8:.9;
+  if(p?.scale!==scale)return null;
+  const metrics=Object.fromEntries(['rawInk','referenceInk','residualInk','rawPeak','refPeak','residualPeak'].filter(n=>validProbability(p[n])).map(n=>[n,p[n]]));
+  if(Object.keys(metrics).length!==6)return null;
+  return {scale,qualified:p.qualified===true,blank:p.qualified===true&&p.blank===true,...metrics};
+ }));
+}
+export function multimodalWeak(i,t,hand,slots){
+ const prior=i.nrStudentAudit?.v27Integrated,weak=i.nrStudentAudit?.v28WeakCorroboration;
+ if(!t||prior?.review!==true||i.v27Integration?.reason!=='insufficient-corroboration'||weak?.review!==false||weak.status!=='single'||typeof weak.rawText!=='string'||normalizeAnswer(t,weak.rawText).status!=='valid')return null;
+ if(i.recognitionTrace?.unobservable||i.recognitionTrace?.multiple||hand?.status!=='single'||hand.review||hand.rawText!==weak.rawText)return null;
+ // Require evidence beyond the sequence OCR: three compatible resolved
+ // individually sampled symbols, including independently inferred blanks.
+ if(slots.filter((s,j)=>s.symbol===weak.rawText[j]).length<3||slots.some((s,j)=>s.conflict||s.symbol!==null&&s.symbol!==weak.rawText[j]))return null;
+ return {status:'single',rawText:weak.rawText,review:false};
+}
 export function attachHandwritingShadow(observation,template){
  const templates=new Map(template.items.map(t=>[t.id,t]));
- const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0};
+ const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0,fusionTwoComplete:0,fusionOneComplete:0,fusionSpatialComplete:0,fusionTwoSlots:0,fusionOneSlots:0,fusionSpatialSlots:0,fusionConflicts:0,spatialBlankSlots:0,tinyRowAComplete:0,tinyRowBComplete:0,rect80Qualified:0,rect90Qualified:0,rect80Blank:0,rect90Blank:0,rect80Complete:0,rect90Complete:0,rowFusionTwoComplete:0,rowFusionOneComplete:0,rowRectFusionComplete:0,multimodalCandidates:0};
  const items=observation.items.map(i=>{
   if(i.kind!=='nr')return i;
   summary.items++;
@@ -250,12 +306,57 @@ export function attachHandwritingShadow(observation,template){
    else if(a.label!=='blank'&&!t?.slots[j]?.includes(a.label))reason='invalidSlot';
    else reason='otherAbstention';
    summary.slots++;summary[reason]++;
-   return {reason,poses:p};
+   const tiny=Array.from({length:4},(_,k)=>cleanTinyHand(source?.tinySlots?.[j]?.[k]));
+   for(const r of tiny){summary.tinySlots++;if(r)summary.tinyAvailable++;if(r?.status==='glyph')summary.tinyGlyph++;else if(r?.status==='blank-evidence')summary.tinyBlank++;else summary.tinyUncertain++;}
+   return {reason,poses:p,tiny};
   });
   const single=k=>handReading(poseSlots.map((s,j)=>poseSymbol(s.poses[k],t,j,strictThreshold)),t);
   const relaxed=handReading(poseSlots.map((s,j)=>{const a=poseSymbol(s.poses[0],t,j,relaxedThreshold),b=poseSymbol(s.poses[1],t,j,relaxedThreshold);return a!==null&&a===b?a:null;}),t);
   const variants=Object.fromEntries(handPoseNames.map((n,k)=>[n,k<3?single(k):relaxed]));
   ['poseAComplete','poseBComplete','globalComplete','relaxedComplete'].forEach((n,k)=>summary[n]+=Number(variants[handPoseNames[k]].status==='single'));
+  const tinyRead=k=>handReading(poseSlots.map((s,j)=>tinyHandSymbol(s.tiny[k],t,j)),t);
+  const tinyConsensus=handReading(poseSlots.map((s,j)=>{const a=tinyHandSymbol(s.tiny[2],t,j),b=tinyHandSymbol(s.tiny[3],t,j);return a!==null&&a===b?a:null;}),t);
+  const tinyVariants=Object.fromEntries(tinyHandNames.map((n,k)=>[n,k<4?tinyRead(k):tinyConsensus]));
+  ['tinyRawAComplete','tinyRawBComplete','tinyEnhancedAComplete','tinyEnhancedBComplete','tinyEnhancedConsensusComplete'].forEach((n,k)=>summary[n]+=Number(tinyVariants[tinyHandNames[k]].status==='single'));
+  Object.assign(variants,tinyVariants);
+  const spatial=poseSlots.map((s,j)=>source?.spatialBlank?.[j]?.length===2&&source.spatialBlank[j].every(v=>v===true));
+  const combined=poseSlots.map((s,j)=>{
+   const a=poseSymbol(s.poses[0],t,j,relaxedThreshold),b=poseSymbol(s.poses[1],t,j,relaxedThreshold),older=a!==null&&a===b?a:null;
+   const tiny=s.tiny.map(p=>tinyHandSymbol(p,t,j)),two=fuseHandSlot(older,tiny,2),one=fuseHandSlot(older,tiny,1),spatialRead=fuseHandSlot(older,spatial[j]?[...tiny,' ',' ']:tiny,2);
+   summary.fusionTwoSlots+=Number(two.symbol!==null);summary.fusionOneSlots+=Number(one.symbol!==null);summary.fusionSpatialSlots+=Number(spatialRead.symbol!==null);summary.fusionConflicts+=Number(two.conflict);summary.spatialBlankSlots+=Number(spatial[j]);
+   s.fusion={two,one,spatial:spatialRead,spatialBlank:spatial[j]};
+   return s.fusion;
+  });
+  const rowEvidence=Array.from({length:2},(_,k)=>{const v=source?.tinyRows?.[k];return {sequence:typeof v?.sequence==='string'&&/^[0-9.]{1,4}$/.test(v.sequence)?v.sequence:null,confidence:validProbability(v?.confidence)?v.confidence:null};});
+  const more={handFusionTwo:handReading(combined.map(s=>s.two.symbol),t),handFusionOne:handReading(combined.map(s=>s.one.symbol),t),handFusionSpatial:handReading(combined.map(s=>s.spatial.symbol),t),tinyHandRowA:rowCandidate(rowEvidence[0],spatial,t),tinyHandRowB:rowCandidate(rowEvidence[1],spatial,t)};
+  ['fusionTwoComplete','fusionOneComplete','fusionSpatialComplete','tinyRowAComplete','tinyRowBComplete'].forEach((n,k)=>summary[n]+=Number(Object.values(more)[k].status==='single'));
+  Object.assign(variants,more);
+  const rect=poseSlots.map((s,j)=>{
+   const r=rectangleEvidence(source?.rectangle?.[j]),isBlank=a=>r.every(p=>p[a]?.qualified&&p[a].blank);
+   const b=[isBlank(0),isBlank(1)];for(let a=0;a<2;a++){
+    const suffix=a===0?'80':'90';summary['rect'+suffix+'Qualified']+=Number(r.every(p=>p[a]?.qualified));summary['rect'+suffix+'Blank']+=Number(b[a]);
+   }
+   s.rectangle=r;
+   const old=s.fusion.two,one=s.fusion.one;
+   const add=(base,blank)=>!blank?base:base.conflict||base.symbol!==null&&base.symbol!==' '?{symbol:null,conflict:true}:{symbol:' ',conflict:false};
+   return {r80:add(old,b[0]&&b[1]),r90:add(old,b[1]),one:add(one,b[0]&&b[1]),blank:b[0]&&b[1]};
+  });
+  const rows=[more.tinyHandRowA,more.tinyHandRowB];
+  const rectRows=rowEvidence.map(r=>rowCandidate(r,spatial.map((v,j)=>v||rect[j].blank),t));
+  const extra={handRect80:handReading(rect.map(s=>s.r80.symbol),t),handRect90:handReading(rect.map(s=>s.r90.symbol),t),
+    handRowFusionTwo:combineHandRows(combined.map(s=>s.two),rows,2,t),
+    handRowFusionOne:combineHandRows(combined.map(s=>s.one),rows,1,t),
+    handRowRectFusion:combineHandRows(rect.map(s=>s.one),rectRows,2,t)};
+  const strictRow=combineHandRows(combined.map(s=>s.two),rows,2,t);
+  const recovery=rows.every(r=>r.status==='single'&&!r.review&&r.rawText===strictRow.rawText)?multimodalWeak(i,t,strictRow,combined.map(s=>s.two)):null;
+  // The multimodal policy retains the current decision unless the
+  // narrowly qualified weak-mark recovery is supported.
+  extra.handMultimodalWeak=recovery??i.nrStudentAudit?.v27Integrated??{status:i.status,rawText:i.rawText,review:i.review};
+  summary.multimodalCandidates+=Number(!!recovery);
+  ['rect80Complete','rect90Complete','rowFusionTwoComplete','rowFusionOneComplete','rowRectFusionComplete'].forEach((n,k)=>summary[n]+=Number(Object.values(extra)[k].status==='single'));
+  Object.assign(variants,extra);
+  // Row evidence is compact, bounded, and local only.
+  poseSlots[0].rowEvidence=rowEvidence;
   return {...i,handwritingShadow:{...reading,relation,slots,poseSlots,variants},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading,...variants}};
  });
  return {observation:{...observation,items},summary};
