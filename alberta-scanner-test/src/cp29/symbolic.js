@@ -87,6 +87,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
    return rectangleInk(a,b,scale);
   }):null;
   const fitted=k<2?fittedRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample):null;
+  if(inkInspection){inkInspection.fitReason=fitted?.reason??'missing';if(fitted?.qualified){const aa=sampleFittedCell(fittedGrids[k],j,studentSample),bb=sampleFittedCell(fittedReference,j,referenceSample);if(aa&&bb)inkInspection.fitted=inkComponentInspection(aa,bb);}}
   return {...classification,rectangle,weighted,central,residualBlank,fitted,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
@@ -280,20 +281,21 @@ export function fitWritingGrid(boxes,S,model,sample){
  const point=(x,y)=>{x*=S;y*=S;const p=model(x,y);return [x+p.dx,y+p.dy];};
  const boundaries=[...boxes.map(b=>[point(b.x,b.y),point(b.x,b.y+b.height)]),[point(z.x+z.width,z.y),point(z.x+z.width,z.y+z.height)],
  [point(a.x,a.y),point(z.x+z.width,z.y)],[point(a.x,a.y+a.height),point(z.x+z.width,z.y+z.height)]];
- const fit=([p,q])=>{
+ const fit=([p,q],lineIndex)=>{
   if(![...p,...q].every(Number.isFinite))return null;
   const dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);if(length<12)return null;
   const nx=-dy/length,ny=dx/length,limit=Math.min(6,Math.max(2,pitch*.16)),step=.5,at=(t,o)=>sample(p[0]+t*dx+o*nx,p[1]+t*dy+o*ny);
   const trials=[];
   for(let o=-limit;o<=limit+.01;o+=step){
-   const train=[],held=[];
-   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=Math.min(left,right)-center;(k%4===0?held:train).push(value);}
+   const train=[],held=[],segments=[[],[],[],[]];
+   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=Math.min(left,right)-center;(k%4===0?held:train).push(value);segments[Math.min(3,Math.floor((k-1)/8))].push(value);}
    const support=train.filter(x=>x>=.08).length/train.length,hold=held.filter(x=>x>=.08).length/held.length;
    const score=mean(train.map(x=>Math.max(0,Math.min(.8,x))));
-   trials.push({o,support,hold,score});
+   const segmentSupport=Math.min(...segments.map(a=>a.filter(x=>x>=.08).length/a.length));
+   trials.push({o,support,hold,score,segmentSupport});
   }
   trials.sort((a,b)=>b.score-a.score);const best=trials[0];
-  if(!best||best.support<.70||best.hold<.625||best.score<.085)return null;
+  if(!best||best.support<.70||best.hold<.625||best.score<.085||lineIndex>=5&&best.segmentSupport<.625)return null;
   if(trials.some(t=>Math.abs(t.o-best.o)>=2&&t.support>=.70&&t.hold>=.625&&t.score>=best.score*.88))return null;
   // Measure physical line thickness using the median along-line profile.
   // Use the fitted line itself, not arbitrary interior ink, to set margins.

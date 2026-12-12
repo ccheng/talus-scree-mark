@@ -398,7 +398,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           }))}}));
           const crops=items.flatMap(i=>i.handwritingObservation.tinyPapers.flat());
           try{
-            const result=await requestCandidate('read-key-handwriting',{nativePage:page,crops},signal);
+            const result=await requestCandidate('read-key-handwriting',{nativePage:profile.page,crops},signal);
             if(!Array.isArray(result.poses)||result.poses.length!==crops.length)throw Error('Invalid worker handwriting response');
             let next=0;for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(()=>result.poses[next++]));}
             diagnostics?.keyCnnTrace(result.trace);
