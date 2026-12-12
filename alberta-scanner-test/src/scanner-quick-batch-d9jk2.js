@@ -6,6 +6,7 @@ import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
 import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
+import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { discoverScannerProfile } from './scanner-layout.js';
@@ -418,6 +419,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           diagnostics?.aperturePage(research.summary);
           p.result.grade=enriched;audited=research.observation;
         }catch(error){signal.throwIfAborted();diagnostics?.apertureFailure('comparison');}
+      }
+      if(apertureGeometry&&p.measures.length){
+        try{
+          progress('Estimating hierarchical baselines on student page '+p.page+'…');
+          const research=attachHierarchicalShadow(audited,p.measures,bank,apertureGeometry);
+          const byId=new Map(research.observation.items.map(i=>[i.id,i.bubbleAudit]));
+          const enriched={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+          diagnostics?.hierarchicalPage(research.summary);
+          p.result.grade=enriched;audited=research.observation;
+        }catch(error){signal.throwIfAborted();diagnostics?.hierarchicalFailure();}
       }
       auditPage(p.page,audited.items);
     }
