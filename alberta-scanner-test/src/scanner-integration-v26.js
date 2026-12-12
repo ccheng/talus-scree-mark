@@ -56,7 +56,9 @@ export function attachV26Integrated(observation,template,{enabled=true}={}){
   const v=integrateNrItem(i,t),r=v.reading,old=projection(i);
   summary.items++;summary.accepted+=Number(!r.review);summary.review+=Number(r.review);summary.recovered+=Number(i.review&&!r.review);summary.returnedToReview+=Number(!i.review&&r.review);summary.legacyDecisive+=Number(!i.review);summary.legacyReview+=Number(i.review);
   summary.reasons[v.reason]=(summary.reasons[v.reason]??0)+1;
-  const e=v.source?{...v.source,engine:'v26-integrated',selected:enabled,shadow:!enabled}:captureReading('v26-integrated',r,i.slots??[],enabled);
+  const legacyEvidence=!r.review&&v.reason.startsWith('legacy-')?i.bubbleAudit?.find(e=>e.selected&&e.status===r.status&&e.response===r.rawText):null;
+  const evidence=v.source??legacyEvidence;
+  const e=evidence?{...evidence,engine:'v26-integrated',selected:enabled,shadow:!enabled}:captureReading('v26-integrated',r,i.slots??[],enabled);
   // Preserve the frozen legacy decision and all original audit rows. The
   // actual selected result is separately identified, not a renamed control.
   const integrated={...i,...(enabled?{...r,reasons:r.review?[v.reason]:[],confidence:null}:{}),
