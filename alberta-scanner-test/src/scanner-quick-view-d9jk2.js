@@ -55,7 +55,7 @@ export function setupQuickScanner() {
   auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
   const integration=document.createElement('input'),integrationLabel=document.createElement('label'),integrationText=document.createElement('span');
   integration.type='checkbox';integration.checked=true;integration.style.width='auto';integration.style.flex='0 0 auto';
-  integrationText.textContent='Use adaptive NR recognition (v27 preview)';integrationLabel.style.display='flex';integrationLabel.style.gap='.6rem';integrationLabel.style.alignItems='center';integrationLabel.append(integration,integrationText);
+  integrationText.textContent='Use adaptive NR recognition (v27 policy)';integrationLabel.style.display='flex';integrationLabel.style.gap='.6rem';integrationLabel.style.alignItems='center';integrationLabel.append(integration,integrationText);
   const integrationHelp=document.createElement('p');integrationHelp.className='hint';integrationHelp.textContent='Uncheck to use the previous grading reader. The adaptive and legacy comparisons are recorded either way. Review flagged responses before using grades.';
   const submit=form.querySelector('button[type=submit]');
   if(submit)submit.before(integrationLabel,integrationHelp);else form.append(integrationLabel,integrationHelp);
