@@ -145,3 +145,15 @@ export function tinyHandRow(papers){
 export function safeHandRowResult(r){
  return {sequence:r?.status==='sequence'&&typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:Number.isFinite(r?.score)&&r.score>=0&&r.score<=1?r.score:null};
 }
+
+export function auditKeyHandwriting(items,answers){
+ const names=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB'];
+ const out=Object.fromEntries(names.map(n=>[n,{items:0,exact:0,incorrect:0,review:0}]));
+ for(const i of items)for(const n of names){
+  const a=out[n],r=i.handwritingShadow?.variants?.[n];a.items++;
+  if(r?.status!=='single'||r.review||typeof answers[i.id]!=='string')a.review++;
+  else if(r.rawText===answers[i.id])a.exact++;
+  else a.incorrect++;
+ }
+ return out;
+}

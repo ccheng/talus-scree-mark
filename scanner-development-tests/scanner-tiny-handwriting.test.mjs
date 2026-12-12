@@ -18,6 +18,7 @@ test('empty OCR is not a blank unless independently supported; letters rejected'
 });
 test('four OCR variants use same geometry, no labels/keys or pixels survive, no grade changes',async()=>{
  const h=await readPageTinyHandwriting({readRaw:async crops=>{
+  if(crops[0]?.sequence)return crops.map(()=>({status:'sequence',sequence:'1.2',score:.95}));
   assert.equal(crops.length,16);assert(crops.every(c=>Object.keys(c).sort().join(',')==='height,pixels,width'));
   return ['1','.','2',' '].flatMap(s=>Array.from({length:4},()=>s===' '?{status:'empty',score:0}:{status:'glyph',glyph:s,score:.95}));
  }},original());
