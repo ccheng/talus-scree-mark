@@ -277,7 +277,7 @@ export function centralBlankDecision(evidence,poses,tiny,decimalAllowed){
  if(contradiction)return {preliminary:true,blank:false,reason:'ocr-contradiction'};
  // A dot may be small or near the margin; insist on independent
  // affirmative blank evidence for decimal-capable columns.
- const blankPose=poses.slice(0,2).every(p=>p?.label==='blank'&&p.confidence>=.85);
+ const blankPose=poses.length>=2&&poses.slice(0,2).every(p=>p?.label==='blank'&&p.confidence>=.85);
  const blankTiny=tiny[0]?.status==='blank-evidence'&&tiny[1]?.status==='blank-evidence';
  if(decimalAllowed&&!blankPose&&!blankTiny)return {preliminary:true,blank:false,reason:'decimal-unconfirmed'};
  return {preliminary:true,blank:true,reason:'blank'};
