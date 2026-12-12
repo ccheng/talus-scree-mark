@@ -181,3 +181,63 @@ export function auditKeyHandwriting(items,answers,template,normalize=normalizeAn
  }
  return out;
 }
+
+
+// Frozen pre-confirmation key experiment. Strict proposal + actual
+// bubble states + all four independent-of-bubbles Tiny OCR readings.
+// Unknown negatives remain explicit. No existing key decision is mutated.
+export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry){
+ const hand=new Map((handItems??[]).map(i=>[i.id,i])),nr=template.items.filter(i=>i.kind==='nr');
+ const gd=geometry?.nr?.diagnostics;
+ const supported=geometry?.authorization==='geometry-proposal-only'&&geometry?.nr?.authorization==='geometry-proposal-only'&&gd?.complete===nr.length&&gd?.numbered===nr.length&&gd?.structureSupported===nr.length;
+ const items=new Map((bubbleItems??[]).map(i=>[i.id,i]));
+ return nr.map(t=>{
+  const i=items.get(t.id),h=hand.get(t.id)?.handwritingShadow,trace=i?.nrKeyProposal;
+  const out=(reason,rawText=null,unknown=0)=>({id:t.id,reason,rawText,unknown});
+  if(!i||!supported||i.kind!=='nr'||i.geometryInferred===true||!Array.isArray(i.nrAudit?.grid)||i.nrAudit.grid.length!==4||i.nrAudit.grid.some((g,j)=>!Array.isArray(g)||g.length!==t.slots[j]?.length||new Set(g).size!==g.length||g.some(c=>!t.slots[j].includes(c))))return out('geometry');
+  if(i.status==='multiple'||i.provisionalWrong||trace?.primaryMultiple)return out('primary-multiple');
+  if(!i.review&&i.status==='single')return out('already-decisive');
+  const word=i.provisionalText;
+  if(trace?.proposed!==true||typeof word!=='string'||word.length!==4||normalizeAnswer(t,word).status!=='valid')return out('no-proposal');
+  const slots=i.nrAudit?.recoveredMask?.slots;
+  if(!Array.isArray(slots)||slots.length!==4)return out('missing-bubble-evidence');
+  let unknown=0;
+  for(let j=0;j<4;j++){
+   const s=slots[j],cs=s?.choices,allowed=t.slots[j];
+   if(!Array.isArray(cs)||cs.length!==allowed.length||new Set(cs.map(c=>c.symbol)).size!==cs.length||cs.some(c=>!allowed.includes(c.symbol)||!['filled','unfilled','unknown'].includes(c.state)))return out('missing-bubble-evidence');
+   const filled=cs.filter(c=>c.state==='filled'),missing=cs.filter(c=>c.state==='unknown').length;
+   if(s.status==='multiple'||filled.length>1)return out('primary-multiple');
+   if(filled.length!==Number(word[j]!==' ')||filled.some(c=>c.symbol!==word[j]))return out('bubble-conflict');
+   if(missing>Math.floor(cs.length/4))return out('unknown-excess');
+   unknown+=missing;
+  }
+  if(!Number.isSafeInteger(trace.unknown)||unknown!==trace.unknown)return out('missing-bubble-evidence');
+  const variants=h?.variants,readers=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB'];
+  if(!variants||!readers.every(n=>variants[n]?.status==='single'&&variants[n]?.review===false))return out('hand-unresolved',null,unknown);
+  if(readers.some(n=>variants[n].rawText!==word))return out('hand-conflict',null,unknown);
+  // Row and CNN are additional vetoes, never sources of key candidates.
+  for(const name of ['tinyHandRowA','tinyHandRowB','handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus']){
+   const r=variants[name];if(r&&!r.review&&['single','blank'].includes(r.status)&&r.rawText!==word)return out('hand-conflict',null,unknown);
+  }
+  if(!Array.isArray(h.poseSlots)||h.poseSlots.length!==4)return out('hand-unresolved',null,unknown);
+  for(let j=0;j<4;j++)for(const p of h.poseSlots[j]?.poses??[]){
+   if(p?.label==='blank'&&p.confidence>=.95&&word[j]!==' '||typeof p?.label==='string'&&/^[0-9.]$/.test(p.label)&&p.confidence>=(p.label==='.'?.9219172932330828:.85)&&p.label!==word[j])return out('hand-conflict',null,unknown);
+  }
+  // A weaker reader's multiple-mark report is still a veto. Do not
+  // promote it simply because handwriting and the proposal agree.
+  if(trace.controlMultiple!==false)return out('control-multiple',null,unknown);
+  if(trace.controlConflict!==false)return out('control-conflict',null,unknown);
+  return out('corroborated',word,unknown);
+ });
+}
+export function auditKeyMultimodal(frozen,answers,template){
+ const reasons=['geometry','primary-multiple','already-decisive','no-proposal','missing-bubble-evidence','bubble-conflict','unknown-excess','hand-unresolved','hand-conflict','control-multiple','control-conflict','corroborated'];
+ const out={items:0,candidates:0,exact:0,equivalentOnly:0,numericExact:0,incorrect:0,review:0,unknown:0,fullyObserved:0,reasons:Object.fromEntries(reasons.map(n=>[n,0]))};
+ for(const r of frozen){out.items++;if(reasons.includes(r.reason))out.reasons[r.reason]++;
+  if(r.reason!=='corroborated'){out.review++;continue;}
+  out.candidates++;out.unknown+=r.unknown;out.fullyObserved+=Number(r.unknown===0);
+  const t=template.items.find(i=>i.id===r.id),result=keyHandwritingComparison(r.rawText,answers[r.id],t,normalizeAnswer);
+  out[result]++;out.numericExact+=Number(result==='exact'||result==='equivalentOnly');
+ }
+ return out;
+}

@@ -68,7 +68,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
   const sorted=Array.from(paper).sort((a,b)=>a-b),background=sorted[Math.floor(sorted.length*.9)],ink=Array.from(paper,v=>Number(background-v>.18));
   const edge=ink.filter((_,i)=>i%38<4||i%38>=34||Math.floor(i/38)<4||Math.floor(i/38)>=34);
   let classification=null;try{classification=api.hand(paper);}catch{}
-  let weighted=null;
+  let weighted=null,central=null;
   const rectangle=k<2?[.8,.9].map(scale=>{
    const coords=i=>[(box.x+box.width*(.5+scale*((i%38+.5)/38-.5)))*S,(box.y+box.height*(.5+scale*((Math.floor(i/38)+.5)/38-.5)))*S];
    const c=model((box.x+box.width/2)*S,(box.y+box.height/2)*S);
@@ -78,10 +78,10 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto){
    if(!cornerDrift.every(v=>Number.isFinite(v)&&v<margin))return null;
    const a=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(p,x+c.dx,y+c.dy);});
    const b=Float32Array.from({length:1444},(_,i)=>{const [x,y]=coords(i);return E.sample(ref,x,y);});
-   if(scale===.9)weighted=rectangleWeightedInk(a,b);
+   if(scale===.9){weighted=rectangleWeightedInk(a,b);central=rectangleCentralInk(a,b);}
    return rectangleInk(a,b,scale);
   }):null;
-  return {...classification,rectangle,weighted,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  return {...classification,rectangle,weighted,central,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -173,4 +173,45 @@ export function rectangleWeightedInk(sample,baseline){
  const edgeClear=e.peak<.15&&ed.peak<.15&&e.mean<=.045&&!connected(unexplained,true,.075)&&!connected(residual,true,.065);
  const blank=qualified&&centralClear&&edgeClear&&weightedInk<=.012&&weightedResidual<=.009;
  return {qualified,blank,centralClear,edgeClear,centralInk:c.mean,centralPeak:c.peak,centralResidual:cd.mean,edgeInk:e.mean,edgePeak:e.peak,edgeResidual:ed.mean,edgeReference:er.mean,weightedInk,weightedResidual,printSupported:supported.some(Boolean)};
+}
+
+
+// Central rectangular preliminary classification, followed by explicit
+// peripheral component inspection. 0.90 aperture; 34x34 central pixels.
+// Keep the v34 detector frozen. No inference uses bubble or key answers.
+export function rectangleCentralInk(sample,baseline){
+ if(sample?.length!==1444||baseline?.length!==1444||!Array.from(sample).every(v=>Number.isFinite(v)&&v>=0&&v<=1)||!Array.from(baseline).every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=a=>Array.from(a).sort((a,b)=>a-b)[1299],bg=q(sample),rb=q(baseline);
+ const raw=Array.from(sample,v=>Math.max(0,bg-v)),ref=Array.from(baseline,v=>Math.max(0,rb-v));
+ const outer=i=>i%38<2||i%38>=36||Math.floor(i/38)<2||Math.floor(i/38)>=36;
+ const core=raw.filter((_,i)=>!outer(i)),rc=ref.filter((_,i)=>!outer(i));
+ const coreInk=mean(core),corePeak=Math.max(...core);
+ const qualified=bg>=.72&&rb>=.72&&mean(rc)<=.012&&Math.max(...rc)<.22;
+ const preliminary=qualified&&coreInk<.012&&corePeak<.20;
+ // Analyze all pixels, so a stroke crossing the central/peripheral
+ // boundary cannot be suppressed by partitioning the component.
+ const seen=new Uint8Array(1444);let suspicious=0,matchedPrint=0,noise=0;
+ for(let i=0;i<1444;i++){
+  if(seen[i]||raw[i]<.045)continue;
+  const queue=[i];seen[i]=1;let peak=0,x0=38,y0=38,x1=-1,y1=-1,hasEdge=false,hasCore=false;
+  for(let k=0;k<queue.length;k++){
+   const j=queue[k],x=j%38,y=Math.floor(j/38);peak=Math.max(peak,raw[j]);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);hasEdge||=outer(j);hasCore||=!outer(j);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const u=x+dx,v=y+dy,n=u+38*v;if(u>=0&&u<38&&v>=0&&v<38&&!seen[n]&&raw[n]>=.045){seen[n]=1;queue.push(n);}}
+  }
+  // Isolated very faint specks are noise; even a single dark speck
+  // or a coherent two-pixel stroke remains possible writing.
+  if(queue.length===1&&peak<.085){noise++;continue;}
+  // Only a long thin edge-parallel trace with matching reference
+  // evidence at a SINGLE consistent normal shift is treated as print.
+  // A compact near-edge decimal or a connected inward stroke is vetoed.
+  const vertical=(x1-x0<=1)&&(x1<=1||x0>=36),horizontal=(y1-y0<=1)&&(y1<=1||y0>=36);
+  const long=(vertical?y1-y0:horizontal?x1-x0:0)>=19;
+  const supported=hasEdge&&!hasCore&&long&&peak<.35&&[-2,-1,0,1,2].some(d=>queue.every(j=>{
+   const x=j%38+(vertical?d:0),y=Math.floor(j/38)+(horizontal?d:0);
+   if(x<0||x>=38||y<0||y>=38)return false;
+   const v=ref[x+38*y];return v>=.045&&Math.abs(raw[j]-v)<=.035;
+  }));
+  if(supported)matchedPrint++;else suspicious++;
+ }
+ return {qualified,preliminary,blank:preliminary&&suspicious===0,coreInk,corePeak,suspicious,matchedPrint,noise};
 }
