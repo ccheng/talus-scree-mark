@@ -389,7 +389,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }
         let measures=[];
         if(apertureGeometry){
-          try{measures=collectAperturePage(image,audited,apertureGeometry,page);}
+          try{measures=collectAperturePage(image,audited,apertureGeometry,page,(kind,reason)=>diagnostics?.v22Acquisition(kind,reason));}
           catch(error){signal.throwIfAborted();diagnostics?.apertureFailure('measurement');}
         }
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
