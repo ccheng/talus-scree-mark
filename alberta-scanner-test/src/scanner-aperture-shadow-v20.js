@@ -39,7 +39,7 @@ export function boundedAperture(site,neighbors){
   if(n===site||n.key===site.key||![n.x,n.y].every(finite))continue;
   const d=Math.hypot(n.x-site.x,n.y-site.y);
   // Disjoint circular ownership; additional guard for interpolation.
-  cap=Math.min(cap,.47*d/site.radius);
+  cap=Math.min(cap,.47*d/site.radius,(d-(n.radius??site.radius)*1.08)/site.radius);
  }
  return cap>=.68?cap:null;
 }
@@ -48,7 +48,7 @@ function nominalSite(c,matrix){
  return p&&edge?{x:p.x,y:p.y,radius:Math.hypot(edge.x-p.x,edge.y-p.y)}:null;
 }
 function isBlankLooking(gray,c,matrix,kind){
- const s=observeBubble(gray,matrix,c);
+ const {blankInk:_,...choice}=c,s=observeBubble(gray,matrix,choice);
  if(!s.quality?.usable||!finite(s.score)||s.score>(kind==='mc'?.32:.72))return false;
  const p=nominalSite(c,matrix);if(!valid(p))return false;
  const vals=[];
@@ -145,7 +145,7 @@ export function collectAperturePage(image,observation,geometry,page){
   const used=s.ref.cap;
   // A small tolerance in projected spacing is allowed only if the actual
   // apertures remain disjoint (strict midpoint).
-  if(sites.some(n=>n!==s&&Math.hypot(n.x-s.x,n.y-s.y)<2*used*s.radius))continue;
+  if(sites.some(n=>n!==s&&Math.hypot(n.x-s.x,n.y-s.y)<Math.max(2*used*s.radius,used*s.radius+1.08*n.radius)))continue;
   s.measure=integrateApertures(gray,s,sites,used);
  }
  // Strip all geometry and pixel-bearing references before retaining the bank.
@@ -186,7 +186,7 @@ export function decideApertureGroup(choices){
 }
 function projectReading(r){return {status:r.status,review:r.review,rawText:r.rawText};}
 export function attachApertureShadow(observation,measurements,bank,geometry){
- const local=new Map(measurements.map(s=>[s.key,s])),byKey=new Map();
+ const byKey=new Map();
  for(const s of bank){const v=byKey.get(s.key)??[];v.push(s);byKey.set(s.key,v);}
  const deltas=new Map();
  for(const s of measurements){
@@ -217,17 +217,17 @@ export function attachApertureShadow(observation,measurements,bank,geometry){
 // disk. Independent expected nominal-area integral provides a numerical check.
 export function apertureSyntheticControls(){
  const size=81,c={key:'target',x:40,y:40,radius:16},rows=[];
- for(const dx of [0,.75,1.5,2.5])for(const mark of [0,.45,.9]){
+ for(const kind of ['mc','nr'])for(const dx of [0,.75,1.5,2.5])for(const mark of [0,.45,.9]){
   const values=new Uint8Array(size*size),blank=new Uint8Array(size*size);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    const u=(x-40)/16,v=(y-40)/16,r=Math.hypot(u,v);
    const ring=.95*(1-smooth((Math.abs(r-.93)-.02)/.07));
-   const glyph=Math.abs(u)<.075&&Math.abs(v)<.58||Math.abs(v)<.07&&Math.abs(u)<.32?.85:0;
+   const glyph=kind==='nr'&&(Math.abs(u)<.075&&Math.abs(v)<.58||Math.abs(v)<.07&&Math.abs(u)<.32)?.85:0;
    const b=Math.max(ring,glyph),added=mark*(1-smooth((r-1.02)/.18));
    blank[y*size+x]=Math.round(255*(1-b));values[y*size+x]=Math.round(255*(1-Math.max(b,added)));
   }
   const a=integrateApertures({width:size,height:size,values},{...c,x:c.x+dx},[],1.4,255),b=integrateApertures({width:size,height:size,values:blank},c,[],1.4,255);
-  for(const e of apertureEngines)rows.push({offset:dx,mark,factor:e.factor,mode:e.mode,signal:a.values[e.key].ink-b.values[e.key].ink});
+  for(const e of apertureEngines)rows.push({kind,offset:dx,mark,factor:e.factor,mode:e.mode,signal:a.values[e.key].ink-b.values[e.key].ink});
  }
  return rows;
 }

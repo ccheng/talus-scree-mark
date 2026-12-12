@@ -5,6 +5,7 @@ import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
 import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch} from './scanner-glyph-ocr-client-v19.js';
+import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
 import { discoverScannerProfile } from './scanner-layout.js';
@@ -356,7 +357,14 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         diagnostics?.glyphOcrControls(controls);
       }catch(error){signal.throwIfAborted();glyphJob?.close();glyphJob=null;diagnostics?.glyphOcrFailure('controls');}
     }
-    const results = [];
+    let apertureGeometry=null;
+    try{
+      progress('Measuring blank-looking MC and NR outlines for expanded-aperture research…');
+      apertureGeometry=buildApertureGeometry(blank,profile,reference.matrix,{verifiedBlank:!!supplied});
+      diagnostics?.apertureGeometry(apertureGeometry.summary);
+      diagnostics?.apertureControls(apertureSyntheticControls());
+    }catch(error){signal.throwIfAborted();apertureGeometry=null;diagnostics?.apertureFailure('geometry');}
+    const aperturePages=[],results = [];
     for (let page = 1; page <= pdf.count; page++) {
       signal.throwIfAborted();
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
@@ -377,13 +385,41 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
             audited=research.observation;diagnostics?.glyphOcrPage(research.summary);
           }catch(error){signal.throwIfAborted();glyphJob.close();glyphJob=null;diagnostics?.glyphOcrFailure('student');}
         }
-        diagnostics?.studentReading(observation);auditPage(page,audited.items);
-        results.push({ page, grade:attachBatchEvidence(grade,audited.items) });
+        let measures=[];
+        if(apertureGeometry){
+          try{measures=collectAperturePage(image,audited,apertureGeometry,page);}
+          catch(error){signal.throwIfAborted();diagnostics?.apertureFailure('measurement');}
+        }
+        const result={page,grade:attachBatchEvidence(grade,audited.items)};
+        diagnostics?.studentReading(observation);
+        results.push(result);
+        aperturePages.push({page,audited,measures,result});
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});auditPage(page,[]);
         results.push({ page, error: error.message });
       }
+    }
+    // Compare only after all pages have been processed. The target page
+    // is excluded from its own calibration. Never retain page rasters.
+    const eligible=aperturePages.filter(p=>p.measures.some(s=>s.measure));
+    const count=Math.min(24,eligible.length);
+    const bank=Array.from(new Set(Array.from({length:count},(_,i)=>Math.round(i*(eligible.length-1)/Math.max(1,count-1))))).flatMap(i=>eligible[i].measures);
+    diagnostics?.apertureBank({pages:eligible.length,witnessPages:count,records:bank.length,measured:bank.filter(s=>s.measure).length});
+    for(const p of aperturePages){
+      signal.throwIfAborted();let audited=p.audited;
+      if(apertureGeometry&&p.measures.length){
+        try{
+          progress('Comparing expanded apertures on student page '+p.page+'…');
+          const research=attachApertureShadow(audited,p.measures,bank,apertureGeometry);
+          // Only append evidence; never regrade or rewrite reasons/marks.
+          const byId=new Map(research.observation.items.map(i=>[i.id,i.bubbleAudit]));
+          const enriched={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+          diagnostics?.aperturePage(research.summary);
+          p.result.grade=enriched;audited=research.observation;
+        }catch(error){signal.throwIfAborted();diagnostics?.apertureFailure('comparison');}
+      }
+      auditPage(p.page,audited.items);
     }
     return { results, answers, comparisonWarning };
   } finally {
