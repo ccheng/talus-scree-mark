@@ -1,5 +1,5 @@
 import {blankReference} from '../cpas-recognition/reference-store.js';
-import {storageKey} from './adapter-d9jk2.js';
+import {storageKey,scannerRecognitionRevision} from './adapter-d9jk2.js';
 export const getEnrollment=profile=>blankReference(storageKey(profile),'get');
 export const putEnrollment=(profile,envelope)=>blankReference(storageKey(profile),'save',envelope);
 export const removeEnrollment=profile=>blankReference(storageKey(profile),'remove');
@@ -25,7 +25,7 @@ export function requestCandidate(type,payload,signal){
    fn(value);
   };
   const abort=()=>finish(reject,new DOMException('Canceled','AbortError'));
-  const message=({data})=>{if(data.id===id){if(data.revision!=='D9k4s-v21'){finish(reject,new Error('Scanner recognition version mismatch. Reopen the current development preview.'));return;}finish(data.ok?resolve:reject,data.ok?data.result:new Error(data.error),data.ok);}};
+  const message=({data})=>{if(data.id===id){if(data.revision!==scannerRecognitionRevision){finish(reject,new Error('Scanner recognition version mismatch. Reopen the current development preview.'));return;}finish(data.ok?resolve:reject,data.ok?data.result:new Error(data.error),data.ok);}};
   const error=()=>finish(reject,new Error('CP29 worker failed.'));
   const messageerror=()=>finish(reject,new Error('CP29 worker response failed.'));
   signal?.addEventListener('abort',abort,{once:true});

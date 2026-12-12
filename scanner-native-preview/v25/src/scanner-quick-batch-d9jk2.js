@@ -9,6 +9,11 @@ import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureS
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
 import {recoverV22Acquisition} from './scanner-acquisition-v22.js';
+import {prepareRecoveryObservation} from './scanner-observability-v24.js';
+import {attachV24Variance} from './scanner-variance-v24.js';
+import {attachV25Convergence,blindKeyProposals,auditBlindKey} from './scanner-convergence-v25.js';
+import {recoverV25Geometry,attachV25Geometry} from './scanner-geometry-v25.js';
+import {collectPythonKeySites,calibratePythonKey,collectPythonStudentSites,attachPythonStudentShadow,auditPythonKeyHeldOut} from './scanner-python-method-v24.js';
 import {measureKeyShadow,auditKeyShadow} from './scanner-key-aperture-v22.js';
 import { pageTransform } from './markerless-registration.js';
 import { importPdfSheet, isPdf, openPdf } from './pdf-input.js';
@@ -311,7 +316,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
     const template = templateSnapshot(profile);
     const readings = new Map((keyRead.items??[]).map(item => [item.id, item]));
-    let answers = {};
+    let answers = {},pythonCalibrations=null;
     const unclear = [];
     for (const item of template.items) {
       const observation = readings.get(item.id);
@@ -329,10 +334,18 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
         pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix,nrWitnessBank);
       diagnostics?.keyReading(candidate);
-      let keyShadow=[];
+      let keyShadow=[],pythonKeySites=[],blindV25=[];
       if(candidate.status==='review'){
         try{keyShadow=measureKeyShadow(keyImage,geometry,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),candidate.items);}
         catch(error){signal.throwIfAborted();diagnostics?.v22Failure();}
+      }
+      if(candidate.status==='review'){
+        try{pythonKeySites=collectPythonKeySites(keyImage,geometry,pageTransform(keyImage.pdfPage,keyImage.pdfCorners));}
+        catch(error){signal.throwIfAborted();diagnostics?.v24Failure('key-measurement');}
+      }
+      if(candidate.status==='review'){
+        try{blindV25=blindKeyProposals(pythonKeySites,candidate.items);}
+        catch(error){signal.throwIfAborted();diagnostics?.v25Failure('blind-key');}
       }
       if(controlReference){const secondary=readIndependentScannerImage(profile,geometry,keyImage,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),controlReference,pageTransform(page,controlReference.pdfCorners),nrWitnessBank);diagnostics?.referenceComparison('key',compareReferenceReadings(candidate,secondary));}
       if (candidate.status !== 'review') {
@@ -349,6 +362,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
       diagnostics?.v22Key(auditKeyShadow(keyShadow,answers));
+      diagnostics?.v25Key(auditBlindKey(blindV25,answers));
+      try{
+        pythonCalibrations=Object.fromEntries(['fixed','local'].map(mode=>[mode,calibratePythonKey(pythonKeySites,answers,mode)]));
+        diagnostics?.v24PythonCalibration(pythonCalibrations);
+        diagnostics?.v24KeyOracle(auditPythonKeyHeldOut(pythonKeySites,candidate.items,answers));
+      }catch(error){signal.throwIfAborted();diagnostics?.v24Failure('key-calibration');}
     }
     if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
     diagnostics?.stage('marking');
@@ -405,10 +424,24 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           try{const research=recoverV22Acquisition(image,audited,apertureGeometry,measures,page);recoveredMeasures=research.measurements;diagnostics?.v22GeometryRecovery(research.summary);}
           catch(error){signal.throwIfAborted();diagnostics?.v22Failure();}
         }
+        let v24RecoveredMeasures=measures,pythonSites=[],v25Recovery=null;
+        if(apertureGeometry&&audited.items.some(i=>i.kind==='nr'&&i.recognitionTrace?.unobservable)){
+          try{const recovery=recoverV22Acquisition(image,prepareRecoveryObservation(audited),apertureGeometry,measures,page);
+            v24RecoveredMeasures=recovery.measurements;diagnostics?.v24GeometryRecovery(recovery.summary);}
+          catch(error){signal.throwIfAborted();diagnostics?.v24Failure('geometry');}
+        }
+        if(apertureGeometry){
+          try{pythonSites=collectPythonStudentSites(image,audited,measures,page,v24RecoveredMeasures);}
+          catch(error){signal.throwIfAborted();diagnostics?.v24Failure('student-measurement');}
+        }
+        if(apertureGeometry&&audited.items.some(i=>i.kind==='nr'&&i.recognitionTrace?.unobservable)){
+          try{v25Recovery=recoverV25Geometry(image,audited,apertureGeometry,measures,page);diagnostics?.v25Geometry(v25Recovery.summary);}
+          catch(error){signal.throwIfAborted();diagnostics?.v25Failure('geometry');}
+        }
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
         diagnostics?.studentReading(observation);
         results.push(result);
-        aperturePages.push({page,audited,measures,recoveredMeasures,result});
+        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,result});
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});auditPage(page,[]);
@@ -420,6 +453,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const eligible=aperturePages.filter(p=>p.measures.some(s=>s.measure));
     const count=Math.min(24,eligible.length);
     const bank=Array.from(new Set(Array.from({length:count},(_,i)=>Math.round(i*(eligible.length-1)/Math.max(1,count-1))))).flatMap(i=>eligible[i].measures);
+    const pythonBank=Array.from(new Set(Array.from({length:count},(_,i)=>Math.round(i*(eligible.length-1)/Math.max(1,count-1))))).flatMap(i=>eligible[i].pythonSites);
     diagnostics?.apertureBank({pages:eligible.length,witnessPages:count,records:bank.length,measured:bank.filter(s=>s.measure).length});
     for(const p of aperturePages){
       signal.throwIfAborted();let audited=p.audited;
@@ -452,6 +486,34 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
           audited=research.observation;diagnostics?.v22Page(research.summary);
         }catch(error){signal.throwIfAborted();diagnostics?.v22Failure();}
+      }
+      if(apertureGeometry){
+        try{
+          const research=attachV24Variance(audited,p.measures,bank,apertureGeometry,p.v24RecoveredMeasures);
+          const byId=new Map(research.observation.items.map(i=>[i.id,i.bubbleAudit]));
+          p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+          audited=research.observation;diagnostics?.v24Page(research.summary);
+        }catch(error){signal.throwIfAborted();diagnostics?.v24Failure('variance');}
+        try{
+          const research=attachPythonStudentShadow(audited,p.pythonSites,pythonBank,pythonCalibrations,p.page);
+          const byId=new Map(research.observation.items.map(i=>[i.id,i.bubbleAudit]));
+          p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+          audited=research.observation;diagnostics?.v24Page(research.summary);
+        }catch(error){signal.throwIfAborted();diagnostics?.v24Failure('python');}
+      }
+      if(apertureGeometry){
+        try{
+          const research=attachV25Geometry(audited,p.measures,bank,apertureGeometry,p.v25Recovery);
+          const byId=new Map(research.observation.items.map(i=>[i.id,i.bubbleAudit]));
+          p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+          audited=research.observation;diagnostics?.v25Page(research.summary);
+        }catch(error){signal.throwIfAborted();diagnostics?.v25Failure('geometry-comparison');}
+        try{
+          const research=attachV25Convergence(audited);
+          const byId=new Map(research.observation.items.map(i=>[i.id,i.bubbleAudit]));
+          p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+          audited=research.observation;diagnostics?.v25Page(research.summary);
+        }catch(error){signal.throwIfAborted();diagnostics?.v25Failure('convergence');}
       }
       auditPage(p.page,audited.items);
     }

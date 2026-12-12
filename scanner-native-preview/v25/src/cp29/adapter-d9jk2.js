@@ -2,6 +2,7 @@
 import {createMarkerlessProfile,intersects} from '../profile-authoring.js';
 import {invertProjective} from '../projective.js';
 import {toGrayImage} from '../omr-image.js';
+import {choiceObservabilityForSlot} from '../scanner-observability-v24.js';
 import {promoteScannerMc,compareScannerNumerical,selectOperationalScannerNr} from '../marks-d9jk2.js';
 const version='cp29-reference-1';
 export const candidateMode=()=>true; // Alberta scanner development test
@@ -205,10 +206,10 @@ export function readCandidate(engine,profile,envelope,image,options={}){
     const a=v.poses.map(p=>p.indexOf(Math.max(...p)));trace.poseDisagreement=a[0]!==a[1];trace.multiple=a.some((x,j)=>x===v.poses[j].length-1);
    }else if(i.kind==='nr'&&Array.isArray(v.poses)&&v.poses.length===2){trace.poseDisagreement=v.poses[0].best!==v.poses[1].best;}
    const fields={id:i.id,kind:i.kind,bounds:i.bounds,rawText,review,confidence:v.p,reasons:review?[v.reviewCause??'cp29-uncertain']:[],recognitionTrace:trace};
-   const choices=(group,index)=>group.choices.map((c,j)=>{
+   const choices=(group,index)=>{const flags=choiceObservabilityForSlot(v.observability?.[index],v.choiceObservability?.[index],group.choices.length);return group.choices.map((c,j)=>{
     const evidence=v.evidence[index][j];if(evidence.symbol!==c.symbol)throw Error('Choice mismatch');
-    return {symbol:c.symbol,score:null,evidence:{source:evidence.source,sourceRadius:evidence.sourceRadius,observable:typeof v.observability?.[index]?.[j]==='boolean'?v.observability[index][j]:null}};
-   });
+    return {symbol:c.symbol,score:null,evidence:{source:evidence.source,sourceRadius:evidence.sourceRadius,observable:typeof v.observability?.[index]?.[j]==='boolean'?v.observability[index][j]:null,choiceObservable:flags?.[j]??null}};
+   });};
    if(i.kind==='mc'){
     if(rawText!==null&&!i.choices.some(c=>c.symbol===rawText))throw Error('Unknown MC answer');
     const inferred=review&&i.choices.some(c=>c.symbol===v.inferred)?v.inferred:undefined;

@@ -1,4 +1,5 @@
 import {engineRaster} from '../scanner-page.js';
+import {frameObservability} from '../scanner-observability-v24.js';
 // Browser-native port of frozen CP28. Candidate, not selected for grading.
 import * as E from './geometry.js';
 import {smallMcAnchors,smallMcEvidence} from './small-mc.js';
@@ -319,8 +320,7 @@ function mapsFor(components,geometry,m){
   const maps=mapsFor(components,geo,m);
   const items=calibrated.flatMap(b=>b.items.map(i=>({id:i.id,kind:i.kind,groups:(i.kind==='mc'?[i]:i.slots).map(g=>({id:g.id,choices:g.choices,frames:maps.map(map=>{
    const obs=g.choices.map(c=>observeBubble(gphoto,map[i.id](c),c));
-   return {observable:obs.every(q=>q.quality.usable&&
-    (calibration?.maximumBackgroundSpread===undefined||q.quality.backgroundSpread<=calibration.maximumBackgroundSpread)),
+   return {...frameObservability(obs,calibration?.maximumBackgroundSpread),
     rawScores:obs.map(q=>q.research?.rawScore??0)};
   })}))})));
   const groupsByPose=[0,1].map(k=>defs.map(g=>{
@@ -352,7 +352,7 @@ function mapsFor(components,geometry,m){
    if(controlled)q=readWithBlankControl(q,mc?decideMc(controlled):decideNr(controlledNr));
    const advisory=handwriting&&item.kind==='nr'&&sym.get(item.id)?.hand.length===4?handPolicy(q,item,sym.get(item.id)):null;
    const evidence=item.groups.map(g=>g.choices.map(c=>{const t=maps[0][item.id](c),source=project(t,c.x,c.y),edge=project(t,c.x+c.radius,c.y);return {symbol:c.symbol,source,sourceRadius:source&&edge?Math.hypot(edge.x-source.x,edge.y-source.y):0};}));
-   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
+   return {id:item.id,kind:item.kind,...q,evidence,observability:item.groups.map(g=>g.frames.map(f=>f.observable)),choiceObservability:item.groups.map(g=>g.frames.map(f=>f.choiceObservable)),handwriting:advisory?{word:advisory.word,observations:advisory.obs,conflict:advisory.conflict,agreement:advisory.agree}:null};
   })};
  }
  // Native full-page discovery, using the same pinned engines and asset
