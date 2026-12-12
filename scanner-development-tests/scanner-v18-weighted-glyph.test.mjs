@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {weightedGlyphModes,glyphWitnessCohort,buildGlyphWeights,weightedGlyphMeasurement} from '../alberta-scanner-test/src/scanner-nr-weighted-shadow-v18.js';
+const offsets=[];for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(Math.hypot(x,y)<=6)offsets.push([x/8,y/8]);
+const pattern=(shift=0,fill=0)=>offsets.map(([x,y])=>Math.abs(x-shift)<.07&&Math.abs(y)<.5?1:fill);
+const site=(slot,p,symbol='8',radius=8)=>({slot,symbol,region:{radius},ink:{pattern:p,score:p.reduce((s,v)=>s+v,0)/p.length,paperFraction:p.filter(v=>v<=.22).length/p.length}});
+const peers=[site('a',pattern()),site('b',pattern()),site('c',pattern(.125)),site('d',pattern(-.125))];
+const target=site('t',pattern(.125));
+const near=(a,b,t=1e-9)=>assert(Math.abs(a-b)<=t,JSON.stringify([a,b]));
+test('three other distinct slots and no self witness',()=>{assert(glyphWitnessCohort(target,[target,...peers],offsets).every(s=>s.slot!=='t'));assert(!glyphWitnessCohort(target,[target,...peers.slice(0,2)],offsets));assert(!glyphWitnessCohort(target,[target,peers[0],peers[0],peers[1]],offsets));});
+test('incompatible glyph or radius cannot witness',()=>assert(!glyphWitnessCohort(target,[target,peers[0],site('x',pattern(),'9'),site('y',pattern(),'8',20)],offsets)));
+test('bounded fractional weights and adequate effective sample size',()=>{for(const mode of weightedGlyphModes){const w=buildGlyphWeights(peers.map(s=>s.ink.pattern),offsets,mode);assert(w&&w.weights.every(v=>v>=0&&v<=1)&&w.weights.some(v=>v>0&&v<1)&&w.effectiveSamples>=12&&w.capacity>=10);}});
+test('distance feather increases smoothly away from printed stroke',()=>{const w=buildGlyphWeights([pattern(),pattern(),pattern()],offsets,'feathered');const at=x=>w.weights[offsets.findIndex(p=>p[0]===x&&p[1]===0)];assert(at(0)===0&&at(.125)>0&&at(.125)<at(.25)&&at(.25)<at(.375));});
+test('empirical variation lowers unstable-edge weight',()=>{const w=buildGlyphWeights(peers.map(s=>s.ink.pattern),offsets,'empirical'),at=x=>w.weights[offsets.findIndex(p=>p[0]===x&&p[1]===0)];assert(at(.125)<at(.5)&&at(0)<at(.5));});
+test('blank signal low and dense added ink high',()=>{for(const mode of weightedGlyphModes){const a=weightedGlyphMeasurement(site('t',pattern()),peers,offsets,mode),b=weightedGlyphMeasurement(site('t',pattern(.125,.85)),peers,offsets,mode);assert(a&&b&&a.signal<.11&&b.signal>.65);}});
+test('normalized uniform added fill recovered exactly',()=>{const p=pattern(),s=site('t',p.map(v=>v+(1-v)*.6)),w=[site('a',p),site('b',p),site('c',p)];for(const mode of weightedGlyphModes){const r=weightedGlyphMeasurement(s,w,offsets,mode);assert(r);near(r.signal,.6);}});
+test('insufficient capacity and invalid values abstain',()=>{const dark=offsets.map(()=>1);for(const mode of weightedGlyphModes){assert(!buildGlyphWeights([dark,dark,dark],offsets,mode));assert(!buildGlyphWeights([pattern(),pattern(),[NaN]],offsets,mode));}});
+test('empirical mask retains support around variable printed zero',()=>{const p=offsets.map(([x,y])=>Math.abs(Math.hypot(x/.42,y/.60)-1)<.22?1:0),q=offsets.map(([x,y])=>Math.abs(Math.hypot((x-.06)/.42,y/.60)-1)<.22?1:0),r=offsets.map(([x,y])=>Math.abs(Math.hypot((x+.06)/.42,y/.60)-1)<.22?1:0);const w=buildGlyphWeights([p,q,r],offsets,'empirical');assert(w&&w.capacity>=10&&w.effectiveSamples>=12);});
