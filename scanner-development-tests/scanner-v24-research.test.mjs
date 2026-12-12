@@ -5,6 +5,7 @@ import {recoverV22Acquisition} from '../alberta-scanner-test/src/scanner-acquisi
 import {lowerTailNoise,normalizePageSignals,adaptiveApertureGroup,attachV24Variance,v24VarianceReaders} from '../alberta-scanner-test/src/scanner-variance-v24.js';
 import {calibratePythonKey,pythonPeerBaselines,pythonPageResiduals,collectPythonStudentSites,collectPythonKeySites,attachPythonStudentShadow,auditPythonKeyHeldOut,pythonReaders} from '../alberta-scanner-test/src/scanner-python-method-v24.js';
 import {studentAuditEngines,parseStudentNrReference,auditStudentNrPage} from '../alberta-scanner-test/src/scanner-nr-reference-audit.js';
+import {recognitionAuditCsv} from '../alberta-scanner-test/src/scanner-bubble-audit.js';
 import {createScannerDiagnostics} from '../alberta-scanner-test/src/scanner-diagnostics-d9jk2.js';
 const key=(id,j,s)=>JSON.stringify([id,j,s]);
 const pose=(n,bad)=>frameObservability(Array.from({length:n},(_,i)=>({quality:{usable:i!==bad,backgroundSpread:.01}})),.1);
@@ -51,4 +52,12 @@ test('documented-method student shadow resolves synthetic strong marks without c
  assert(JSON.stringify(o)===before&&r.observation.items.every(i=>i.review&&i.rawText===null));
  assert(r.observation.items[0].nrStudentAudit.v24PythonLocalKey.rawText==='1111'&&r.observation.items[1].nrStudentAudit.v24PythonLocalKey.rawText==='2222');
  assert(r.observation.items.every(i=>i.nrStudentAudit.v24PythonLocalPeer.review));
+});
+
+test('Python audit appends feature columns and preserves earlier fields',()=>{
+ const a={engine:'synthetic',selected:false,shadow:true,status:'single',response:'1   ',groups:[{slot:1,status:'single',choices:[{symbol:'1',pythonDisk:{mode:'local',baseline:'key',mean:.6,d1:.5,d2:.4,d3:.3,noise:.012,S:.5,T:.2}}]}]};
+ const grade={items:[{id:'N',raw:'1   ',recognitionStatus:'single',pending:false,points:1,bubbleAudit:[a]}]};
+ const csv=recognitionAuditCsv({results:[{page:1,grade}]});
+ assert(csv.includes('Python sampling mode')&&csv.includes('Python threshold T')&&csv.includes('local,key,0.6'));
+ assert(csv.includes('Aperture witness observations,Python sampling mode'));
 });
