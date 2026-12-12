@@ -52,8 +52,9 @@ export function attachBatchEvidence(grade,observations){
  return {...grade,items:grade.items.map(item=>{
   const raw=byId.get(item.id);
   const nrRecovered=raw?.nrMaskRecovery?.accepted===true;
-  const recovered=raw?.mcOperationalRecovery?.accepted===true||nrRecovered;
-  return {...item,...(item.pending||recovered?{reason:reviewEvidenceReason(nrRecovered?'glyph-mask-tolerance-recovery':recovered?'dominant-mark-recovery ('+raw.mcOperationalRecovery.method+')':item.reason,raw)}:{}),recovered,mcOperationalRecovery:raw?.mcOperationalRecovery??null,nrMaskRecovery:raw?.nrMaskRecovery??null,
+  const integration=raw?.v26Integration,integrated=integration?.enabled===true;
+  const recovered=raw?.mcOperationalRecovery?.accepted===true||(integrated?integration.recovered===true:nrRecovered);
+  return {...item,...(integrated&&(item.pending||recovered)?{reason:integration.reason}:item.pending||recovered?{reason:reviewEvidenceReason(nrRecovered?'glyph-mask-tolerance-recovery':recovered?'dominant-mark-recovery ('+raw.mcOperationalRecovery.method+')':item.reason,raw)}:{}),recovered,mcOperationalRecovery:raw?.mcOperationalRecovery??null,nrMaskRecovery:raw?.nrMaskRecovery??null,
    bubbleAudit:raw?.bubbleAudit??[],v26Integration:raw?.v26Integration??null,recognitionStatus:raw?.status??'unavailable',mcRecovery:raw?.mcRecovery??null};
  })};
 }
