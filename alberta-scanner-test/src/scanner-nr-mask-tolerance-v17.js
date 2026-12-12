@@ -40,8 +40,9 @@ export function qualifyNrMaskRecovery(primary,one,residual,cross,ensemble,oldMas
   if(symbols.length<10||new Set(symbols).size!==symbols.length||groups.some(g=>g.review||g.status!==(expected===' '?'blank':'single')||(g.symbol??' ')!==expected||g.choices?.length!==symbols.length||symbols.some(s=>!Number.isFinite(signal(g.choices.find(c=>c.symbol===s))))))return fail('missing-measurements');
   for(const g of groups){
    if(expected!==' '&&signal(g.choices.find(c=>c.symbol===expected))<.45)return fail('weak-winner');
-   if(g.choices.some(c=>c.symbol!==expected&&signal(c)>.105))return fail('substantial-rival');
+   if(g.choices.some(c=>c.symbol!==expected&&signal(c)>(expected===' '?.105:.144)))return fail('substantial-rival');
   }
+  if(old.review===false&&['single','blank'].includes(old.status)&&(old.symbol??' ')!==expected)return fail('reader-disagreement');
   if(old.status==='multiple'){
    if(expected===' '||!Number.isFinite(signal(old.choices?.find(c=>c.symbol===expected)))||signal(old.choices.find(c=>c.symbol===expected))<.265)return fail('mask-winner-unsupported');
    const rivals=old.choices.filter(c=>c.symbol!==expected&&Number.isFinite(signal(c))&&signal(c)>=.265);
