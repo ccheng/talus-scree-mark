@@ -303,7 +303,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     }
     }
     diagnostics?.v26Mode(integratedNr);
-    diagnostics?.v26Profile(profileGeometrySummary(profile));
+    try{diagnostics?.v26Profile(profileGeometrySummary(profile));}catch(error){signal.throwIfAborted();diagnostics?.v26Failure('profile-summary');}
     // Ephemeral per-batch cross-page print bank. Sample at most eight evenly
     // spaced pages, use verified registration, never persist or export records.
     const nrWitnessBank=[];
@@ -407,7 +407,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       diagnostics?.apertureGeometry(apertureGeometry.summary);
       diagnostics?.apertureControls(apertureSyntheticControls());
     }catch(error){signal.throwIfAborted();apertureGeometry=null;diagnostics?.apertureFailure('geometry');}
-    const aperturePages=[],results = [];
+    const aperturePages=[],results = [];let integrationFailedPages=0;
     for (let page = 1; page <= pdf.count; page++) {
       signal.throwIfAborted();
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
@@ -536,10 +536,10 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const nextGrade=integratedNr?gradeScan({template,observation:v.observation,history:[]},key):p.result.grade;
         p.result.grade=attachBatchEvidence(nextGrade,v.observation.items);
         audited=v.observation;diagnostics?.v26Integration(v.summary);
-      }catch(error){signal.throwIfAborted();diagnostics?.v26Failure('integration');}
+      }catch(error){signal.throwIfAborted();integrationFailedPages++;diagnostics?.v26Failure('integration');}
       auditPage(p.page,audited.items);
     }
-    return { results, answers, comparisonWarning, integratedNr };
+    return { results, answers, comparisonWarning, integratedNr, integrationFailedPages };
   } finally {
     glyphJob?.close();
     await pdf.close();
