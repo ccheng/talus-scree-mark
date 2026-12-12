@@ -5,13 +5,12 @@ import * as structure from '../psa-nr/semantic-structure.js';
 import {hog324} from '../psa-nr/hog.js';
 import {infer} from '../cpas-recognition/digit-cnn.js';
 import {classifyHandwriting} from '../cpas-recognition/handwriting.js';
-import {verifiedAsset,json,floats} from './assets.js';
+import {verifiedAsset,json,floats,loadVerifiedHandwriting} from './assets.js';
 const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length);
 export async function loadSymbolic(load){
  const bank=floats(await verifiedAsset(load,'psa-mc/glyph-bank.f32','7d41987761e78fd7f5ac597d2b80537630b4afe7ff9d3ed8dcc02ba82c83cf8b'));
  const labels=json(await verifiedAsset(load,'psa-mc/glyph-bank.json','82d02d2b2a97ad67d2d66e9b085a878ed7829396040606229f514177e5cd0ba4')).labels;
- const weights=floats(await verifiedAsset(load,'cpas/adapted.f32','cd0bb644a9d9a311d927f4e454eb1b1e4302978f64c95e3c9280858081d6563a'));
- const gate=json(await verifiedAsset(load,'cpas/handwriting-gate.json','e540ef15976f7069a1ec5aecdb1ace2b0a2b5b3f',true));
+ const {gate,weights}=await loadVerifiedHandwriting(load);
  return {L,C,structure,classify:L.createClassifier({hog324,infer,weights,bank,labels}),hand:paper=>classifyHandwriting(paper,gate,weights)};
 }
 const raster=im=>Uint8Array.from(im.pixels,v=>Math.round(255*v));

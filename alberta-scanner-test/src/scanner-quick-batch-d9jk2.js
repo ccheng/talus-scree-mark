@@ -2,7 +2,8 @@ import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
-import { handwritingAssets,classifyHandwriting } from './cpas-recognition/handwriting.js';
+import { classifyHandwriting } from './cpas-recognition/handwriting.js';
+import { loadVerifiedHandwriting } from './cp29/assets.js';
 import { summarizeHandPose } from './cp29/symbolic.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
@@ -398,7 +399,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
             });
             return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
           }))}}));
-          const model=await handwritingAssets(),cnnTrace={modelLoaded:Number(!!model),attempted:0,missingCrop:0,unavailable:0,exception:0,invalidSummary:0,digitTop:0,dotTop:0,blankTop:0,otherTop:0,lowConfidence:0,accepted:0};
+          let model=null,modelStage=null;try{model=await loadVerifiedHandwriting();}catch(e){modelStage=e.modelStage;}const cnnTrace={weightsFailure:Number(modelStage==='weights'),gateFailure:Number(modelStage==='gate'),otherLoadFailure:Number(!model&&!['weights','gate'].includes(modelStage)),modelLoaded:Number(!!model),attempted:0,missingCrop:0,unavailable:0,exception:0,invalidSummary:0,digitTop:0,dotTop:0,blankTop:0,otherTop:0,lowConfidence:0,accepted:0};
           for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>{if(!p){cnnTrace.missingCrop++;return null;}if(!model){cnnTrace.unavailable++;return null;}cnnTrace.attempted++;try{const r=summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights));if(!r){cnnTrace.invalidSummary++;return null;}cnnTrace[/^[0-9]$/.test(r.label)?'digitTop':r.label==='.'?'dotTop':r.label==='blank'?'blankTop':'otherTop']++;const accepted=r.label!=='other'&&r.confidence>=(r.label==='blank'?.95:r.label==='.'?.9219172932330828:.85);cnnTrace[accepted?'accepted':'lowConfidence']++;return r;}catch{cnnTrace.exception++;return null;}}));}
           diagnostics?.keyCnnTrace(cnnTrace);
           keyGlyphJob=startGlyphResearch(signal);

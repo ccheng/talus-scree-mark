@@ -57,7 +57,7 @@ export function createScannerDiagnostics(build){
  keyMultimodal(v){report.keyMultimodal={...numericFields(v,['items','candidates','exact','equivalentOnly','numericExact','incorrect','review','unknown','fullyObserved']),reasons:numericFields(v?.reasons,['geometry','primary-multiple','already-decisive','no-proposal','missing-bubble-evidence','bubble-conflict','unknown-excess','hand-unresolved','hand-conflict','control-multiple','control-conflict','corroborated'])};},
  keyRivals(v){report.keyRivals=numericFields(v,['items','sites','lowInk','highInk','uncertain','unavailable','insufficient','selectedLowInk','selectedHighInk','selectedUncertain','selectedUnavailable','selectedInsufficient']);},
  keyRivalFailure(){report.keyRivalFailures=(report.keyRivalFailures??0)+1;},
- keyCnnTrace(v){report.keyCnnTrace=numericFields(v,['modelLoaded','attempted','missingCrop','unavailable','exception','invalidSummary','digitTop','dotTop','blankTop','otherTop','lowConfidence','accepted']);},
+ keyCnnTrace(v){report.keyCnnTrace=numericFields(v,['weightsFailure','gateFailure','otherLoadFailure','modelLoaded','attempted','missingCrop','unavailable','exception','invalidSummary','digitTop','dotTop','blankTop','otherTop','lowConfidence','accepted']);},
  keyMultimodalFailure(){report.keyMultimodalFailures=(report.keyMultimodalFailures??0)+1;},
  keyHandwritingFailure(){report.keyHandwritingFailures=(report.keyHandwritingFailures??0)+1;},
  tinyHandwritingFailure(){report.tinyHandwritingFailures=(report.tinyHandwritingFailures??0)+1;},

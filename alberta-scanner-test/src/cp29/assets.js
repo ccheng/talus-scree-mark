@@ -8,3 +8,10 @@ export async function verifiedAsset(load,path,sha,gitBlob=false){
 }
 export const json=bytes=>JSON.parse(new TextDecoder().decode(bytes));
 export function floats(bytes){const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);return Float32Array.from({length:bytes.length/4},(_,i)=>v.getFloat32(i*4,true));}
+
+export async function loadVerifiedHandwriting(load=browserAsset){
+ let weights,gate;
+ try{weights=floats(await verifiedAsset(load,'cpas/adapted.f32','cd0bb644a9d9a311d927f4e454eb1b1e4302978f64c95e3c9280858081d6563a'));if(weights.length!==9098||!weights.every(Number.isFinite))throw Error('weights');}catch{const e=Error('Handwriting weights unavailable or invalid');e.modelStage='weights';throw e;}
+ try{gate=json(await verifiedAsset(load,'cpas/handwriting-gate.json','ebd8d52b1db02c384ec467efa8f938c7edf4b5c3c6ceea0b19550f80cf291395'));if(!gate||typeof gate!=='object')throw Error('gate');}catch{const e=Error('Handwriting gate unavailable or invalid');e.modelStage='gate';throw e;}
+ return {gate,weights};
+}
