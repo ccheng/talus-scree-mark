@@ -173,3 +173,19 @@ export function summarizeStudentQualification(report){
  const exact=complete&&a.exact===report.expected&&a.incorrect===0&&a.review===0&&a.falseCredit===0&&a.falseDenial===0;
  return {referenceKind:report.kind,complete,consistent,exact,expected:report.expected,matched:report.matched,resolved:a.exact+a.incorrect,exactResponses:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial};
 }
+
+// Descriptive qualification for the frozen leading reader and converged
+// candidate. No single batch, comparator, or boolean authorizes promotion.
+export function summarizeV25Qualification(report){
+ const names=['v24Adaptive18','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry'];
+ if(!report||report.incomplete||!['python-comparator','teacher-reference'].includes(report.kind)||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
+ const out={referenceKind:report.kind,independentTeacherReference:report.kind==='teacher-reference',expected:report.expected,matched:report.matched,referenceReview:report.referenceReview,missing:report.missing,readers:{}};
+ const coverage=[report.matched,report.missing,report.referenceReview].every(n=>Number.isSafeInteger(n)&&n>=0)&&report.matched+report.missing+report.referenceReview===report.expected;
+ for(const n of names){
+  const a=report.engines?.[n];if(!a)continue;
+  const consistent=coverage&&studentAuditFields.every(k=>Number.isSafeInteger(a[k])&&a[k]>=0)&&a.compared===report.matched&&a.exact+a.incorrect+a.review===a.compared&&a.gradeAgree+a.falseCredit+a.falseDenial===a.exact+a.incorrect;
+  const complete=consistent&&report.matched===report.expected,zeroObservedErrors=consistent&&a.exact>0&&a.incorrect===0&&a.falseCredit===0&&a.falseDenial===0;
+  out.readers[n]={consistent,complete,zeroObservedErrors,exact:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial,allResponsesExact:complete&&zeroObservedErrors&&a.review===0};
+ }
+ return out;
+}
