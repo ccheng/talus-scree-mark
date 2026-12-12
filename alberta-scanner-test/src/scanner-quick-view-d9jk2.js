@@ -121,6 +121,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         flagged + ' need answer review · ' + unreadable + ' unreadable · ' +
         Object.keys(batch.answers).length + ' questions in the key · '+(batch.integratedNr?'adaptive NR preview':'legacy NR');
       if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines[batch.integratedNr?'v26Integrated':'operational']??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}
+      if(batch.integrationFailedPages)status.textContent+=' · '+batch.integrationFailedPages+' pages retained legacy grades after an integration error; check diagnostics.';
       if(warning)status.textContent+=' · Comparison skipped or incomplete: '+warning;
       if(qualification)status.textContent+=' · NR comparison: '+qualification.exactResponses+'/'+qualification.matched+' exact; '+qualification.incorrect+' discrepancies; '+qualification.review+' unresolved; '+qualification.falseCredit+' credit and '+qualification.falseDenial+' denial disagreements'+(qualification.complete?'':' (incomplete reference)');
       for (const { page, grade, error } of batch.results) {
