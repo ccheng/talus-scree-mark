@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -164,12 +164,28 @@ export function auditStudentNrPage(reference,page,template,observations,key){
 
 // A finite batch qualification result is descriptive, never an automatic
 // release gate. A Python comparator alone cannot establish visual truth.
-export function summarizeStudentQualification(report){
+export function summarizeStudentQualification(report,reader='maskEnsemble'){
  if(!report||report.incomplete||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
- const a=report.engines?.maskEnsemble;
+ const a=report.engines?.[reader];
  if(!a)return null;
  const consistent=report.matched+report.missing+report.referenceReview===report.expected&&a.compared===report.matched&&a.exact+a.incorrect+a.review===a.compared&&a.gradeAgree+a.falseCredit+a.falseDenial===a.exact+a.incorrect;
  const complete=consistent&&report.matched===report.expected;
  const exact=complete&&a.exact===report.expected&&a.incorrect===0&&a.review===0&&a.falseCredit===0&&a.falseDenial===0;
  return {referenceKind:report.kind,complete,consistent,exact,expected:report.expected,matched:report.matched,resolved:a.exact+a.incorrect,exactResponses:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial};
+}
+
+// Descriptive qualification for the frozen leading reader and converged
+// candidate. No single batch, comparator, or boolean authorizes promotion.
+export function summarizeV25Qualification(report){
+ const names=['v24Adaptive18','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated'];
+ if(!report||report.incomplete||!['python-comparator','teacher-reference'].includes(report.kind)||!Number.isSafeInteger(report.expected)||report.expected<=0)return null;
+ const out={referenceKind:report.kind,independentTeacherReference:report.kind==='teacher-reference',expected:report.expected,matched:report.matched,referenceReview:report.referenceReview,missing:report.missing,readers:{}};
+ const coverage=[report.matched,report.missing,report.referenceReview].every(n=>Number.isSafeInteger(n)&&n>=0)&&report.matched+report.missing+report.referenceReview===report.expected;
+ for(const n of names){
+  const a=report.engines?.[n];if(!a)continue;
+  const consistent=coverage&&studentAuditFields.every(k=>Number.isSafeInteger(a[k])&&a[k]>=0)&&a.compared===report.matched&&a.exact+a.incorrect+a.review===a.compared&&a.gradeAgree+a.falseCredit+a.falseDenial===a.exact+a.incorrect;
+  const complete=consistent&&report.matched===report.expected,zeroObservedErrors=consistent&&a.exact>0&&a.incorrect===0&&a.falseCredit===0&&a.falseDenial===0;
+  out.readers[n]={consistent,complete,zeroObservedErrors,exact:a.exact,incorrect:a.incorrect,review:a.review,falseCredit:a.falseCredit,falseDenial:a.falseDenial,allResponsesExact:complete&&zeroObservedErrors&&a.review===0};
+ }
+ return out;
 }
