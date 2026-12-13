@@ -343,3 +343,52 @@ export function keyRivalDecision(i,sites){
  if(!sites.filter(s=>s.flagged&&s.state!=='filled').every(s=>s.state==='unfilled'&&s.measurement==='low-ink'))return 'extra-rival';
  return 'accepted';
 }
+
+
+// v40: frozen, held-out same-print negative experiment. No teacher
+// answer is used to fit or qualify a site. No key reading is mutated.
+export function qualifyUnknownKeyPatterns(sites){
+ const sameSlot=(a,b)=>a.id===b.id&&a.j===b.j;
+ const out=[];
+ for(const s of sites.filter(v=>v.state==='unknown')){
+  const result=reason=>out.push({id:s.id,j:s.j,symbol:s.symbol,reason});
+  if(s.flagged||!s.pattern){result('unsupported');continue;}
+  const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!sameSlot(p,s));
+  const distinct=new Set(peers.map(p=>JSON.stringify([p.id,p.j])));
+  const positives=sites.filter(p=>p.symbol===s.symbol&&p.state==='filled'&&p.pattern&&!sameSlot(p,s));
+  if(distinct.size<3||positives.length<1){result('insufficient-controls');continue;}
+  if(peers.some(p=>compareRivalInk(p.pattern,peers.filter(q=>!sameSlot(q,p)).map(q=>q.pattern)).status!=='low-ink')){result('negative-control-failure');continue;}
+  if(positives.some(p=>compareRivalInk(p.pattern,peers.filter(q=>!sameSlot(q,p)).map(q=>q.pattern)).status!=='high-ink')){result('positive-control-failure');continue;}
+  result(compareRivalInk(s.pattern,peers.map(q=>q.pattern)).status==='low-ink'?'negative-candidate':'target-uncertain');
+ }
+ return out;
+}
+export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt){
+ const gd=geometry?.nr?.diagnostics,nr=items.filter(i=>i.kind==='nr');
+ if(geometry?.authorization!=='geometry-proposal-only'||geometry?.nr?.authorization!=='geometry-proposal-only'||gd?.complete!==nr.length||gd?.numbered!==nr.length||gd?.structureSupported!==nr.length)return [];
+ const actual=new Map((geometry.nr.blocks??[]).flatMap(b=>b.items).map(i=>[i.id,i])),sites=[];
+ const controls=['onePass','joint','cross','margin','legacy','strictMask','selectiveMask','pythonControl'];
+ for(const i of nr){
+  const g=actual.get(i.id),slots=i.nrAudit?.recoveredMask?.slots;
+  if(i.geometryInferred===true||!g||!Array.isArray(slots)||slots.length!==4)continue;
+  for(let j=0;j<4;j++)for(const c of g.slots[j]?.choices??[]){
+   const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
+   if(!['filled','unfilled','unknown'].includes(state))continue;
+   const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,pattern:['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt):null});
+  }
+ }
+ return qualifyUnknownKeyPatterns(sites);
+}
+export function auditUnknownKeySites(frozen,answers){
+ const out={sites:0,candidates:0,trueNegative:0,falseNegative:0,unverified:0,reasons:{}};
+ for(const s of frozen){
+  out.sites++;out.reasons[s.reason]=(out.reasons[s.reason]??0)+1;
+  if(s.reason!=='negative-candidate')continue;
+  out.candidates++;
+  const answer=typeof answers[s.id]==='string'?answers[s.id].trim().padEnd(4,' '):null;
+  if(!answer||answer.length!==4){out.unverified++;continue;}
+  out[answer[s.j]===s.symbol?'falseNegative':'trueNegative']++;
+ }
+ return out;
+}

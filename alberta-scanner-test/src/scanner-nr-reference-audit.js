@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB','handRect80','handRect90','handRowFusionTwo','handRowFusionOne','handRowRectFusion','handMultimodalWeak','handRectWeighted','handRowWeightedFusion','handRectCentral','handRowCentralFusion','handRectResidual','handRowTrailingFusion','handRectFitted','handRowFittedFusion','handRectHalo','handRowHaloFusion','handHaloCnn','handHaloTiny','handHaloOcrFusion'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB','handRect80','handRect90','handRowFusionTwo','handRowFusionOne','handRowRectFusion','handMultimodalWeak','handRectWeighted','handRowWeightedFusion','handRectCentral','handRowCentralFusion','handRectResidual','handRowTrailingFusion','handRectFitted','handRowFittedFusion','handRectHalo','handRowHaloFusion','handHaloCnn','handHaloTiny','handHaloOcrFusion','handRowComplement','v40Integrated'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -327,6 +327,33 @@ export function multimodalWeak(i,t,hand,slots){
  if(slots.filter((s,j)=>s.symbol===weak.rawText[j]).length<3||slots.some((s,j)=>s.conflict||s.symbol!==null&&s.symbol!==weak.rawText[j]))return null;
  return {status:'single',rawText:weak.rawText,review:false};
 }
+
+// v40: retain the frozen v27 decision unless both the already-qualified
+// weak bubble recovery and independent handwriting corroboration agree.
+// No reference CSV or key answer is an input. The legacy toggle is honored.
+export function attachV40Integrated(observation,template,{enabled=true}={}){
+ const byId=new Map(template.items.map(t=>[t.id,t]));
+ const summary={items:0,recovered:0,applied:0,review:0};
+ const items=observation.items.map(i=>{
+  const t=byId.get(i.id),a=i.nrStudentAudit,prior=a?.v27Integrated;
+  if(i.kind!=='nr'||t?.kind!=='nr'||!prior)return i;
+  const legacy=i.v27Integration?.legacy,weak=a.v28WeakCorroboration,hand=a.handMultimodalWeak;
+  const valid=r=>r?.status==='single'&&r.review===false&&typeof r.rawText==='string'&&r.rawText.length===4&&normalizeAnswer(t,r.rawText).status==='valid';
+  const source=i.bubbleAudit?.find(e=>e.engine==='v28-weak-corroboration'&&e.status==='single'&&e.response===weak?.rawText&&e.groups?.length===4);
+  const recovered=prior.review===true&&prior.status==='ambiguous'&&i.v27Integration?.reason==='insufficient-corroboration'&&valid(legacy)&&valid(weak)&&valid(hand)&&legacy.rawText===weak.rawText&&hand.rawText===weak.rawText&&i.recognitionTrace?.unobservable!==true&&i.recognitionTrace?.multiple!==true&&i.status!=='multiple'&&i.slots?.length===4&&i.slots.every((g,j)=>g.choices?.length===t.slots[j].length&&t.slots[j].every(sym=>g.choices.some(c=>c.symbol===sym&&c.evidence?.choiceObservable===true)))&&!!source;
+  const r=recovered?{status:'single',rawText:weak.rawText,review:false}:prior;
+  const applied=recovered&&enabled&&i.v27Integration?.enabled===true;
+  summary.items++;summary.recovered+=Number(recovered);summary.applied+=Number(applied);summary.review+=Number(r.review===true);
+  const next={...i,nrStudentAudit:{...a,v40Integrated:r}};
+  if(!recovered)return next;
+  next.bubbleAudit=[...(i.bubbleAudit??[]).map(e=>applied?{...e,selected:false}:e),{...source,engine:'v40-integrated',selected:applied,shadow:!applied}];
+  if(!applied)return next;
+  return {...next,...r,reasons:[],confidence:null,v40Integration:{enabled:true,accepted:true,recovered:true,reason:'weak-multimodal-corroboration',legacy},
+   slots:i.slots.map((g,j)=>({...g,symbol:r.rawText[j]===' '?null:r.rawText[j],status:r.rawText[j]===' '?'blank':'single',review:false,reasons:[]}))};
+ });
+ return {observation:{...observation,items},summary};
+}
+
 export function attachHandwritingShadow(observation,template){
  const templates=new Map(template.items.map(t=>[t.id,t]));
  const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0,fusionTwoComplete:0,fusionOneComplete:0,fusionSpatialComplete:0,fusionTwoSlots:0,fusionOneSlots:0,fusionSpatialSlots:0,fusionConflicts:0,spatialBlankSlots:0,tinyRowAComplete:0,tinyRowBComplete:0,rect80Qualified:0,rect90Qualified:0,rect80Blank:0,rect90Blank:0,rect80Complete:0,rect90Complete:0,rowFusionTwoComplete:0,rowFusionOneComplete:0,rowRectFusionComplete:0,multimodalCandidates:0,weightedQualified:0,weightedBlank:0,weightedCentralRejected:0,weightedEdgeRejected:0,weightedPrintSupported:0,weightedComplete:0,weightedRowComplete:0,centralQualified:0,centralPreliminary:0,centralBlank:0,centralStrokeVeto:0,centralOcrVeto:0,centralDecimalVeto:0,centralPrintMatched:0,centralComplete:0,centralRowComplete:0,residualQualified:0,residualPreliminary:0,residualBlank:0,residualInkVeto:0,residualOcrVeto:0,residualReferenceNoise:0,residualCompactDark:0,residualCoreStroke:0,residualComplete:0,trailingRowComplete:0,fittedQualified:0,fittedBlank:0,fittedGeometryVeto:0,fittedInkVeto:0,fittedOcrVeto:0,fittedComplete:0,fittedRowComplete:0,haloQualified:0,haloBlank:0,haloRemoved:0,haloComplete:0,haloRowComplete:0,haloCnnComplete:0,haloTinyComplete:0,haloOcrComplete:0};
@@ -459,6 +486,11 @@ export function attachHandwritingShadow(observation,template){
   variants.handRowHaloFusion=combineHandRows(rect.map(s=>s.haloOne),haloRows,2,t);
   variants.handHaloCnn=handReading(rect.map(s=>s.haloCnn),t);variants.handHaloTiny=handReading(rect.map(s=>s.haloTiny),t);variants.handHaloOcrFusion=handReading(rect.map(s=>s.haloOcr.symbol),t);
   for(const [k,name] of [['haloComplete','handRectHalo'],['haloRowComplete','handRowHaloFusion'],['haloCnnComplete','handHaloCnn'],['haloTinyComplete','handHaloTiny'],['haloOcrComplete','handHaloOcrFusion']])summary[k]+=Number(variants[name].status==='single');
+  // Preserve the original rectangular reader. In a separate shadow, combine affirmative blank evidence from qualified geometries; never infer a blank from sequence length alone.
+  const complementary=spatial.map((v,j)=>v||rect[j].blank||rect[j].centralBlank||rect[j].residualBlank||rect[j].fittedBlank||rect[j].haloBlank);
+  const complementSlots=combined.map((s,j)=>complementary[j]?(s.two.conflict||s.two.symbol!==null&&s.two.symbol!==' '?{symbol:null,conflict:true}:{symbol:' ',conflict:false}):s.two);
+  const complementRows=rowEvidence.map(r=>rowCandidate(r,complementary,t));
+  variants.handRowComplement=combineHandRows(complementSlots,complementRows,2,t);
   // Row evidence is compact, bounded, and local only.
   poseSlots[0].rowEvidence=rowEvidence;
   return {...i,handwritingShadow:{...reading,relation,slots,poseSlots,variants},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading,...variants}};
