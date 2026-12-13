@@ -67,23 +67,24 @@ export function transferWitnesses(rows,mode){
 // Robust affine transfer across distinct glyphs, and optional residual
 // offset from OTHER key slots of the target glyph. Exclude the target
 // position in both stages, including the negative controls.
-export function transferPrediction(target,controls,witnesses,mode,glyphSpecific){
- const student=witnesses.get(target.symbol)?.features;if(!student)return null;
+export function transferPrediction(target,controls,witnesses,mode,glyphSpecific,trace=null){
+ const fail=reason=>{if(trace)trace[reason]=(trace[reason]??0)+1;return null;};
+ const student=witnesses.get(target.symbol)?.features;if(!student)return fail('missing-witness');
  const eligible=controls.filter(s=>position(s)!==position(target)&&valid(s.features?.[mode])&&witnesses.has(s.symbol));
  const by=group(eligible.filter(s=>s.symbol!==target.symbol),s=>s.symbol);
- if(by.size<6||new Set(eligible.map(position)).size<4)return null;
+ if(by.size<6||new Set(eligible.map(position)).size<4)return fail('insufficient-controls');
  const pairs=[...by].map(([symbol,g])=>({x:witnesses.get(symbol).features,y:center(g.map(s=>s.features[mode]))}));
  const pred={};
  for(const k of fields){
-  const xs=pairs.map(p=>p.x[k]);if(student[k]<Math.min(...xs)-limits[k]||student[k]>Math.max(...xs)+limits[k])return null;
+  const xs=pairs.map(p=>p.x[k]);if(student[k]<Math.min(...xs)-limits[k]||student[k]>Math.max(...xs)+limits[k])return fail('extrapolation');
   const slopes=[];for(let a=0;a<pairs.length;a++)for(let b=a+1;b<pairs.length;b++){const dx=pairs[b].x[k]-pairs[a].x[k];if(Math.abs(dx)>=.035)slopes.push((pairs[b].y[k]-pairs[a].y[k])/dx);}
   const slope=slopes.length>=4?median(slopes):1;
-  if(!finite(slope)||slope<.45||slope>2.2)return null;
+  if(!finite(slope)||slope<.45||slope>2.2)return fail('slope');
   const intercept=median(pairs.map(p=>p.y[k]-slope*p.x[k]));
   let y=slope*student[k]+intercept;
   const same=eligible.filter(s=>s.symbol===target.symbol);
-  if(glyphSpecific&&same.length){const offset=median(same.map(s=>s.features[mode][k]-y));if(Math.abs(offset)>2*limits[k])return null;y+=offset;}
-  if(y<-.05||y>1.05)return null;pred[k]=Math.max(0,Math.min(1,y));
+  if(glyphSpecific&&same.length){const offset=median(same.map(s=>s.features[mode][k]-y));if(Math.abs(offset)>2*limits[k])return fail('glyph-offset');y+=offset;}
+  if(y<-.05||y>1.05)return fail('range');pred[k]=Math.max(0,Math.min(1,y));
  }
  return pred;
 }
@@ -113,6 +114,48 @@ export function blindV28Key(keySites,studentSites,items){
  }))}));
  return {proposals,summary};
 }
+
+// A lower-dimensional shadow fit: equal glyph weight, leave target slot
+// and target glyph out of training. Validate both apertures, same limits,
+// held-out negative coverage, and every measured positive control.
+export function additiveTransferPrediction(target,controls,witnesses,mode){
+ const x=witnesses.get(target.symbol)?.features;
+ if(!valid(x))return null;
+ const eligible=controls.filter(s=>position(s)!==position(target)&&s.symbol!==target.symbol&&valid(s.features?.[mode])&&valid(witnesses.get(s.symbol)?.features));
+ const by=group(eligible,s=>s.symbol);
+ if(by.size<6||new Set(eligible.map(position)).size<4)return null;
+ const pairs=[...by].map(([symbol,g])=>({x:witnesses.get(symbol).features,y:center(g.map(s=>s.features[mode]))}));
+ const pred={};
+ for(const k of fields){
+  const xs=pairs.map(p=>p.x[k]);
+  if(x[k]<Math.min(...xs)-limits[k]||x[k]>Math.max(...xs)+limits[k])return null;
+  const offsets=pairs.map(p=>p.y[k]-p.x[k]),offset=median(offsets),y=x[k]+offset;
+  if(!finite(offset)||Math.abs(offset)>.35||y<-.05||y>1.05)return null;
+  pred[k]=Math.max(0,Math.min(1,y));
+ }
+ return pred;
+}
+export function auditV42Transfer(keySites,studentSites,items){
+ const map=new Map(items.map(i=>[i.id,i])),rows=keySites.map(s=>({...s,state:state(map.get(s.itemId),s.slot,s.symbol)}));
+ const neg=rows.filter(s=>s.state==='unfilled'),pos=rows.filter(s=>s.state==='filled'),unknown=rows.filter(s=>s.state==='unknown');
+ const banks=Object.fromEntries(modes.map(m=>[m,transferWitnesses(studentSites,m)]));
+ const trace={global:{},glyph:{}};
+ for(const s of rows)for(const m of modes){transferPrediction(s,neg,banks[m],m,false,trace.global);transferPrediction(s,neg,banks[m],m,true,trace.glyph);}
+ const score=s=>{
+  const a=modes.map(m=>{const p=additiveTransferPrediction(s,neg,banks[m],m),f=s.features?.[m];return p&&valid(f)?distance(p,f):null;});
+  return a.every(finite)?Math.max(...a):null;
+ };
+ const n=neg.map(score).filter(finite),p=pos.map(score).filter(finite),matched=n.filter(v=>v<=1).length,fp=p.filter(v=>v<=1).length;
+ const pass=n.length>=24&&n.length>=.8*neg.length&&matched>=.95*n.length&&p.length===pos.length&&p.length>=4&&fp===0;
+ const proposals=unknown.map(s=>{const v=score(s);return {...s,predicted:finite(v),candidate:pass&&finite(v)&&v<=1};});
+ return {trace,validation:{negativeTested:n.length,negativeMatched:matched,positiveTested:p.length,positiveMisclassified:fp,pass,maxNegativeError:n.length?Math.max(...n):null},proposals,unknownPredicted:proposals.filter(s=>s.predicted).length,unknownRecovered:proposals.filter(s=>s.candidate).length};
+}
+export function auditV42TransferTruth(v,answers){
+ const out={candidates:0,trueNegative:0,falseNegative:0,unverified:0};
+ for(const s of v?.proposals??[]){if(!s.candidate)continue;out.candidates++;const a=typeof answers[s.itemId]==='string'?answers[s.itemId].trim().padEnd(4,' '):null;if(!a||a.length!==4)out.unverified++;else out[a[s.slot]===s.symbol?'falseNegative':'trueNegative']++;}
+ return out;
+}
+
 export function auditV28Key(proposals,answers){
  const out=Object.fromEntries(v28KeyNames.map(n=>[n,{items:0,exact:0,incorrect:0,review:0,sites:0,measured:0,tp:0,tn:0,fp:0,fn:0,unknownPositive:0,unknownNegative:0}]));
  for(const p of proposals){const raw=answers[p.id],truth=typeof raw==='string'?raw.trim().padEnd(4,' '):null;if(!truth||truth.length!==4)continue;

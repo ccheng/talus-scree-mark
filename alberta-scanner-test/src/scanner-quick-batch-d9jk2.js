@@ -1,3 +1,4 @@
+import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
 import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
@@ -18,7 +19,7 @@ import {attachV26Integrated} from './scanner-integration-v26.js';
 import {attachV27Integrated} from './scanner-integration-v27.js';
 import {recoverV27Geometry,attachV27Geometry} from './scanner-geometry-v27.js';
 import {collectKeyCoreSites,blindV27Key,auditV27Key} from './scanner-key-v27.js';
-import {collectV28StudentTransfer,collectV28KeyTransfer,blindV28Key,auditV28Key} from './scanner-key-v28.js';
+import {collectV28StudentTransfer,collectV28KeyTransfer,blindV28Key,auditV28Key,auditV42Transfer,auditV42TransferTruth} from './scanner-key-v28.js';
 import {recoverV28Sites,attachV28Students} from './scanner-student-v28.js';
 import {blindV26Key,auditV26Key} from './scanner-key-v26.js';
 import {compareRepeatRows,profileGeometrySummary} from './scanner-reproducibility-v26.js';
@@ -367,7 +368,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
         pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix,nrWitnessBank);
       diagnostics?.keyReading(candidate);
-      let keyShadow=[],pythonKeySites=[],blindV25=[],blindV26=[],blindV27=[],blindV28=[];
+      let keyShadow=[],pythonKeySites=[],blindV25=[],blindV26=[],blindV27=[],blindV28=[],transferV42=null;
       if(candidate.status==='review'){
         try{keyShadow=measureKeyShadow(keyImage,geometry,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),candidate.items);}
         catch(error){signal.throwIfAborted();diagnostics?.v22Failure();}
@@ -389,7 +390,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         catch(error){signal.throwIfAborted();diagnostics?.v27Failure('blind-key');}
       }
       if(candidate.status==='review'){
-        try{const sites=collectV28KeyTransfer(keyImage,geometry,pageTransform(keyImage.pdfPage,keyImage.pdfCorners));const experiment=blindV28Key(sites,v28StudentWitnesses,candidate.items);blindV28=experiment.proposals;diagnostics?.v28Transfer(experiment.summary);}
+        try{const sites=collectV28KeyTransfer(keyImage,geometry,pageTransform(keyImage.pdfPage,keyImage.pdfCorners));const experiment=blindV28Key(sites,v28StudentWitnesses,candidate.items);blindV28=experiment.proposals;diagnostics?.v28Transfer(experiment.summary);transferV42=auditV42Transfer(sites,v28StudentWitnesses,candidate.items);diagnostics?.v42Transfer(transferV42);}
         catch(error){signal.throwIfAborted();diagnostics?.v28Failure('blind-key');}
       }
       if(controlReference){const secondary=readIndependentScannerImage(profile,geometry,keyImage,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),controlReference,pageTransform(page,controlReference.pdfCorners),nrWitnessBank);diagnostics?.referenceComparison('key',compareReferenceReadings(candidate,secondary));}
@@ -436,15 +437,18 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try{unknownKeySites=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       let unknownKeyV41=[],localizedKey=null;
       try{
-        unknownKeyV41=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v41');
+        const patternTrace={};unknownKeyV41=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v41',patternTrace);diagnostics?.v42KeyPattern(patternTrace);
         diagnostics?.v41KeyHandVeto(summarizeKeyHandVeto(candidate.items,keyHandwriting));
         localizedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'localized-shadow');
       }catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
-      const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
+      const reviewItems=attachQualifiedKeySuggestions(candidate.items,localizedKey,template);
+      const confirmed=await confirmRecoveredKey({template,observations:reviewItems,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
+      const qualified=reviewItems.filter(i=>i.keyEvidenceQualified);
+      diagnostics?.v42KeySuggestions({qualified:qualified.length,confirmedExact:qualified.filter(i=>answers[i.id]?.trim()===i.keyEvidenceQualified.rawText.trim()).length,edited:qualified.filter(i=>answers[i.id]?.trim()!==i.keyEvidenceQualified.rawText.trim()).length});
       if(multimodalKey)try{diagnostics?.keyMultimodal(auditKeyMultimodal(multimodalKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(arbitratedKey)try{diagnostics?.keyArbitrated(auditKeyMultimodal(arbitratedKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(consensusKey)try{diagnostics?.keyConsensusCnn(auditKeyMultimodal(consensusKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
@@ -457,7 +461,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
       diagnostics?.v22Key(auditKeyShadow(keyShadow,answers));
       diagnostics?.v25Key(auditBlindKey(blindV25,answers));
-      diagnostics?.v26Key(auditV26Key(blindV26,answers));diagnostics?.v27Key(auditV27Key(blindV27,answers));diagnostics?.v28Key(auditV28Key(blindV28,answers));
+      diagnostics?.v26Key(auditV26Key(blindV26,answers));diagnostics?.v27Key(auditV27Key(blindV27,answers));diagnostics?.v28Key(auditV28Key(blindV28,answers));if(transferV42)diagnostics?.v42TransferTruth(auditV42TransferTruth(transferV42,answers));
       try{
         pythonCalibrations=Object.fromEntries(['fixed','local'].map(mode=>[mode,calibratePythonKey(pythonKeySites,answers,mode)]));
         diagnostics?.v24PythonCalibration(pythonCalibrations);diagnostics?.v26KeyCalibration('independent',pythonCalibrations);

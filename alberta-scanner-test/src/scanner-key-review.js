@@ -18,10 +18,21 @@ function showImage(image,label){
  box.append(caption,canvas);
  return box;
 }
+// Evidence-qualified suggestions remain subject to the same final confirmation.
+export function attachQualifiedKeySuggestions(items,frozen,template){
+ const map=new Map((frozen??[]).map(r=>[r.id,r])),ts=new Map(template.items.map(t=>[t.id,t]));
+ return items.map(i=>{
+  const r=map.get(i.id),t=ts.get(i.id);
+  if(i.kind!=='nr'||i.review!==true||i.status==='multiple'||i.provisionalWrong||i.nrKeyProposal?.primaryMultiple!==false||!t||!r||!['corroborated','rival-arbitrated'].includes(r.reason)||typeof r.rawText!=='string'||r.rawText.length!==4||r.rawText!==i.provisionalText||normalizeAnswer(t,r.rawText).status!=='valid')return i;
+  return {...i,keyEvidenceQualified:{rawText:r.rawText,reason:r.reason,unknown:r.unknown}};
+ });
+}
 export function recoveredKeyField(item,observation){
+ const q=observation?.keyEvidenceQualified;
+ if(item.kind==='nr'&&observation?.review===true&&observation.status!=='multiple'&&q&&['corroborated','rival-arbitrated'].includes(q.reason)&&typeof q.rawText==='string'&&q.rawText===observation.provisionalText&&normalizeAnswer(item,q.rawText).status==='valid')return {value:q.rawText.trim(),label:' — corroborated by bubbles and handwriting; confirm'+(q.unknown>0?' ('+q.unknown+' unresolved bubble sites)':''),provisional:true,qualified:true};
  const provisional=item.kind==='nr'&&observation?.review&&observation.status!=='multiple'&&typeof observation.provisionalText==='string'&&/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(observation.provisionalText);
  const value=observation?.status==='single'&&!observation.review?observation.rawText:provisional?observation.provisionalText.trim():'';
- const t=observation?.nrKeyProposalTrace;
+ const t=observation?.nrKeyProposal??observation?.nrKeyProposalTrace;
  const label=provisional?' — verify suggested answer'+(t?.controlMultiple?' (possible multiple marks)':t?.controlConflict?' (readers disagree)':t?.unknown?' (unresolved bubbles)':''):observation?.review||!value?' — check answer':observation?.geometryInferred?' — check fitted geometry':'';
  return {value:value??'',label,provisional:!!provisional};
 }
@@ -31,7 +42,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   const dialog=element('dialog'),heading=element('h2','Confirm the recovered answer key');
   dialog.className='recovered-key-dialog';
   dialog.setAttribute('aria-label','Confirm recovered answer key');
-  const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Suggested answers are not verified; inspect unresolved bubbles and possible multiple marks. Correct uncertain readings before marking.');
+  const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Corroborated answers have supporting bubble and handwriting evidence but still require confirmation. Other suggested answers are not qualified; inspect unresolved bubbles and possible multiple marks. Correct uncertain readings before marking.');
   const images=element('details');images.open=true;
   images.append(element('summary','Compare the key and student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,referenceSource==='supplied'?'Student reference (supplied blank, registered)':'Student reference (reconstructed)'));
   const form=element('form'),rows=element('div'),status=element('p');
@@ -45,7 +56,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
    const field=recoveredKeyField(item,observation);
    input.value=field.value;
    const text=element('span',item.id+field.label);
-   if(field.provisional)input.setAttribute('aria-label',item.id+' suggested answer, verify against key');
+   if(field.provisional)input.setAttribute('aria-label',item.id+(field.qualified?' corroborated answer, confirm against key':' suggested answer, verify against key'));
    label.append(text,input);rows.append(label);inputs.set(item.id,input);
   }
   const agree=element('input');agree.type='checkbox';
