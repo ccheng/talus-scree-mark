@@ -1,14 +1,11 @@
-import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow } from './scanner-nr-reference-audit.js';
+import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
-import { classifyHandwriting } from './cpas-recognition/handwriting.js';
-import { loadVerifiedHandwriting } from './cp29/assets.js';
-import { summarizeHandPose } from './cp29/symbolic.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal,inspectKeyRivals} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal,inspectKeyRivals,freezeUnknownKeySites,auditUnknownKeySites} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -399,9 +396,13 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
             });
             return samples.every(Number.isFinite)?Uint8Array.from(samples,Math.round):null;
           }))}}));
-          let model=null,modelStage=null;try{model=await loadVerifiedHandwriting();}catch(e){modelStage=e.modelStage;}const cnnTrace={weightsFailure:Number(modelStage==='weights'),gateFailure:Number(modelStage==='gate'),otherLoadFailure:Number(!model&&!['weights','gate'].includes(modelStage)),modelLoaded:Number(!!model),attempted:0,missingCrop:0,unavailable:0,exception:0,invalidSummary:0,digitTop:0,dotTop:0,blankTop:0,otherTop:0,lowConfidence:0,accepted:0};
-          for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(p=>{if(!p){cnnTrace.missingCrop++;return null;}if(!model){cnnTrace.unavailable++;return null;}cnnTrace.attempted++;try{const r=summarizeHandPose(classifyHandwriting(Float32Array.from(p,v=>v/255),model.gate,model.weights));if(!r){cnnTrace.invalidSummary++;return null;}cnnTrace[/^[0-9]$/.test(r.label)?'digitTop':r.label==='.'?'dotTop':r.label==='blank'?'blankTop':'otherTop']++;const accepted=r.label!=='other'&&r.confidence>=(r.label==='blank'?.95:r.label==='.'?.9219172932330828:.85);cnnTrace[accepted?'accepted':'lowConfidence']++;return r;}catch{cnnTrace.exception++;return null;}}));}
-          diagnostics?.keyCnnTrace(cnnTrace);
+          const crops=items.flatMap(i=>i.handwritingObservation.tinyPapers.flat());
+          try{
+            const result=await requestCandidate('read-key-handwriting',{nativePage:profile.page,crops},signal);
+            if(!Array.isArray(result.poses)||result.poses.length!==crops.length)throw Error('Invalid worker handwriting response');
+            let next=0;for(const item of items){const h=item.handwritingObservation;h.poses=h.tinyPapers.map(pair=>pair.map(()=>result.poses[next++]));}
+            diagnostics?.keyCnnTrace(result.trace);
+          }catch(error){signal.throwIfAborted();diagnostics?.keyCnnTrace({workerLoaded:0,modelLoaded:0,workerFailure:1,attempted:0,missingCrop:crops.filter(p=>!p).length,unavailable:crops.filter(Boolean).length});}
           keyGlyphJob=startGlyphResearch(signal);
           const h=await readPageTinyHandwriting(keyGlyphJob,{items},(n,total)=>progress('Checking handwritten key · '+n+'/'+total+'…'));
           signal.throwIfAborted();
@@ -412,8 +413,10 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       finally{keyGlyphJob?.close();}
       const arbitration=new Map();
       try{diagnostics?.keyRivals(inspectKeyRivals(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,arbitration));}catch(error){arbitration.clear();signal.throwIfAborted();diagnostics?.keyRivalFailure();}
-      let multimodalKey=null,arbitratedKey=null;
-      try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      let multimodalKey=null,arbitratedKey=null,consensusKey=null;
+      try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);consensusKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'consensus');}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      let unknownKeySites=[];
+      try{unknownKeySites=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
@@ -421,7 +424,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
       if(multimodalKey)try{diagnostics?.keyMultimodal(auditKeyMultimodal(multimodalKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(arbitratedKey)try{diagnostics?.keyArbitrated(auditKeyMultimodal(arbitratedKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      if(consensusKey)try{diagnostics?.keyConsensusCnn(auditKeyMultimodal(consensusKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
+      diagnostics?.v40KeyUnknown(auditUnknownKeySites(unknownKeySites,answers));
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
@@ -635,6 +640,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try {
         const h=attachHandwritingShadow(audited,template);
         audited=h.observation;diagnostics?.handwritingShadow(h.summary);
+        const v40=attachV40Integrated(audited,template,{enabled:integratedNr});
+        if(v40.summary.applied){const nextGrade=gradeScan({template,observation:v40.observation,history:[]},key);p.result.grade=attachBatchEvidence(nextGrade,v40.observation.items);}
+        audited=v40.observation;diagnostics?.v40Integration(v40.summary);
         const byId=new Map(audited.items.map(i=>[i.id,i]));
         p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}

@@ -39,7 +39,26 @@ export function setupQuickScanner() {
   form.append(forensicDetails);
   const inkDetails=document.createElement('details'),inkSummary=document.createElement('summary'),inkKeep=document.createElement('input'),inkLabel=document.createElement('label'),inkHelp=document.createElement('p'),inkList=document.createElement('div'),inkClear=document.createElement('button');
   inkSummary.textContent='Advanced: local writing-box inspection';inkKeep.type='checkbox';inkKeep.style.width='auto';inkLabel.append(inkKeep,document.createTextNode(' Inspect rejected blank candidates on this device'));inkHelp.textContent='Confidential crops remain in memory only, are not included in downloads, and are cleared on a new run or page exit. Up to 48 crop pairs.';inkHelp.className='hint';inkClear.type='button';inkClear.textContent='Clear inspection images';inkClear.onclick=()=>inkList.replaceChildren();inkDetails.append(inkSummary,inkLabel,inkHelp,inkClear,inkList);form.append(inkDetails);
-  function inspectCrop({page,id,slot,pose,crop}){if(inkList.childElementCount>=48)return;const entry=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Page '+page+' · '+id+' · Box '+slot+' · Pose '+pose+' · '+crop.components.length+' components';entry.append(summary);const row=document.createElement('div');row.style.display='flex';row.style.flexWrap='wrap';row.style.gap='.5rem';for(const [name,values] of [['Student',crop.sample],['Reference',crop.reference],['Components',crop.sample]]){const cell=document.createElement('div'),label=document.createElement('div'),canvas=document.createElement('canvas');label.textContent=name;canvas.width=canvas.height=38;canvas.style.width='96px';canvas.style.height='96px';canvas.style.imageRendering='pixelated';const ctx=canvas.getContext('2d'),im=ctx.createImageData(38,38);for(let j=0;j<1444;j++){const c=values[j],n=j*4,marked=name==='Components'&&crop.labels[j]>0;im.data[n]=marked?220:c;im.data[n+1]=marked?60:c;im.data[n+2]=marked?40:c;im.data[n+3]=255;}ctx.putImageData(im,0,0);cell.append(label,canvas);row.append(cell);}entry.append(row);const info=document.createElement('p');info.textContent=crop.components.slice().sort((a,b)=>b.mass-a.mass).slice(0,12).map(c=>'#'+c.id+' area '+c.area+' px, peak '+c.peak.toFixed(3)+', mass '+c.mass.toFixed(3)+', ref '+c.refMass.toFixed(3)).join(' · ');entry.append(info);inkList.append(entry);}
+  function inspectCrop({page,id,slot,pose,crop}){
+    if(inkList.childElementCount>=48)return;
+    const entry=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent='Page '+page+' · '+id+' · Box '+slot+' · Pose '+pose+' · '+crop.components.length+' components';entry.append(summary);
+    function show(label,data){
+      const heading=document.createElement('p');heading.textContent=label;entry.append(heading);
+      const row=document.createElement('div');row.style.display='flex';row.style.flexWrap='wrap';row.style.gap='.5rem';
+      for(const [name,values] of [['Student',data.sample],['Reference',data.reference],['Components',data.sample]]){
+        const cell=document.createElement('div'),label=document.createElement('div'),canvas=document.createElement('canvas');label.textContent=name;canvas.width=canvas.height=38;canvas.style.width='96px';canvas.style.height='96px';canvas.style.imageRendering='pixelated';
+        const ctx=canvas.getContext('2d'),im=ctx.createImageData(38,38);
+        for(let j=0;j<1444;j++){const c=values[j],n=j*4,marked=name==='Components'&&data.labels[j]>0;im.data[n]=marked?220:c;im.data[n+1]=marked?60:c;im.data[n+2]=marked?40:c;im.data[n+3]=255;}
+        ctx.putImageData(im,0,0);cell.append(label,canvas);row.append(cell);
+      }
+      entry.append(row);const info=document.createElement('p');info.textContent=data.components.slice().sort((a,b)=>b.mass-a.mass).slice(0,12).map(c=>'#'+c.id+' area '+c.area+' px, peak '+c.peak.toFixed(3)+', mass '+c.mass.toFixed(3)+', ref '+c.refMass.toFixed(3)).join(' · ')||'No components';entry.append(info);
+    }
+    show('Original 0.90 aperture',crop);
+    if(crop.fitted)show('Boundary-fitted interior',crop.fitted);else{const reason=document.createElement('p');reason.textContent='Boundary fit unavailable: '+(crop.fitReason??'missing');entry.append(reason);}
+    if(crop.halo)show('Halo-corrected full interior',crop.halo);
+    inkList.append(entry);
+  }
   const review = byId('quick-scanner-review');
   const diagnosticDownload=byId('quick-scanner-diagnostics');
   let diagnosticJson;
@@ -67,7 +86,7 @@ export function setupQuickScanner() {
   auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
   const integration=document.createElement('input'),integrationLabel=document.createElement('label'),integrationText=document.createElement('span');
   integration.type='checkbox';integration.checked=true;integration.style.width='auto';integration.style.flex='0 0 auto';
-  integrationText.textContent='Use adaptive NR recognition (v27 policy)';integrationLabel.style.display='flex';integrationLabel.style.gap='.6rem';integrationLabel.style.alignItems='center';integrationLabel.append(integration,integrationText);
+  integrationText.textContent='Use adaptive NR recognition (v40 preview policy)';integrationLabel.style.display='flex';integrationLabel.style.gap='.6rem';integrationLabel.style.alignItems='center';integrationLabel.append(integration,integrationText);
   const integrationHelp=document.createElement('p');integrationHelp.className='hint';integrationHelp.textContent='Uncheck to use the previous grading reader. The adaptive and legacy comparisons are recorded either way. Review flagged responses before using grades.';
   const submit=form.querySelector('button[type=submit]');
   if(submit)submit.before(integrationLabel,integrationHelp);else form.append(integrationLabel,integrationHelp);
@@ -130,7 +149,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       diagnostics.finish(true);
       const comparison=JSON.parse(diagnostics.json()).nrStudentReference;
       const warning=comparisonWarning??batch.comparisonWarning;
-      const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison,batch.integratedNr?'v27Integrated':'operational');
+      const qualification=warning||comparison?.kind==='python-score'?null:summarizeStudentQualification(comparison,batch.integratedNr?'v40Integrated':'operational');
       csv = quickBatchCsv(batch);
       download.hidden = false;
       if(batch.results.some(p=>p.grade)){
@@ -143,7 +162,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       status.textContent = (graded===0?'Batch failed — no student pages could be registered. ':unreadable?'Partial batch — ':'') + graded + ' of ' + batch.results.length + ' pages graded · ' +
         flagged + ' need answer review · ' + unreadable + ' unreadable · ' +
         Object.keys(batch.answers).length + ' questions in the key · '+(batch.integratedNr?'adaptive NR preview':'legacy NR');
-      if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines[batch.integratedNr?'v27Integrated':'operational']??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}
+      if(!warning&&comparison?.kind==='python-score'){const a=comparison.engines[batch.integratedNr?'v40Integrated':'operational']??{};status.textContent+=' · NR score comparison: '+(a.agree??0)+'/'+(a.compared??0)+' page totals agree; '+(a.higher??0)+' higher, '+(a.lower??0)+' lower, '+(a.review??0)+' unresolved.';}
       if(batch.integrationFailedPages)status.textContent+=' · '+batch.integrationFailedPages+' pages retained legacy grades after an integration error; check diagnostics.';
       if(warning)status.textContent+=' · Comparison skipped or incomplete: '+warning;
       if(qualification)status.textContent+=' · NR comparison: '+qualification.exactResponses+'/'+qualification.matched+' exact; '+qualification.incorrect+' discrepancies; '+qualification.review+' unresolved; '+qualification.falseCredit+' credit and '+qualification.falseDenial+' denial disagreements'+(qualification.complete?'':' (incomplete reference)');
