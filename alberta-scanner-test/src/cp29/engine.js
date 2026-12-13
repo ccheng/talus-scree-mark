@@ -313,8 +313,8 @@ function mapsFor(components,geometry,m){
   const keyReview=!scannerKeyVerified&&allowPartialKey===true&&canReviewKeyPrint(identity,expected,other,components,S);
   if(identity.state!=='consistent'&&!keyReview&&!scannerKeyVerified)return {status:'retake',reason:identity.reason,provenance,items:[]};
   const symbolicAPI=handwriting?api:{...api,hand:null};
-  const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,symbolicAPI,rasterPhoto,inspectInk&&handwriting)]));
-  const symbolChecks=[...sym.values()].map(({hand,...s})=>s);
+  const rasterPhoto=raster(p),sym=new Map(nrBlocks.map(b=>[b.items[0].id,inspectSymbolic(ref,p,b,geo.find(g=>g.id===b.id),symbolic.get(b.id),S,E,symbolicAPI,rasterPhoto,inspectInk&&handwriting,scannerPdf&&studentCapture==='scanner'&&handwriting)]));
+  const symbolChecks=[...sym.values()].map(({hand,wholeStrips,...s})=>s);
   provenance.symbolic=symbolChecks;
   if(symbolChecks.some(s=>s.contradictLine||s.contradictGlyph))return {status:'retake',reason:'structural-symbolic-contradiction',provenance,items:[]};
   const maps=mapsFor(components,geo,m);

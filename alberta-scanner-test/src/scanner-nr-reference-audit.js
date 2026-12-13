@@ -422,13 +422,13 @@ export function stripTranscriptions(source,t,poseSlots){
   const [a,b]=clean.map(r=>stripTranscription(r,t));variants['handStrip'+cap+'A']=a;variants['handStrip'+cap+'B']=b;
   if(mode!=='stitched')variants['handStrip'+cap+'Consensus']=a.status==='single'&&b.status==='single'&&a.rawText===b.rawText&&clean.every(r=>r?.confidence>=.80)?a:handReading([],t);
  }
- if(poseSlots.length)poseSlots[0].stripEvidence=evidence;
+ if(poseSlots.length){poseSlots[0].stripEvidence=evidence;poseSlots[0].stripAcquisition=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[0,1].map(k=>source?.stripAcquisition?.[mode]?.[k]===true)]));}
  return variants;
 }
 export function summarizeV44Strip(i){
  const h=i.handwritingShadow,e=h?.poseSlots?.[0]?.stripEvidence??{},v=h?.variants??{};
  return Object.fromEntries([['stitched','Stitched'],['raw','Raw'],['padded','Padded'],['attenuated','Attenuated']].map(([mode,cap])=>{
-  const rows=e[mode]??[],a={items:1,expected:2,acquired:0,numeric:0,empty:0,other:0,unavailable:0,overlength:0,strong:0,consensus:0,changed:0};
+  const rows=e[mode]??[],a={items:1,expected:2,sampled:mode==='stitched'?rows.filter(Boolean).length:(h?.poseSlots?.[0]?.stripAcquisition?.[mode]??[]).filter(v=>v===true).length,acquired:0,numeric:0,empty:0,other:0,unavailable:0,overlength:0,strong:0,consensus:0,changed:0};
   for(const r of rows){if(!r)continue;a.acquired++;a.numeric+=Number(r.status==='sequence');a.empty+=Number(r.status==='empty');a.other+=Number(r.status==='other');a.unavailable+=Number(r.status==='unavailable');a.overlength+=Number(r.length>4);a.strong+=Number(r.status==='sequence'&&r.confidence>=.80);a.changed+=r.changed??0;}
   a.consensus=Number(v['handStrip'+cap+'Consensus']?.status==='single');return [mode,a];
  }));

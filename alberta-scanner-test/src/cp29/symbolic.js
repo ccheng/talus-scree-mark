@@ -80,7 +80,7 @@ export function wholeHandStrips(boxes,S,model,sample,refSample,imageWidth,imageH
  return {raw:acquire(.06),padded:acquire(.14),attenuated:acquire(.14,true)};
 }
 
-export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,inspectInk=false){
+export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,inspectInk=false,scanWholeStrip=false){
  const pred=geo.predict,lines=enrolled.lines.map(({line,support})=>({reference:support,completed:lineSupport(p,line,pred,E.sample)}));
  const failures=lines.filter(q=>q.reference>=.60&&q.completed<.40).length,qualified=lines.filter(q=>q.reference>=.60).length;
  const glyphs=enrolled.glyphs.map(({c,col,observed})=>{const t=pred(c.x,c.y),photo=glyphObservation(p,rasterPhoto,c,[c.x+t.dx,c.y+t.dy],api);
@@ -127,7 +127,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
   return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,boundaryPaper:boundary?.paper??null,boundaryEvidence:boundary?.evidence??null,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
- let wholeStrips=null;if(typeof api.hand==='function')try{wholeStrips=[0,1].map(k=>wholeHandStrips(block.writingBoxes,S,geo.models[k===0?geo.degree-1:2-geo.degree]??pred,studentSample,referenceSample,p.width,p.height));}catch{}
+ let wholeStrips=null;if(scanWholeStrip&&typeof api.hand==='function')try{wholeStrips=[0,1].map(k=>wholeHandStrips(block.writingBoxes,S,geo.models[k===0?geo.degree-1:2-geo.degree]??pred,studentSample,referenceSample,p.width,p.height));}catch{}
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand,wholeStrips};
 }
 export function summarizeHandPose(p){

@@ -127,8 +127,9 @@ export async function readPageTinyHandwriting(job,observation,progress,centerJob
   const boundaryRow=[null,null];boundaryRowById.set(i.id,boundaryRow);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&centerJob)boundaryRows.push({id:i.id,k,crop});}
   const stripReads=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[null,null]]));stripById.set(i.id,stripReads);
-  for(const mode of ['raw','padded','attenuated'])for(let k=0;k<2;k++){const q=wholeStrips?.[k]?.[mode];if(q&&centerJob&&q.pixels instanceof Uint8Array&&q.pixels.length===q.width*q.height&&q.width>=8&&q.width<=192&&q.height>=8&&q.height<=96)stripEntries.push({id:i.id,k,mode,crop:{pixels:new Uint8Array(q.pixels),width:q.width,height:q.height,sequence:true,preserveFrame:true},changed:q.changed??0});}
-  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny,centeredTiny,boundaryTiny,boundaryRow,stripReads}};
+  const stripAcquisition=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[false,false]]));
+  for(const mode of ['raw','padded','attenuated'])for(let k=0;k<2;k++){const q=wholeStrips?.[k]?.[mode];if(q&&q.pixels instanceof Uint8Array&&q.pixels.length===q.width*q.height&&Number.isInteger(q.width)&&Number.isInteger(q.height)&&q.width>=8&&q.width<=192&&q.height>=8&&q.height<=96){stripAcquisition[mode][k]=true;if(centerJob)stripEntries.push({id:i.id,k,mode,crop:{pixels:new Uint8Array(q.pixels),width:q.width,height:q.height,sequence:true,preserveFrame:true},changed:q.changed??0});}}
+  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny,centeredTiny,boundaryTiny,boundaryRow,stripReads,stripAcquisition}};
  })};
  let failed=false;
  if(entries.length){
