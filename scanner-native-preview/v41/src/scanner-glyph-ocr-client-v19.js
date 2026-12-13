@@ -91,20 +91,21 @@ export function tinyHandResult(result,blankEvidence){
 // Consume and erase all crop bytes before any observation can enter the
 // ordinary evidence, diagnostics or grading paths. Failures remain advisory.
 export async function readPageTinyHandwriting(job,observation,progress){
- const entries=[],rows=[],byId=new Map(),rowById=new Map();
+ const entries=[],rows=[],haloEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
-  const {tinyPapers,inkInspection,...rest}=source;
+  const {tinyPapers,haloPapers,inkInspection,...rest}=source;
   const tinySlots=Array.from({length:4},(_,j)=>Array.from({length:4},(_,k)=>{
    const q=tinyHandCrop(tinyPapers?.[j]?.[k%2],k>=2);
    if(q&&job)entries.push({id:i.id,j,k,...q});
    return null;
   }));
   byId.set(i.id,tinySlots);
+  const haloTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(haloPapers?.[j]?.[k],true);if(q&&job)haloEntries.push({id:i.id,j,k,...q});return null;}));haloById.set(i.id,haloTiny);
   const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
   const tinyRows=[null,null];rowById.set(i.id,tinyRows);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
-  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows}};
+  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny}};
  })};
  let failed=false;
  if(entries.length){
@@ -117,6 +118,7 @@ export async function readPageTinyHandwriting(job,observation,progress){
  if(rows.length&&!failed){
   try{const reads=await job.readRaw(rows.map(e=>e.crop),progress);if(reads.length!==rows.length)throw Error('Handwriting row count');rows.forEach((e,n)=>{rowById.get(e.id)[e.k]=safeHandRowResult(reads[n]);});}catch{failed=true;}
  }
+ if(haloEntries.length&&!failed)try{const reads=await job.readRaw(haloEntries.map(e=>e.crop),progress);if(reads.length!==haloEntries.length)throw Error('Halo OCR count');haloEntries.forEach((e,k)=>{haloById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}catch{/* Optional corrected-crop experiment must not change baseline status. */}
  return {observation:clean,failed};
 }
 
@@ -186,7 +188,45 @@ export function auditKeyHandwriting(items,answers,template,normalize=normalizeAn
 // Frozen pre-confirmation key experiment. Strict proposal + actual
 // bubble states + all four independent-of-bubbles Tiny OCR readings.
 // Unknown negatives remain explicit. No existing key decision is mutated.
-export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbitration=null){
+
+// v41: localize the veto source without exporting labels or answers.
+export function inspectKeyHandVeto(h,word){
+ const names=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB'];
+ const rows=['tinyHandRowA','tinyHandRowB'],full=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus'];
+ const same=r=>r?.status==='single'&&r.review===false&&r.rawText===word;
+ const conflict=r=>r?.review===false&&['single','blank'].includes(r.status)&&r.rawText!==word;
+ const result={tinyMissing:0,tinyConflict:0,rowAgree:0,rowConflict:0,cnnFullConflict:0,cnnSlotConflict:0,cnnConsensusConflict:0,cnnConflictWithTinyConsensus:0,poseMissing:0};
+ if(typeof word!=='string'||word.length!==4)return result;
+ for(const n of names){const r=h?.variants?.[n];if(r?.status!=='single'||r.review!==false)result.tinyMissing++;else if(!same(r))result.tinyConflict++;}
+ for(const n of rows){const r=h?.variants?.[n];result.rowAgree+=Number(same(r));result.rowConflict+=Number(conflict(r));}
+ for(const n of full)result.cnnFullConflict+=Number(conflict(h?.variants?.[n]));
+ const strong=p=>p?.label==='blank'&&p.confidence>=.95?' ':typeof p?.label==='string'&&/^[0-9.]$/.test(p.label)&&p.confidence>=(p.label==='.'?.9219172932330828:.85)?p.label:null;
+ for(let j=0;j<4;j++){
+  const slot=h?.poseSlots?.[j],labels=(slot?.poses??[]).map(strong);
+  if(!slot||labels.length<2||!slot.poses[0]||!slot.poses[1])result.poseMissing++;
+  if(labels.some(x=>x!==null&&x!==word[j])){
+   result.cnnSlotConflict++;
+   if(labels[0]!=null&&labels[0]===labels[1]&&labels[0]!==word[j])result.cnnConsensusConflict++;
+   const tiny=slot?.tiny??[];
+   if(tiny.length===4&&tiny.every(p=>word[j]===' '?p?.status==='blank-evidence'&&p.label==='blank':p?.status==='glyph'&&p.label===word[j]&&p.confidence>=.80))result.cnnConflictWithTinyConsensus++;
+  }
+ }
+ return result;
+}
+export function qualifiedCnnArbitration(h,word){
+ const v=inspectKeyHandVeto(h,word);
+ return Array.isArray(h?.poseSlots)&&h.poseSlots.length===4&&v.poseMissing===0&&v.tinyMissing===0&&v.tinyConflict===0&&v.rowAgree>=1&&v.rowConflict===0&&v.cnnFullConflict===0&&v.cnnSlotConflict>0&&v.cnnSlotConflict===v.cnnConflictWithTinyConsensus;
+}
+export function summarizeKeyHandVeto(bubbleItems,handItems){
+ const hand=new Map((handItems??[]).map(i=>[i.id,i.handwritingShadow])),out={items:0,arbitrationQualified:0};
+ for(const i of bubbleItems??[]){if(i.kind!=='nr'||i.nrKeyProposal?.proposed!==true||typeof i.provisionalText!=='string')continue;
+  const h=hand.get(i.id),v=inspectKeyHandVeto(h,i.provisionalText);out.items++;for(const [k,n] of Object.entries(v))out[k]=(out[k]??0)+n;
+  out.arbitrationQualified+=Number(qualifiedCnnArbitration(h,i.provisionalText));
+ }
+ return out;
+}
+
+export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbitration=null,cnnPolicy='strict'){
  const hand=new Map((handItems??[]).map(i=>[i.id,i])),nr=template.items.filter(i=>i.kind==='nr');
  const gd=geometry?.nr?.diagnostics;
  const supported=geometry?.authorization==='geometry-proposal-only'&&geometry?.nr?.authorization==='geometry-proposal-only'&&gd?.complete===nr.length&&gd?.numbered===nr.length&&gd?.structureSupported===nr.length;
@@ -216,12 +256,17 @@ export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbi
   if(!variants||!readers.every(n=>variants[n]?.status==='single'&&variants[n]?.review===false))return out('hand-unresolved',null,unknown);
   if(readers.some(n=>variants[n].rawText!==word))return out('hand-conflict',null,unknown);
   // Row and CNN are additional vetoes, never sources of key candidates.
-  for(const name of ['tinyHandRowA','tinyHandRowB','handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus']){
+  const localized=cnnPolicy==='localized-shadow'&&qualifiedCnnArbitration(h,word);
+  for(const name of cnnPolicy==='consensus'?['tinyHandRowA','tinyHandRowB','handwritingRelaxedConsensus']:['tinyHandRowA','tinyHandRowB','handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus']){
    const r=variants[name];if(r&&!r.review&&['single','blank'].includes(r.status)&&r.rawText!==word)return out('hand-conflict',null,unknown);
   }
   if(!Array.isArray(h.poseSlots)||h.poseSlots.length!==4)return out('hand-unresolved',null,unknown);
-  for(let j=0;j<4;j++)for(const p of h.poseSlots[j]?.poses??[]){
-   if(p?.label==='blank'&&p.confidence>=.95&&word[j]!==' '||typeof p?.label==='string'&&/^[0-9.]$/.test(p.label)&&p.confidence>=(p.label==='.'?.9219172932330828:.85)&&p.label!==word[j])return out('hand-conflict',null,unknown);
+  for(let j=0;j<4;j++){
+   const poses=h.poseSlots[j]?.poses??[],strong=p=>p?.label==='blank'&&p.confidence>=.95?' ':typeof p?.label==='string'&&/^[0-9.]$/.test(p.label)&&p.confidence>=(p.label==='.'?.9219172932330828:.85)?p.label:null;
+   const labels=poses.map(strong);
+   if(localized)continue;
+   if(cnnPolicy==='consensus'){if(labels[0]!=null&&labels[0]===labels[1]&&labels[0]!==word[j])return out('hand-conflict',null,unknown);}
+   else if(labels.some(x=>x!==null&&x!==word[j]))return out('hand-conflict',null,unknown);
   }
   // A weaker reader's multiple-mark report is still a veto. Do not
   // promote it simply because handwriting and the proposal agree.
@@ -337,4 +382,82 @@ export function keyRivalDecision(i,sites){
  if(!warnings||!rivals.size)return 'no-warning';
  if(!sites.filter(s=>s.flagged&&s.state!=='filled').every(s=>s.state==='unfilled'&&s.measurement==='low-ink'))return 'extra-rival';
  return 'accepted';
+}
+
+
+// v40: frozen, held-out same-print negative experiment. No teacher
+// answer is used to fit or qualify a site. No key reading is mutated.
+export function qualifyUnknownKeyPatterns(sites){
+ const sameSlot=(a,b)=>a.id===b.id&&a.j===b.j;
+ const out=[];
+ for(const s of sites.filter(v=>v.state==='unknown')){
+  const result=reason=>out.push({id:s.id,j:s.j,symbol:s.symbol,reason});
+  if(s.flagged||!s.pattern){result('unsupported');continue;}
+  const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!sameSlot(p,s));
+  const distinct=new Set(peers.map(p=>JSON.stringify([p.id,p.j])));
+  const positives=sites.filter(p=>p.symbol===s.symbol&&p.state==='filled'&&p.pattern&&!sameSlot(p,s));
+  if(distinct.size<3||positives.length<1){result('insufficient-controls');continue;}
+  if(peers.some(p=>compareRivalInk(p.pattern,peers.filter(q=>!sameSlot(q,p)).map(q=>q.pattern)).status!=='low-ink')){result('negative-control-failure');continue;}
+  if(positives.some(p=>compareRivalInk(p.pattern,peers.filter(q=>!sameSlot(q,p)).map(q=>q.pattern)).status!=='high-ink')){result('positive-control-failure');continue;}
+  result(compareRivalInk(s.pattern,peers.map(q=>q.pattern)).status==='low-ink'?'negative-candidate':'target-uncertain');
+ }
+ return out;
+}
+
+// v41: short keys need not contain a filled example of every glyph.
+// Validate a common ink policy with each positive's OWN glyph mask.
+// Keep the target glyph's negative controls and every evidence veto.
+export function qualifyUnknownKeyPatternsV41(sites){
+ const same=(a,b)=>a.id===b.id&&a.j===b.j;
+ const position=s=>JSON.stringify([s.id,s.j]);
+ const peers=s=>sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!same(p,s));
+ const positives=sites.filter(s=>s.state==='filled');
+ const controls=positives.filter(s=>s.pattern&&new Set(peers(s).map(position)).size>=2);
+ const positivePass=controls.length===positives.length&&controls.length>=4&&new Set(controls.map(position)).size>=4&&new Set(controls.map(s=>s.symbol)).size>=2&&controls.every(s=>compareRivalInk(s.pattern,peers(s).map(p=>p.pattern)).status==='high-ink');
+ return sites.filter(s=>s.state==='unknown').map(s=>{
+  const p=peers(s),count=new Set(p.map(position)).size,ownPositive=positives.filter(x=>x.symbol===s.symbol&&!same(x,s)).length;
+  const detail={flagged:s.flagged===true,missingPattern:!s.pattern,unverifiedProvenance:s.provenance!=='measured'&&s.provenance!=='fitted',negativePositions:count,sameGlyphPositives:ownPositive,positiveControls:controls.length,positiveControlPass:positivePass};
+  const out=reason=>({id:s.id,j:s.j,symbol:s.symbol,reason,detail});
+  if(s.flagged)return out('flagged');
+  if(!s.pattern)return out(detail.unverifiedProvenance?'provenance':'pattern-unavailable');
+  if(count<3)return out('insufficient-negatives');
+  if(!positivePass)return out('positive-controls');
+  if(p.some(x=>compareRivalInk(x.pattern,p.filter(q=>!same(x,q)).map(q=>q.pattern)).status!=='low-ink'))return out('negative-control-failure');
+  return out(compareRivalInk(s.pattern,p.map(q=>q.pattern)).status==='low-ink'?'negative-candidate':'target-uncertain');
+ });
+}
+export function summarizeUnknownKeyV41(frozen,answers){
+ const out=auditUnknownKeySites(frozen,answers),details={flagged:0,missingPattern:0,unverifiedProvenance:0,negativePositions:0,sameGlyphPositives:0,positiveControls:0,positiveControlPass:0};
+ for(const s of frozen)for(const k of Object.keys(details))details[k]+=Number(s.detail?.[k]??0);
+ return {...out,details};
+}
+
+export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,policy='v40'){
+ const gd=geometry?.nr?.diagnostics,nr=items.filter(i=>i.kind==='nr');
+ if(geometry?.authorization!=='geometry-proposal-only'||geometry?.nr?.authorization!=='geometry-proposal-only'||gd?.complete!==nr.length||gd?.numbered!==nr.length||gd?.structureSupported!==nr.length)return [];
+ const actual=new Map((geometry.nr.blocks??[]).flatMap(b=>b.items).map(i=>[i.id,i])),sites=[];
+ const controls=['onePass','joint','cross','margin','legacy','strictMask','selectiveMask','pythonControl'];
+ for(const i of nr){
+  const g=actual.get(i.id),slots=i.nrAudit?.recoveredMask?.slots;
+  if(i.geometryInferred===true||!g||!Array.isArray(slots)||slots.length!==4)continue;
+  for(let j=0;j<4;j++)for(const c of g.slots[j]?.choices??[]){
+   const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
+   if(!['filled','unfilled','unknown'].includes(state))continue;
+   const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern:['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt):null});
+  }
+ }
+ return policy==='v41'?qualifyUnknownKeyPatternsV41(sites):qualifyUnknownKeyPatterns(sites);
+}
+export function auditUnknownKeySites(frozen,answers){
+ const out={sites:0,candidates:0,trueNegative:0,falseNegative:0,unverified:0,reasons:{}};
+ for(const s of frozen){
+  out.sites++;out.reasons[s.reason]=(out.reasons[s.reason]??0)+1;
+  if(s.reason!=='negative-candidate')continue;
+  out.candidates++;
+  const answer=typeof answers[s.id]==='string'?answers[s.id].trim().padEnd(4,' '):null;
+  if(!answer||answer.length!==4){out.unverified++;continue;}
+  out[answer[s.j]===s.symbol?'falseNegative':'trueNegative']++;
+ }
+ return out;
 }

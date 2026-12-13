@@ -23,15 +23,17 @@ function sample(image,sites){
   return {...out,features};
  });
 }
-export function collectV28StudentTransfer(image,o,page){
+export function collectV28StudentTransfer(image,o,page,stats=null){
  if(o?.status!=='read'||o.registration?.status!=='registered')return [];
  const sites=[];
+ if(stats)for(const i of o.items??[]){if(i.kind!=='nr')continue;stats.items++;if(i.review===false&&['single','blank'].includes(i.status)&&typeof i.rawText==='string'&&i.rawText.length===4)stats.decisive++;else stats.review++;}
  for(const i of o.items??[])for(const [j,g] of (i.kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
   const e=c.evidence,p=e?.source,r=e?.sourceRadius;
   const negative=i.kind==='nr'&&i.review===false&&['single','blank'].includes(i.status)&&typeof i.rawText==='string'&&i.rawText.length===4&&i.rawText[j]!==c.symbol;
+  if(stats&&negative){stats.negativeChoices++;if(e?.choiceObservable===true&&i.recognitionTrace?.unobservable!==true)stats.observableChoices++;if(!p||![p.x,p.y,r].every(finite)||r<4.6)stats.missingGeometry++;}
   sites.push({key:key(i.id,j,c.symbol),itemId:i.id,slot:j,symbol:c.symbol,kind:i.kind,page,p,r,allowed:negative&&e?.choiceObservable===true&&i.recognitionTrace?.unobservable!==true});
  }
- return sample(image,sites).filter(s=>s.kind==='nr'&&modes.every(m=>valid(s.features[m])));
+ const accepted=sample(image,sites).filter(s=>s.kind==='nr'&&modes.every(m=>valid(s.features[m])));if(stats)stats.sampledSites+=accepted.length;return accepted;
 }
 export function collectV28KeyTransfer(image,geometry,matrix){
  if(geometry?.authorization!=='geometry-proposal-only'||!matrix)return [];
