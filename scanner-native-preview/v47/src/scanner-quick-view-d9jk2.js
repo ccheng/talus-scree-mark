@@ -82,7 +82,7 @@ export function setupQuickScanner() {
   auditFile.type='file';auditFile.accept='.csv,text/csv';auditFile.name='nrReference';
   auditLabel.append(auditFile);
   auditConfirm.type='checkbox';const confirmationText=document.createElement('span');confirmationText.textContent='I verified the same student-page, question and NR slot order.';auditConfirmLabel.append(auditConfirm,confirmationText);
-  auditHelp.className='hint';auditHelp.textContent='Accepts Python bubble audit (NRbox), score summary, handwriting audit, or teacher response CSV. Pages normally start at 1; legacy files containing page 0 are recognized. NRbox slots are numbered from 1. Comparison stays on device and does not change grades.';
+  auditHelp.className='hint';auditHelp.textContent='Accepts Python bubble audit (NRbox), score summary, handwriting audit, or teacher response CSV. Pages normally start at 1; legacy files containing page 0 are recognized. NRbox slots are numbered from 1. Comparison stays on device and does not change grades. Supplying a comparison CSV enables additional research diagnostics; normal marking keeps essential recognition enabled.';
   auditDetails.append(auditSummary,auditLabel,auditConfirmLabel,auditHelp);
   const submit=form.querySelector('button[type=submit]');
 if(submit)submit.before(auditDetails);else form.append(auditDetails);
@@ -140,7 +140,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       let nrReference=null,comparisonWarning=null;
       try{if(auditFile.files.length){startup='csv-confirmation';if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');startup='csv-size';if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');startup='csv-read';const source=await auditFile.files[0].text();startup='csv-invalid';nrReference=parseStudentNrReference(source);}}catch(error){job.signal.throwIfAborted();diagnostics.comparisonFailure(error.referenceCode??startup);comparisonWarning=error.message;}
       startup='pdf-opening';
-      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference,{integratedNr:true,onInkInspection:inkKeep.checked?inspectCrop:null});
+      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference,{integratedNr:true,onInkInspection:inkKeep.checked?inspectCrop:null,research:!!nrReference||forensicKeep.checked||inkKeep.checked});
       diagnostics.finish(true);
       const comparison=JSON.parse(diagnostics.json()).nrStudentReference;
       const warning=comparisonWarning??batch.comparisonWarning;
@@ -165,7 +165,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         if (!error && !grade?.pending) continue;
         const entry = document.createElement('li');
         entry.textContent = 'Page ' + page + ' · ' + (error || grade.items.filter(item => item.pending)
-          .map(item => item.id + (item.reason ? ' (' + item.reason + ')' : '') + (item.handwritingSuggestion ? ' — handwritten suggestion: '+item.handwritingSuggestion+'; confirm multiple marks' : '')).join(', '));
+          .map(item => item.id + (item.reason ? ' (' + item.reason + ')' : '') + (item.handwritingSuggestion ? ' — handwritten suggestion: '+item.handwritingSuggestion+'; confirm multiple marks' : '')+(item.geometrySuggestion?' — handwritten candidates: '+item.geometrySuggestion+'; verify bubbles and writing':'')).join(', '));
         pages.append(entry);
       }
       review.hidden = !pages.childElementCount;

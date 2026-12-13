@@ -1,5 +1,5 @@
 import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
-import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure, multipleMarkSuggestion, summarizeV43Boundary, summarizeV44Strip } from './scanner-nr-reference-audit.js';
+import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure, multipleMarkSuggestion, summarizeV43Boundary, summarizeV44Strip, geometryReviewSuggestion, summarizeV45Fusion, summarizeV46Fusion } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
@@ -20,7 +20,7 @@ import {attachV27Integrated} from './scanner-integration-v27.js';
 import {recoverV27Geometry,attachV27Geometry} from './scanner-geometry-v27.js';
 import {collectKeyCoreSites,blindV27Key,auditV27Key} from './scanner-key-v27.js';
 import {collectV28StudentTransfer,collectV28KeyTransfer,blindV28Key,auditV28Key,auditV42Transfer,auditV42TransferTruth} from './scanner-key-v28.js';
-import {recoverV28Sites,attachV28Students,v43WidePrediction,attachV43Geometry} from './scanner-student-v28.js';
+import {recoverV28Sites,attachV28Students,v43WidePrediction,attachV43Geometry,v45GridPrediction,v46EdgePrediction,qualifyV46Envelope,collectV47Geometry,predictV47Peer,validateV47Transfer} from './scanner-student-v28.js';
 import {blindV26Key,auditV26Key} from './scanner-key-v26.js';
 import {compareRepeatRows,profileGeometrySummary} from './scanner-reproducibility-v26.js';
 import {collectPythonKeySites,collectPythonRegisteredKeySites,calibratePythonKey,collectPythonStudentSites,attachPythonStudentShadow,auditPythonKeyHeldOut} from './scanner-python-method-v24.js';
@@ -104,7 +104,8 @@ async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
 import {compareReferenceReadings,compareNumericalGeometry} from './scanner-reference-comparison.js';
 import {pagePsaProposals} from './psa-nr-discovery.js';
 
-export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{integratedNr=true,onInkInspection=null}={}) {
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{integratedNr=true,onInkInspection=null,research=!!nrReference}={}) {
+  const started=performance.now();let confirmationMs=0;
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose PDF files for the key and student stack.');
   diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
   progress('Opening the answer key and student stack…');
@@ -112,7 +113,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   const keyImage = await importPdfSheet(keyFile, signal);
   diagnostics?.pages(keyImage,null);
   const pdf = await openPdf(stackFile, signal);
-  let glyphJob=null,centerJob=null;
+  let glyphJob=null,centerJob=null,researchJob=null;
   try {
     diagnostics?.stage('marked-discovery');
     const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
@@ -435,17 +436,19 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);consensusKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'consensus');}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       let unknownKeySites=[];
       try{unknownKeySites=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
-      let unknownKeyV41=[],localizedKey=null;
+      let unknownKeyV41=[],unknownKeyV46=[],unknownKeyV47=[],localizedKey=null;
       try{
         const patternTrace={};unknownKeyV41=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v41',patternTrace);diagnostics?.v42KeyPattern(patternTrace);
         diagnostics?.v41KeyHandVeto(summarizeKeyHandVeto(candidate.items,keyHandwriting));
+        if(research){const weakTrace={};unknownKeyV46=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v46',weakTrace);diagnostics?.v46KeyPattern(weakTrace);const splitTrace={};unknownKeyV47=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v47',splitTrace);diagnostics?.v47KeyPattern(splitTrace);}
         localizedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'localized-shadow');
       }catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const reviewItems=attachQualifiedKeySuggestions(candidate.items,localizedKey,template);
-      const confirmed=await confirmRecoveredKey({template,observations:reviewItems,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
+      const confirmationStart=performance.now();const confirmed=await confirmRecoveredKey({template,observations:reviewItems,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
       signal.throwIfAborted();
+      confirmationMs+=performance.now()-confirmationStart;
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
       const qualified=reviewItems.filter(i=>i.keyEvidenceQualified);
       diagnostics?.v42KeySuggestions({qualified:qualified.length,confirmedExact:qualified.filter(i=>answers[i.id]?.trim()===i.keyEvidenceQualified.rawText.trim()).length,edited:qualified.filter(i=>answers[i.id]?.trim()!==i.keyEvidenceQualified.rawText.trim()).length});
@@ -455,6 +458,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
       diagnostics?.v40KeyUnknown(auditUnknownKeySites(unknownKeySites,answers));
       diagnostics?.v41KeyUnknown(summarizeUnknownKeyV41(unknownKeyV41,answers));
+      if(research){diagnostics?.v46KeyUnknown(auditUnknownKeySites(unknownKeyV46,answers));diagnostics?.v47KeyUnknown(auditUnknownKeySites(unknownKeyV47,answers));}
       if(localizedKey)diagnostics?.v41LocalizedKey(auditKeyMultimodal(localizedKey,answers,template));
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
@@ -484,14 +488,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const auditPage=(page,items)=>{if(nrReference){try{diagnostics?.studentReferencePage(auditStudentNrPage(nrReference,page,template,items,answers));}catch(error){disableComparison(error);}}};
     // Shadow research only, after key confirmation and registration setup.
     // Research failures must never prevent grading a valid page.
+    diagnostics?.v45Research(research);diagnostics?.v46Research({extended:research,historicalGeometry:research,weakKey:research});
     if(template.items.some(i=>i.kind==='nr')){
-      try{
-        glyphJob=startGlyphResearch(signal);
+      if(research)try{
+        researchJob=startGlyphResearch(signal);
         progress('Checking Tiny OCR on synthetic alphanumeric bubbles…');
-        const controls=await runSyntheticGlyphResearch(glyphJob,(n,total)=>progress('Checking synthetic glyphs '+n+' of '+total+'…'));
+        const controls=await runSyntheticGlyphResearch(researchJob,(n,total)=>progress('Checking synthetic glyphs '+n+' of '+total+'…'));
         diagnostics?.glyphOcrControls(controls);
-      }catch(error){signal.throwIfAborted();glyphJob?.close();glyphJob=null;diagnostics?.glyphOcrFailure('controls');}
-      // Isolate the centered-crop experiment from the established OCR worker.
+      }catch(error){signal.throwIfAborted();researchJob?.close();researchJob=null;diagnostics?.glyphOcrFailure('controls');}
+      try{glyphJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.tinyHandwritingFailure();}
+      // Keep whole-strip OCR separate from both established OCR and optional research.
       try{centerJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.v44StripFailure();}
     }
     let apertureGeometry=null;
@@ -499,22 +505,26 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       progress('Measuring blank-looking MC and NR outlines for expanded-aperture research…');
       apertureGeometry=buildApertureGeometry(blank,profile,reference.matrix,{verifiedBlank:!!supplied});
       diagnostics?.apertureGeometry(apertureGeometry.summary);
-      diagnostics?.apertureControls(apertureSyntheticControls());
+      if(research)diagnostics?.apertureControls(apertureSyntheticControls());
     }catch(error){signal.throwIfAborted();apertureGeometry=null;diagnostics?.apertureFailure('geometry');}
     const aperturePages=[],results = [];let integrationFailedPages=0;
+    const markingStarted=performance.now(),v47Bank=[],donorCount=Math.min(8,pdf.count),donorPages=new Set(Array.from({length:donorCount},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,donorCount-1))));
+    let rasterPeak=0,transferMs=0,transferRenderCount=0;
+    const rasterBytes=image=>Math.max(0,(image?.width??0)*(image?.height??0)*4);
     for (let page = 1; page <= pdf.count; page++) {
       signal.throwIfAborted();
       progress('Marking student page ' + page + ' of ' + pdf.count + '…');
       try {
-        const image=await pdf.render(page);
+        const pageStarted=performance.now(),image=await pdf.render(page);rasterPeak=Math.max(rasterPeak,rasterBytes(image));
         let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true,inspectInk:typeof onInkInspection==='function'});
         if(observation.status==='read'){
           if(typeof onInkInspection==='function')try{for(const i of observation.items)for(const [j,pair] of (i.handwritingObservation?.inkInspection??[]).entries())for(const [k,crop] of pair.entries())if(crop)onInkInspection({page,id:i.id,slot:j+1,pose:k+1,crop});}catch(error){signal.throwIfAborted();}
-          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'),centerJob);
-          signal.throwIfAborted();observation=h.observation;
+          const ocrStarted=performance.now();const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'),centerJob,{extendedResearch:research,experimentalJob:researchJob});
+          diagnostics?.v47Timing('handwriting',performance.now()-ocrStarted);signal.throwIfAborted();observation=h.observation;
+          diagnostics?.v45StripPath(observation.registration?.cornerPath,observation.items);
           if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
-          if(h.centeredFailed){centerJob?.close();centerJob=null;diagnostics?.v42CenteredFailure();}
-          if(h.boundaryFailed){centerJob?.close();centerJob=null;diagnostics?.v43BoundaryFailure();}
+          if(h.centeredFailed){researchJob?.close();researchJob=null;diagnostics?.v42CenteredFailure();}
+          if(h.boundaryFailed){researchJob?.close();researchJob=null;diagnostics?.v43BoundaryFailure();}
           if(h.stripFailed){centerJob?.close();centerJob=null;diagnostics?.v44StripFailure();}
         }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
@@ -525,11 +535,11 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }
         const grade=gradeScan({ template, observation, history: [] }, key);
         let audited=observation;
-        if(glyphJob){
+        if(researchJob){
           try{
-            const research=await runPageGlyphResearch(glyphJob,image,profile,observation,(n,total)=>progress('Checking glyphs on student page '+page+' · '+n+'/'+total+'…'));
+            const research=await runPageGlyphResearch(researchJob,image,profile,observation,(n,total)=>progress('Checking glyphs on student page '+page+' · '+n+'/'+total+'…'));
             audited=research.observation;diagnostics?.glyphOcrPage(research.summary);
-          }catch(error){signal.throwIfAborted();glyphJob.close();glyphJob=null;diagnostics?.glyphOcrFailure('student');}
+          }catch(error){signal.throwIfAborted();researchJob.close();researchJob=null;diagnostics?.glyphOcrFailure('student');}
         }
         let measures=[],recoveredMeasures=[];
         if(apertureGeometry){
@@ -541,7 +551,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           try{const research=recoverV22Acquisition(image,audited,apertureGeometry,measures,page);recoveredMeasures=research.measurements;diagnostics?.v22GeometryRecovery(research.summary);}
           catch(error){signal.throwIfAborted();diagnostics?.v22Failure();}
         }
-        let v24RecoveredMeasures=measures,pythonSites=[],v25Recovery=null,v27Recovery=null,v28Recovery=null,v43Recovery=null;
+        let v24RecoveredMeasures=measures,pythonSites=[],v25Recovery=null,v27Recovery=null,v28Recovery=null,v43Recovery=null,v45Recovery=null,v46Recovery=null;
         if(apertureGeometry&&audited.items.some(i=>i.kind==='nr'&&i.recognitionTrace?.unobservable)){
           try{const recovery=recoverV22Acquisition(image,prepareRecoveryObservation(audited),apertureGeometry,measures,page);
             v24RecoveredMeasures=recovery.measurements;diagnostics?.v24GeometryRecovery(recovery.summary);}
@@ -563,11 +573,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           try{v28Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page);diagnostics?.v28Sites(v28Recovery.summary);}
           catch(error){signal.throwIfAborted();diagnostics?.v28Failure('last-site');}
         }
-        if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v43Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v43WidePrediction});diagnostics?.v43Geometry(v43Recovery.summary);diagnostics?.v44Geometry(v43Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
+        if(research&&apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v43Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v43WidePrediction});diagnostics?.v43Geometry(v43Recovery.summary);diagnostics?.v44Geometry(v43Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
+        if(research&&apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v45Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v45GridPrediction});diagnostics?.v45Geometry(v45Recovery.summary,v45Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v45GeometryFailure();}
+        if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v46Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v46EdgePrediction,gridSteps:5});diagnostics?.v46Geometry(v46Recovery.summary,v46Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v46GeometryFailure();}
+        let peerGeometry=null;
+        if(apertureGeometry&&pdf.count>=4&&(donorPages.has(page)||v28Recovery?.summary.gridRejected))try{const st=performance.now();peerGeometry=collectV47Geometry(image,audited,apertureGeometry,page);transferMs+=performance.now()-st;diagnostics?.v47GeometryBank(peerGeometry.summary);if(donorPages.has(page)&&peerGeometry.valid)v47Bank.push(peerGeometry);}catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
         diagnostics?.studentReading(observation);
         results.push(result);
-        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,v27Recovery,v28Recovery,v43Recovery,result});
+        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,v27Recovery,v28Recovery,v43Recovery,v45Recovery,v46Recovery,peerGeometry,result});
+        diagnostics?.v47Timing('studentPass',performance.now()-pageStarted);
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});auditPage(page,[]);
@@ -581,8 +596,17 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const bank=Array.from(new Set(Array.from({length:count},(_,i)=>Math.round(i*(eligible.length-1)/Math.max(1,count-1))))).flatMap(i=>eligible[i].measures);
     const pythonBank=Array.from(new Set(Array.from({length:count},(_,i)=>Math.round(i*(eligible.length-1)/Math.max(1,count-1))))).flatMap(i=>eligible[i].pythonSites);
     diagnostics?.apertureBank({pages:eligible.length,witnessPages:count,records:bank.length,measured:bank.filter(s=>s.measure).length});
+    const firstPassMs=performance.now()-markingStarted,comparisonStarted=performance.now();
     for(const p of aperturePages){
       signal.throwIfAborted();let audited=p.audited;
+      if(apertureGeometry&&p.peerGeometry?.valid&&p.v28Recovery?.summary.gridRejected)try{
+        const st=performance.now(),controls=validateV47Transfer(p.peerGeometry,v47Bank);diagnostics?.v47Controls(controls);
+        if(controls.qualified){
+          progress('Checking registered peer geometry on page '+p.page+'…');const image=await pdf.render(p.page);rasterPeak=Math.max(rasterPeak,rasterBytes(image));transferRenderCount++;
+          if(image.width!==p.peerGeometry.width||image.height!==p.peerGeometry.height)throw Error('Peer transfer raster dimensions changed');
+          p.v47Recovery=recoverV28Sites(image,audited,apertureGeometry,p.measures,p.v27Recovery,p.page,{predict:(s,ss,fits,trace)=>{if(!controls.qualifiedGroups.has(JSON.stringify([s.itemId,s.slot]))){trace.targetGroupRejected=(trace.targetGroupRejected??0)+1;return null;}return predictV47Peer(s,p.peerGeometry,v47Bank,trace);},gridSteps:5,requireLocalFits:false});diagnostics?.v47Geometry(p.v47Recovery.summary,p.v47Recovery.predictionTrace);
+        }transferMs+=performance.now()-st;
+      }catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
       if(apertureGeometry&&p.measures.length){
         try{
           progress('Comparing expanded apertures on student page '+p.page+'…');
@@ -672,11 +696,26 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           audited=v.observation;diagnostics?.v28Students(v.summary);
         }catch(error){signal.throwIfAborted();diagnostics?.v28Failure('student-comparison');}
       }
-      if(apertureGeometry)try{
+      if(research&&apertureGeometry)try{
         audited=attachV43Geometry(audited,template,p.measures,bank,apertureGeometry,p.v43Recovery);
         const byId=new Map(audited.items.map(i=>[i.id,i.bubbleAudit]));
         p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
       }catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
+      if(research&&apertureGeometry)try{
+        audited=attachV43Geometry(audited,template,p.measures,bank,apertureGeometry,p.v45Recovery,45);
+        const byId=new Map(audited.items.map(i=>[i.id,i.bubbleAudit]));
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+      }catch(error){signal.throwIfAborted();diagnostics?.v45GeometryFailure();}
+      if(apertureGeometry)try{
+        const envelopes=p.v46Recovery?.envelopes??[],qualified=envelopes.map(e=>qualifyV46Envelope(e.samples,bank,apertureGeometry)).filter(Boolean);diagnostics?.v46Envelope({sampled:envelopes.length,qualified:qualified.length,unfilled:qualified.filter(e=>e.state==='unfilled').length,filled:qualified.filter(e=>e.state==='filled').length});
+        audited=attachV43Geometry(audited,template,p.measures,bank,apertureGeometry,p.v46Recovery,46);
+        const byId=new Map(audited.items.map(i=>[i.id,i.bubbleAudit]));p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+      }catch(error){signal.throwIfAborted();diagnostics?.v46GeometryFailure();}
+      if(apertureGeometry)try{
+        const envelopes=p.v47Recovery?.envelopes??[],qualified=envelopes.map(e=>qualifyV46Envelope(e.samples,bank,apertureGeometry)).filter(Boolean);diagnostics?.v47Envelope({sampled:envelopes.length,qualified:qualified.length,unfilled:qualified.filter(e=>e.state==='unfilled').length,filled:qualified.filter(e=>e.state==='filled').length});
+        audited=attachV43Geometry(audited,template,p.measures,bank,apertureGeometry,p.v47Recovery,47);
+        const byId=new Map(audited.items.map(i=>[i.id,i.bubbleAudit]));p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+      }catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
       try {
         const h=attachHandwritingShadow(audited,template);
         audited=h.observation;diagnostics?.handwritingShadow(h.summary);
@@ -684,15 +723,17 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const v40=attachV40Integrated(audited,template,{enabled:integratedNr});
         if(v40.summary.applied){const nextGrade=gradeScan({template,observation:v40.observation,history:[]},key);p.result.grade=attachBatchEvidence(nextGrade,v40.observation.items);}
         audited=v40.observation;diagnostics?.v40Integration(v40.summary);
-        for(const i of audited.items)if(i.kind==='nr'){diagnostics?.v43Boundary(summarizeV43Boundary(i));diagnostics?.v44Strip(summarizeV44Strip(i));}
+        for(const i of audited.items)if(i.kind==='nr'){diagnostics?.v43Boundary(summarizeV43Boundary(i));diagnostics?.v44Strip(summarizeV44Strip(i));diagnostics?.v45Fusion(summarizeV45Fusion(i));diagnostics?.v46Fusion(summarizeV46Fusion(i));diagnostics?.v47Corroboration(i.handwritingShadow?.variants?.handV47TransferCorroborated?.status==='single');}
         const byId=new Map(audited.items.map(i=>[i.id,i]));
-        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null,handwritingSuggestion:byId.has(g.id)?multipleMarkSuggestion(byId.get(g.id)):null}))};
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null,handwritingSuggestion:byId.has(g.id)?multipleMarkSuggestion(byId.get(g.id)):null,geometrySuggestion:byId.has(g.id)?geometryReviewSuggestion(byId.get(g.id)):null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
       auditPage(p.page,audited.items);
     }
+    diagnostics?.v47Timing('firstPass',firstPassMs);diagnostics?.v47Timing('comparison',performance.now()-comparisonStarted);diagnostics?.v47Timing('transfer',transferMs);diagnostics?.v47Timing('activeTotal',performance.now()-started-confirmationMs);
+    diagnostics?.v47Resources({research,donorPages:v47Bank.length,records:v47Bank.reduce((n,p)=>n+p.records.length,0),retainedGeometryRecords:aperturePages.reduce((n,p)=>n+(p.peerGeometry?.records.length??0),0),rerenders:transferRenderCount,peakSingleRasterBytes:rasterPeak,jsHeapUsedBytes:performance.memory?.usedJSHeapSize});
     return { results, answers, comparisonWarning, integratedNr, integrationFailedPages };
   } finally {
-    glyphJob?.close();centerJob?.close();
+    glyphJob?.close();centerJob?.close();researchJob?.close();
     await pdf.close();
   }
 }
