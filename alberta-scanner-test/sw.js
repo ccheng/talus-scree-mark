@@ -23,7 +23,20 @@ async function fetchKnown(url) {
 }
 
 async function stageShell() {
-  const responses = await Promise.all(Array.from(expected.keys(), async (url) => [url, await fetchKnown(url)]));
+  // Bound simultaneous requests on mobile connections. A retry must pass
+  // the same digest check before any content is eligible for cache storage.
+  const pending = Array.from(expected.keys());
+  const responses = [];
+  async function load() {
+    while (pending.length) {
+      const url = pending.pop();
+      let response;
+      try { response = await fetchKnown(url); }
+      catch { response = await fetchKnown(url); }
+      responses.push([url, response]);
+    }
+  }
+  await Promise.all(Array.from({length: 8}, load));
   const cache = await caches.open(cacheName);
   await Promise.all(responses.map(([url, response]) => cache.put(url, response)));
 }

@@ -76,6 +76,29 @@ export function projectV48(image,observation,geometry,page){
   if(!f||anchors.length<12||anchors.length<.75*train.length||
      anchors.filter(a=>a.s.kind==='mc').length<4||anchors.filter(a=>a.s.kind==='nr').length<8)return fail('supportRejected');
   const passed=held.filter(a=>distance(f(a.from),a.to)<=.12*a.r);
+  // Evaluate local translation residuals against the SAME held controls.
+  // No held coordinate is used to fit the shadow challenger.
+  const counts={mcHeld:0,mcFailed:0,nrHeld:0,nrFailed:0,nearMiss:0,largeMiss:0,
+    localPassed:0,localGained:0,localLost:0,localSupported:0};
+  for(const a of held){
+    const kind=a.s.kind,pt=f(a.from),err=distance(pt,a.to)/a.r;
+    counts[kind+'Held']++;
+    if(err>.12){counts[kind+'Failed']++;counts[err<=.18?'nearMiss':'largeMiss']++;}
+    const nearby=anchors.filter(b=>b.s.kind===kind&&b.from.block===a.from.block)
+      .sort((u,v)=>distance(u.from,a.from)-distance(v.from,a.from)).slice(0,10);
+    let estimate=pt;
+    if(nearby.length>=6){
+      counts.localSupported++;
+      const adjust=k=>{
+        const values=nearby.map(b=>b.to[k]-f(b.from)[k]).sort((x,y)=>x-y);
+        return (values[Math.floor(values.length/2)]+values[Math.floor((values.length-1)/2)])/2;
+      };
+      estimate={x:pt.x+adjust('x'),y:pt.y+adjust('y')};
+    }
+    const ok=distance(estimate,a.to)<=.12*a.r;
+    counts.localPassed+=Number(ok);counts.localGained+=Number(ok&&err>.12);counts.localLost+=Number(!ok&&err<=.12);
+  }
+  Object.assign(trace,counts);
   const nr=passed.filter(a=>a.s.kind==='nr');
   trace.passed=passed.length;trace.failed=held.length-passed.length;
   const groups=new Set(nr.map(a=>group(a.s)));
@@ -128,17 +151,27 @@ export function projectV48(image,observation,geometry,page){
 
 export function attachV48(observation,projection,bank,geometry){
   const rows=[...projection.rows];
-  let accepted=0;
+  let accepted=0;const recovered=new Map(),proofs=new Map();
   for(const e of projection.envelopes){
     const v=qualifyV46Envelope(e.samples,bank,geometry);
-    if(v){rows.push(v.measurement);accepted++;}
+    if(v){
+      rows.push(v.measurement);accepted++;
+      const m=v.measurement;
+      if(projection.trace?.qualifiedPages===1&&e.samples.every(s=>s.key===JSON.stringify([m.itemId,m.slot,m.symbol])&&s.page===m.page)){
+        recovered.set(m.itemId,{page:m.page,slot:m.slot,symbol:m.symbol,state:v.state,count:e.samples.length});
+      }
+    }
   }
   const result=attachV24Variance(observation,rows,bank,geometry).observation;
   const items=observation.items.map((item,i)=>{
     if(item.kind!=='nr')return item;
     const complete=item.slots.every((g,j)=>g.choices.every(c=>rows.some(s=>s.itemId===item.id&&s.slot===j&&s.symbol===c.symbol)));
     const reading=complete?result.items[i].nrStudentAudit.v24GeometryAdaptive18:{status:'unreadable',review:true,rawText:null};
+    if(complete&&recovered.has(item.id)){
+      const audit=result.items[i].bubbleAudit.findLast(e=>e.engine==='v24-geometry-adaptive-.18');
+      proofs.set(item.id,{...recovered.get(item.id),audit});
+    }
     return {...item,nrStudentAudit:{...item.nrStudentAudit,v48Projected:reading}};
   });
-  return {items,trace:{envelopes:projection.envelopes.length,accepted}};
+  return {items,proofs,trace:{envelopes:projection.envelopes.length,accepted}};
 }

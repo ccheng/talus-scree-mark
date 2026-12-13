@@ -337,9 +337,9 @@ export function keyRingPhotometry(gray,matrix,c,project,grayAt){
  return interior.every(p=>p.every(Number.isFinite))?{paper,contrast,interior}:null;
 }
 const keyPatternAt=(p,contrast)=>p&&Number.isFinite(contrast)&&contrast>=28?p.interior.map(a=>a.map(v=>Math.max(0,Math.min(1,v/contrast)))):null;
-export function neighborKeyContrast(target,sites){
+export function neighborKeyContrast(target,sites,reach=8){
  if(!target.photo)return null;
- const near=sites.filter(s=>s!==target&&s.id===target.id&&s.state==='unfilled'&&!s.flagged&&s.photo?.contrast>=28&&Math.abs(s.photo.paper-target.photo.paper)<=20&&Math.hypot(s.x-target.x,s.y-target.y)<=8*target.radius).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,8);
+ const near=sites.filter(s=>s!==target&&s.id===target.id&&s.state==='unfilled'&&!s.flagged&&s.photo?.contrast>=28&&Math.abs(s.photo.paper-target.photo.paper)<=20&&Math.hypot(s.x-target.x,s.y-target.y)<=reach*target.radius).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,8);
  if(near.length<4||new Set(near.map(s=>s.j)).size<2)return null;
  const a=near.map(s=>s.photo.contrast).sort((a,b)=>a-b),m=(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
  if(a.at(-1)-a[0]>.25*m)return null;
@@ -385,7 +385,29 @@ export function qualifyUnknownKeyPatternsV47(sites){
   for(const s of block.filter(s=>['filled','unfilled'].includes(s.state))){
    const label=s.state==='filled'?'positive':'negative';
    if(!s.photo){bump(label+'NoPhoto');continue;}
-   const c=normalizers.get(s);if(c===null){bump(label+'NoContrast');continue;}
+   const c=normalizers.get(s);
+   // Shadow only. Test a wider contrast neighbourhood and a median
+   // across the five translated samples against known controls only.
+   const alt=c??neighborKeyContrast(s,sites,16);
+   if(alt!==null){
+     const rivals=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
+     if(new Set(rivals.map(p=>JSON.stringify([p.id,p.j]))).size>=2){
+       const positive=s.state==='filled',want=positive?'high-ink':'low-ink';
+       const shifted=keyPatternAt(s.photo,(positive?1.20:.80)*alt);
+       if(shifted?.length===5){
+         const patterns=rivals.map(p=>p.pattern);
+         if(c===null){
+           const k=positive?'expandedPositive':'expandedNegative';
+           bump(k);if(compareRivalInk(shifted,patterns).status===want)bump(k+'Pass');
+         }
+         const median=shifted[0].map((_,i)=>shifted.map(v=>v[i]).sort((a,b)=>a-b)[2]);
+         const result=compareRivalInk(Array(5).fill(median),patterns);
+         bump('consensusTested');if(positive)bump('consensusPositiveTested');
+         if(result.status===want)bump(positive?'consensusPositivePass':'consensusNegativePass');
+       }
+     }
+   }
+   if(c===null){bump(label+'NoContrast');continue;}
    if(s.state==='unfilled'&&!s.flagged&&s.photo.contrast>=28){ringTested++;ringPassed+=Number(Math.abs(c/s.photo.contrast-1)<=.20);}
    const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
    if(new Set(peers.map(p=>JSON.stringify([p.id,p.j]))).size<2){bump(label+'FewPeers');continue;}

@@ -1,0 +1,9 @@
+# V49 scanner development preview
+
+V49 runs after V40. It can replace only a pending unsupported-geometry NR reading on an accepted registration with exactly one unobservable choice. The V48 projection and held-out gate remain unchanged. The proof is created inside the projection stage from a complete 25-sample envelope with independent same-position controls. It is checked against page, item, slot, symbol, filled state and template before regrading. No teacher reference or key enters the recovery decision.
+
+Multiple marks, decisive competing readings and conflicting qualified handwriting veto recovery. Exploratory OCR variants are correlated probes. Their disagreements increment variantConflict but cannot determine the grade. Recovered items are identified by template-projected-geometry and v49-integrated. The visible NR comparison and both comparison formats follow v49Integrated.
+
+Research includes a withheld comparison of a local residual estimate against the same affine controls, split by MC and NR with gains and losses. It measures wider neighbourhood contrast and median ink over five poses on known controls only. Neither challenger changes acceptance. v49Benchmark reports the active duration and mode. Classroom runs omit the research transfer-witness pass and peer bank and project only affected pages. A native pose proposal may be reused for an identical PDF page during this batch. Full registration is still required. Offline staging bounds requests and retries once with the same hash before any cache writes.
+
+Run node --test scanner-development-tests/scanner-v49-integration.test.mjs from the repository root. For device validation use the same local stack and teacher comparison, verify recovered responses and preserved multiple marks, then run without the comparison or optional advanced collection for the classroom benchmark. Synthetic tests cannot establish physical accuracy or device speed.
