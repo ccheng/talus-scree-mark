@@ -92,7 +92,7 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
   if(k<2)try{const h=haloRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample);
    if(h){halo=h.evidence;haloPaper=Uint8Array.from(h.paper,v=>Math.round(v*255));try{haloCnn=summarizeHandPose(api.hand(h.paper));}catch{}if(inkInspection)inkInspection.halo=inkComponentInspection(h.paper,h.reference);}
   }catch{}
-  let boundary=null;if(k<2)try{boundary=acquireBoundaryCell(fittedGrids[k],fittedReference,j,studentSample,referenceSample);}catch{}
+  let boundary=null;if(k<2)try{const g=fittedGrids[k]?.qualified?fittedGrids[k]:fitWritingGrid(block.writingBoxes,S,model,studentSample,{edgeAware:true});boundary=acquireBoundaryCell(g,fittedReference,j,studentSample,referenceSample);if(boundary)boundary.evidence.fallbackFit=!fittedGrids[k]?.qualified;}catch{}
   return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,boundaryPaper:boundary?.paper??null,boundaryEvidence:boundary?.evidence??null,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
@@ -278,7 +278,7 @@ export function inkComponentInspection(sample,baseline){
 }
 
 
-export function fitWritingGrid(boxes,S,model,sample){
+export function fitWritingGrid(boxes,S,model,sample,{edgeAware=false}={}){
  const fail=reason=>({qualified:false,reason});
  if(!Array.isArray(boxes)||boxes.length!==4||!Number.isFinite(S)||S<=0||boxes.some(b=>![b.x,b.y,b.width,b.height].every(Number.isFinite)||b.width*S<12||b.height*S<12))return fail('geometry');
  const a=boxes[0],z=boxes[3],pitch=Math.min(...boxes.map(b=>Math.min(b.width,b.height)*S));
@@ -289,11 +289,11 @@ export function fitWritingGrid(boxes,S,model,sample){
  const fit=([p,q],lineIndex)=>{
   if(![...p,...q].every(Number.isFinite))return null;
   const dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);if(length<12)return null;
-  const nx=-dy/length,ny=dx/length,limit=Math.min(6,Math.max(2,pitch*.16)),step=.5,at=(t,o)=>sample(p[0]+t*dx+o*nx,p[1]+t*dy+o*ny);
+  const nx=-dy/length,ny=dx/length,limit=edgeAware?Math.min(1.5,pitch*.06):Math.min(6,Math.max(2,pitch*.16)),step=.5,at=(t,o)=>sample(p[0]+t*dx+o*nx,p[1]+t*dy+o*ny);
   const trials=[];
   for(let o=-limit;o<=limit+.01;o+=step){
    const train=[],held=[],segments=[[],[],[],[]];
-   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=Math.min(left,right)-center;(k%4===0?held:train).push(value);segments[Math.min(3,Math.floor((k-1)/8))].push(value);}
+   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=(edgeAware?Math.max(left,right):Math.min(left,right))-center;(k%4===0?held:train).push(value);segments[Math.min(3,Math.floor((k-1)/8))].push(value);}
    const support=train.filter(x=>x>=.08).length/train.length,hold=held.filter(x=>x>=.08).length/held.length;
    const score=mean(train.map(x=>Math.max(0,Math.min(.8,x))));
    const segmentSupport=Math.min(...segments.map(a=>a.filter(x=>x>=.08).length/a.length));
@@ -306,11 +306,11 @@ export function fitWritingGrid(boxes,S,model,sample){
   // Use the fitted line itself, not arbitrary interior ink, to set margins.
   const median=arr=>{const z=arr.slice().sort((a,b)=>a-b);return z[Math.floor(z.length/2)];};
   const profile=o=>median(Array.from({length:24},(_,k)=>at(.08+.84*(k+.5)/24,o)));
-  const center=profile(best.o),paper=Math.min(profile(best.o-3),profile(best.o+3));
+  const center=profile(best.o),paper=(edgeAware?Math.max:Math.min)(profile(best.o-3),profile(best.o+3));
   if(!Number.isFinite(center)||!Number.isFinite(paper)||paper-center<.08)return null;
   const threshold=center+.75*(paper-center);
   let lo=0,hi=0;while(lo<3&&profile(best.o-lo)<threshold)lo+=.25;while(hi<3&&profile(best.o+hi)<threshold)hi+=.25;
-  if(lo>=3||hi>=3)return null;
+  if(lo>=3||hi>=3){if(!edgeAware)return null;lo=Math.min(lo,2);hi=Math.min(hi,2);}
   return {p:[p[0]+best.o*nx,p[1]+best.o*ny],q:[q[0]+best.o*nx,q[1]+best.o*ny],nx,ny,lo,hi,shift:best.o,support:Math.min(best.support,best.hold)};
  };
  const lines=boundaries.map(fit);if(lines.some(x=>!x))return fail('line-evidence');
