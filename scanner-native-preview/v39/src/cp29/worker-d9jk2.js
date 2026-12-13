@@ -62,7 +62,8 @@ async function dispatch(m){
    self.postMessage({revision:scannerRecognitionRevision,id,ok:true,result:{status:'review',authorization:'geometry-proposal-only',mc,nr}});return;
   }
   const e=await engine((m.profile?.page??m.page)?.orientation,m.nativePage??null);let result;
-  if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
+  if(type==='read-key-handwriting')result=e.readKeyHandwriting(m.crops);
+  else if(type==='enroll-profile')result=createEnrollment(e,m.profile,m.reference);
   else if(type==='enroll-scanner-profile')result=createEnrollment(e,m.profile,m.reference,{allowMissingWritingBoxes:true,nativeScanner:Boolean(m.nativePage)});
   else if(type==='read-scanner-key')result=await readScannerKey(e,m);
   else if(type==='read-profile')result=readCandidate(e,m.profile,m.envelope,m.image,m.options);
