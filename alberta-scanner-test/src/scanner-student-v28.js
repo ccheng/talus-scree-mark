@@ -79,6 +79,7 @@ export function v45GridPrediction(target,sites,fits,trace={},edgeLimit=0){
    edgeDistance=Math.min(edgeDistance,Math.hypot(a.x+z*dx,a.y+z*dy));
   }
   if(!finite(edgeDistance)||edgeDistance>edgeLimit)return reject('edgeDistance');
+  trace.edgeDistanceRatio=edgeDistance;
  }
  function fit(rows){
   const m=Array.from({length:3},()=>Array(5).fill(0));
@@ -114,7 +115,7 @@ export function v46EdgePrediction(target,sites,fits,trace={}){
  if(direct){trace.interpolated=(trace.interpolated??0)+1;return direct;}
  const n=target.nominal,limit=2.5,trial={};
  const p=v45GridPrediction(target,sites,fits,trial,limit);
- if(!p){for(const [k,v] of Object.entries(trial))if(k!=='qualified')trace[k]=(trace[k]??0)+v;return reject('candidateRejected');}
+ if(!p){for(const [k,v] of Object.entries(trial))if(k!=='qualified'&&k!=='edgeDistanceRatio')trace[k]=(trace[k]??0)+v;return reject('candidateRejected');}
  if(!(p.edgeDistance>0))return reject('notEdge');
  trace.edgeCandidates=(trace.edgeCandidates??0)+1;
  const pool=sites.filter(s=>s.key!==target.key&&s.observable===true&&shape(s,fits.get(s.key)));
@@ -122,10 +123,12 @@ export function v46EdgePrediction(target,sites,fits,trace={}){
  // comparable edge controls, not merely those that happen to pass.
  let tested=0,maxError=0,failed=0;const columns=new Set();
  for(const held of pool){
-  const train=pool.filter(s=>s.key!==held.key),h=v45GridPrediction(held,train,fits,{},limit);
-  if(!h||!(h.edgeDistance>=Math.max(.15,p.edgeDistance*.80)))continue;
+  const train=pool.filter(s=>s.key!==held.key),heldTrace={},h=v45GridPrediction(held,train,fits,heldTrace,limit);
+  if(!(heldTrace.edgeDistanceRatio>=Math.max(.15,p.edgeDistance*.80)))continue;
+  tested++;columns.add(held.slot);
+  if(!h){failed++;continue;} // geometry-eligible failed model is a failed control
   const measured=fits.get(held.key).region,err=Math.hypot(h.x-measured.x,h.y-measured.y)/held.nominal;
-  tested++;columns.add(held.slot);maxError=Math.max(maxError,err);if(!finite(err)||err>.12)failed++;
+  maxError=Math.max(maxError,err);if(!finite(err)||err>.12)failed++;
  }
  trace.edgeControls=(trace.edgeControls??0)+tested;trace.edgeControlColumns=(trace.edgeControlColumns??0)+columns.size;trace.edgeControlFailures=(trace.edgeControlFailures??0)+failed;
  if(tested<3||columns.size<2)return reject('edgeControlSupport');

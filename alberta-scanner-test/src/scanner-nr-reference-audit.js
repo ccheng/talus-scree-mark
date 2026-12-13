@@ -449,7 +449,7 @@ export function multiApertureEvidence(source,t,poseSlots){
  const distinctStrong=new Set(Object.values(e).flat().filter(r=>r?.confidence>=.80&&stripTranscription(r,t).status==='single').map(r=>r.sequence));
  const agreement=candidates.length===1&&candidates[0].families>=2&&distinctStrong.size===1?stripTranscription({sequence:candidates[0].sequence},t):handReading([],t);
  if(poseSlots.length)poseSlots[0].multiAperture={pairs,candidates,disagreement:distinctStrong.size>1};
- return {pairs,candidates,agreement};
+ return {pairs,candidates,agreement,strongSequences:[...distinctStrong]};
 }
 export function geometryHandCorroboration(i,t,multi){
  if(i.v27Integration?.reason!=='unsupported-geometry'||i.review!==true||i.status==='multiple'||i.recognitionTrace?.multiple===true)return null;
@@ -468,7 +468,9 @@ export function geometryReviewSuggestion(i){
  const labels={stitched:'inset',raw:'whole strip',padded:'padded strip',attenuated:'lightened borders'};
  const grouped=new Map();
  for(const p of pairs){if(!labels[p.mode]||!(/^[0-9.]{1,4}$/.test(p.sequence)))continue;const a=grouped.get(p.sequence)??[];a.push(labels[p.mode]);grouped.set(p.sequence,a);}
- return grouped.size?[...grouped].map(([word,labels])=>word+' ('+labels.join(', ')+')').join(' / '):null;
+ const text=grouped.size?[...grouped].map(([word,labels])=>word+' ('+labels.join(', ')+')').join(' / '):null;
+ const supported=i.handwritingShadow?.variants?.handV46EdgeCorroborated;
+ return text&&supported?.status==='single'&&supported.review===false&&grouped.has(supported.rawText?.trim())?text+'; geometry-supported candidate: '+supported.rawText.trim():text;
 }
 export function summarizeV45Fusion(i){
  const m=i.handwritingShadow?.poseSlots?.[0]?.multiAperture,v=i.handwritingShadow?.variants;
@@ -492,7 +494,7 @@ export function v46EdgeCorroboration(i,t,multi){
 }
 export function v46BubbleCorroboration(i,t,multi,poseSlots){
  const b=i.nrStudentAudit?.v27Integrated,word=b?.status==='single'&&b.review===false&&typeof b.rawText==='string'&&normalizeAnswer(t,b.rawText).status==='valid'?b.rawText:null;
- const pairs=multi.pairs??[],match=word!==null&&pairs.some(p=>p.sequence===word.trim()),conflict=word!==null&&pairs.some(p=>p.sequence!==word.trim());
+ const pairs=multi.pairs??[],match=word!==null&&pairs.some(p=>p.sequence===word.trim()),conflict=word!==null&&[...pairs.map(p=>p.sequence),...(multi.strongSequences??[])].some(s=>s!==word.trim());
  const agreed=multi.agreement?.status==='single'?multi.agreement.rawText:null;
  if(poseSlots.length)poseSlots[0].bubbleCorroboration={bubbleAvailable:word!==null,match,conflict,consensusConflict:word!==null&&agreed!==null&&agreed!==word};
  return match&&!conflict&&i.status!=='multiple'&&i.recognitionTrace?.multiple!==true?handReading([...word],t):handReading([],t);

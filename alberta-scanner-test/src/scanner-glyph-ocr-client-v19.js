@@ -346,7 +346,7 @@ export function neighborKeyContrast(target,sites){
  return m;
 }
 export function qualifyUnknownKeyPatternsV46(sites){
- const trace={weak:0,normalizer:0,heldTested:0,heldPassed:0,heldPositive:0,heldNegative:0,patterns:0};
+ const trace={weak:0,normalizer:0,heldTested:0,heldPassed:0,heldPositive:0,heldNegative:0,inkTested:0,inkPassed:0,inkPositive:0,inkNegative:0,patterns:0};
  const normalizers=new Map(sites.map(s=>[s,neighborKeyContrast(s,sites)]));
  // Validate the contrast model against local independently observed strong
  // rings, including negative and positive marks. Calibration labels are
@@ -354,8 +354,13 @@ export function qualifyUnknownKeyPatternsV46(sites){
  for(const s of sites.filter(s=>s.photo?.contrast>=28&&['filled','unfilled'].includes(s.state))){
   const c=normalizers.get(s);if(c===null)continue;
   trace.heldTested++;const pass=Math.abs(c/s.photo.contrast-1)<=.20;trace.heldPassed+=Number(pass);if(pass)trace[s.state==='filled'?'heldPositive':'heldNegative']++;
+  const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
+  if(new Set(peers.map(p=>JSON.stringify([p.id,p.j]))).size<2)continue;
+  const positive=s.state==='filled',pattern=keyPatternAt(s.photo,(positive?1.20:.80)*c);
+  const inkPass=compareRivalInk(pattern,peers.map(p=>p.pattern)).status===(positive?'high-ink':'low-ink');
+  trace.inkTested++;trace.inkPassed+=Number(inkPass);if(inkPass)trace[positive?'inkPositive':'inkNegative']++;
  }
- const normalizerQualified=trace.heldTested>=8&&trace.heldPassed===trace.heldTested&&trace.heldPositive>=2&&trace.heldNegative>=4;
+ const normalizerQualified=trace.heldTested>=8&&trace.heldPassed===trace.heldTested&&trace.heldPositive>=2&&trace.heldNegative>=4&&trace.inkTested>=6&&trace.inkPassed===trace.inkTested&&trace.inkPositive>=2&&trace.inkNegative>=4;
  const adjusted=sites.map(s=>{
   if(s.state!=='unknown'||s.pattern||!s.photo||s.photo.contrast>=28)return s;
   trace.weak++;const c=normalizers.get(s);if(c===null)return s;trace.normalizer++;
