@@ -49,6 +49,37 @@ export function enrollSymbolic(ref,block,S,E,api,rasterRef){
  const glyphs=block.items[0].slots.flatMap((sl,col)=>sl.choices.filter(c=>c.symbol!=='.').map(c=>{const v={...c,x:c.x*S,y:c.y*S,radius:c.radius*S};return {c:v,col,observed:glyphObservation(ref,rasterRef,v,[v.x,v.y],api)};}));
  return {lines,glyphs};
 }
+
+// v44: continuous registered raster of all four writing boxes. No
+// individual box fit, ink classification, or blank qualification required.
+// Exterior margins include the print around the configured inset boxes.
+export function wholeHandStrips(boxes,S,model,sample,refSample,imageWidth,imageHeight){
+ if(!Array.isArray(boxes)||boxes.length!==4||!Number.isFinite(S)||S<=0||
+ !Number.isFinite(imageWidth)||!Number.isFinite(imageHeight)||boxes.some(b=>![b.x,b.y,b.width,b.height].every(Number.isFinite)||b.width<=0||b.height<=0))return null;
+ const l=Math.min(...boxes.map(b=>b.x))*S,r=Math.max(...boxes.map(b=>b.x+b.width))*S,t=Math.min(...boxes.map(b=>b.y))*S,b=Math.max(...boxes.map(b=>b.y+b.height))*S,h=b-t,w=r-l;
+ if(h<8||w/h<1.5||w/h>8||boxes.some((q,j)=>j>0&&q.x<=boxes[j-1].x))return null;
+ const vertical=boxes.flatMap(q=>[q.x*S,(q.x+q.width)*S]),horizontal=boxes.flatMap(q=>[q.y*S,(q.y+q.height)*S]);
+ const acquire=(margin,attenuate=false)=>{
+  const m=margin*h,W=w+2*m,H=h+2*m,height=Math.min(48,Math.floor(192*H/W)),width=Math.round(height*W/H);
+  if(height<8||width<8||width>192)return null;
+  const pixels=new Uint8Array(width*height);let changed=0;
+  for(let i=0;i<pixels.length;i++){
+   const x=l-m+(i%width+.5)*W/width,y=t-m+(Math.floor(i/width)+.5)*H/height,v=model(x,y);
+   if(!v||![v.dx,v.dy].every(Number.isFinite)||x+v.dx<0||y+v.dy<0||x+v.dx>=imageWidth-1||y+v.dy>=imageHeight-1)return null;
+   let q=sample(x+v.dx,y+v.dy);if(!Number.isFinite(q)||q<0||q>1)return null;
+   // Partial attenuation only at registered, reference-dark edge pixels.
+   // Never remove an entire component or subtract interior reference writing.
+   if(attenuate&&(vertical.some(a=>Math.abs(a-x)<=.075*h)||horizontal.some(a=>Math.abs(a-y)<=.075*h))){
+    const z=refSample(x,y);if(!Number.isFinite(z)||z<0||z>1)return null;
+    if(z<.88){const next=Math.min(1,q+Math.min(.30,.45*(1-z),.45*(1-q)));changed+=Number(next>q+.005);q=next;}
+   }
+   pixels[i]=Math.round(255*q);
+  }
+  return {pixels,width,height,sequence:true,preserveFrame:true,changed};
+ };
+ return {raw:acquire(.06),padded:acquire(.14),attenuated:acquire(.14,true)};
+}
+
 export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,inspectInk=false){
  const pred=geo.predict,lines=enrolled.lines.map(({line,support})=>({reference:support,completed:lineSupport(p,line,pred,E.sample)}));
  const failures=lines.filter(q=>q.reference>=.60&&q.completed<.40).length,qualified=lines.filter(q=>q.reference>=.60).length;
@@ -96,7 +127,8 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
   return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,boundaryPaper:boundary?.paper??null,boundaryEvidence:boundary?.evidence??null,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
- return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
+ let wholeStrips=null;if(typeof api.hand==='function')try{wholeStrips=[0,1].map(k=>wholeHandStrips(block.writingBoxes,S,geo.models[k===0?geo.degree-1:2-geo.degree]??pred,studentSample,referenceSample,p.width,p.height));}catch{}
+ return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand,wholeStrips};
 }
 export function summarizeHandPose(p){
  if(!p||!p.probabilities)return null;

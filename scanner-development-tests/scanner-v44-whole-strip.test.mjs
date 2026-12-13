@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {wholeHandStrips} from '../alberta-scanner-test/src/cp29/symbolic.js';
+import {stripTranscription,stripTranscriptions} from '../alberta-scanner-test/src/scanner-nr-reference-audit.js';
+import {v43WidePrediction} from '../alberta-scanner-test/src/scanner-student-v28.js';
+import {readPageTinyHandwriting} from '../alberta-scanner-test/src/scanner-glyph-ocr-client-v19.js';
+const boxes=Array.from({length:4},(_,i)=>({x:30+40*i,y:40,width:40,height:40})),zero=()=>({dx:0,dy:0}),vertical=[30,70,110,150,190],horizontal=[40,80];
+const refSample=(x,y)=>((y>=39&&y<=81&&vertical.some(a=>Math.abs(x-a)<=1.5))||(x>=29&&x<=191&&horizontal.some(a=>Math.abs(y-a)<=1.5)))?.12:1;
+const sample=(x,y)=>x>=151&&x<=155&&y>=48&&y<=69?.03:refSample(x,y);
+test('raw and padded acquisitions independent of individual fits and reference',()=>{const q=wholeHandStrips(boxes,1,zero,sample,refSample,250,120);assert(q.raw&&q.padded&&q.attenuated);assert.equal(q.raw.changed,0);assert(q.attenuated.changed>0);assert(q.attenuated.pixels.every((v,i)=>v>=q.padded.pixels[i]&&v-q.padded.pixels[i]<=77));const b=wholeHandStrips(boxes,1,zero,sample,()=>NaN,250,120);assert(b.raw&&b.padded&&!b.attenuated);});
+test('unqualified raw sequence is transcription only, consensus requires agreement',()=>{const t={kind:'nr',slots:Array.from({length:4},()=>Array.from('0123456789.'))};assert.equal(stripTranscription({sequence:'123',confidence:.05},t).rawText,'123 ');assert(stripTranscription({sequence:'0123'},t).review);const a={sequence:'1234',confidence:.95,status:'sequence'},v=stripTranscriptions({stripReads:{raw:[a,a],padded:[a,{...a,sequence:'1235'}]}},t,[{}]);assert.equal(v.handStripRawConsensus.rawText,'1234');assert(v.handStripPaddedConsensus.review);});
+test('whole-strip OCR operates without cell crops; no retained pixel buffers',async()=>{const q=wholeHandStrips(boxes,1,zero,sample,refSample,250,120),o={items:[{id:'N',handwritingObservation:{wholeStrips:[q,q]}}]};const worker={readRaw:async crops=>{assert.equal(crops.length,6);assert(crops.every(c=>c.preserveFrame&&c.sequence));return crops.map(()=>({status:'sequence',sequence:'1234',score:.95,length:4}));}};const r=await readPageTinyHandwriting(null,o,()=>{},worker);assert(!r.stripFailed);assert.equal(r.observation.items[0].handwritingObservation.stripReads.raw[0].sequence,'1234');assert(!('wholeStrips' in r.observation.items[0].handwritingObservation));});

@@ -2,7 +2,7 @@ import { normalizeAnswer } from './grading.js';
 
 // Local-only optional reference import. A Python audit is a comparator,
 // not ground truth. The teacher must confirm page identity/order.
-export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB','handRect80','handRect90','handRowFusionTwo','handRowFusionOne','handRowRectFusion','handMultimodalWeak','handRectWeighted','handRowWeightedFusion','handRectCentral','handRowCentralFusion','handRectResidual','handRowTrailingFusion','handRectFitted','handRowFittedFusion','handRectHalo','handRowHaloFusion','handHaloCnn','handHaloTiny','handHaloOcrFusion','handRowComplement','v40Integrated','handCenteredRecovery','handBoundaryFusion','v43GeometryRing','v43GeometryEnvelope'];
+export const studentAuditEngines=['primary','onePass','joint','cross','ensemble','mask','maskEnsemble','operational','tolerant','feathered','empirical','ocrWitness','ocrInk','aperture68Whole','aperture68Soft','aperture85Whole','aperture85Soft','aperture100Whole','aperture100Soft','aperture115Whole','aperture115Soft','aperture125Whole','aperture125Soft','aperture140Whole','aperture140Soft','hierarchical68Whole','hierarchical68Soft','hierarchical85Whole','hierarchical85Soft','hierarchical100Whole','hierarchical100Soft','hierarchical115Whole','hierarchical115Soft','hierarchical125Whole','hierarchical125Soft','hierarchical140Whole','hierarchical140Soft','v22Relative115','v22Common125','v22Common140','v22Relative125','v22Relative140','v22Recovered115','v22RecoveredRelative115','v24Adaptive20','v24Adaptive18','v24Normalized20','v24Normalized18','v24Geometry115','v24GeometryAdaptive18','v24PythonFixedKey','v24PythonLocalKey','v24PythonLocalPeer','v25FixedCandidate','v25LocalCandidate','v25PeerCandidate','v25SpatialConsensus','v25StrictGeometry','v25GridGeometry','v26Integrated','v27ObservableGeometry','v27TranslatedGeometry','v27Integrated','v28LastRing','v28LastEnvelope','v28WeakCorroboration','handwritingShadow','handwritingPoseA','handwritingPoseB','handwritingGlobal','handwritingRelaxedConsensus','tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB','tinyHandEnhancedConsensus','handFusionTwo','handFusionOne','handFusionSpatial','tinyHandRowA','tinyHandRowB','handRect80','handRect90','handRowFusionTwo','handRowFusionOne','handRowRectFusion','handMultimodalWeak','handRectWeighted','handRowWeightedFusion','handRectCentral','handRowCentralFusion','handRectResidual','handRowTrailingFusion','handRectFitted','handRowFittedFusion','handRectHalo','handRowHaloFusion','handHaloCnn','handHaloTiny','handHaloOcrFusion','handRowComplement','v40Integrated','handCenteredRecovery','handBoundaryFusion','v43GeometryRing','v43GeometryEnvelope','handStripStitchedA','handStripStitchedB','handStripRawA','handStripRawB','handStripRawConsensus','handStripPaddedA','handStripPaddedB','handStripPaddedConsensus','handStripAttenuatedA','handStripAttenuatedB','handStripAttenuatedConsensus'];
 export const studentAuditFields=['compared','exact','incorrect','review','gradeAgree','falseCredit','falseDenial'];
 function csvRows(text){
  if(typeof text!=='string'||text.length>12000000)throw Error('Invalid or oversized NR comparison CSV.');
@@ -405,6 +405,35 @@ export function summarizeV43Boundary(i){
  return {items:1,poses:slots.length*2,qualified:slots.flatMap(s=>s.boundary?.evidence??[]).filter(p=>p?.qualified).length,blankSlots:slots.filter(s=>s.boundary?.blank).length,complete:Number(r?.status==='single'&&r.review===false),multipleSuggestions:Number(!!multipleMarkSuggestion(i))};
 }
 
+
+// OCR transcription ablation only: grammar pads a shorter candidate for
+// reference comparison, NOT physical proof of a blank or grade authority.
+// Individual readings intentionally do not use a confidence gate.
+export function stripTranscription(row,t){
+ if(typeof row?.sequence!=='string'||!/^[0-9.]{1,4}$/.test(row.sequence))return handReading([],t);
+ return handReading([...row.sequence.padEnd(4,' ')],t);
+}
+export function stripTranscriptions(source,t,poseSlots){
+ const variants={},evidence={};
+ for(const [mode,cap] of [['stitched','Stitched'],['raw','Raw'],['padded','Padded'],['attenuated','Attenuated']]){
+  const rows=mode==='stitched'?source?.tinyRows:source?.stripReads?.[mode];
+  const clean=[0,1].map(k=>{const r=rows?.[k];if(!r)return null;return {sequence:typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:validProbability(r.confidence)?r.confidence:null,status:['empty','sequence','other','unavailable'].includes(r.status)?r.status:r.sequence?'sequence':'unavailable',length:Number.isInteger(r.length)&&r.length>=0&&r.length<=32?r.length:null,numericOnly:r.numericOnly===true,changed:Number.isInteger(r.changed)&&r.changed>=0&&r.changed<=18432?r.changed:0};});
+  evidence[mode]=clean;
+  const [a,b]=clean.map(r=>stripTranscription(r,t));variants['handStrip'+cap+'A']=a;variants['handStrip'+cap+'B']=b;
+  if(mode!=='stitched')variants['handStrip'+cap+'Consensus']=a.status==='single'&&b.status==='single'&&a.rawText===b.rawText&&clean.every(r=>r?.confidence>=.80)?a:handReading([],t);
+ }
+ if(poseSlots.length)poseSlots[0].stripEvidence=evidence;
+ return variants;
+}
+export function summarizeV44Strip(i){
+ const h=i.handwritingShadow,e=h?.poseSlots?.[0]?.stripEvidence??{},v=h?.variants??{};
+ return Object.fromEntries([['stitched','Stitched'],['raw','Raw'],['padded','Padded'],['attenuated','Attenuated']].map(([mode,cap])=>{
+  const rows=e[mode]??[],a={items:1,expected:2,acquired:0,numeric:0,empty:0,other:0,unavailable:0,overlength:0,strong:0,consensus:0,changed:0};
+  for(const r of rows){if(!r)continue;a.acquired++;a.numeric+=Number(r.status==='sequence');a.empty+=Number(r.status==='empty');a.other+=Number(r.status==='other');a.unavailable+=Number(r.status==='unavailable');a.overlength+=Number(r.length>4);a.strong+=Number(r.status==='sequence'&&r.confidence>=.80);a.changed+=r.changed??0;}
+  a.consensus=Number(v['handStrip'+cap+'Consensus']?.status==='single');return [mode,a];
+ }));
+}
+
 export function attachHandwritingShadow(observation,template){
  const templates=new Map(template.items.map(t=>[t.id,t]));
  const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0,fusionTwoComplete:0,fusionOneComplete:0,fusionSpatialComplete:0,fusionTwoSlots:0,fusionOneSlots:0,fusionSpatialSlots:0,fusionConflicts:0,spatialBlankSlots:0,tinyRowAComplete:0,tinyRowBComplete:0,rect80Qualified:0,rect90Qualified:0,rect80Blank:0,rect90Blank:0,rect80Complete:0,rect90Complete:0,rowFusionTwoComplete:0,rowFusionOneComplete:0,rowRectFusionComplete:0,multimodalCandidates:0,weightedQualified:0,weightedBlank:0,weightedCentralRejected:0,weightedEdgeRejected:0,weightedPrintSupported:0,weightedComplete:0,weightedRowComplete:0,centralQualified:0,centralPreliminary:0,centralBlank:0,centralStrokeVeto:0,centralOcrVeto:0,centralDecimalVeto:0,centralPrintMatched:0,centralComplete:0,centralRowComplete:0,residualQualified:0,residualPreliminary:0,residualBlank:0,residualInkVeto:0,residualOcrVeto:0,residualReferenceNoise:0,residualCompactDark:0,residualCoreStroke:0,residualComplete:0,trailingRowComplete:0,fittedQualified:0,fittedBlank:0,fittedGeometryVeto:0,fittedInkVeto:0,fittedOcrVeto:0,fittedComplete:0,fittedRowComplete:0,haloQualified:0,haloBlank:0,haloRemoved:0,haloComplete:0,haloRowComplete:0,haloCnnComplete:0,haloTinyComplete:0,haloOcrComplete:0};
@@ -553,6 +582,7 @@ export function attachHandwritingShadow(observation,template){
   });
   variants.handCenteredRecovery=variants.handRowRectFusion.status==='single'&&!variants.handRowRectFusion.review?variants.handRowRectFusion:combineHandRows(centerSlots,rectRows,2,t);
   variants.handBoundaryFusion=boundaryHandReading(t,source,poseSlots);
+  Object.assign(variants,stripTranscriptions(source,t,poseSlots));
   // Row evidence is compact, bounded, and local only.
   poseSlots[0].rowEvidence=rowEvidence;
   return {...i,handwritingShadow:{...reading,relation,slots,poseSlots,variants},nrStudentAudit:{...i.nrStudentAudit,handwritingShadow:reading,...variants}};

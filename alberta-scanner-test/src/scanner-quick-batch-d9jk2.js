@@ -1,5 +1,5 @@
 import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
-import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure, multipleMarkSuggestion, summarizeV43Boundary } from './scanner-nr-reference-audit.js';
+import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure, multipleMarkSuggestion, summarizeV43Boundary, summarizeV44Strip } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
@@ -492,7 +492,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         diagnostics?.glyphOcrControls(controls);
       }catch(error){signal.throwIfAborted();glyphJob?.close();glyphJob=null;diagnostics?.glyphOcrFailure('controls');}
       // Isolate the centered-crop experiment from the established OCR worker.
-      if(glyphJob)try{centerJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.v42CenteredFailure();}
+      try{centerJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.v44StripFailure();}
     }
     let apertureGeometry=null;
     try{
@@ -515,6 +515,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
           if(h.centeredFailed){centerJob?.close();centerJob=null;diagnostics?.v42CenteredFailure();}
           if(h.boundaryFailed){centerJob?.close();centerJob=null;diagnostics?.v43BoundaryFailure();}
+          if(h.stripFailed){centerJob?.close();centerJob=null;diagnostics?.v44StripFailure();}
         }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
@@ -562,7 +563,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           try{v28Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page);diagnostics?.v28Sites(v28Recovery.summary);}
           catch(error){signal.throwIfAborted();diagnostics?.v28Failure('last-site');}
         }
-        if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v43Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v43WidePrediction});diagnostics?.v43Geometry(v43Recovery.summary);}catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
+        if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v43Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v43WidePrediction});diagnostics?.v43Geometry(v43Recovery.summary);diagnostics?.v44Geometry(v43Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
         diagnostics?.studentReading(observation);
         results.push(result);
@@ -683,7 +684,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const v40=attachV40Integrated(audited,template,{enabled:integratedNr});
         if(v40.summary.applied){const nextGrade=gradeScan({template,observation:v40.observation,history:[]},key);p.result.grade=attachBatchEvidence(nextGrade,v40.observation.items);}
         audited=v40.observation;diagnostics?.v40Integration(v40.summary);
-        for(const i of audited.items)if(i.kind==='nr')diagnostics?.v43Boundary(summarizeV43Boundary(i));
+        for(const i of audited.items)if(i.kind==='nr'){diagnostics?.v43Boundary(summarizeV43Boundary(i));diagnostics?.v44Strip(summarizeV44Strip(i));}
         const byId=new Map(audited.items.map(i=>[i.id,i]));
         p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null,handwritingSuggestion:byId.has(g.id)?multipleMarkSuggestion(byId.get(g.id)):null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
