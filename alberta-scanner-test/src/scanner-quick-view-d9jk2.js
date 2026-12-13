@@ -56,6 +56,7 @@ export function setupQuickScanner() {
     }
     show('Original 0.90 aperture',crop);
     if(crop.fitted)show('Boundary-fitted interior',crop.fitted);else{const reason=document.createElement('p');reason.textContent='Boundary fit unavailable: '+(crop.fitReason??'missing');entry.append(reason);}
+    if(crop.halo)show('Halo-corrected full interior',crop.halo);
     inkList.append(entry);
   }
   const review = byId('quick-scanner-review');

@@ -413,8 +413,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       finally{keyGlyphJob?.close();}
       const arbitration=new Map();
       try{diagnostics?.keyRivals(inspectKeyRivals(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,arbitration));}catch(error){arbitration.clear();signal.throwIfAborted();diagnostics?.keyRivalFailure();}
-      let multimodalKey=null,arbitratedKey=null;
-      try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      let multimodalKey=null,arbitratedKey=null,consensusKey=null;
+      try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);consensusKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'consensus');}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
@@ -422,6 +422,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       answers=validateConfirmedKey(template,confirmed,normalizeAnswer);
       if(multimodalKey)try{diagnostics?.keyMultimodal(auditKeyMultimodal(multimodalKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(arbitratedKey)try{diagnostics?.keyArbitrated(auditKeyMultimodal(arbitratedKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      if(consensusKey)try{diagnostics?.keyConsensusCnn(auditKeyMultimodal(consensusKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.

@@ -88,7 +88,11 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
   }):null;
   const fitted=k<2?fittedRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample):null;
   if(inkInspection){inkInspection.fitReason=fitted?.reason??'missing';if(fitted?.qualified){const aa=sampleFittedCell(fittedGrids[k],j,studentSample),bb=sampleFittedCell(fittedReference,j,referenceSample);if(aa&&bb)inkInspection.fitted=inkComponentInspection(aa,bb);}}
-  return {...classification,rectangle,weighted,central,residualBlank,fitted,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  let halo=null,haloCnn=null,haloPaper=null;
+  if(k<2)try{const h=haloRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample);
+   if(h){halo=h.evidence;haloPaper=Uint8Array.from(h.paper,v=>Math.round(v*255));try{haloCnn=summarizeHandPose(api.hand(h.paper));}catch{}if(inkInspection)inkInspection.halo=inkComponentInspection(h.paper,h.reference);}
+  }catch{}
+  return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -336,4 +340,52 @@ export function fittedRectangleEvidence(grid,reference,j,sample,refSample){
  if(!a||!b)return {qualified:false,reason:'sample'};
  const ink=rectangleResidualBlank(a,b);
  return {qualified:true,reason:'fit',maxShift:grid.maxShift,referenceShift:reference.maxShift,minSupport:Math.min(grid.minSupport,reference.minSupport),ink};
+}
+
+
+// v39: measure the residual photometric falloff from independently fitted
+// physical boundaries, using a low quantile of long edge-parallel traces.
+// Never discard the peripheral band: analyze residual ink on the entire crop.
+export function measureRectHalo(sample){
+ if(sample?.length!==1444||!Array.from(sample).every(v=>Number.isFinite(v)&&v>=0&&v<=1))return null;
+ const q=(a,p)=>{const z=Array.from(a).sort((x,y)=>x-y);return z[Math.floor(p*(z.length-1))];};
+ const bg=q(sample,.9),dark=Array.from(sample,v=>Math.max(0,bg-v));
+ const idx=(edge,d,k)=>[d+38*k,37-d+38*k,k+38*d,k+38*(37-d)][edge];
+ const profiles=[];
+ for(let edge=0;edge<4;edge++){
+  const p=Array.from({length:8},(_,d)=>{
+   const row=Array.from({length:26},(_,k)=>dark[idx(edge,d,k+6)]);
+   return {floor:q(row,.25),median:q(row,.5),support:row.filter(x=>x>=.035).length/row.length};
+  });
+  // A halo must originate at the edge, be extended along the edge,
+  // and decay toward the interior. A localized dot cannot fit it.
+  let previous=.28;const levels=[];
+  for(let j=0;j<8;j++){
+   const t=p[j],usable=j<6&&t.support>=.75&&t.floor>=.025&&t.median<=previous+.06;
+   if(!usable||j>0&&levels[j-1]===0){levels.push(0);continue;}
+   const level=Math.min(.28,previous,t.floor);levels.push(level);previous=level;
+  }
+  // An extended ink feature that does not decay before the inner band
+  // is not qualified print; retain the original image.
+  if(p[6].support>=.50&&p[6].median>=.035||p[7].support>=.50&&p[7].median>=.035)levels.fill(0);
+  profiles.push({levels,support:p[0].support});
+ }
+ const corrected=Float32Array.from(sample,(v,i)=>{
+  const x=i%38,y=Math.floor(i/38),ds=[x,37-x,y,37-y];
+  const expected=Math.max(...ds.map((j,k)=>profiles[k].levels[j]??0));
+  // Keep all above-profile ink (including a dot or stroke on the halo).
+  return Math.min(bg,v+Math.min(expected,dark[i]));
+ });
+ const apertures=[0,2,4,6].map(inset=>{
+  const values=dark.filter((_,i)=>i%38>=inset&&i%38<38-inset&&Math.floor(i/38)>=inset&&Math.floor(i/38)<38-inset);
+  return {inset,mean:mean(values),peak:Math.max(...values),mass:values.reduce((a,b)=>a+b,0)};
+ });
+ return {corrected,profiles,apertures,removed:mean(dark)-mean(Array.from(corrected,v=>Math.max(0,bg-v)))};
+}
+export function haloRectangleEvidence(grid,reference,j,sample,refSample){
+ if(!grid?.qualified||!reference?.qualified)return null;
+ const a=sampleFittedCell(grid,j,sample),b=sampleFittedCell(reference,j,refSample);
+ const h=measureRectHalo(a),r=measureRectHalo(b);if(!h||!r)return null;
+ const ink=rectangleResidualBlank(h.corrected,r.corrected);
+ return {paper:h.corrected,reference:r.corrected,evidence:{ink,apertures:h.apertures,profiles:h.profiles,removed:h.removed}};
 }
