@@ -90,11 +90,28 @@ export function tinyHandResult(result,blankEvidence){
 }
 // Consume and erase all crop bytes before any observation can enter the
 // ordinary evidence, diagnostics or grading paths. Failures remain advisory.
-export async function readPageTinyHandwriting(job,observation,progress){
- const entries=[],rows=[],haloEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map();
+
+// Shadow only: tight centering and bounded upscaling of a verified interior
+// glyph. Keep small/dot-like or edge-touching strokes out of this experiment.
+export function centeredHandCrop(paper){
+ const q=tinyHandCrop(paper,true);if(!q||q.blankEvidence)return null;
+ const p=q.crop.pixels,points=[];
+ for(let y=0;y<38;y++)for(let x=0;x<38;x++)if(p[y*38+x]<190)points.push([x,y]);
+ if(points.length<12)return null;
+ const xs=points.map(v=>v[0]),ys=points.map(v=>v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=x1-x0+1,h=y1-y0+1;
+ if(x0<2||y0<2||x1>35||y1>35||h<9||w<2)return null;
+ const scale=Math.min(1.8,28/Math.max(w,h)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ if(scale<.8)return null;
+ const pixels=new Uint8Array(1444).fill(255);
+ for(let y=0;y<38;y++)for(let x=0;x<38;x++){const sx=Math.round(cx+(x-18.5)/scale),sy=Math.round(cy+(y-18.5)/scale);if(sx>=0&&sx<38&&sy>=0&&sy<38)pixels[y*38+x]=p[sy*38+sx];}
+ return {pixels,width:38,height:38};
+}
+
+export async function readPageTinyHandwriting(job,observation,progress,centerJob=null){
+ const entries=[],rows=[],haloEntries=[],centerEntries=[],boundaryEntries=[],boundaryRows=[],byId=new Map(),rowById=new Map(),haloById=new Map(),centerById=new Map(),boundaryById=new Map(),boundaryRowById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
-  const {tinyPapers,haloPapers,inkInspection,...rest}=source;
+  const {tinyPapers,haloPapers,boundaryPapers,inkInspection,...rest}=source;
   const tinySlots=Array.from({length:4},(_,j)=>Array.from({length:4},(_,k)=>{
    const q=tinyHandCrop(tinyPapers?.[j]?.[k%2],k>=2);
    if(q&&job)entries.push({id:i.id,j,k,...q});
@@ -102,10 +119,14 @@ export async function readPageTinyHandwriting(job,observation,progress){
   }));
   byId.set(i.id,tinySlots);
   const haloTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(haloPapers?.[j]?.[k],true);if(q&&job)haloEntries.push({id:i.id,j,k,...q});return null;}));haloById.set(i.id,haloTiny);
+  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centerJob?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(centerJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
   const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
   const tinyRows=[null,null];rowById.set(i.id,tinyRows);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
-  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny}};
+  const boundaryTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(boundaryPapers?.[j]?.[k],true);if(q&&centerJob)boundaryEntries.push({id:i.id,j,k,...q});return null;}));boundaryById.set(i.id,boundaryTiny);
+  const boundaryRow=[null,null];boundaryRowById.set(i.id,boundaryRow);
+  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&centerJob)boundaryRows.push({id:i.id,k,crop});}
+  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny,centeredTiny,boundaryTiny,boundaryRow}};
  })};
  let failed=false;
  if(entries.length){
@@ -119,7 +140,14 @@ export async function readPageTinyHandwriting(job,observation,progress){
   try{const reads=await job.readRaw(rows.map(e=>e.crop),progress);if(reads.length!==rows.length)throw Error('Handwriting row count');rows.forEach((e,n)=>{rowById.get(e.id)[e.k]=safeHandRowResult(reads[n]);});}catch{failed=true;}
  }
  if(haloEntries.length&&!failed)try{const reads=await job.readRaw(haloEntries.map(e=>e.crop),progress);if(reads.length!==haloEntries.length)throw Error('Halo OCR count');haloEntries.forEach((e,k)=>{haloById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}catch{/* Optional corrected-crop experiment must not change baseline status. */}
- return {observation:clean,failed};
+ let centeredFailed=false;
+ if(centerEntries.length&&!failed)try{const reads=await centerJob.readRaw(centerEntries.map(e=>e.crop),progress);if(reads.length!==centerEntries.length)throw Error('Centered OCR count');centerEntries.forEach((e,k)=>{centerById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],false);});}catch{centeredFailed=true;}
+ let boundaryFailed=false;
+ if(centerJob&&!failed&&!centeredFailed)try{
+  if(boundaryEntries.length){const reads=await centerJob.readRaw(boundaryEntries.map(e=>e.crop),progress);if(reads.length!==boundaryEntries.length)throw Error('Boundary glyph count');boundaryEntries.forEach((e,k)=>{boundaryById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}
+  if(boundaryRows.length){const reads=await centerJob.readRaw(boundaryRows.map(e=>e.crop),progress);if(reads.length!==boundaryRows.length)throw Error('Boundary row count');boundaryRows.forEach((e,k)=>{boundaryRowById.get(e.id)[e.k]=safeHandRowResult(reads[k]);});}
+ }catch{boundaryFailed=true;}
+ return {observation:clean,failed,centeredFailed,boundaryFailed};
 }
 
 // Spatial blank control: robust interior background, no coherent dark stroke.
@@ -188,6 +216,44 @@ export function auditKeyHandwriting(items,answers,template,normalize=normalizeAn
 // Frozen pre-confirmation key experiment. Strict proposal + actual
 // bubble states + all four independent-of-bubbles Tiny OCR readings.
 // Unknown negatives remain explicit. No existing key decision is mutated.
+
+// v41: localize the veto source without exporting labels or answers.
+export function inspectKeyHandVeto(h,word){
+ const names=['tinyHandRawA','tinyHandRawB','tinyHandEnhancedA','tinyHandEnhancedB'];
+ const rows=['tinyHandRowA','tinyHandRowB'],full=['handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus'];
+ const same=r=>r?.status==='single'&&r.review===false&&r.rawText===word;
+ const conflict=r=>r?.review===false&&['single','blank'].includes(r.status)&&r.rawText!==word;
+ const result={tinyMissing:0,tinyConflict:0,rowAgree:0,rowConflict:0,cnnFullConflict:0,cnnSlotConflict:0,cnnConsensusConflict:0,cnnConflictWithTinyConsensus:0,poseMissing:0};
+ if(typeof word!=='string'||word.length!==4)return result;
+ for(const n of names){const r=h?.variants?.[n];if(r?.status!=='single'||r.review!==false)result.tinyMissing++;else if(!same(r))result.tinyConflict++;}
+ for(const n of rows){const r=h?.variants?.[n];result.rowAgree+=Number(same(r));result.rowConflict+=Number(conflict(r));}
+ for(const n of full)result.cnnFullConflict+=Number(conflict(h?.variants?.[n]));
+ const strong=p=>p?.label==='blank'&&p.confidence>=.95?' ':typeof p?.label==='string'&&/^[0-9.]$/.test(p.label)&&p.confidence>=(p.label==='.'?.9219172932330828:.85)?p.label:null;
+ for(let j=0;j<4;j++){
+  const slot=h?.poseSlots?.[j],labels=(slot?.poses??[]).map(strong);
+  if(!slot||labels.length<2||!slot.poses[0]||!slot.poses[1])result.poseMissing++;
+  if(labels.some(x=>x!==null&&x!==word[j])){
+   result.cnnSlotConflict++;
+   if(labels[0]!=null&&labels[0]===labels[1]&&labels[0]!==word[j])result.cnnConsensusConflict++;
+   const tiny=slot?.tiny??[];
+   if(tiny.length===4&&tiny.every(p=>word[j]===' '?p?.status==='blank-evidence'&&p.label==='blank':p?.status==='glyph'&&p.label===word[j]&&p.confidence>=.80))result.cnnConflictWithTinyConsensus++;
+  }
+ }
+ return result;
+}
+export function qualifiedCnnArbitration(h,word){
+ const v=inspectKeyHandVeto(h,word);
+ return Array.isArray(h?.poseSlots)&&h.poseSlots.length===4&&v.poseMissing===0&&v.tinyMissing===0&&v.tinyConflict===0&&v.rowAgree>=1&&v.rowConflict===0&&v.cnnFullConflict===0&&v.cnnSlotConflict>0&&v.cnnSlotConflict===v.cnnConflictWithTinyConsensus;
+}
+export function summarizeKeyHandVeto(bubbleItems,handItems){
+ const hand=new Map((handItems??[]).map(i=>[i.id,i.handwritingShadow])),out={items:0,arbitrationQualified:0};
+ for(const i of bubbleItems??[]){if(i.kind!=='nr'||i.nrKeyProposal?.proposed!==true||typeof i.provisionalText!=='string')continue;
+  const h=hand.get(i.id),v=inspectKeyHandVeto(h,i.provisionalText);out.items++;for(const [k,n] of Object.entries(v))out[k]=(out[k]??0)+n;
+  out.arbitrationQualified+=Number(qualifiedCnnArbitration(h,i.provisionalText));
+ }
+ return out;
+}
+
 export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbitration=null,cnnPolicy='strict'){
  const hand=new Map((handItems??[]).map(i=>[i.id,i])),nr=template.items.filter(i=>i.kind==='nr');
  const gd=geometry?.nr?.diagnostics;
@@ -218,6 +284,7 @@ export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbi
   if(!variants||!readers.every(n=>variants[n]?.status==='single'&&variants[n]?.review===false))return out('hand-unresolved',null,unknown);
   if(readers.some(n=>variants[n].rawText!==word))return out('hand-conflict',null,unknown);
   // Row and CNN are additional vetoes, never sources of key candidates.
+  const localized=cnnPolicy==='localized-shadow'&&qualifiedCnnArbitration(h,word);
   for(const name of cnnPolicy==='consensus'?['tinyHandRowA','tinyHandRowB','handwritingRelaxedConsensus']:['tinyHandRowA','tinyHandRowB','handwritingPoseA','handwritingPoseB','handwritingRelaxedConsensus']){
    const r=variants[name];if(r&&!r.review&&['single','blank'].includes(r.status)&&r.rawText!==word)return out('hand-conflict',null,unknown);
   }
@@ -225,6 +292,7 @@ export function freezeKeyMultimodal(bubbleItems,handItems,template,geometry,arbi
   for(let j=0;j<4;j++){
    const poses=h.poseSlots[j]?.poses??[],strong=p=>p?.label==='blank'&&p.confidence>=.95?' ':typeof p?.label==='string'&&/^[0-9.]$/.test(p.label)&&p.confidence>=(p.label==='.'?.9219172932330828:.85)?p.label:null;
    const labels=poses.map(strong);
+   if(localized)continue;
    if(cnnPolicy==='consensus'){if(labels[0]!=null&&labels[0]===labels[1]&&labels[0]!==word[j])return out('hand-conflict',null,unknown);}
    else if(labels.some(x=>x!==null&&x!==word[j]))return out('hand-conflict',null,unknown);
   }
@@ -248,17 +316,18 @@ export function auditKeyMultimodal(frozen,answers,template){
 }
 
 
-export function keyRivalPattern(gray,matrix,c,project,grayAt){
- if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return null;
+export function keyRivalPattern(gray,matrix,c,project,grayAt,trace=null){
+ const fail=reason=>{if(trace)trace.reason=reason;return null;};
+ if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return fail('invalid-geometry');
  const sample=(u,v)=>{const p=project(matrix,c.x+c.radius*u,c.y+c.radius*v);return p?grayAt(gray,p.x,p.y):NaN;};
  const bg=Array.from({length:24},(_,k)=>sample(1.4*Math.cos(k*Math.PI/12),1.4*Math.sin(k*Math.PI/12))).sort((a,b)=>a-b);
  const ring=Array.from({length:24},(_,k)=>Math.min(...[.85,.95,1.05].map(r=>sample(r*Math.cos(k*Math.PI/12),r*Math.sin(k*Math.PI/12))))).sort((a,b)=>a-b);
- if(![...bg,...ring].every(Number.isFinite))return null;
- const paper=bg[14],contrast=paper-ring[6];if(paper<150||contrast<28)return null;
+ if(![...bg,...ring].every(Number.isFinite))return fail('out-of-frame');
+ const paper=bg[14],contrast=paper-ring[6];if(paper<150)return fail('dark-background');if(contrast<28)return fail('weak-ring');
  const xy=[];for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=36)xy.push([x/8,y/8]);
  const poses=[[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08]].map(([dx,dy])=>xy.map(([x,y])=>Math.max(0,Math.min(1,(paper-sample(x+dx,y+dy))/contrast))));
- if(poses.some(p=>p.some(v=>!Number.isFinite(v))))return null;
- return poses;
+ if(poses.some(p=>p.some(v=>!Number.isFinite(v))))return fail('interior-unavailable');
+ if(trace)trace.reason='measured';return poses;
 }
 export function compareRivalInk(target,witnesses){
  if(!Array.isArray(target)||target.length!==5||target.some(p=>!Array.isArray(p)||p.length!==113||p.some(v=>!Number.isFinite(v))))return {status:'unavailable'};
@@ -363,7 +432,36 @@ export function qualifyUnknownKeyPatterns(sites){
  }
  return out;
 }
-export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt){
+
+// v41: short keys need not contain a filled example of every glyph.
+// Validate a common ink policy with each positive's OWN glyph mask.
+// Keep the target glyph's negative controls and every evidence veto.
+export function qualifyUnknownKeyPatternsV41(sites){
+ const same=(a,b)=>a.id===b.id&&a.j===b.j;
+ const position=s=>JSON.stringify([s.id,s.j]);
+ const peers=s=>sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!same(p,s));
+ const positives=sites.filter(s=>s.state==='filled');
+ const controls=positives.filter(s=>s.pattern&&new Set(peers(s).map(position)).size>=2);
+ const positivePass=controls.length===positives.length&&controls.length>=4&&new Set(controls.map(position)).size>=4&&new Set(controls.map(s=>s.symbol)).size>=2&&controls.every(s=>compareRivalInk(s.pattern,peers(s).map(p=>p.pattern)).status==='high-ink');
+ return sites.filter(s=>s.state==='unknown').map(s=>{
+  const p=peers(s),count=new Set(p.map(position)).size,ownPositive=positives.filter(x=>x.symbol===s.symbol&&!same(x,s)).length;
+  const detail={flagged:s.flagged===true,missingPattern:!s.pattern,unverifiedProvenance:s.provenance!=='measured'&&s.provenance!=='fitted',negativePositions:count,sameGlyphPositives:ownPositive,positiveControls:controls.length,positiveControlPass:positivePass};
+  const out=reason=>({id:s.id,j:s.j,symbol:s.symbol,reason,detail});
+  if(s.flagged)return out('flagged');
+  if(!s.pattern)return out(detail.unverifiedProvenance?'provenance':'pattern-unavailable');
+  if(count<3)return out('insufficient-negatives');
+  if(!positivePass)return out('positive-controls');
+  if(p.some(x=>compareRivalInk(x.pattern,p.filter(q=>!same(x,q)).map(q=>q.pattern)).status!=='low-ink'))return out('negative-control-failure');
+  return out(compareRivalInk(s.pattern,p.map(q=>q.pattern)).status==='low-ink'?'negative-candidate':'target-uncertain');
+ });
+}
+export function summarizeUnknownKeyV41(frozen,answers){
+ const out=auditUnknownKeySites(frozen,answers),details={flagged:0,missingPattern:0,unverifiedProvenance:0,negativePositions:0,sameGlyphPositives:0,positiveControls:0,positiveControlPass:0};
+ for(const s of frozen)for(const k of Object.keys(details))details[k]+=Number(s.detail?.[k]??0);
+ return {...out,details};
+}
+
+export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,policy='v40',trace=null){
  const gd=geometry?.nr?.diagnostics,nr=items.filter(i=>i.kind==='nr');
  if(geometry?.authorization!=='geometry-proposal-only'||geometry?.nr?.authorization!=='geometry-proposal-only'||gd?.complete!==nr.length||gd?.numbered!==nr.length||gd?.structureSupported!==nr.length)return [];
  const actual=new Map((geometry.nr.blocks??[]).flatMap(b=>b.items).map(i=>[i.id,i])),sites=[];
@@ -375,10 +473,12 @@ export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt)
    const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
    if(!['filled','unfilled','unknown'].includes(state))continue;
    const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
-   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,pattern:['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt):null});
+   const pt={reason:'provenance'},pattern=['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt,pt):null;
+   if(trace&&state==='unknown')trace[pt.reason]=(trace[pt.reason]??0)+1;
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern});
   }
  }
- return qualifyUnknownKeyPatterns(sites);
+ return policy==='v41'?qualifyUnknownKeyPatternsV41(sites):qualifyUnknownKeyPatterns(sites);
 }
 export function auditUnknownKeySites(frozen,answers){
  const out={sites:0,candidates:0,trueNegative:0,falseNegative:0,unverified:0,reasons:{}};

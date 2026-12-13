@@ -92,7 +92,8 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
   if(k<2)try{const h=haloRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample);
    if(h){halo=h.evidence;haloPaper=Uint8Array.from(h.paper,v=>Math.round(v*255));try{haloCnn=summarizeHandPose(api.hand(h.paper));}catch{}if(inkInspection)inkInspection.halo=inkComponentInspection(h.paper,h.reference);}
   }catch{}
-  return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  let boundary=null;if(k<2)try{const g=fittedGrids[k]?.qualified?fittedGrids[k]:fitWritingGrid(block.writingBoxes,S,model,studentSample,{edgeAware:true});boundary=acquireBoundaryCell(g,fittedReference,j,studentSample,referenceSample);if(boundary)boundary.evidence.fallbackFit=!fittedGrids[k]?.qualified;}catch{}
+  return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,boundaryPaper:boundary?.paper??null,boundaryEvidence:boundary?.evidence??null,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -277,7 +278,7 @@ export function inkComponentInspection(sample,baseline){
 }
 
 
-export function fitWritingGrid(boxes,S,model,sample){
+export function fitWritingGrid(boxes,S,model,sample,{edgeAware=false}={}){
  const fail=reason=>({qualified:false,reason});
  if(!Array.isArray(boxes)||boxes.length!==4||!Number.isFinite(S)||S<=0||boxes.some(b=>![b.x,b.y,b.width,b.height].every(Number.isFinite)||b.width*S<12||b.height*S<12))return fail('geometry');
  const a=boxes[0],z=boxes[3],pitch=Math.min(...boxes.map(b=>Math.min(b.width,b.height)*S));
@@ -288,11 +289,11 @@ export function fitWritingGrid(boxes,S,model,sample){
  const fit=([p,q],lineIndex)=>{
   if(![...p,...q].every(Number.isFinite))return null;
   const dx=q[0]-p[0],dy=q[1]-p[1],length=Math.hypot(dx,dy);if(length<12)return null;
-  const nx=-dy/length,ny=dx/length,limit=Math.min(6,Math.max(2,pitch*.16)),step=.5,at=(t,o)=>sample(p[0]+t*dx+o*nx,p[1]+t*dy+o*ny);
+  const nx=-dy/length,ny=dx/length,limit=edgeAware?Math.min(1.5,pitch*.06):Math.min(6,Math.max(2,pitch*.16)),step=.5,at=(t,o)=>sample(p[0]+t*dx+o*nx,p[1]+t*dy+o*ny);
   const trials=[];
   for(let o=-limit;o<=limit+.01;o+=step){
    const train=[],held=[],segments=[[],[],[],[]];
-   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=Math.min(left,right)-center;(k%4===0?held:train).push(value);segments[Math.min(3,Math.floor((k-1)/8))].push(value);}
+   for(let k=1;k<=32;k++){const t=.05+.90*k/33,center=at(t,o),left=at(t,o-2.5),right=at(t,o+2.5);if(![center,left,right].every(Number.isFinite))return null;const value=(edgeAware?Math.max(left,right):Math.min(left,right))-center;(k%4===0?held:train).push(value);segments[Math.min(3,Math.floor((k-1)/8))].push(value);}
    const support=train.filter(x=>x>=.08).length/train.length,hold=held.filter(x=>x>=.08).length/held.length;
    const score=mean(train.map(x=>Math.max(0,Math.min(.8,x))));
    const segmentSupport=Math.min(...segments.map(a=>a.filter(x=>x>=.08).length/a.length));
@@ -305,35 +306,72 @@ export function fitWritingGrid(boxes,S,model,sample){
   // Use the fitted line itself, not arbitrary interior ink, to set margins.
   const median=arr=>{const z=arr.slice().sort((a,b)=>a-b);return z[Math.floor(z.length/2)];};
   const profile=o=>median(Array.from({length:24},(_,k)=>at(.08+.84*(k+.5)/24,o)));
-  const center=profile(best.o),paper=Math.min(profile(best.o-3),profile(best.o+3));
+  const center=profile(best.o),paper=(edgeAware?Math.max:Math.min)(profile(best.o-3),profile(best.o+3));
   if(!Number.isFinite(center)||!Number.isFinite(paper)||paper-center<.08)return null;
   const threshold=center+.75*(paper-center);
   let lo=0,hi=0;while(lo<3&&profile(best.o-lo)<threshold)lo+=.25;while(hi<3&&profile(best.o+hi)<threshold)hi+=.25;
-  if(lo>=3||hi>=3)return null;
+  if(lo>=3||hi>=3){if(!edgeAware)return null;lo=Math.min(lo,2);hi=Math.min(hi,2);}
   return {p:[p[0]+best.o*nx,p[1]+best.o*ny],q:[q[0]+best.o*nx,q[1]+best.o*ny],nx,ny,lo,hi,shift:best.o,support:Math.min(best.support,best.hold)};
  };
  const lines=boundaries.map(fit);if(lines.some(x=>!x))return fail('line-evidence');
  // Inset only past the measured print thickness + a half-pixel guard.
  const intersect=(a,b)=>{const u=[a.q[0]-a.p[0],a.q[1]-a.p[1]],v=[b.q[0]-b.p[0],b.q[1]-b.p[1]],det=u[0]*v[1]-u[1]*v[0];if(Math.abs(det)<.5*Math.hypot(...u)*Math.hypot(...v))return null;const x=b.p[0]-a.p[0],y=b.p[1]-a.p[1],t=(x*v[1]-y*v[0])/det;return [a.p[0]+t*u[0],a.p[1]+t*u[1]];};
  const shift=(a,sign)=>{const dist=sign*(sign>0?a.hi+.5:a.lo+.5);return {...a,p:[a.p[0]+dist*a.nx,a.p[1]+dist*a.ny],q:[a.q[0]+dist*a.nx,a.q[1]+dist*a.ny]};};
- const cells=[];
+ const cells=[],fullCells=[];
  for(let j=0;j<4;j++){
   // Vertical normals point left; horizontal normals point down.
   const left=shift(lines[j],-1),right=shift(lines[j+1],1),top=shift(lines[5],1),bottom=shift(lines[6],-1);
   const corners=[intersect(left,top),intersect(right,top),intersect(right,bottom),intersect(left,bottom)];
+  const full=[intersect(lines[j],lines[5]),intersect(lines[j+1],lines[5]),intersect(lines[j+1],lines[6]),intersect(lines[j],lines[6])];
+  fullCells.push(full.every(p=>p&&p.every(Number.isFinite))?full:null);
   if(corners.some(p=>!p||!p.every(Number.isFinite)))return fail('intersection');
   const [tl,tr,br,bl]=corners,ww=(tr[0]-tl[0]+br[0]-bl[0])/2,hh=(bl[1]-tl[1]+br[1]-tr[1])/2;
   if(ww<.65*boxes[j].width*S||ww>1.15*boxes[j].width*S||hh<.65*boxes[j].height*S||hh>1.15*boxes[j].height*S)return fail('interior-size');
   cells.push(corners);
  }
- return {qualified:true,reason:'fit',cells,maxShift:Math.max(...lines.map(l=>Math.abs(l.shift))),minSupport:Math.min(...lines.map(l=>l.support))};
+ return {qualified:true,reason:'fit',cells,fullCells,maxShift:Math.max(...lines.map(l=>Math.abs(l.shift))),minSupport:Math.min(...lines.map(l=>l.support))};
 }
-export function sampleFittedCell(grid,j,sample){
- if(!grid?.qualified||!grid.cells?.[j])return null;
- const [a,b,c,d]=grid.cells[j];
+export function sampleFittedCell(grid,j,sample,full=false){
+ const cell=full?grid?.fullCells?.[j]:grid?.cells?.[j];
+ if(!grid?.qualified||!cell)return null;
+ const [a,b,c,d]=cell;
  const values=Float32Array.from({length:1444},(_,i)=>{const u=(i%38+.5)/38,v=(Math.floor(i/38)+.5)/38;return sample((1-v)*((1-u)*a[0]+u*b[0])+v*((1-u)*d[0]+u*c[0]),(1-v)*((1-u)*a[1]+u*b[1])+v*((1-u)*d[1]+u*c[1]));});
  return values.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?values:null;
 }
+
+// v43: independent full fitted boundary view, not an enlarged inset crop.
+// Subtract only position-matched, extended reference edge ink.
+// Exact saturated overlap cannot be disambiguated; shadow only.
+export function boundaryAwarePaper(student,reference){
+ const valid=p=>p?.length===1444&&Array.from(p).every(v=>Number.isFinite(v)&&v>=0&&v<=1);
+ if(!valid(student)||!valid(reference))return null;
+ const bg=p=>Array.from(p).sort((a,b)=>a-b)[1299],a=bg(student),b=bg(reference);
+ if(a<.72||b<.72||Math.abs(a-b)>.15)return null;
+ const darkness=(p,g)=>Array.from(p,v=>Math.max(0,(g-v)/g)),s=darkness(student,a),r=darkness(reference,b);
+ const idx=(edge,d,k)=>[d+38*k,37-d+38*k,k+38*d,k+38*(37-d)][edge];
+ const profiles=Array.from({length:4},(_,e)=>Array.from({length:5},(_,d)=>{
+  const vals=Array.from({length:28},(_,k)=>r[idx(e,d,k+5)]).sort((x,y)=>x-y);
+  return vals.filter(v=>v>=.045).length>=21?vals[7]:0;
+ }));
+ if(profiles.some(p=>p[0]<.045&&p[1]<.045))return null;
+ const edgePixel=i=>Math.min(i%38,37-i%38,Math.floor(i/38),37-Math.floor(i/38))<5;
+ if(r.some((v,i)=>!edgePixel(i)&&v>=.12))return null;
+ let removed=0,retained=0,saturated=0,peak=0,mass=0,compact=0;
+ const paper=Float32Array.from(s,(v,i)=>{
+  const x=i%38,y=Math.floor(i/38),ds=[x,37-x,y,37-y];
+  const expected=Math.min(r[i],Math.max(...ds.map((d,k)=>profiles[k][d]??0)));
+  const residual=Math.max(0,v-expected);
+  removed+=Math.min(v,expected);retained+=residual;peak=Math.max(peak,residual);mass+=residual;
+  if(residual>=.09)compact++;if(expected>=.85&&v>=.85)saturated++;
+  return 1-residual;
+ });
+ return {paper:Uint8Array.from(paper,v=>Math.round(255*v)),evidence:{qualified:true,blank:peak<.085&&mass<=3.5&&compact===0,removed:removed/1444,retained:retained/1444,peak,mass,compact,saturated}};
+}
+export function acquireBoundaryCell(grid,reference,j,sample,refSample){
+ const a=sampleFittedCell(grid,j,sample,true),b=sampleFittedCell(reference,j,refSample,true);
+ return a&&b?boundaryAwarePaper(a,b):null;
+}
+
 export function fittedRectangleEvidence(grid,reference,j,sample,refSample){
  if(!grid?.qualified||!reference?.qualified)return {qualified:false,reason:!grid?.qualified?'student-'+(grid?.reason??'missing'):'reference-'+(reference?.reason??'missing')};
  const a=sampleFittedCell(grid,j,sample),b=sampleFittedCell(reference,j,refSample);
