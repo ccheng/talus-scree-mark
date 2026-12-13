@@ -325,6 +325,49 @@ export function auditKeyMultimodal(frozen,answers,template){
 }
 
 
+
+export function keyRingPhotometry(gray,matrix,c,project,grayAt){
+ if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return null;
+ const sample=(u,v)=>{const p=project(matrix,c.x+c.radius*u,c.y+c.radius*v);return p?grayAt(gray,p.x,p.y):NaN;};
+ const bg=Array.from({length:24},(_,k)=>sample(1.4*Math.cos(k*Math.PI/12),1.4*Math.sin(k*Math.PI/12))).sort((a,b)=>a-b);
+ const ring=Array.from({length:24},(_,k)=>Math.min(...[.85,.95,1.05].map(r=>sample(r*Math.cos(k*Math.PI/12),r*Math.sin(k*Math.PI/12))))).sort((a,b)=>a-b);
+ if(![...bg,...ring].every(Number.isFinite)||bg[14]<150)return null;
+ const xy=[];for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=36)xy.push([x/8,y/8]);
+ const paper=bg[14],contrast=paper-ring[6],interior=[[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08]].map(([dx,dy])=>xy.map(([x,y])=>paper-sample(x+dx,y+dy)));
+ return interior.every(p=>p.every(Number.isFinite))?{paper,contrast,interior}:null;
+}
+const keyPatternAt=(p,contrast)=>p&&Number.isFinite(contrast)&&contrast>=28?p.interior.map(a=>a.map(v=>Math.max(0,Math.min(1,v/contrast)))):null;
+export function neighborKeyContrast(target,sites){
+ if(!target.photo)return null;
+ const near=sites.filter(s=>s!==target&&s.id===target.id&&s.state==='unfilled'&&!s.flagged&&s.photo?.contrast>=28&&Math.abs(s.photo.paper-target.photo.paper)<=20&&Math.hypot(s.x-target.x,s.y-target.y)<=8*target.radius).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,8);
+ if(near.length<4||new Set(near.map(s=>s.j)).size<2)return null;
+ const a=near.map(s=>s.photo.contrast).sort((a,b)=>a-b),m=(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
+ if(a.at(-1)-a[0]>.25*m)return null;
+ return m;
+}
+export function qualifyUnknownKeyPatternsV46(sites){
+ const trace={weak:0,normalizer:0,heldTested:0,heldPassed:0,heldPositive:0,heldNegative:0,patterns:0};
+ const normalizers=new Map(sites.map(s=>[s,neighborKeyContrast(s,sites)]));
+ // Validate the contrast model against local independently observed strong
+ // rings, including negative and positive marks. Calibration labels are
+ // frozen recovered-mask evidence; confirmed answers are not inputs.
+ for(const s of sites.filter(s=>s.photo?.contrast>=28&&['filled','unfilled'].includes(s.state))){
+  const c=normalizers.get(s);if(c===null)continue;
+  trace.heldTested++;const pass=Math.abs(c/s.photo.contrast-1)<=.20;trace.heldPassed+=Number(pass);if(pass)trace[s.state==='filled'?'heldPositive':'heldNegative']++;
+ }
+ const normalizerQualified=trace.heldTested>=8&&trace.heldPassed===trace.heldTested&&trace.heldPositive>=2&&trace.heldNegative>=4;
+ const adjusted=sites.map(s=>{
+  if(s.state!=='unknown'||s.pattern||!s.photo||s.photo.contrast>=28)return s;
+  trace.weak++;const c=normalizers.get(s);if(c===null)return s;trace.normalizer++;
+  if(!normalizerQualified||s.flagged)return s;
+  // Evaluate the darkest plausible residual: lower contrast means larger
+  // normalized ink. Require existing independent glyph/control policy.
+  const pattern=keyPatternAt(s.photo,.80*c);if(pattern)trace.patterns++;
+  return {...s,pattern};
+ });
+ return {frozen:qualifyUnknownKeyPatternsV41(adjusted),trace};
+}
+
 export function keyRivalPattern(gray,matrix,c,project,grayAt,trace=null){
  const fail=reason=>{if(trace)trace.reason=reason;return null;};
  if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return fail('invalid-geometry');
@@ -484,9 +527,10 @@ export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,
    const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
    const pt={reason:'provenance'},pattern=['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt,pt):null;
    if(trace&&state==='unknown')trace[pt.reason]=(trace[pt.reason]??0)+1;
-   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern});
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern,...(policy==='v46'?{x:c.x,y:c.y,radius:c.radius,photo:['measured','fitted'].includes(c.provenance)?keyRingPhotometry(gray,matrix,c,project,grayAt):null}:{})});
   }
  }
+ if(policy==='v46'){const v=qualifyUnknownKeyPatternsV46(sites);if(trace)Object.assign(trace,v.trace);return v.frozen;}
  return policy==='v41'?qualifyUnknownKeyPatternsV41(sites):qualifyUnknownKeyPatterns(sites);
 }
 export function auditUnknownKeySites(frozen,answers){
