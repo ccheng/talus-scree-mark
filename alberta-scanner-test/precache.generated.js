@@ -1,14 +1,14 @@
-// Immutable scanner v45: retry-safe multi-aperture recognition and constrained geometry.
-export const releaseId = "a2650da205be3e88eefd7490";
+// Immutable scanner v46: bounded edge recovery, ink envelope and weak-ring research.
+export const releaseId = "343782326794979a20168d60";
 export const shellAssets = {
-  "build-d9jk2.html": "20143460a520e3dec34c0f394f11fc11564b2fe9248ebb5ef83d1711bcc2bbac",
+  "build-d9jk2.html": "69aa6a0fe3da4f72404a43c020076b50563bfb0b24bce81f11d3b97a881a1368",
   "src/cp29/adapter-d9jk2.js": "eae44706a04d60de58a94cb476385655b7f3132292791a461f363c7da05e740c",
   "src/cp29/worker-d9jk2.js": "f3868a312c3a0c2b483e05cf0e3c1ac8b120a2833cfb2eaa1edcdb66e27e0a16",
   "src/cp29/local-d9jk2.js": "bf0e090546097fc7e7b567b35d4cb6c4fa370a17ab243bff58b58f7e34f4db0d",
   "src/marks-d9jk2.js": "5d84e3defc427f820bcbf62976f47843c88c6568d0972a20cceb3c39315b650b",
   "src/scanner-key-reader-d9jk2.js": "f046adf6419ac8991ae835acc730bcf19fbb0e5ce723ad24fb2e93fdbbe9e732",
-  "src/scanner-diagnostics-d9jk2.js": "d170d04330ef32cc3f3c4dc4eef358f8b834e8eb8526550d4809adfab6b9ba75",
-  "src/scanner-quick-batch-d9jk2.js": "dba867b4a88a9899168c9ed38aa66cacbb02b97c9d3f977353b8c44fc1797462",
+  "src/scanner-diagnostics-d9jk2.js": "5ea7347ee6c88c5ba32ed64a47aa78cb251ca0628a087f7ad1e74ebefa40bac3",
+  "src/scanner-quick-batch-d9jk2.js": "528ab0b2465419c318e6833a842b0f1c6d5ecddfe02f89c7a1387e15dabe4baf",
   "src/scanner-quick-view-d9jk2.js": "450308e27ccf93d470e36d0393fba645666fba26d2d2e1b37f3fce6fca21669c",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "20143460a520e3dec34c0f394f11fc11564b2fe9248ebb5ef83d1711bcc2bbac",
+  "index.html": "69aa6a0fe3da4f72404a43c020076b50563bfb0b24bce81f11d3b97a881a1368",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -226,7 +226,7 @@ export const shellAssets = {
   "src/scanner-photometric-reference.js": "3221a8419f5f12e14a9d9724fc1271e96074bcc3a08463910f7ec3c3daca1db6",
   "src/scanner-supplied-blank.js": "bdec4d159dd9fd249600d90c1269769cb804fca6786511525129475aa65b60c1",
   "src/scanner-reference-comparison.js": "9530c6fc8279e007cf86b37c95c25c04907b38d81d61e8fe135fb4c12d95c95a",
-  "src/scanner-nr-reference-audit.js": "da6034692e60e0d0bcf5630f3d9415b9f2572065f8c59217f329ab3a8db20858",
+  "src/scanner-nr-reference-audit.js": "997b06f61dc9d469f035b9ce1716262957be6274ccdabbf05c68e2ebfd1c951b",
   "src/scanner-bubble-audit.js": "7f224a706537bae91cd25b8870b310ae092cf15c576af31fda5482a54958b930",
   "src/scanner-mc-dominance-shadow.js": "c59b7541f05fadc1021a08082e9254a9520f9e29a42b70d737eb9505daefc810",
   "src/scanner-affine-reference-v16.js": "45ed2090f9d480a0628bb14ecdadf85506a99c904b583a015043192bd00f2f05",
@@ -234,7 +234,7 @@ export const shellAssets = {
   "src/scanner-nr-weighted-shadow-v18.js": "981bba9dc304ad2adc3d050350a7c64a588e384b8a1f8157e6f892ed506e215a",
   "src/ocr/glyph-worker-v19.js": "1183cf6b529bf3966074a128fa9ef3bcc74dec043e0ab01dd3f162123aa9f5c2",
   "src/scanner-glyph-ocr-shadow-v19.js": "c0506a00b733d1bdd03390f449a5422c30034752302507fb9c65be63790465f9",
-  "src/scanner-glyph-ocr-client-v19.js": "4f181a2de6ac28961b694e66eee7569911a199d47bd940c5d661e009209a9aca",
+  "src/scanner-glyph-ocr-client-v19.js": "bc845e4c79f25b92041cf74eb8731b19b95d4ec538e29e37d948df9e1adb47cc",
   "src/scanner-aperture-shadow-v20.js": "a2cea1296bebf3ef9e4e177fddcc727ffd94cd2568be328c27e31f2fd67b8f8c",
   "src/scanner-aperture-hierarchy-v21.js": "ad6d13f61a102041aeb4b58b0abcd9c8fa2e89a0b6958f1f5e134b4017f3cfb0",
   "src/scanner-acquisition-v22.js": "704e23a8f6a20a5d81c0294700f500b08f8234e8bbc16d76d60229612b81c8df",
@@ -252,5 +252,5 @@ export const shellAssets = {
   "src/scanner-key-v27.js": "9373017f74ac6298e96448483fede749b1820931edbfdc6db8ee663e7729ec18",
   "src/scanner-geometry-v27.js": "ea2868fea71e44f5050eaa41e29bd971215c85279a884edc26f017c90ed1fd5a",
   "src/scanner-key-v28.js": "dfa9837ecb625483a2da2d9e947bf1f2730154f7612ddae24055fd10d3b6f7bb",
-  "src/scanner-student-v28.js": "37087ddfe8d2b1bc0f1b9a507829a1cc6c80afe1b13f36ccc95ae09a4a5ee865"
+  "src/scanner-student-v28.js": "d316799a579e10da377241c5773aa81ef994a724c9bc25fc423a501486133dc7"
 };
