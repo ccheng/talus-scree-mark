@@ -90,11 +90,28 @@ export function tinyHandResult(result,blankEvidence){
 }
 // Consume and erase all crop bytes before any observation can enter the
 // ordinary evidence, diagnostics or grading paths. Failures remain advisory.
-export async function readPageTinyHandwriting(job,observation,progress){
- const entries=[],rows=[],haloEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map();
+
+// Shadow only: tight centering and bounded upscaling of a verified interior
+// glyph. Keep small/dot-like or edge-touching strokes out of this experiment.
+export function centeredHandCrop(paper){
+ const q=tinyHandCrop(paper,true);if(!q||q.blankEvidence)return null;
+ const p=q.crop.pixels,points=[];
+ for(let y=0;y<38;y++)for(let x=0;x<38;x++)if(p[y*38+x]<190)points.push([x,y]);
+ if(points.length<12)return null;
+ const xs=points.map(v=>v[0]),ys=points.map(v=>v[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=x1-x0+1,h=y1-y0+1;
+ if(x0<2||y0<2||x1>35||y1>35||h<9||w<2)return null;
+ const scale=Math.min(1.8,28/Math.max(w,h)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ if(scale<.8)return null;
+ const pixels=new Uint8Array(1444).fill(255);
+ for(let y=0;y<38;y++)for(let x=0;x<38;x++){const sx=Math.round(cx+(x-18.5)/scale),sy=Math.round(cy+(y-18.5)/scale);if(sx>=0&&sx<38&&sy>=0&&sy<38)pixels[y*38+x]=p[sy*38+sx];}
+ return {pixels,width:38,height:38};
+}
+
+export async function readPageTinyHandwriting(job,observation,progress,centerJob=null){
+ const entries=[],rows=[],haloEntries=[],centerEntries=[],boundaryEntries=[],boundaryRows=[],stripEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map(),centerById=new Map(),boundaryById=new Map(),boundaryRowById=new Map(),stripById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
-  const {tinyPapers,haloPapers,inkInspection,...rest}=source;
+  const {tinyPapers,haloPapers,boundaryPapers,wholeStrips,inkInspection,...rest}=source;
   const tinySlots=Array.from({length:4},(_,j)=>Array.from({length:4},(_,k)=>{
    const q=tinyHandCrop(tinyPapers?.[j]?.[k%2],k>=2);
    if(q&&job)entries.push({id:i.id,j,k,...q});
@@ -102,10 +119,17 @@ export async function readPageTinyHandwriting(job,observation,progress){
   }));
   byId.set(i.id,tinySlots);
   const haloTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(haloPapers?.[j]?.[k],true);if(q&&job)haloEntries.push({id:i.id,j,k,...q});return null;}));haloById.set(i.id,haloTiny);
+  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centerJob?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(centerJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
   const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
   const tinyRows=[null,null];rowById.set(i.id,tinyRows);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
-  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny}};
+  const boundaryTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(boundaryPapers?.[j]?.[k],true);if(q&&centerJob)boundaryEntries.push({id:i.id,j,k,...q});return null;}));boundaryById.set(i.id,boundaryTiny);
+  const boundaryRow=[null,null];boundaryRowById.set(i.id,boundaryRow);
+  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&centerJob)boundaryRows.push({id:i.id,k,crop});}
+  const stripReads=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[null,null]]));stripById.set(i.id,stripReads);
+  const stripAcquisition=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[false,false]]));
+  for(const mode of ['raw','padded','attenuated'])for(let k=0;k<2;k++){const q=wholeStrips?.[k]?.[mode];if(q&&q.pixels instanceof Uint8Array&&q.pixels.length===q.width*q.height&&Number.isInteger(q.width)&&Number.isInteger(q.height)&&q.width>=8&&q.width<=192&&q.height>=8&&q.height<=96){stripAcquisition[mode][k]=true;if(centerJob)stripEntries.push({id:i.id,k,mode,crop:{pixels:new Uint8Array(q.pixels),width:q.width,height:q.height,sequence:true,preserveFrame:true},changed:q.changed??0});}}
+  return {...i,handwritingObservation:{...rest,tinySlots,spatialBlank,tinyRows,haloTiny,centeredTiny,boundaryTiny,boundaryRow,stripReads,stripAcquisition}};
  })};
  let failed=false;
  if(entries.length){
@@ -119,7 +143,16 @@ export async function readPageTinyHandwriting(job,observation,progress){
   try{const reads=await job.readRaw(rows.map(e=>e.crop),progress);if(reads.length!==rows.length)throw Error('Handwriting row count');rows.forEach((e,n)=>{rowById.get(e.id)[e.k]=safeHandRowResult(reads[n]);});}catch{failed=true;}
  }
  if(haloEntries.length&&!failed)try{const reads=await job.readRaw(haloEntries.map(e=>e.crop),progress);if(reads.length!==haloEntries.length)throw Error('Halo OCR count');haloEntries.forEach((e,k)=>{haloById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}catch{/* Optional corrected-crop experiment must not change baseline status. */}
- return {observation:clean,failed};
+ let stripFailed=false;
+ if(stripEntries.length)try{const reads=await centerJob.readRaw(stripEntries.map(e=>e.crop),progress);if(reads.length!==stripEntries.length)throw Error('Whole strip OCR count');stripEntries.forEach((e,k)=>{stripById.get(e.id)[e.mode][e.k]=safeStripResult(reads[k],e.changed);});}catch{stripFailed=true;}
+ let centeredFailed=false;
+ if(centerEntries.length&&!failed&&!stripFailed)try{const reads=await centerJob.readRaw(centerEntries.map(e=>e.crop),progress);if(reads.length!==centerEntries.length)throw Error('Centered OCR count');centerEntries.forEach((e,k)=>{centerById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],false);});}catch{centeredFailed=true;}
+ let boundaryFailed=false;
+ if(centerJob&&!failed&&!centeredFailed&&!stripFailed)try{
+  if(boundaryEntries.length){const reads=await centerJob.readRaw(boundaryEntries.map(e=>e.crop),progress);if(reads.length!==boundaryEntries.length)throw Error('Boundary glyph count');boundaryEntries.forEach((e,k)=>{boundaryById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}
+  if(boundaryRows.length){const reads=await centerJob.readRaw(boundaryRows.map(e=>e.crop),progress);if(reads.length!==boundaryRows.length)throw Error('Boundary row count');boundaryRows.forEach((e,k)=>{boundaryRowById.get(e.id)[e.k]=safeHandRowResult(reads[k]);});}
+ }catch{boundaryFailed=true;}
+ return {observation:clean,failed,centeredFailed,boundaryFailed,stripFailed};
 }
 
 // Spatial blank control: robust interior background, no coherent dark stroke.
@@ -144,6 +177,10 @@ export function tinyHandRow(papers){
  const width=164,height=38,pixels=new Uint8Array(width*height).fill(255);
  for(let j=0;j<4;j++)for(let y=0;y<38;y++)pixels.set(parts[j].crop.pixels.subarray(y*38,y*38+38),y*width+j*42);
  return {pixels,width,height,sequence:true};
+}
+export function safeStripResult(r,changed=0){
+ const s=safeHandRowResult(r);
+ return {...s,status:['empty','sequence','other'].includes(r?.status)?r.status:'unavailable',length:Number.isInteger(r?.length)&&r.length>=0&&r.length<=32?r.length:null,numericOnly:r?.numericOnly===true,changed:Number.isInteger(changed)&&changed>=0&&changed<=18432?changed:0};
 }
 export function safeHandRowResult(r){
  return {sequence:r?.status==='sequence'&&typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:Number.isFinite(r?.score)&&r.score>=0&&r.score<=1?r.score:null};
@@ -288,17 +325,18 @@ export function auditKeyMultimodal(frozen,answers,template){
 }
 
 
-export function keyRivalPattern(gray,matrix,c,project,grayAt){
- if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return null;
+export function keyRivalPattern(gray,matrix,c,project,grayAt,trace=null){
+ const fail=reason=>{if(trace)trace.reason=reason;return null;};
+ if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return fail('invalid-geometry');
  const sample=(u,v)=>{const p=project(matrix,c.x+c.radius*u,c.y+c.radius*v);return p?grayAt(gray,p.x,p.y):NaN;};
  const bg=Array.from({length:24},(_,k)=>sample(1.4*Math.cos(k*Math.PI/12),1.4*Math.sin(k*Math.PI/12))).sort((a,b)=>a-b);
  const ring=Array.from({length:24},(_,k)=>Math.min(...[.85,.95,1.05].map(r=>sample(r*Math.cos(k*Math.PI/12),r*Math.sin(k*Math.PI/12))))).sort((a,b)=>a-b);
- if(![...bg,...ring].every(Number.isFinite))return null;
- const paper=bg[14],contrast=paper-ring[6];if(paper<150||contrast<28)return null;
+ if(![...bg,...ring].every(Number.isFinite))return fail('out-of-frame');
+ const paper=bg[14],contrast=paper-ring[6];if(paper<150)return fail('dark-background');if(contrast<28)return fail('weak-ring');
  const xy=[];for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=36)xy.push([x/8,y/8]);
  const poses=[[0,0],[.08,0],[-.08,0],[0,.08],[0,-.08]].map(([dx,dy])=>xy.map(([x,y])=>Math.max(0,Math.min(1,(paper-sample(x+dx,y+dy))/contrast))));
- if(poses.some(p=>p.some(v=>!Number.isFinite(v))))return null;
- return poses;
+ if(poses.some(p=>p.some(v=>!Number.isFinite(v))))return fail('interior-unavailable');
+ if(trace)trace.reason='measured';return poses;
 }
 export function compareRivalInk(target,witnesses){
  if(!Array.isArray(target)||target.length!==5||target.some(p=>!Array.isArray(p)||p.length!==113||p.some(v=>!Number.isFinite(v))))return {status:'unavailable'};
@@ -432,7 +470,7 @@ export function summarizeUnknownKeyV41(frozen,answers){
  return {...out,details};
 }
 
-export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,policy='v40'){
+export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,policy='v40',trace=null){
  const gd=geometry?.nr?.diagnostics,nr=items.filter(i=>i.kind==='nr');
  if(geometry?.authorization!=='geometry-proposal-only'||geometry?.nr?.authorization!=='geometry-proposal-only'||gd?.complete!==nr.length||gd?.numbered!==nr.length||gd?.structureSupported!==nr.length)return [];
  const actual=new Map((geometry.nr.blocks??[]).flatMap(b=>b.items).map(i=>[i.id,i])),sites=[];
@@ -444,7 +482,9 @@ export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,
    const state=slots[j]?.choices?.find(v=>v.symbol===c.symbol)?.state;
    if(!['filled','unfilled','unknown'].includes(state))continue;
    const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
-   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern:['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt):null});
+   const pt={reason:'provenance'},pattern=['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt,pt):null;
+   if(trace&&state==='unknown')trace[pt.reason]=(trace[pt.reason]??0)+1;
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern});
   }
  }
  return policy==='v41'?qualifyUnknownKeyPatternsV41(sites):qualifyUnknownKeyPatterns(sites);
