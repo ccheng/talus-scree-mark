@@ -154,7 +154,7 @@ export function collectV47Geometry(image,observation,geometry,page,{fitRing=refi
   if(!shape(s,f)||!finite(f.shift)||f.shift>.30*n||dist(f.region,s)>.30*n)continue;
   records.push({...s,sourceX:s.x,sourceY:s.y,x:f.region.x,y:f.region.y});summary.qualified++;
  }
- return {page,records,summary,valid:summary.duplicate===0};
+ return {page,width:image.width,height:image.height,records,summary,valid:summary.duplicate===0};
 }
 export function fitV47Transfer(pairs){
  if(pairs.length<6)return null;
@@ -188,7 +188,7 @@ export function predictV47Peer(target,targetPage,donorPages,trace={}){
   const pairs=known.map(to=>({to,from:byKey.get(to.key)})).filter(p=>p.from&&p.from.itemId===p.to.itemId&&p.from.slot===p.to.slot&&p.from.symbol===p.to.symbol);
   const same=pairs.filter(p=>p.to.itemId===target.itemId),column=same.filter(p=>p.to.slot===target.slot);
   if(pairs.length<12||same.length<6||column.length<2||new Set(same.map(p=>p.to.slot)).size<3||new Set(pairs.map(p=>p.to.itemId)).size<2){inc('supportRejected');continue;}
-  const f=fitV47Transfer(pairs);if(!f){inc('fitRejected');continue;}
+  const f=fitV47Transfer(pairs);if(!f||pairs.some(p=>dist(f(p.from),p.to)>.12*p.to.nominal)){inc('fitRejected');continue;}
   const edge=new Set();for(const slot of new Set(same.map(p=>p.to.slot))){
    const a=same.filter(p=>p.to.slot===slot).sort((a,b)=>a.from.y-b.from.y);edge.add(a[0]);edge.add(a.at(-1));
   }
@@ -216,20 +216,20 @@ export function predictV47Peer(target,targetPage,donorPages,trace={}){
 export function validateV47Transfer(targetPage,donors,{predict=predictV47Peer}={}){
  const groups=new Map();for(const s of targetPage.records){const k=JSON.stringify([s.itemId,s.slot]),a=groups.get(k)??[];a.push(s);groups.set(k,a);}
  const held=[];for(const a of groups.values()){a.sort((x,y)=>x.y-y.y);if(a.length>=3)held.push(a[0],a.at(-1));}
- const out={attempted:held.length,predicted:0,passed:0,failed:0,items:0,columns:0,maxError:null,qualified:false},items=new Set(),columns=new Set();
+ const out={attempted:held.length,predicted:0,passed:0,failed:0,items:0,columns:0,maxError:null,qualified:false,qualifiedGroups:new Set()},items=new Set(),columns=new Set();
  for(const s of held){
   if(![s.sourceX,s.sourceY].every(finite))continue;
   const hidden={...targetPage,records:targetPage.records.filter(v=>v.key!==s.key)};
   const p=predict({...s,x:s.sourceX,y:s.sourceY},hidden,donors,{});if(!p)continue;
   out.predicted++;const e=dist(p,s)/s.nominal;out.maxError=Math.max(out.maxError??0,e);
-  if(e<=.12&&dist(p,s)<=p.uncertainty){out.passed++;items.add(s.itemId);columns.add(s.slot);}else out.failed++;
+  if(e<=.12&&dist(p,s)<=p.uncertainty){out.passed++;items.add(s.itemId);columns.add(s.slot);out.qualifiedGroups.add(JSON.stringify([s.itemId,s.slot]));}else out.failed++;
  }
  out.items=items.size;out.columns=columns.size;
  out.qualified=out.attempted>=8&&out.predicted>=6&&out.predicted>=.5*out.attempted&&out.failed===0&&out.items>=2&&out.columns>=3;
  return out;
 }
 
-export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing,predict=localPrediction,gridSteps=3}={}){
+export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing,predict=localPrediction,gridSteps=3,requireLocalFits=true}={}){
  const gray=toGrayImage(image),summary=Object.fromEntries(v28SiteFields.map(k=>[k,0])),sites=[];
  const base=new Map((v27?.observable??original).map(s=>[s.key,s])),rings=new Map(base),envelopes=[],predictionTrace={};
  for(const i of observation.items)for(const [j,g] of (i.kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
@@ -251,7 +251,7 @@ export function recoverV28Sites(image,observation,geometry,original,v27,page,{fi
   // Only single missing competitor; no simultaneous extrapolation.
   if(missing.length!==1||ss.some(s=>s.observable&&!base.get(s.key)?.measure))continue;
   const s=missing[0];summary.targets++;
-  const fits=new Map(ss.filter(s=>s.observable).map(s=>[s.key,fitRing(gray,I,{x:s.x,y:s.y,radius:s.nominal,symbol:s.symbol})]));
+  const fits=requireLocalFits?new Map(ss.filter(s=>s.observable).map(s=>[s.key,fitRing(gray,I,{x:s.x,y:s.y,radius:s.nominal,symbol:s.symbol})])):new Map();
   const pred=predict(s,ss,fits,predictionTrace);if(!pred){summary.gridRejected++;continue;}summary.gridQualified++;
   const f=fitRing(gray,I,{x:pred.x,y:pred.y,radius:s.nominal,symbol:s.symbol});
   if(shape(s,f)&&finite(f.shift)&&f.shift<=.18*s.nominal&&dist(f.region,s)<=.45*s.nominal){

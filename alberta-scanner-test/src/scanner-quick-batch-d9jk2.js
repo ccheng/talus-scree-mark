@@ -577,7 +577,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         if(research&&apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v45Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v45GridPrediction});diagnostics?.v45Geometry(v45Recovery.summary,v45Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v45GeometryFailure();}
         if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v46Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v46EdgePrediction,gridSteps:5});diagnostics?.v46Geometry(v46Recovery.summary,v46Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v46GeometryFailure();}
         let peerGeometry=null;
-        if(apertureGeometry&&(donorPages.has(page)||v28Recovery?.summary.gridRejected))try{const st=performance.now();peerGeometry=collectV47Geometry(image,audited,apertureGeometry,page);transferMs+=performance.now()-st;diagnostics?.v47GeometryBank(peerGeometry.summary);if(donorPages.has(page)&&peerGeometry.valid)v47Bank.push(peerGeometry);}catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
+        if(apertureGeometry&&pdf.count>=4&&(donorPages.has(page)||v28Recovery?.summary.gridRejected))try{const st=performance.now();peerGeometry=collectV47Geometry(image,audited,apertureGeometry,page);transferMs+=performance.now()-st;diagnostics?.v47GeometryBank(peerGeometry.summary);if(donorPages.has(page)&&peerGeometry.valid)v47Bank.push(peerGeometry);}catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
         diagnostics?.studentReading(observation);
         results.push(result);
@@ -603,7 +603,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const st=performance.now(),controls=validateV47Transfer(p.peerGeometry,v47Bank);diagnostics?.v47Controls(controls);
         if(controls.qualified){
           progress('Checking registered peer geometry on page '+p.page+'…');const image=await pdf.render(p.page);rasterPeak=Math.max(rasterPeak,rasterBytes(image));transferRenderCount++;
-          p.v47Recovery=recoverV28Sites(image,audited,apertureGeometry,p.measures,p.v27Recovery,p.page,{predict:(s,ss,fits,trace)=>predictV47Peer(s,p.peerGeometry,v47Bank,trace),gridSteps:5});diagnostics?.v47Geometry(p.v47Recovery.summary,p.v47Recovery.predictionTrace);
+          if(image.width!==p.peerGeometry.width||image.height!==p.peerGeometry.height)throw Error('Peer transfer raster dimensions changed');
+          p.v47Recovery=recoverV28Sites(image,audited,apertureGeometry,p.measures,p.v27Recovery,p.page,{predict:(s,ss,fits,trace)=>{if(!controls.qualifiedGroups.has(JSON.stringify([s.itemId,s.slot]))){trace.targetGroupRejected=(trace.targetGroupRejected??0)+1;return null;}return predictV47Peer(s,p.peerGeometry,v47Bank,trace);},gridSteps:5,requireLocalFits:false});diagnostics?.v47Geometry(p.v47Recovery.summary,p.v47Recovery.predictionTrace);
         }transferMs+=performance.now()-st;
       }catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
       if(apertureGeometry&&p.measures.length){

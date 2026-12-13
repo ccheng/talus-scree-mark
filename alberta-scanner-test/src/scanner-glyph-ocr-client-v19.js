@@ -390,7 +390,7 @@ export function qualifyUnknownKeyPatternsV47(sites){
    inkTested++;inkPassed+=Number(pass);if(pass){if(filled)positive++;else negative++;}
   }
   trace.ringTested+=ringTested;trace.ringPassed+=ringPassed;trace.inkTested+=inkTested;trace.inkPassed+=inkPassed;trace.inkPositive+=positive;trace.inkNegative+=negative;
-  if(ringTested>=8&&ringPassed===ringTested&&inkTested>=6&&inkPassed===inkTested&&positive>=2&&negative>=4){qualified.add(id);trace.qualifiedBlocks++;}
+  if(ringTested>=8&&ringPassed===ringTested&&inkTested>=6&&inkPassed===inkTested&&positive>=2&&positive===block.filter(s=>s.state==='filled').length&&negative>=4){qualified.add(id);trace.qualifiedBlocks++;}
  }
  const adjusted=sites.map(s=>{
   if(s.state!=='unknown'||s.pattern||!s.photo||s.photo.contrast>=28)return s;
