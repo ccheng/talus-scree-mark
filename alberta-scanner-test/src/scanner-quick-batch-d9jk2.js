@@ -1,5 +1,5 @@
 import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
-import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure } from './scanner-nr-reference-audit.js';
+import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure, multipleMarkSuggestion, summarizeV43Boundary } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
@@ -514,6 +514,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           signal.throwIfAborted();observation=h.observation;
           if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
           if(h.centeredFailed){centerJob?.close();centerJob=null;diagnostics?.v42CenteredFailure();}
+          if(h.boundaryFailed){centerJob?.close();centerJob=null;diagnostics?.v43BoundaryFailure();}
         }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
@@ -676,8 +677,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const v40=attachV40Integrated(audited,template,{enabled:integratedNr});
         if(v40.summary.applied){const nextGrade=gradeScan({template,observation:v40.observation,history:[]},key);p.result.grade=attachBatchEvidence(nextGrade,v40.observation.items);}
         audited=v40.observation;diagnostics?.v40Integration(v40.summary);
+        for(const i of audited.items)if(i.kind==='nr')diagnostics?.v43Boundary(summarizeV43Boundary(i));
         const byId=new Map(audited.items.map(i=>[i.id,i]));
-        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null}))};
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null,handwritingSuggestion:byId.has(g.id)?multipleMarkSuggestion(byId.get(g.id)):null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
       auditPage(p.page,audited.items);
     }

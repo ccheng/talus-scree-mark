@@ -170,7 +170,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         if (!error && !grade?.pending) continue;
         const entry = document.createElement('li');
         entry.textContent = 'Page ' + page + ' · ' + (error || grade.items.filter(item => item.pending)
-          .map(item => item.id + (item.reason ? ' (' + item.reason + ')' : '')).join(', '));
+          .map(item => item.id + (item.reason ? ' (' + item.reason + ')' : '') + (item.handwritingSuggestion ? ' — handwritten suggestion: '+item.handwritingSuggestion+'; confirm multiple marks' : '')).join(', '));
         pages.append(entry);
       }
       review.hidden = !pages.childElementCount;

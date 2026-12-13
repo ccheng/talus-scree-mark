@@ -92,7 +92,8 @@ export function inspectSymbolic(ref,p,block,geo,enrolled,S,E,api,rasterPhoto,ins
   if(k<2)try{const h=haloRectangleEvidence(fittedGrids[k],fittedReference,j,studentSample,referenceSample);
    if(h){halo=h.evidence;haloPaper=Uint8Array.from(h.paper,v=>Math.round(v*255));try{haloCnn=summarizeHandPose(api.hand(h.paper));}catch{}if(inkInspection)inkInspection.halo=inkComponentInspection(h.paper,h.reference);}
   }catch{}
-  return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
+  let boundary=null;if(k<2)try{boundary=acquireBoundaryCell(fittedGrids[k],fittedReference,j,studentSample,referenceSample);}catch{}
+  return {...classification,rectangle,weighted,central,residualBlank,fitted,halo,haloCnn,haloPaper,inkInspection,boundaryPaper:boundary?.paper??null,boundaryEvidence:boundary?.evidence??null,crop:{background,inkFraction:mean(ink),edgeInkFraction:mean(edge)},tinyPaper:k<2?Uint8Array.from(paper,v=>Math.round(255*Math.max(0,Math.min(1,v)))):null};
   } catch { return null; } // Optional handwriting must not invalidate bubble registration.
  })):[];
  return {id:block.items[0].id,lines,qualified,failures,contradictLine,glyphs,byRow,contradictGlyph,hand};
@@ -316,24 +317,61 @@ export function fitWritingGrid(boxes,S,model,sample){
  // Inset only past the measured print thickness + a half-pixel guard.
  const intersect=(a,b)=>{const u=[a.q[0]-a.p[0],a.q[1]-a.p[1]],v=[b.q[0]-b.p[0],b.q[1]-b.p[1]],det=u[0]*v[1]-u[1]*v[0];if(Math.abs(det)<.5*Math.hypot(...u)*Math.hypot(...v))return null;const x=b.p[0]-a.p[0],y=b.p[1]-a.p[1],t=(x*v[1]-y*v[0])/det;return [a.p[0]+t*u[0],a.p[1]+t*u[1]];};
  const shift=(a,sign)=>{const dist=sign*(sign>0?a.hi+.5:a.lo+.5);return {...a,p:[a.p[0]+dist*a.nx,a.p[1]+dist*a.ny],q:[a.q[0]+dist*a.nx,a.q[1]+dist*a.ny]};};
- const cells=[];
+ const cells=[],fullCells=[];
  for(let j=0;j<4;j++){
   // Vertical normals point left; horizontal normals point down.
   const left=shift(lines[j],-1),right=shift(lines[j+1],1),top=shift(lines[5],1),bottom=shift(lines[6],-1);
   const corners=[intersect(left,top),intersect(right,top),intersect(right,bottom),intersect(left,bottom)];
+  const full=[intersect(lines[j],lines[5]),intersect(lines[j+1],lines[5]),intersect(lines[j+1],lines[6]),intersect(lines[j],lines[6])];
+  fullCells.push(full.every(p=>p&&p.every(Number.isFinite))?full:null);
   if(corners.some(p=>!p||!p.every(Number.isFinite)))return fail('intersection');
   const [tl,tr,br,bl]=corners,ww=(tr[0]-tl[0]+br[0]-bl[0])/2,hh=(bl[1]-tl[1]+br[1]-tr[1])/2;
   if(ww<.65*boxes[j].width*S||ww>1.15*boxes[j].width*S||hh<.65*boxes[j].height*S||hh>1.15*boxes[j].height*S)return fail('interior-size');
   cells.push(corners);
  }
- return {qualified:true,reason:'fit',cells,maxShift:Math.max(...lines.map(l=>Math.abs(l.shift))),minSupport:Math.min(...lines.map(l=>l.support))};
+ return {qualified:true,reason:'fit',cells,fullCells,maxShift:Math.max(...lines.map(l=>Math.abs(l.shift))),minSupport:Math.min(...lines.map(l=>l.support))};
 }
-export function sampleFittedCell(grid,j,sample){
- if(!grid?.qualified||!grid.cells?.[j])return null;
- const [a,b,c,d]=grid.cells[j];
+export function sampleFittedCell(grid,j,sample,full=false){
+ const cell=full?grid?.fullCells?.[j]:grid?.cells?.[j];
+ if(!grid?.qualified||!cell)return null;
+ const [a,b,c,d]=cell;
  const values=Float32Array.from({length:1444},(_,i)=>{const u=(i%38+.5)/38,v=(Math.floor(i/38)+.5)/38;return sample((1-v)*((1-u)*a[0]+u*b[0])+v*((1-u)*d[0]+u*c[0]),(1-v)*((1-u)*a[1]+u*b[1])+v*((1-u)*d[1]+u*c[1]));});
  return values.every(x=>Number.isFinite(x)&&x>=0&&x<=1)?values:null;
 }
+
+// v43: independent full fitted boundary view, not an enlarged inset crop.
+// Subtract only position-matched, extended reference edge ink.
+// Exact saturated overlap cannot be disambiguated; shadow only.
+export function boundaryAwarePaper(student,reference){
+ const valid=p=>p?.length===1444&&Array.from(p).every(v=>Number.isFinite(v)&&v>=0&&v<=1);
+ if(!valid(student)||!valid(reference))return null;
+ const bg=p=>Array.from(p).sort((a,b)=>a-b)[1299],a=bg(student),b=bg(reference);
+ if(a<.72||b<.72||Math.abs(a-b)>.15)return null;
+ const darkness=(p,g)=>Array.from(p,v=>Math.max(0,(g-v)/g)),s=darkness(student,a),r=darkness(reference,b);
+ const idx=(edge,d,k)=>[d+38*k,37-d+38*k,k+38*d,k+38*(37-d)][edge];
+ const profiles=Array.from({length:4},(_,e)=>Array.from({length:5},(_,d)=>{
+  const vals=Array.from({length:28},(_,k)=>r[idx(e,d,k+5)]).sort((x,y)=>x-y);
+  return vals.filter(v=>v>=.045).length>=21?vals[7]:0;
+ }));
+ if(profiles.some(p=>p[0]<.045&&p[1]<.045))return null;
+ const edgePixel=i=>Math.min(i%38,37-i%38,Math.floor(i/38),37-Math.floor(i/38))<5;
+ if(r.some((v,i)=>!edgePixel(i)&&v>=.12))return null;
+ let removed=0,retained=0,saturated=0,peak=0,mass=0,compact=0;
+ const paper=Float32Array.from(s,(v,i)=>{
+  const x=i%38,y=Math.floor(i/38),ds=[x,37-x,y,37-y];
+  const expected=Math.min(r[i],Math.max(...ds.map((d,k)=>profiles[k][d]??0)));
+  const residual=Math.max(0,v-expected);
+  removed+=Math.min(v,expected);retained+=residual;peak=Math.max(peak,residual);mass+=residual;
+  if(residual>=.09)compact++;if(expected>=.85&&v>=.85)saturated++;
+  return 1-residual;
+ });
+ return {paper:Uint8Array.from(paper,v=>Math.round(255*v)),evidence:{qualified:true,blank:peak<.085&&mass<=3.5&&compact===0,removed:removed/1444,retained:retained/1444,peak,mass,compact,saturated}};
+}
+export function acquireBoundaryCell(grid,reference,j,sample,refSample){
+ const a=sampleFittedCell(grid,j,sample,true),b=sampleFittedCell(reference,j,refSample,true);
+ return a&&b?boundaryAwarePaper(a,b):null;
+}
+
 export function fittedRectangleEvidence(grid,reference,j,sample,refSample){
  if(!grid?.qualified||!reference?.qualified)return {qualified:false,reason:!grid?.qualified?'student-'+(grid?.reason??'missing'):'reference-'+(reference?.reason??'missing')};
  const a=sampleFittedCell(grid,j,sample),b=sampleFittedCell(reference,j,refSample);
