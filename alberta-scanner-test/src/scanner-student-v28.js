@@ -28,7 +28,25 @@ export function localPrediction(target,sites,fits){
  const uncertainty=Math.max(.10*target.nominal,...inliers.map(o=>Math.hypot(o.x-dx,o.y-dy)));
  return {x:target.x+dx,y:target.y+dy,uncertainty};
 }
-export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing}={}){
+
+// v43 shadow: widen support, not tolerance. Require nearby bracketing
+// rings in the target column plus at least two other columns, with
+// leave-one-out agreement. No answer content participates.
+export function v43WidePrediction(target,sites,fits){
+ const a=sites.filter(s=>s.key!==target.key&&s.observable===true&&shape(s,fits.get(s.key))&&dist(s,target)<=12*target.nominal).sort((a,b)=>dist(a,target)-dist(b,target));
+ const same=a.filter(s=>s.slot===target.slot).slice(0,6),other=a.filter(s=>s.slot!==target.slot).slice(0,12),selected=[...same,...other];
+ if(same.length<3||other.length<4||new Set(other.map(s=>s.slot)).size<2)return null;
+ if(!same.some(s=>s.y<target.y)||!same.some(s=>s.y>target.y))return null;
+ const offsets=selected.map(s=>({s,x:fits.get(s.key).region.x-s.x,y:fits.get(s.key).region.y-s.y}));
+ const dx=median(offsets.map(o=>o.x)),dy=median(offsets.map(o=>o.y)),tol=.12*target.nominal;
+ if(Math.hypot(dx,dy)>.4*target.nominal)return null;
+ const inliers=offsets.filter(o=>Math.hypot(o.x-dx,o.y-dy)<=tol),held=inliers.filter(o=>o.s.slot===target.slot);
+ if(inliers.length<.8*offsets.length||held.length<3||!held.some(o=>o.s.y<target.y)||!held.some(o=>o.s.y>target.y)||new Set(inliers.filter(o=>o.s.slot!==target.slot).map(o=>o.s.slot)).size<2)return null;
+ for(const h of inliers){const train=inliers.filter(o=>o!==h);if(Math.hypot(h.x-median(train.map(o=>o.x)),h.y-median(train.map(o=>o.y)))>tol)return null;}
+ return {x:target.x+dx,y:target.y+dy,uncertainty:Math.max(.10*target.nominal,...inliers.map(o=>Math.hypot(o.x-dx,o.y-dy)))};
+}
+
+export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing,predict=localPrediction}={}){
  const gray=toGrayImage(image),summary=Object.fromEntries(v28SiteFields.map(k=>[k,0])),sites=[];
  const base=new Map((v27?.observable??original).map(s=>[s.key,s])),rings=new Map(base),envelopes=[];
  for(const i of observation.items)for(const [j,g] of (i.kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
@@ -51,7 +69,7 @@ export function recoverV28Sites(image,observation,geometry,original,v27,page,{fi
   if(missing.length!==1||ss.some(s=>s.observable&&!base.get(s.key)?.measure))continue;
   const s=missing[0];summary.targets++;
   const fits=new Map(ss.filter(s=>s.observable).map(s=>[s.key,fitRing(gray,I,{x:s.x,y:s.y,radius:s.nominal,symbol:s.symbol})]));
-  const pred=localPrediction(s,ss,fits);if(!pred){summary.gridRejected++;continue;}summary.gridQualified++;
+  const pred=predict(s,ss,fits);if(!pred){summary.gridRejected++;continue;}summary.gridQualified++;
   const f=fitRing(gray,I,{x:pred.x,y:pred.y,radius:s.nominal,symbol:s.symbol});
   if(shape(s,f)&&finite(f.shift)&&f.shift<=.18*s.nominal&&dist(f.region,s)<=.45*s.nominal){
    summary.ringQualified++;const m=measure(s,f.region);if(m){rings.set(s.key,m);summary.ringMeasured++;}
@@ -116,4 +134,20 @@ export function attachV28Students(observation,template,measurements,bank,geometr
   return {...i,nrStudentAudit:{...i.nrStudentAudit,...v.readings},bubbleAudit:[...(i.bubbleAudit??[]),...v.audits]};
  });
  return {observation:{...observation,items},summary};
+}
+
+export function attachV43Geometry(observation,template,measurements,bank,geometry,recovery){
+ const shadow=recovery?attachV28Students(observation,template,measurements,bank,geometry,recovery):null,byId=new Map((shadow?.observation?.items??[]).map(i=>[i.id,i]));
+ const items=observation.items.map(i=>{
+  if(i.kind!=='nr')return i;const q=byId.get(i.id);
+  const names={v43GeometryRing:'v28LastRing',v43GeometryEnvelope:'v28LastEnvelope'},added={},audits=[];
+  for(const [a,b] of Object.entries(names)){
+   const candidate=q?.nrStudentAudit?.[b]??i.nrStudentAudit?.[b]??i.nrStudentAudit?.v27Integrated;
+   if(candidate)added[a]=candidate;
+   const label=b==='v28LastRing'?'v28-last-ring':'v28-last-envelope',e=(q??i).bubbleAudit?.findLast(v=>v.engine===label);
+   if(e)audits.push({...e,engine:b==='v28LastRing'?'v43-geometry-ring':'v43-geometry-envelope',selected:false,shadow:true});
+  }
+  return {...i,nrStudentAudit:{...i.nrStudentAudit,...added},bubbleAudit:[...(i.bubbleAudit??[]),...audits]};
+ });
+ return {...observation,items};
 }

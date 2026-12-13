@@ -20,7 +20,7 @@ import {attachV27Integrated} from './scanner-integration-v27.js';
 import {recoverV27Geometry,attachV27Geometry} from './scanner-geometry-v27.js';
 import {collectKeyCoreSites,blindV27Key,auditV27Key} from './scanner-key-v27.js';
 import {collectV28StudentTransfer,collectV28KeyTransfer,blindV28Key,auditV28Key,auditV42Transfer,auditV42TransferTruth} from './scanner-key-v28.js';
-import {recoverV28Sites,attachV28Students} from './scanner-student-v28.js';
+import {recoverV28Sites,attachV28Students,v43WidePrediction,attachV43Geometry} from './scanner-student-v28.js';
 import {blindV26Key,auditV26Key} from './scanner-key-v26.js';
 import {compareRepeatRows,profileGeometrySummary} from './scanner-reproducibility-v26.js';
 import {collectPythonKeySites,collectPythonRegisteredKeySites,calibratePythonKey,collectPythonStudentSites,attachPythonStudentShadow,auditPythonKeyHeldOut} from './scanner-python-method-v24.js';
@@ -540,7 +540,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           try{const research=recoverV22Acquisition(image,audited,apertureGeometry,measures,page);recoveredMeasures=research.measurements;diagnostics?.v22GeometryRecovery(research.summary);}
           catch(error){signal.throwIfAborted();diagnostics?.v22Failure();}
         }
-        let v24RecoveredMeasures=measures,pythonSites=[],v25Recovery=null,v27Recovery=null,v28Recovery=null;
+        let v24RecoveredMeasures=measures,pythonSites=[],v25Recovery=null,v27Recovery=null,v28Recovery=null,v43Recovery=null;
         if(apertureGeometry&&audited.items.some(i=>i.kind==='nr'&&i.recognitionTrace?.unobservable)){
           try{const recovery=recoverV22Acquisition(image,prepareRecoveryObservation(audited),apertureGeometry,measures,page);
             v24RecoveredMeasures=recovery.measurements;diagnostics?.v24GeometryRecovery(recovery.summary);}
@@ -562,10 +562,11 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           try{v28Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page);diagnostics?.v28Sites(v28Recovery.summary);}
           catch(error){signal.throwIfAborted();diagnostics?.v28Failure('last-site');}
         }
+        if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v43Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v43WidePrediction});diagnostics?.v43Geometry(v43Recovery.summary);}catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
         diagnostics?.studentReading(observation);
         results.push(result);
-        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,v27Recovery,v28Recovery,result});
+        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,v27Recovery,v28Recovery,v43Recovery,result});
       } catch (error) {
         signal.throwIfAborted();
         diagnostics?.studentReading({status:'error'});auditPage(page,[]);
@@ -670,6 +671,11 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
           audited=v.observation;diagnostics?.v28Students(v.summary);
         }catch(error){signal.throwIfAborted();diagnostics?.v28Failure('student-comparison');}
       }
+      if(apertureGeometry)try{
+        audited=attachV43Geometry(audited,template,p.measures,bank,apertureGeometry,p.v43Recovery);
+        const byId=new Map(audited.items.map(i=>[i.id,i.bubbleAudit]));
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(i=>({...i,bubbleAudit:byId.get(i.id)??i.bubbleAudit}))};
+      }catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
       try {
         const h=attachHandwritingShadow(audited,template);
         audited=h.observation;diagnostics?.handwritingShadow(h.summary);

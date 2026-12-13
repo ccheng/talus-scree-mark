@@ -1,2 +1,4 @@
 # v43 boundary-aware acquisition
 Baseline 617a25354856d41bdd6d6de9487fe3191aa41d50. Full fitted cell views with reference-supported edge subtraction and separate experimental OCR, full-cell blank evidence, two row agreement, multiple-mark advisory only. v40 integration and v42 key policy unchanged. 11 extracted controls passed; physical and independent browser qualification outstanding. Cannot disambiguate exact saturated overlap, and source reference contamination causes abstention. Weak-ring key, spatial transfer and classroom/research execution separation deferred. No confidential materials committed.
+
+Wide geometry ablation: larger anchor search, fixed residual tolerance, same-column bracketing, two other columns and leave-one-out validation; existing v28 ring/negative-envelope qualification retained. New results are shadow-only. 5 additional extracted tests passed. Source test file included; full Node/browser suite not run.
