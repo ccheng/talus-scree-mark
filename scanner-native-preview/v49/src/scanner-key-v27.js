@@ -9,9 +9,9 @@ const finite=Number.isFinite,I=[1,0,0,0,1,0,0,0,1],key=(id,j,s)=>JSON.stringify(
 export const v27KeyNames=['coreCohort','coreCohortSparse'];
 export const v27KeyMeasurementFields=['sites','oldRawFixedMissing','oldRawLocalMissing','oldFixedBaselineMissing','oldLocalBaselineMissing','unknownMask','unknownOldRawMissing','unknownOldBaselineMissing','geometryMissing','fitMissing','capMissing','coreMeasured','coreBaselineMissing','unknownCoreMeasured','unknownCoreBaselineMissing','cohortRecovered','sparseRecovered'];
 const state=(i,j,s)=>i?.nrAudit?.recoveredMask?.slots?.[j]?.choices?.find(c=>c.symbol===s)?.state??'unknown';
-export function collectKeyCoreSites(image,geometry,matrix){
+export function collectKeyCoreSites(image,geometry,matrix,sharedGray=null){
  if(geometry?.authorization!=='geometry-proposal-only'||!matrix)return {sites:[],summary:{geometryMissing:0,fitMissing:0,capMissing:0}};
- const gray=toGrayImage(image),sites=[],summary={geometryMissing:0,fitMissing:0,capMissing:0};
+ const gray=sharedGray??toGrayImage(image),sites=[],summary={geometryMissing:0,fitMissing:0,capMissing:0};
  for(const kind of ['mc','nr'])for(const b of geometry[kind]?.blocks??[])for(const i of b.items??[])for(const [j,g] of (kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
   const p=project(matrix,c.x,c.y),e=project(matrix,c.x+c.radius,c.y),r=p&&e?Math.hypot(p.x-e.x,p.y-e.y):null;
   const s={key:key(i.id,j,c.symbol),itemId:i.id,slot:j,kind,symbol:c.symbol,p,r,provenance:c.provenance,features:{small:null,large:null}};sites.push(s);

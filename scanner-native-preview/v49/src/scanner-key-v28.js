@@ -35,9 +35,9 @@ export function collectV28StudentTransfer(image,o,page,stats=null){
  }
  const accepted=sample(image,sites).filter(s=>s.kind==='nr'&&modes.every(m=>valid(s.features[m])));if(stats)stats.sampledSites+=accepted.length;return accepted;
 }
-export function collectV28KeyTransfer(image,geometry,matrix){
+export function collectV28KeyTransfer(image,geometry,matrix,sharedGray=null){
  if(geometry?.authorization!=='geometry-proposal-only'||!matrix)return [];
- const gray=toGrayImage(image),sites=[];
+ const gray=sharedGray??toGrayImage(image),sites=[];
  for(const kind of ['mc','nr'])for(const b of geometry[kind]?.blocks??[])for(const i of b.items??[])for(const [j,g] of (kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
   const p=project(matrix,c.x,c.y),e=project(matrix,c.x+c.radius,c.y),r=p&&e?Math.hypot(p.x-e.x,p.y-e.y):null;
   let allowed=kind==='nr'&&!!p&&finite(r)&&r>=4.6&&c.provenance==='measured';

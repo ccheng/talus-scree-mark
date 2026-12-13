@@ -337,9 +337,9 @@ export function keyRingPhotometry(gray,matrix,c,project,grayAt){
  return interior.every(p=>p.every(Number.isFinite))?{paper,contrast,interior}:null;
 }
 const keyPatternAt=(p,contrast)=>p&&Number.isFinite(contrast)&&contrast>=28?p.interior.map(a=>a.map(v=>Math.max(0,Math.min(1,v/contrast)))):null;
-export function neighborKeyContrast(target,sites){
+export function neighborKeyContrast(target,sites,reach=8){
  if(!target.photo)return null;
- const near=sites.filter(s=>s!==target&&s.id===target.id&&s.state==='unfilled'&&!s.flagged&&s.photo?.contrast>=28&&Math.abs(s.photo.paper-target.photo.paper)<=20&&Math.hypot(s.x-target.x,s.y-target.y)<=8*target.radius).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,8);
+ const near=sites.filter(s=>s!==target&&s.id===target.id&&s.state==='unfilled'&&!s.flagged&&s.photo?.contrast>=28&&Math.abs(s.photo.paper-target.photo.paper)<=20&&Math.hypot(s.x-target.x,s.y-target.y)<=reach*target.radius).sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,8);
  if(near.length<4||new Set(near.map(s=>s.j)).size<2)return null;
  const a=near.map(s=>s.photo.contrast).sort((a,b)=>a-b),m=(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/2;
  if(a.at(-1)-a[0]>.25*m)return null;
@@ -369,6 +369,67 @@ export function qualifyUnknownKeyPatternsV46(sites){
   // normalized ink. Require existing independent glyph/control policy.
   const pattern=keyPatternAt(s.photo,.80*c);if(pattern)trace.patterns++;
   return {...s,pattern};
+ });
+ return {frozen:qualifyUnknownKeyPatternsV41(adjusted),trace};
+}
+
+
+export function qualifyUnknownKeyPatternsV47(sites){
+ const trace={weak:0,normalizer:0,blocks:0,qualifiedBlocks:0,ringTested:0,ringPassed:0,inkTested:0,inkPassed:0,inkPositive:0,inkNegative:0,patterns:0};
+ const ink=trace.ink={};
+ const bump=k=>{ink[k]=(ink[k]??0)+1;};
+ const byId=new Map();for(const s of sites){const a=byId.get(s.id)??[];a.push(s);byId.set(s.id,a);}
+ const normalizers=new Map(sites.map(s=>[s,neighborKeyContrast(s,sites)])),qualified=new Set();
+ for(const [id,block] of byId){
+  trace.blocks++;let ringTested=0,ringPassed=0,inkTested=0,inkPassed=0,positive=0,negative=0;
+  for(const s of block.filter(s=>['filled','unfilled'].includes(s.state))){
+   const label=s.state==='filled'?'positive':'negative';
+   if(!s.photo){bump(label+'NoPhoto');continue;}
+   const c=normalizers.get(s);
+   // Shadow only. Test a wider contrast neighbourhood and a median
+   // across the five translated samples against known controls only.
+   const alt=c??neighborKeyContrast(s,sites,16);
+   if(alt!==null){
+     const rivals=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
+     if(new Set(rivals.map(p=>JSON.stringify([p.id,p.j]))).size>=2){
+       const positive=s.state==='filled',want=positive?'high-ink':'low-ink';
+       const shifted=keyPatternAt(s.photo,(positive?1.20:.80)*alt);
+       if(shifted?.length===5){
+         const patterns=rivals.map(p=>p.pattern);
+         if(c===null){
+           const k=positive?'expandedPositive':'expandedNegative';
+           bump(k);if(compareRivalInk(shifted,patterns).status===want)bump(k+'Pass');
+         }
+         const median=shifted[0].map((_,i)=>shifted.map(v=>v[i]).sort((a,b)=>a-b)[2]);
+         const result=compareRivalInk(Array(5).fill(median),patterns);
+         bump('consensusTested');if(positive)bump('consensusPositiveTested');
+         if(result.status===want)bump(positive?'consensusPositivePass':'consensusNegativePass');
+       }
+     }
+   }
+   if(c===null){bump(label+'NoContrast');continue;}
+   if(s.state==='unfilled'&&!s.flagged&&s.photo.contrast>=28){ringTested++;ringPassed+=Number(Math.abs(c/s.photo.contrast-1)<=.20);}
+   const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
+   if(new Set(peers.map(p=>JSON.stringify([p.id,p.j]))).size<2){bump(label+'FewPeers');continue;}
+   const filled=s.state==='filled',pattern=keyPatternAt(s.photo,(filled?1.20:.80)*c);
+   const decision=compareRivalInk(pattern,peers.map(p=>p.pattern));
+   const pass=decision.status===(filled?'high-ink':'low-ink');
+   if(!pass){
+     bump(label+'-'+decision.status);
+     if(!filled&&decision.hi>.16)bump('scoreExceeded');
+     if(!filled&&decision.highCoverage>.12)bump('coverageExceeded');
+     if(!filled&&compareRivalInk(keyPatternAt(s.photo,c),peers.map(p=>p.pattern)).status==='low-ink')bump('nominalWouldPass');
+   }
+   inkTested++;inkPassed+=Number(pass);if(pass){if(filled)positive++;else negative++;}
+  }
+  trace.ringTested+=ringTested;trace.ringPassed+=ringPassed;trace.inkTested+=inkTested;trace.inkPassed+=inkPassed;trace.inkPositive+=positive;trace.inkNegative+=negative;
+  if(ringTested>=8&&ringPassed===ringTested&&inkTested>=6&&inkPassed===inkTested&&positive>=2&&positive===block.filter(s=>s.state==='filled').length&&negative>=4){qualified.add(id);trace.qualifiedBlocks++;}
+ }
+ const adjusted=sites.map(s=>{
+  if(s.state!=='unknown'||s.pattern||!s.photo||s.photo.contrast>=28)return s;
+  trace.weak++;const c=normalizers.get(s);if(c===null)return s;trace.normalizer++;
+  if(!qualified.has(s.id)||s.flagged)return s;
+  const pattern=keyPatternAt(s.photo,.80*c);if(pattern)trace.patterns++;return {...s,pattern};
  });
  return {frozen:qualifyUnknownKeyPatternsV41(adjusted),trace};
 }
@@ -532,10 +593,10 @@ export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,
    const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
    const pt={reason:'provenance'},pattern=['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt,pt):null;
    if(trace&&state==='unknown')trace[pt.reason]=(trace[pt.reason]??0)+1;
-   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern,...(policy==='v46'?{x:c.x,y:c.y,radius:c.radius,photo:['measured','fitted'].includes(c.provenance)?keyRingPhotometry(gray,matrix,c,project,grayAt):null}:{})});
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern,...(['v46','v47'].includes(policy)?{x:c.x,y:c.y,radius:c.radius,photo:['measured','fitted'].includes(c.provenance)?keyRingPhotometry(gray,matrix,c,project,grayAt):null}:{})});
   }
  }
- if(policy==='v46'){const v=qualifyUnknownKeyPatternsV46(sites);if(trace)Object.assign(trace,v.trace);return v.frozen;}
+ if(policy==='v46'||policy==='v47'){const v=(policy==='v47'?qualifyUnknownKeyPatternsV47:qualifyUnknownKeyPatternsV46)(sites);if(trace)Object.assign(trace,v.trace);return v.frozen;}
  return policy==='v41'?qualifyUnknownKeyPatternsV41(sites):qualifyUnknownKeyPatterns(sites);
 }
 export function auditUnknownKeySites(frozen,answers){
