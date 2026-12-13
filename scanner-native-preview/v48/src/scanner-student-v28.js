@@ -51,7 +51,7 @@ export function v43WidePrediction(target,sites,fits,trace={}){
 }
 
 
-export function v45GridPrediction(target,sites,fits,trace={}){
+export function v45GridPrediction(target,sites,fits,trace={},edgeLimit=0){
  const reject=k=>{trace[k]=(trace[k]??0)+1;return null;};
  const n=target.nominal;if(!finite(n)||n<=0)return reject('invalid');
  const a=sites.filter(s=>s.key!==target.key&&s.observable===true&&shape(s,fits.get(s.key))&&dist(s,target)<=12*n).sort((x,y)=>dist(x,target)-dist(y,target));
@@ -67,7 +67,20 @@ export function v45GridPrediction(target,sites,fits,trace={}){
   const [a,b,c]=[p[i],p[j],p[k]],z=cross(a,b,c);if(Math.abs(z)<.1)continue;
   if([cross(a,b,origin),cross(b,c,origin),cross(c,a,origin)].every(v=>v/z>=-1e-8))inside=true;
  }
- if(!inside)return reject('outsideHull');
+ let edgeDistance=0;
+ if(!inside){
+  if(!(edgeLimit>0))return reject('outsideHull');
+  // Nearest point on the anchor hull: for an exterior query the minimum
+  // over all anchor-pair segments equals the hull-boundary distance.
+  edgeDistance=Infinity;
+  for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
+   const a=p[i],b=p[j],dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;if(len<1e-8)continue;
+   const z=Math.max(0,Math.min(1,-(a.x*dx+a.y*dy)/len));
+   edgeDistance=Math.min(edgeDistance,Math.hypot(a.x+z*dx,a.y+z*dy));
+  }
+  if(!finite(edgeDistance)||edgeDistance>edgeLimit)return reject('edgeDistance');
+  trace.edgeDistanceRatio=edgeDistance;
+ }
  function fit(rows){
   const m=Array.from({length:3},()=>Array(5).fill(0));
   for(const q of rows){const f=[1,q.x,q.y];for(let i=0;i<3;i++){for(let j=0;j<3;j++)m[i][j]+=f[i]*f[j];m[i][3]+=f[i]*q.u;m[i][4]+=f[i]*q.v;}}
@@ -89,10 +102,134 @@ export function v45GridPrediction(target,sites,fits,trace={}){
  if(lo&&hi){const z=-lo.y/(hi.y-lo.y);if(Math.hypot(lo.u+z*(hi.u-lo.u)-f.u[0],lo.v+z*(hi.v-lo.v)-f.v[0])>.12)return reject('columnConflict');}
  const uncertainty=Math.max(.10,error+spread);if(uncertainty>.18)return reject('uncertainty');
  trace.qualified=(trace.qualified??0)+1;
- return {x:target.x+n*f.u[0],y:target.y+n*f.v[0],uncertainty:n*uncertainty};
+ return {x:target.x+n*f.u[0],y:target.y+n*f.v[0],uncertainty:n*uncertainty,...(edgeLimit>0?{edgeDistance}: {})};
 }
 
-export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing,predict=localPrediction}={}){
+
+ // One-pitch-scale bounded extension, not an unrestricted affine fit.
+ // Require actual held-out edge controls from the same question at
+ // comparable extrapolation distances. No target label or target pixels.
+export function v46EdgePrediction(target,sites,fits,trace={}){
+ const reject=k=>{trace[k]=(trace[k]??0)+1;return null;};
+ const direct=v45GridPrediction(target,sites,fits,{});
+ if(direct){trace.interpolated=(trace.interpolated??0)+1;return direct;}
+ const n=target.nominal,limit=2.5,trial={};
+ const p=v45GridPrediction(target,sites,fits,trial,limit);
+ if(!p){for(const [k,v] of Object.entries(trial))if(k!=='qualified'&&k!=='edgeDistanceRatio')trace[k]=(trace[k]??0)+v;return reject('candidateRejected');}
+ if(!(p.edgeDistance>0))return reject('notEdge');
+ trace.edgeCandidates=(trace.edgeCandidates??0)+1;
+ const pool=sites.filter(s=>s.key!==target.key&&s.observable===true&&shape(s,fits.get(s.key)));
+ // Withhold the control itself and the actual target. Include all tested
+ // comparable edge controls, not merely those that happen to pass.
+ let tested=0,maxError=0,failed=0;const columns=new Set();
+ for(const held of pool){
+  const train=pool.filter(s=>s.key!==held.key),heldTrace={},h=v45GridPrediction(held,train,fits,heldTrace,limit);
+  if(!(heldTrace.edgeDistanceRatio>=Math.max(.15,p.edgeDistance*.80)))continue;
+  tested++;columns.add(held.slot);
+  if(!h){failed++;continue;} // geometry-eligible failed model is a failed control
+  const measured=fits.get(held.key).region,err=Math.hypot(h.x-measured.x,h.y-measured.y)/held.nominal;
+  maxError=Math.max(maxError,err);if(!finite(err)||err>.12)failed++;
+ }
+ trace.edgeControls=(trace.edgeControls??0)+tested;trace.edgeControlColumns=(trace.edgeControlColumns??0)+columns.size;trace.edgeControlFailures=(trace.edgeControlFailures??0)+failed;
+ if(tested<3||columns.size<2)return reject('edgeControlSupport');
+ if(failed)return reject('edgeControlResidual');
+ const uncertainty=Math.max(p.uncertainty,n*(.10+maxError));
+ if(uncertainty>.18*n)return reject('edgeUncertainty');
+ trace.edgeQualified=(trace.edgeQualified??0)+1;
+ return {...p,uncertainty};
+}
+
+
+ // v47: peer coordinates are independently fitted printed rings, not
+ // inferred from marks. Keep no raster in the bank.
+export function collectV47Geometry(image,observation,geometry,page,{fitRing=refineKeyNrRing}={}){
+ const gray=toGrayImage(image),records=[],summary={attempted:0,qualified:0,duplicate:0},seen=new Set();
+ for(const i of observation.items??[])if(i.kind==='nr')for(const [j,g] of (i.slots??[]).entries())for(const c of g.choices??[]){
+  const k=key(i.id,j,c.symbol),ref=geometry.byKey.get(k),p=c.evidence?.source,n=c.evidence?.sourceRadius;
+  if(seen.has(k)){summary.duplicate++;continue;}seen.add(k);
+  if(c.evidence?.choiceObservable!==true||!p||![p.x,p.y,n,ref?.ratio].every(finite)||n<2.5||ref.ratio<=0)continue;
+  summary.attempted++;
+  const s={key:k,itemId:i.id,slot:j,kind:'nr',symbol:c.symbol,page,x:p.x,y:p.y,nominal:n,radius:n*ref.ratio};
+  const f=fitRing(gray,I,{x:p.x,y:p.y,radius:n,symbol:c.symbol});
+  if(!shape(s,f)||!finite(f.shift)||f.shift>.30*n||dist(f.region,s)>.30*n)continue;
+  records.push({...s,sourceX:s.x,sourceY:s.y,x:f.region.x,y:f.region.y});summary.qualified++;
+ }
+ return {page,width:image.width,height:image.height,records,summary,valid:summary.duplicate===0};
+}
+export function fitV47Transfer(pairs){
+ if(pairs.length<6)return null;
+ const mx=median(pairs.map(p=>p.from.x)),my=median(pairs.map(p=>p.from.y)),tx=median(pairs.map(p=>p.to.x)),ty=median(pairs.map(p=>p.to.y));
+ const scale=Math.max(...pairs.map(p=>Math.hypot(p.from.x-mx,p.from.y-my)));
+ if(!finite(scale)||scale<=0)return null;
+ const m=Array.from({length:3},()=>Array(5).fill(0));
+ for(const p of pairs){
+  const f=[1,(p.from.x-mx)/scale,(p.from.y-my)/scale],u=(p.to.x-tx)/scale,v=(p.to.y-ty)/scale;
+  for(let i=0;i<3;i++){for(let j=0;j<3;j++)m[i][j]+=f[i]*f[j];m[i][3]+=f[i]*u;m[i][4]+=f[i]*v;}
+ }
+ for(let k=0;k<3;k++){
+  let b=k;for(let j=k+1;j<3;j++)if(Math.abs(m[j][k])>Math.abs(m[b][k]))b=j;[m[k],m[b]]=[m[b],m[k]];
+  const d=m[k][k];if(!finite(d)||Math.abs(d)<1e-6)return null;
+  for(let j=k;j<5;j++)m[k][j]/=d;
+  for(let i=0;i<3;i++)if(i!==k){const z=m[i][k];for(let j=k;j<5;j++)m[i][j]-=z*m[k][j];}
+ }
+ const u=m.map(r=>r[3]),v=m.map(r=>r[4]),sx=Math.hypot(u[1],v[1]),sy=Math.hypot(u[2],v[2]),det=u[1]*v[2]-u[2]*v[1];
+ if(![...u,...v].every(finite)||sx<.90||sx>1.10||sy<.90||sy>1.10||det<=0||Math.abs(u[2])>.10||Math.abs(v[1])>.10)return null;
+ return p=>({x:tx+scale*u[0]+u[1]*(p.x-mx)+u[2]*(p.y-my),y:ty+scale*v[0]+v[1]*(p.x-mx)+v[2]*(p.y-my)});
+}
+export function predictV47Peer(target,targetPage,donorPages,trace={}){
+ const inc=(k,n=1)=>{trace[k]=(trace[k]??0)+n;};
+ if(!targetPage?.valid||targetPage.page!==target.page||!finite(target.nominal)||target.nominal<=0){inc('invalidTarget');return null;}
+ const known=targetPage.records.filter(s=>s.key!==target.key),qualified=[],seen=new Set();
+ for(const donor of donorPages){
+  if(!donor?.valid||donor.page===target.page||seen.has(donor.page)){inc('excludedDonor');continue;}seen.add(donor.page);
+  const byKey=new Map(donor.records.map(s=>[s.key,s])),witness=byKey.get(target.key);
+  if(!witness||witness.itemId!==target.itemId||witness.slot!==target.slot||witness.symbol!==target.symbol){inc('missingWitness');continue;}
+  inc('donors');
+  const pairs=known.map(to=>({to,from:byKey.get(to.key)})).filter(p=>p.from&&p.from.itemId===p.to.itemId&&p.from.slot===p.to.slot&&p.from.symbol===p.to.symbol);
+  const same=pairs.filter(p=>p.to.itemId===target.itemId),column=same.filter(p=>p.to.slot===target.slot);
+  if(pairs.length<12||same.length<6||column.length<2||new Set(same.map(p=>p.to.slot)).size<3||new Set(pairs.map(p=>p.to.itemId)).size<2){inc('supportRejected');continue;}
+  const f=fitV47Transfer(pairs);if(!f||pairs.some(p=>dist(f(p.from),p.to)>.12*p.to.nominal)){inc('fitRejected');continue;}
+  const edge=new Set();for(const slot of new Set(same.map(p=>p.to.slot))){
+   const a=same.filter(p=>p.to.slot===slot).sort((a,b)=>a.from.y-b.from.y);edge.add(a[0]);edge.add(a.at(-1));
+  }
+  const checks=[...edge,...pairs.filter(p=>!edge.has(p)).filter((p,i)=>i%4===0)];
+  let worst=0,spread=0,failed=0;const pred=f(witness);
+  for(const held of checks){
+   inc('heldTested');if(edge.has(held))inc('edgeHeldTested');
+   const h=fitV47Transfer(pairs.filter(p=>p!==held));if(!h){failed++;continue;}
+   const error=dist(h(held.from),held.to)/held.to.nominal,drift=dist(h(witness),pred)/target.nominal;
+   if(!finite(error)||!finite(drift)||error>.12||drift>.08)failed++;
+   worst=Math.max(worst,error);spread=Math.max(spread,drift);
+  }
+  inc('heldFailed',failed);
+  if(failed||checks.length<8||edge.size<4){inc('heldRejected');continue;}
+  if(dist(pred,target)>.45*target.nominal){inc('registrationRejected');continue;}
+  qualified.push({...pred,error:worst,spread});inc('donorQualified');
+ }
+ if(qualified.length<3){inc('donorSupport');return null;}
+ const x=median(qualified.map(p=>p.x)),y=median(qualified.map(p=>p.y)),disp=Math.max(...qualified.map(p=>dist(p,{x,y})/target.nominal));
+ if(disp>.08){inc('donorDisagreement');return null;}
+ const uncertainty=Math.max(.10,disp+Math.max(...qualified.map(p=>p.error+p.spread)));
+ if(!finite(uncertainty)||uncertainty>.18){inc('uncertaintyRejected');return null;}
+ inc('qualified');return {x,y,uncertainty:target.nominal*uncertainty};
+}
+export function validateV47Transfer(targetPage,donors,{predict=predictV47Peer}={}){
+ const groups=new Map();for(const s of targetPage.records){const k=JSON.stringify([s.itemId,s.slot]),a=groups.get(k)??[];a.push(s);groups.set(k,a);}
+ const held=[];for(const a of groups.values()){a.sort((x,y)=>x.y-y.y);if(a.length>=3)held.push(a[0],a.at(-1));}
+ const out={trace:{},attempted:held.length,predicted:0,passed:0,failed:0,items:0,columns:0,maxError:null,qualified:false,qualifiedGroups:new Set()},items=new Set(),columns=new Set();
+ for(const s of held){
+  if(![s.sourceX,s.sourceY].every(finite)){out.trace.noSource=(out.trace.noSource??0)+1;continue;}
+  const hidden={...targetPage,records:targetPage.records.filter(v=>v.key!==s.key)};
+  const p=predict({...s,x:s.sourceX,y:s.sourceY},hidden,donors,out.trace);if(!p)continue;
+  out.predicted++;const e=dist(p,s)/s.nominal;out.maxError=Math.max(out.maxError??0,e);
+  if(e<=.12&&dist(p,s)<=p.uncertainty){out.passed++;items.add(s.itemId);columns.add(s.slot);out.qualifiedGroups.add(JSON.stringify([s.itemId,s.slot]));}else out.failed++;
+ }
+ out.items=items.size;out.columns=columns.size;
+ out.qualified=out.attempted>=8&&out.predicted>=6&&out.predicted>=.5*out.attempted&&out.failed===0&&out.items>=2&&out.columns>=3;
+ return out;
+}
+
+export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing,predict=localPrediction,gridSteps=3,requireLocalFits=true}={}){
  const gray=toGrayImage(image),summary=Object.fromEntries(v28SiteFields.map(k=>[k,0])),sites=[];
  const base=new Map((v27?.observable??original).map(s=>[s.key,s])),rings=new Map(base),envelopes=[],predictionTrace={};
  for(const i of observation.items)for(const [j,g] of (i.kind==='mc'?[i]:i.slots??[]).entries())for(const c of g.choices??[]){
@@ -114,7 +251,7 @@ export function recoverV28Sites(image,observation,geometry,original,v27,page,{fi
   // Only single missing competitor; no simultaneous extrapolation.
   if(missing.length!==1||ss.some(s=>s.observable&&!base.get(s.key)?.measure))continue;
   const s=missing[0];summary.targets++;
-  const fits=new Map(ss.filter(s=>s.observable).map(s=>[s.key,fitRing(gray,I,{x:s.x,y:s.y,radius:s.nominal,symbol:s.symbol})]));
+  const fits=requireLocalFits?new Map(ss.filter(s=>s.observable).map(s=>[s.key,fitRing(gray,I,{x:s.x,y:s.y,radius:s.nominal,symbol:s.symbol})])):new Map();
   const pred=predict(s,ss,fits,predictionTrace);if(!pred){summary.gridRejected++;continue;}summary.gridQualified++;
   const f=fitRing(gray,I,{x:pred.x,y:pred.y,radius:s.nominal,symbol:s.symbol});
   if(shape(s,f)&&finite(f.shift)&&f.shift<=.18*s.nominal&&dist(f.region,s)<=.45*s.nominal){
@@ -123,10 +260,10 @@ export function recoverV28Sites(image,observation,geometry,original,v27,page,{fi
   // Sample a bounded neighbourhood, not a mathematical continuous bound.
   // Keep individual measurements for later independent same-position
   // witness checks. No image or coordinate is retained.
-  const samples=[];for(const x of [-1,0,1])for(const y of [-1,0,1]){
+  const steps=gridSteps===5?[-1,-.5,0,.5,1]:[-1,0,1],samples=[];for(const x of steps)for(const y of steps){
    const m=measure(s,{x:pred.x+x*pred.uncertainty,y:pred.y+y*pred.uncertainty});if(m)samples.push(m);
   }
-  if(samples.length===9){envelopes.push({key:s.key,samples});summary.envelopeSampled++;}else summary.envelopeRejected++;
+  if(samples.length===steps.length**2){envelopes.push({key:s.key,samples});summary.envelopeSampled++;}else summary.envelopeRejected++;
  }
  return {rings:[...rings.values()],base:[...base.values()],envelopes,summary,predictionTrace};
 }
@@ -136,6 +273,20 @@ export function negativeEnvelope(samples,bank,geometry){
  if(rows.some(({d})=>d?.source!=='same-position'||d.witnesses<3||!finite(d.signal)||!finite(d.spread)||d.spread<0||d.signal+d.spread/2>.105))return null;
  return rows.sort((a,b)=>(b.d.signal+b.d.spread/2)-(a.d.signal+a.d.spread/2))[0].s;
 }
+
+ // The 25-point envelope is a discrete robustness test, not a continuous
+ // guarantee. All sampled centres must support the same ink state using
+ // independent, same-position, other-page witnesses. No OCR participates.
+export function qualifyV46Envelope(samples,bank,geometry,delta=hierarchicalDelta){
+ if(samples.length!==25||new Set(samples.map(s=>s.key)).size!==1||new Set(samples.map(s=>s.page)).size!==1)return null;
+ const rows=samples.map(s=>({s,d:delta(s,bank.filter(w=>w.page!==s.page&&w.kind===s.kind&&w.symbol===s.symbol),engine,geometry)}));
+ if(rows.some(({d})=>d?.source!=='same-position'||d.witnesses<3||!finite(d.signal)||!finite(d.spread)||d.spread<0))return null;
+ const low=rows.every(({d})=>d.signal+d.spread/2<=.105),high=rows.every(({d})=>d.signal-d.spread/2>=.265);
+ if(!low&&!high)return null;
+ rows.sort((a,b)=>low?(b.d.signal+b.d.spread/2)-(a.d.signal+a.d.spread/2):(a.d.signal-a.d.spread/2)-(b.d.signal-b.d.spread/2));
+ return {measurement:rows[0].s,state:low?'unfilled':'filled'};
+}
+
 export function weakV28(i,t){
  const prior=i.nrStudentAudit?.v27Integrated,legacy=i.nrStudentAudit?.operational??i,fixed=i.nrStudentAudit?.v25FixedCandidate;
  const valid=r=>r?.review===false&&r.status==='single'&&typeof r.rawText==='string'&&r.rawText.length===4&&normalizeAnswer(t,r.rawText).status==='valid';
@@ -159,10 +310,10 @@ export function weakV28(i,t){
  }
  return {status:'single',rawText:answer,review:false};
 }
-export function attachV28Students(observation,template,measurements,bank,geometry,recovery){
+export function attachV28Students(observation,template,measurements,bank,geometry,recovery,{envelopeQualifier=negativeEnvelope}={}){
  const byId=new Map(template.items.map(t=>[t.id,t])),added=new Map(),summary={envelopes:0,envelopeQualified:0,weakRecovered:0};
  const envelope=new Map((recovery?.base??measurements).map(s=>[s.key,s]));
- for(const e of recovery?.envelopes??[]){summary.envelopes++;const s=negativeEnvelope(e.samples,bank,geometry);if(s){envelope.set(s.key,s);summary.envelopeQualified++;}}
+ for(const e of recovery?.envelopes??[]){summary.envelopes++;const s=envelopeQualifier(e.samples,bank,geometry);if(s){envelope.set(s.key,s);summary.envelopeQualified++;}}
  for(const [name,reader,src] of [['v28LastRing','v28-last-ring',recovery?.rings],['v28LastEnvelope','v28-last-envelope',[...envelope.values()]]]){
   const has=src?.some(s=>s.measure&&!measurements.find(m=>m.key===s.key)?.measure);
   const o=has?attachV24Variance(observation,measurements,bank,geometry,src).observation:observation;
@@ -183,17 +334,19 @@ export function attachV28Students(observation,template,measurements,bank,geometr
 }
 
 export function attachV43Geometry(observation,template,measurements,bank,geometry,recovery,version=43){
- const shadow=recovery?attachV28Students(observation,template,measurements,bank,geometry,recovery):null,byId=new Map((shadow?.observation?.items??[]).map(i=>[i.id,i]));
+ const qualifier=[46,47].includes(version)?(s,b,g)=>qualifyV46Envelope(s,b,g)?.measurement??null:negativeEnvelope;
+ const shadow=recovery?attachV28Students(observation,template,measurements,bank,geometry,recovery,{envelopeQualifier:qualifier}):null,byId=new Map((shadow?.observation?.items??[]).map(i=>[i.id,i]));
  const items=observation.items.map(i=>{
   if(i.kind!=='nr')return i;const q=byId.get(i.id);
   const names={['v'+version+'GeometryRing']:'v28LastRing',['v'+version+'GeometryEnvelope']:'v28LastEnvelope'},added={},audits=[];
   const newMeasurement=s=>s?.itemId===i.id&&s.measure&&!recovery?.base?.some(b=>b.key===s.key&&b.measure);
-  const ringRecovered=(recovery?.rings??[]).some(newMeasurement),envelopeRecovered=(recovery?.envelopes??[]).some(e=>e.samples?.some(newMeasurement)&&!!negativeEnvelope(e.samples,bank,geometry));
+  const ringRecovered=(recovery?.rings??[]).some(newMeasurement),envelopeRecovered=(recovery?.envelopes??[]).some(e=>e.samples?.some(newMeasurement)&&!!qualifier(e.samples,bank,geometry));
+  const state=[46,47].includes(version)?(recovery?.envelopes??[]).filter(e=>e.samples?.some(newMeasurement)).map(e=>({sample:e.samples[0],state:qualifyV46Envelope(e.samples,bank,geometry)?.state??null})).find(e=>e.state):null;
   for(const [a,b] of Object.entries(names)){
    const candidate=q?.nrStudentAudit?.[b]??i.nrStudentAudit?.[b]??i.nrStudentAudit?.v27Integrated;
    if(candidate)added[a]=candidate;
    const label=b==='v28LastRing'?'v28-last-ring':'v28-last-envelope',e=(q??i).bubbleAudit?.findLast(v=>v.engine===label);
-   if(e)audits.push({...e,engine:'v'+version+(b==='v28LastRing'?'-geometry-ring':'-geometry-envelope'),selected:false,shadow:true,...(version===45?{newGeometryMeasurement:b==='v28LastRing'?ringRecovered:envelopeRecovered}:{})});
+   if(e)audits.push({...e,engine:'v'+version+(b==='v28LastRing'?'-geometry-ring':'-geometry-envelope'),selected:false,shadow:true,...([45,46,47].includes(version)?{newGeometryMeasurement:b==='v28LastRing'?ringRecovered:envelopeRecovered}:{}),...([46,47].includes(version)&&b==='v28LastEnvelope'&&state?{envelopeState:state.state,envelopeSlot:state.sample.slot,envelopeSymbol:state.sample.symbol}:{})});
   }
   return {...i,nrStudentAudit:{...i.nrStudentAudit,...added},bubbleAudit:[...(i.bubbleAudit??[]),...audits]};
  });
