@@ -187,11 +187,13 @@ export function attachV43Geometry(observation,template,measurements,bank,geometr
  const items=observation.items.map(i=>{
   if(i.kind!=='nr')return i;const q=byId.get(i.id);
   const names={['v'+version+'GeometryRing']:'v28LastRing',['v'+version+'GeometryEnvelope']:'v28LastEnvelope'},added={},audits=[];
+  const newMeasurement=s=>s?.itemId===i.id&&s.measure&&!recovery?.base?.some(b=>b.key===s.key&&b.measure);
+  const ringRecovered=(recovery?.rings??[]).some(newMeasurement),envelopeRecovered=(recovery?.envelopes??[]).some(e=>e.samples?.some(newMeasurement)&&!!negativeEnvelope(e.samples,bank,geometry));
   for(const [a,b] of Object.entries(names)){
    const candidate=q?.nrStudentAudit?.[b]??i.nrStudentAudit?.[b]??i.nrStudentAudit?.v27Integrated;
    if(candidate)added[a]=candidate;
    const label=b==='v28LastRing'?'v28-last-ring':'v28-last-envelope',e=(q??i).bubbleAudit?.findLast(v=>v.engine===label);
-   if(e)audits.push({...e,engine:'v'+version+(b==='v28LastRing'?'-geometry-ring':'-geometry-envelope'),selected:false,shadow:true});
+   if(e)audits.push({...e,engine:'v'+version+(b==='v28LastRing'?'-geometry-ring':'-geometry-envelope'),selected:false,shadow:true,...(version===45?{newGeometryMeasurement:b==='v28LastRing'?ringRecovered:envelopeRecovered}:{})});
   }
   return {...i,nrStudentAudit:{...i.nrStudentAudit,...added},bubbleAudit:[...(i.bubbleAudit??[]),...audits]};
  });

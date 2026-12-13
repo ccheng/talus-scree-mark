@@ -456,7 +456,7 @@ export function geometryHandCorroboration(i,t,multi){
  const a=i.nrStudentAudit??{},matches=[];
  for(const [name,label] of [['v45GeometryRing','v45-geometry-ring'],['v45GeometryEnvelope','v45-geometry-envelope']]){
   const r=a[name],e=i.bubbleAudit?.findLast(v=>v.engine===label);
-  if(r?.status==='single'&&r.review===false&&typeof r.rawText==='string'&&r.rawText.length===4&&normalizeAnswer(t,r.rawText).status==='valid'&&e?.status==='single'&&e.response===r.rawText&&e.groups?.length===4)matches.push(r.rawText);
+  if(r?.status==='single'&&r.review===false&&typeof r.rawText==='string'&&r.rawText.length===4&&normalizeAnswer(t,r.rawText).status==='valid'&&e?.status==='single'&&e.newGeometryMeasurement===true&&e.response===r.rawText&&e.groups?.length===4)matches.push(r.rawText);
  }
  if(!matches.length||new Set(matches).size!==1)return null;
  const word=matches[0];if(word.trim().length!==4||!multi.pairs.some(p=>p.sequence===word))return null;

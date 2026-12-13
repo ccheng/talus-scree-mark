@@ -493,7 +493,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         diagnostics?.glyphOcrControls(controls);
       }catch(error){signal.throwIfAborted();researchJob?.close();researchJob=null;diagnostics?.glyphOcrFailure('controls');}
       try{glyphJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.tinyHandwritingFailure();}
-      // Isolate the centered-crop experiment from the established OCR worker.
+      // Keep whole-strip OCR separate from both established OCR and optional research.
       try{centerJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.v44StripFailure();}
     }
     let apertureGeometry=null;
@@ -512,12 +512,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true,inspectInk:typeof onInkInspection==='function'});
         if(observation.status==='read'){
           if(typeof onInkInspection==='function')try{for(const i of observation.items)for(const [j,pair] of (i.handwritingObservation?.inkInspection??[]).entries())for(const [k,crop] of pair.entries())if(crop)onInkInspection({page,id:i.id,slot:j+1,pose:k+1,crop});}catch(error){signal.throwIfAborted();}
-          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'),centerJob,{extendedResearch:research});
+          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'),centerJob,{extendedResearch:research,experimentalJob:researchJob});
           signal.throwIfAborted();observation=h.observation;
           diagnostics?.v45StripPath(observation.registration?.cornerPath,observation.items);
           if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
-          if(h.centeredFailed){centerJob?.close();centerJob=null;diagnostics?.v42CenteredFailure();}
-          if(h.boundaryFailed){centerJob?.close();centerJob=null;diagnostics?.v43BoundaryFailure();}
+          if(h.centeredFailed){researchJob?.close();researchJob=null;diagnostics?.v42CenteredFailure();}
+          if(h.boundaryFailed){researchJob?.close();researchJob=null;diagnostics?.v43BoundaryFailure();}
           if(h.stripFailed){centerJob?.close();centerJob=null;diagnostics?.v44StripFailure();}
         }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}

@@ -107,7 +107,7 @@ export function centeredHandCrop(paper){
  return {pixels,width:38,height:38};
 }
 
-export async function readPageTinyHandwriting(job,observation,progress,centerJob=null,{extendedResearch=true}={}){
+export async function readPageTinyHandwriting(job,observation,progress,centerJob=null,{extendedResearch=true,experimentalJob=centerJob}={}){
  const entries=[],rows=[],haloEntries=[],centerEntries=[],boundaryEntries=[],boundaryRows=[],stripEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map(),centerById=new Map(),boundaryById=new Map(),boundaryRowById=new Map(),stripById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
@@ -119,13 +119,13 @@ export async function readPageTinyHandwriting(job,observation,progress,centerJob
   }));
   byId.set(i.id,tinySlots);
   const haloTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(haloPapers?.[j]?.[k],true);if(q&&job)haloEntries.push({id:i.id,j,k,...q});return null;}));haloById.set(i.id,haloTiny);
-  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centerJob&&extendedResearch?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(centerJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
+  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=experimentalJob&&extendedResearch?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(experimentalJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
   const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
   const tinyRows=[null,null];rowById.set(i.id,tinyRows);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
-  const boundaryTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(boundaryPapers?.[j]?.[k],true);if(q&&centerJob&&extendedResearch)boundaryEntries.push({id:i.id,j,k,...q});return null;}));boundaryById.set(i.id,boundaryTiny);
+  const boundaryTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(boundaryPapers?.[j]?.[k],true);if(q&&experimentalJob&&extendedResearch)boundaryEntries.push({id:i.id,j,k,...q});return null;}));boundaryById.set(i.id,boundaryTiny);
   const boundaryRow=[null,null];boundaryRowById.set(i.id,boundaryRow);
-  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&centerJob&&extendedResearch)boundaryRows.push({id:i.id,k,crop});}
+  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&experimentalJob&&extendedResearch)boundaryRows.push({id:i.id,k,crop});}
   const stripReads=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[null,null]]));stripById.set(i.id,stripReads);
   const stripAcquisition=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[false,false]]));
   for(const mode of ['raw','padded','attenuated'])for(let k=0;k<2;k++){const q=wholeStrips?.[k]?.[mode];if(q&&q.pixels instanceof Uint8Array&&q.pixels.length===q.width*q.height&&Number.isInteger(q.width)&&Number.isInteger(q.height)&&q.width>=8&&q.width<=192&&q.height>=8&&q.height<=96){stripAcquisition[mode][k]=true;if(centerJob)stripEntries.push({id:i.id,k,mode,crop:{pixels:new Uint8Array(q.pixels),width:q.width,height:q.height,sequence:true,preserveFrame:true},changed:q.changed??0});}}
@@ -146,11 +146,11 @@ export async function readPageTinyHandwriting(job,observation,progress,centerJob
  let stripFailed=false;
  if(stripEntries.length)try{const reads=await centerJob.readRaw(stripEntries.map(e=>e.crop),progress);if(reads.length!==stripEntries.length)throw Error('Whole strip OCR count');stripEntries.forEach((e,k)=>{stripById.get(e.id)[e.mode][e.k]=safeStripResult(reads[k],e.changed);});}catch{stripFailed=true;}
  let centeredFailed=false;
- if(centerEntries.length&&!failed&&!stripFailed)try{const reads=await centerJob.readRaw(centerEntries.map(e=>e.crop),progress);if(reads.length!==centerEntries.length)throw Error('Centered OCR count');centerEntries.forEach((e,k)=>{centerById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],false);});}catch{centeredFailed=true;}
+ if(centerEntries.length&&!failed&&(!stripFailed||experimentalJob!==centerJob))try{const reads=await experimentalJob.readRaw(centerEntries.map(e=>e.crop),progress);if(reads.length!==centerEntries.length)throw Error('Centered OCR count');centerEntries.forEach((e,k)=>{centerById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],false);});}catch{centeredFailed=true;}
  let boundaryFailed=false;
- if(centerJob&&!failed&&!centeredFailed&&!stripFailed)try{
-  if(boundaryEntries.length){const reads=await centerJob.readRaw(boundaryEntries.map(e=>e.crop),progress);if(reads.length!==boundaryEntries.length)throw Error('Boundary glyph count');boundaryEntries.forEach((e,k)=>{boundaryById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}
-  if(boundaryRows.length){const reads=await centerJob.readRaw(boundaryRows.map(e=>e.crop),progress);if(reads.length!==boundaryRows.length)throw Error('Boundary row count');boundaryRows.forEach((e,k)=>{boundaryRowById.get(e.id)[e.k]=safeHandRowResult(reads[k]);});}
+ if(experimentalJob&&!failed&&!centeredFailed&&(!stripFailed||experimentalJob!==centerJob))try{
+  if(boundaryEntries.length){const reads=await experimentalJob.readRaw(boundaryEntries.map(e=>e.crop),progress);if(reads.length!==boundaryEntries.length)throw Error('Boundary glyph count');boundaryEntries.forEach((e,k)=>{boundaryById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}
+  if(boundaryRows.length){const reads=await experimentalJob.readRaw(boundaryRows.map(e=>e.crop),progress);if(reads.length!==boundaryRows.length)throw Error('Boundary row count');boundaryRows.forEach((e,k)=>{boundaryRowById.get(e.id)[e.k]=safeHandRowResult(reads[k]);});}
  }catch{boundaryFailed=true;}
  return {observation:clean,failed,centeredFailed,boundaryFailed,stripFailed};
 }
