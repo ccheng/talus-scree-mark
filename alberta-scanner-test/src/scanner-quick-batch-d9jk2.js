@@ -1,11 +1,11 @@
-import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated } from './scanner-nr-reference-audit.js';
+import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
 import { toGrayImage, grayAt } from './omr-image.js';
 import { proposedWritingBoxes } from './completed-handwriting.js';
 import { requestCandidate, serializeImage } from './cp29/local-d9jk2.js';
 import { gradeScan, normalizeAnswer, templateSnapshot } from './grading.js';
 import {attachBatchEvidence} from './scanner-bubble-audit.js';
-import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal,inspectKeyRivals,freezeUnknownKeySites,auditUnknownKeySites} from './scanner-glyph-ocr-client-v19.js';
+import {startGlyphResearch,runSyntheticGlyphResearch,runPageGlyphResearch,readPageTinyHandwriting,auditKeyHandwriting,freezeKeyMultimodal,auditKeyMultimodal,inspectKeyRivals,freezeUnknownKeySites,auditUnknownKeySites,summarizeUnknownKeyV41,summarizeKeyHandVeto} from './scanner-glyph-ocr-client-v19.js';
 import {buildApertureGeometry,collectAperturePage,attachApertureShadow,apertureSyntheticControls} from './scanner-aperture-shadow-v20.js';
 import {attachHierarchicalShadow} from './scanner-aperture-hierarchy-v21.js';
 import {attachV22Shadow} from './scanner-aperture-v22.js';
@@ -326,6 +326,23 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         }catch(error){signal.throwIfAborted();}
       }
       diagnostics?.nrWitnesses({sampled:indices.length,registered,records:nrWitnessBank.length,glyphs:new Set(nrWitnessBank.map(v=>v.symbol)).size});
+      // Separate pre-key pass: the lightweight witness pass deliberately
+      // skips scanner NR interpretation. Never calibrate on the target page.
+      const transferStats={firstPassSites:v28StudentWitnesses.length,attempted:0,registered:0,failed:0,items:0,decisive:0,review:0,negativeChoices:0,observableChoices:0,missingGeometry:0,sampledSites:0};
+      const secondPass=[];
+      for(const index of indices){
+        signal.throwIfAborted();transferStats.attempted++;progress('Checking transferable print witnesses…');
+        try{
+          const image=await pdf.render(index),o=await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:index,scannerPageIndex:index,handwritingShadow:false},envelope,'transfer-witness');
+          if(o.status!=='read'||o.registration?.status!=='registered'){transferStats.failed++;continue;}
+          transferStats.registered++;
+          secondPass.push(...collectV28StudentTransfer(image,o,index,transferStats));
+        }catch(error){signal.throwIfAborted();transferStats.failed++;}
+      }
+      const unique=new Map(v28StudentWitnesses.map(s=>[JSON.stringify([s.page,s.key]),s]));
+      for(const s of secondPass)unique.set(JSON.stringify([s.page,s.key]),s);
+      v28StudentWitnesses.splice(0,v28StudentWitnesses.length,...unique.values());
+      diagnostics?.v41TransferAcquisition({...transferStats,retainedSites:v28StudentWitnesses.length,retainedPages:new Set(v28StudentWitnesses.map(s=>s.page)).size});
     }
     progress('Locating and reading the answer key…');
     diagnostics?.stage('key-registration');
@@ -417,6 +434,12 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);consensusKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'consensus');}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       let unknownKeySites=[];
       try{unknownKeySites=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      let unknownKeyV41=[],localizedKey=null;
+      try{
+        unknownKeyV41=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v41');
+        diagnostics?.v41KeyHandVeto(summarizeKeyHandVeto(candidate.items,keyHandwriting));
+        localizedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'localized-shadow');
+      }catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const confirmed=await confirmRecoveredKey({template,observations:candidate.items,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
@@ -427,6 +450,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       if(consensusKey)try{diagnostics?.keyConsensusCnn(auditKeyMultimodal(consensusKey,answers,template));}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       if(keyHandwriting){const h=auditKeyHandwriting(keyHandwriting,answers,template,normalizeAnswer);diagnostics?.keyHandwriting(h);diagnostics?.keyHandwritingSlots(h.slots);}
       diagnostics?.v40KeyUnknown(auditUnknownKeySites(unknownKeySites,answers));
+      diagnostics?.v41KeyUnknown(summarizeUnknownKeyV41(unknownKeyV41,answers));
+      if(localizedKey)diagnostics?.v41LocalizedKey(auditKeyMultimodal(localizedKey,answers,template));
       // Evaluate the already-frozen proposals only after teacher confirmation.
       // The exporter accepts fixed aggregate counters, not labels or images.
       diagnostics?.nrKeyTruth(auditConfirmedNr(candidate.items,answers));
@@ -640,6 +665,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       try {
         const h=attachHandwritingShadow(audited,template);
         audited=h.observation;diagnostics?.handwritingShadow(h.summary);
+        for(const i of audited.items)if(i.kind==='nr')diagnostics?.v41HandFailure(summarizeRectHandFailure(i.handwritingShadow));
         const v40=attachV40Integrated(audited,template,{enabled:integratedNr});
         if(v40.summary.applied){const nextGrade=gradeScan({template,observation:v40.observation,history:[]},key);p.result.grade=attachBatchEvidence(nextGrade,v40.observation.items);}
         audited=v40.observation;diagnostics?.v40Integration(v40.summary);

@@ -354,6 +354,24 @@ export function attachV40Integrated(observation,template,{enabled=true}={}){
  return {observation:{...observation,items},summary};
 }
 
+
+// Diagnose failures without using bubble answers or exporting labels.
+export function summarizeRectHandFailure(h){
+ const v=h?.variants?.handRowRectFusion;
+ const out={items:1,resolved:Number(v?.status==='single'&&v.review===false),unresolved:0,weakOrMissingRows:0,conflictingRows:0,unresolvedSlots:0,slotConflicts:0,unqualifiedTrailingBlank:0};
+ if(out.resolved)return out;
+ out.unresolved=1;
+ const slots=h?.poseSlots??[],rows=slots[0]?.rowEvidence??[];
+ const accepted=rows.filter(r=>typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)&&Number.isFinite(r.confidence)&&r.confidence>=.80);
+ out.weakOrMissingRows=Number(accepted.length<2);
+ out.conflictingRows=Number(accepted.length===2&&accepted[0].sequence!==accepted[1].sequence);
+ for(const s of slots){out.unresolvedSlots+=Number(s.fusion?.one?.symbol==null);out.slotConflicts+=Number(s.fusion?.one?.conflict===true);}
+ const last=slots[3],short=accepted.some(r=>r.sequence.length<4);
+ const rectBlank=last?.rectangle?.length===2&&last.rectangle.every(p=>p[0]?.qualified&&p[0].blank&&p[1]?.qualified&&p[1].blank);
+ if(short&&last?.fusion?.one?.symbol==null&&!last?.fusion?.spatialBlank&&!rectBlank&&!['centralRectangle','residualRectangle','fittedRectangle','haloRectangle'].some(k=>last?.[k]?.blank===true))out.unqualifiedTrailingBlank=1;
+ return out;
+}
+
 export function attachHandwritingShadow(observation,template){
  const templates=new Map(template.items.map(t=>[t.id,t]));
  const summary={items:0,unavailable:0,uncertain:0,blankWriting:0,complete:0,agree:0,disagree:0,writtenOnly:0,bubbleReview:0,slots:0,strictSlots:0,noPose:0,poseDisagreement:0,bothOther:0,belowThreshold:0,invalidSlot:0,otherAbstention:0,poseAComplete:0,poseBComplete:0,globalComplete:0,relaxedComplete:0,tinySlots:0,tinyAvailable:0,tinyGlyph:0,tinyBlank:0,tinyUncertain:0,tinyRawAComplete:0,tinyRawBComplete:0,tinyEnhancedAComplete:0,tinyEnhancedBComplete:0,tinyEnhancedConsensusComplete:0,fusionTwoComplete:0,fusionOneComplete:0,fusionSpatialComplete:0,fusionTwoSlots:0,fusionOneSlots:0,fusionSpatialSlots:0,fusionConflicts:0,spatialBlankSlots:0,tinyRowAComplete:0,tinyRowBComplete:0,rect80Qualified:0,rect90Qualified:0,rect80Blank:0,rect90Blank:0,rect80Complete:0,rect90Complete:0,rowFusionTwoComplete:0,rowFusionOneComplete:0,rowRectFusionComplete:0,multimodalCandidates:0,weightedQualified:0,weightedBlank:0,weightedCentralRejected:0,weightedEdgeRejected:0,weightedPrintSupported:0,weightedComplete:0,weightedRowComplete:0,centralQualified:0,centralPreliminary:0,centralBlank:0,centralStrokeVeto:0,centralOcrVeto:0,centralDecimalVeto:0,centralPrintMatched:0,centralComplete:0,centralRowComplete:0,residualQualified:0,residualPreliminary:0,residualBlank:0,residualInkVeto:0,residualOcrVeto:0,residualReferenceNoise:0,residualCompactDark:0,residualCoreStroke:0,residualComplete:0,trailingRowComplete:0,fittedQualified:0,fittedBlank:0,fittedGeometryVeto:0,fittedInkVeto:0,fittedOcrVeto:0,fittedComplete:0,fittedRowComplete:0,haloQualified:0,haloBlank:0,haloRemoved:0,haloComplete:0,haloRowComplete:0,haloCnnComplete:0,haloTinyComplete:0,haloOcrComplete:0};
