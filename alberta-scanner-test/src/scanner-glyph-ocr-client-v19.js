@@ -376,17 +376,28 @@ export function qualifyUnknownKeyPatternsV46(sites){
 
 export function qualifyUnknownKeyPatternsV47(sites){
  const trace={weak:0,normalizer:0,blocks:0,qualifiedBlocks:0,ringTested:0,ringPassed:0,inkTested:0,inkPassed:0,inkPositive:0,inkNegative:0,patterns:0};
+ const ink=trace.ink={};
+ const bump=k=>{ink[k]=(ink[k]??0)+1;};
  const byId=new Map();for(const s of sites){const a=byId.get(s.id)??[];a.push(s);byId.set(s.id,a);}
  const normalizers=new Map(sites.map(s=>[s,neighborKeyContrast(s,sites)])),qualified=new Set();
  for(const [id,block] of byId){
   trace.blocks++;let ringTested=0,ringPassed=0,inkTested=0,inkPassed=0,positive=0,negative=0;
-  for(const s of block.filter(s=>s.photo&&['filled','unfilled'].includes(s.state))){
-   const c=normalizers.get(s);if(c===null)continue;
+  for(const s of block.filter(s=>['filled','unfilled'].includes(s.state))){
+   const label=s.state==='filled'?'positive':'negative';
+   if(!s.photo){bump(label+'NoPhoto');continue;}
+   const c=normalizers.get(s);if(c===null){bump(label+'NoContrast');continue;}
    if(s.state==='unfilled'&&!s.flagged&&s.photo.contrast>=28){ringTested++;ringPassed+=Number(Math.abs(c/s.photo.contrast-1)<=.20);}
    const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
-   if(new Set(peers.map(p=>JSON.stringify([p.id,p.j]))).size<2)continue;
+   if(new Set(peers.map(p=>JSON.stringify([p.id,p.j]))).size<2){bump(label+'FewPeers');continue;}
    const filled=s.state==='filled',pattern=keyPatternAt(s.photo,(filled?1.20:.80)*c);
-   const pass=compareRivalInk(pattern,peers.map(p=>p.pattern)).status===(filled?'high-ink':'low-ink');
+   const decision=compareRivalInk(pattern,peers.map(p=>p.pattern));
+   const pass=decision.status===(filled?'high-ink':'low-ink');
+   if(!pass){
+     bump(label+'-'+decision.status);
+     if(!filled&&decision.hi>.16)bump('scoreExceeded');
+     if(!filled&&decision.highCoverage>.12)bump('coverageExceeded');
+     if(!filled&&compareRivalInk(keyPatternAt(s.photo,c),peers.map(p=>p.pattern)).status==='low-ink')bump('nominalWouldPass');
+   }
    inkTested++;inkPassed+=Number(pass);if(pass){if(filled)positive++;else negative++;}
   }
   trace.ringTested+=ringTested;trace.ringPassed+=ringPassed;trace.inkTested+=inkTested;trace.inkPassed+=inkPassed;trace.inkPositive+=positive;trace.inkNegative+=negative;

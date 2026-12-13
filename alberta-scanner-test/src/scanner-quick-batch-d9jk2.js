@@ -1,3 +1,4 @@
+import {projectV48,attachV48} from './scanner-template-v48.js';
 import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
 import { validateStudentNrReference, auditStudentNrPage, attachHandwritingShadow, attachV40Integrated, summarizeRectHandFailure, multipleMarkSuggestion, summarizeV43Boundary, summarizeV44Strip, geometryReviewSuggestion, summarizeV45Fusion, summarizeV46Fusion } from './scanner-nr-reference-audit.js';
 import { collectScannerNrWitnesses, auditConfirmedNr } from './marks-d9jk2.js';
@@ -105,7 +106,10 @@ import {compareReferenceReadings,compareNumericalGeometry} from './scanner-refer
 import {pagePsaProposals} from './psa-nr-discovery.js';
 
 export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{integratedNr=true,onInkInspection=null,research=!!nrReference}={}) {
-  const started=performance.now();let confirmationMs=0;
+  const started=performance.now();let confirmationMs=0,checkpoint=started;
+  const elapsed=stage=>{const now=performance.now()-confirmationMs;diagnostics?.v48Timing?.(stage,now-checkpoint);checkpoint=now;};
+  let grayKey=null;
+  const keyGray=()=>grayKey??=toGrayImage(keyImage);
   if (!isPdf(keyFile) || !isPdf(stackFile)) throw new Error('Choose PDF files for the key and student stack.');
   diagnostics?.suppliedBlank({status:blankFile?'selected':'not-supplied'});
   progress('Opening the answer key and student stack…');
@@ -115,7 +119,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   const pdf = await openPdf(stackFile, signal);
   let glyphJob=null,centerJob=null,researchJob=null;
   try {
-    diagnostics?.stage('marked-discovery');
+    elapsed('opening');diagnostics?.stage('marked-discovery');
     const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
     let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,readStudent,batch;
     // Keep the open PDFs and original student evidence across a fallback.
@@ -153,7 +157,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     page = blank.pdfPage;
     if (!page) throw new Error('The scanner reference is missing its PDF page dimensions.');
     progress('Finding the student response layout…');
-    diagnostics?.stage('discovery');
+    elapsed('sampling');diagnostics?.stage('discovery');
     try{profile=await discoverScannerProfile(blank,page,blank.pdfCorners,signal,diagnostics,pdf.count===1?undefined:markedPages,async(consensus,reviewSignal)=>{
       progress('Check the remaining MC rows…');
       return reviewScannerRows(consensus,await pdf.render(1),reviewSignal);
@@ -174,7 +178,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       if(check.status!=='verified')supplied.reject(check.reason,stats);
       supplied.stats=stats;diagnostics?.suppliedBlank({status:'geometry-verified',...stats});
     }
-    diagnostics?.stage('guided-reference');
+    elapsed('discovery');diagnostics?.stage('guided-reference');
     progress(supplied?'Using the supplied blank reference…':'Refining the reference around verified MC geometry…');
     let controlBlank=blank;
     if(!supplied){
@@ -184,7 +188,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     try{blank=await reconstructPhotometricReference(pdf,blank,profile,photometricSamples,signal,progress,diagnostics);}
     catch(error){signal.throwIfAborted();diagnostics?.photometric({status:'unavailable'});blank=controlBlank;}
     }
-    diagnostics?.stage('enrollment');
+    elapsed('reference');diagnostics?.stage('enrollment');
     progress('Verifying the student response layout…');
     const makeReference=image=>({image:serializeImage(image),corners:image.pdfCorners,matrix:pageTransform(page,image.pdfCorners)});
     reference=makeReference(blank);
@@ -347,7 +351,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       diagnostics?.v41TransferAcquisition({...transferStats,retainedSites:v28StudentWitnesses.length,retainedPages:new Set(v28StudentWitnesses.map(s=>s.page)).size});
     }
     progress('Locating and reading the answer key…');
-    diagnostics?.stage('key-registration');
+    elapsed('registration');diagnostics?.stage('key-registration');
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
     const template = templateSnapshot(profile);
     const readings = new Map((keyRead.items??[]).map(item => [item.id, item]));
@@ -401,11 +405,11 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       }
       if(typeof confirmRecoveredKey !== 'function')throw new Error('The independently recovered key requires teacher confirmation.');
       // Separate key geometry, never student coordinates. Freeze OCR before teacher confirmation.
-      let keyHandwriting=null,keyGlyphJob=null;
+      elapsed('key');let keyHandwriting=null,keyGlyphJob=null;
       try{
         if(geometry.nr?.blocks?.length){
           progress('Checking handwritten numerical responses on the answer key…');
-          const page=keyImage.pdfPage,matrix=pageTransform(page,keyImage.pdfCorners),gray=toGrayImage(keyImage),components=geometry.nr.blocks;
+          const page=keyImage.pdfPage,matrix=pageTransform(page,keyImage.pdfCorners),gray=keyGray(),components=geometry.nr.blocks;
           const boxes=proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:matrix},{allowInk:true,extendedFrame:true,robustFrame:true,stableInterior:true});
           const items=components.flatMap(b=>b.items).map(i=>({id:i.id,kind:'nr',handwritingObservation:{tinyPapers:i.slots.map(s=>[.08,.14].map(inset=>{
             const b=boxes?.[s.id];if(!b)return null;
@@ -431,19 +435,19 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       }catch(error){signal.throwIfAborted();diagnostics?.keyHandwritingFailure();}
       finally{keyGlyphJob?.close();}
       const arbitration=new Map();
-      try{diagnostics?.keyRivals(inspectKeyRivals(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,arbitration));}catch(error){arbitration.clear();signal.throwIfAborted();diagnostics?.keyRivalFailure();}
+      elapsed('keyOCR');try{diagnostics?.keyRivals(inspectKeyRivals(candidate.items,geometry,keyGray(),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,arbitration));}catch(error){arbitration.clear();signal.throwIfAborted();diagnostics?.keyRivalFailure();}
       let multimodalKey=null,arbitratedKey=null,consensusKey=null;
       try{multimodalKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry);arbitratedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration);consensusKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'consensus');}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       let unknownKeySites=[];
-      try{unknownKeySites=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
+      try{unknownKeySites=freezeUnknownKeySites(candidate.items,geometry,keyGray(),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt);}catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
       let unknownKeyV41=[],unknownKeyV46=[],unknownKeyV47=[],localizedKey=null;
       try{
-        const patternTrace={};unknownKeyV41=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v41',patternTrace);diagnostics?.v42KeyPattern(patternTrace);
+        const patternTrace={};unknownKeyV41=freezeUnknownKeySites(candidate.items,geometry,keyGray(),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v41',patternTrace);diagnostics?.v42KeyPattern(patternTrace);
         diagnostics?.v41KeyHandVeto(summarizeKeyHandVeto(candidate.items,keyHandwriting));
-        if(research){const weakTrace={};unknownKeyV46=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v46',weakTrace);diagnostics?.v46KeyPattern(weakTrace);const splitTrace={};unknownKeyV47=freezeUnknownKeySites(candidate.items,geometry,toGrayImage(keyImage),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v47',splitTrace);diagnostics?.v47KeyPattern(splitTrace);}
+        if(research){const weakTrace={};unknownKeyV46=freezeUnknownKeySites(candidate.items,geometry,keyGray(),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v46',weakTrace);diagnostics?.v46KeyPattern(weakTrace);const splitTrace={};unknownKeyV47=freezeUnknownKeySites(candidate.items,geometry,keyGray(),pageTransform(keyImage.pdfPage,keyImage.pdfCorners),project,grayAt,'v47',splitTrace);diagnostics?.v47KeyPattern(splitTrace);}
         localizedKey=freezeKeyMultimodal(candidate.items,keyHandwriting,template,geometry,arbitration,'localized-shadow');
       }catch(error){signal.throwIfAborted();diagnostics?.keyMultimodalFailure();}
-      diagnostics?.stage('key-confirmation');
+      elapsed('keyCalibration');diagnostics?.stage('key-confirmation');
       progress('Review the recovered answer key before marking.');
       const reviewItems=attachQualifiedKeySuggestions(candidate.items,localizedKey,template);
       const confirmationStart=performance.now();const confirmed=await confirmRecoveredKey({template,observations:reviewItems,keyImage,studentReference:blank,referenceSource:supplied?'supplied':'reconstructed'},signal);
@@ -480,7 +484,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       }catch(error){signal.throwIfAborted();diagnostics?.v26Failure('key-calibration');}
     }
     if(controlEnvelope&&keyRead.status==='read'&&!unclear.length){try{const secondary=await read(keyImage,'read-scanner-key',{allowPartialKey:true},controlEnvelope);diagnostics?.referenceComparison('key',compareReferenceReadings(keyRead,secondary));}catch(error){signal.throwIfAborted();}}
-    diagnostics?.stage('marking');
+    grayKey=null;elapsed('keyAudit');diagnostics?.stage('marking');
     const key = { template, answers };
     let comparisonWarning=null;
     const disableComparison=error=>{diagnostics?.comparisonFailure(error.referenceCode??'csv-invalid');comparisonWarning=error.referenceCode?error.message:'Comparison could not be completed.';nrReference=null;};
@@ -508,7 +512,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       if(research)diagnostics?.apertureControls(apertureSyntheticControls());
     }catch(error){signal.throwIfAborted();apertureGeometry=null;diagnostics?.apertureFailure('geometry');}
     const aperturePages=[],results = [];let integrationFailedPages=0;
-    const markingStarted=performance.now(),v47Bank=[],donorCount=Math.min(8,pdf.count),donorPages=new Set(Array.from({length:donorCount},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,donorCount-1))));
+    elapsed('preparation');const markingStarted=performance.now(),v47Bank=[],donorCount=Math.min(8,pdf.count),donorPages=new Set(Array.from({length:donorCount},(_,i)=>1+Math.round(i*(pdf.count-1)/Math.max(1,donorCount-1))));
     let rasterPeak=0,transferMs=0,transferRenderCount=0;
     const rasterBytes=image=>Math.max(0,(image?.width??0)*(image?.height??0)*4);
     for (let page = 1; page <= pdf.count; page++) {
@@ -576,12 +580,21 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         if(research&&apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v43Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v43WidePrediction});diagnostics?.v43Geometry(v43Recovery.summary);diagnostics?.v44Geometry(v43Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v43GeometryFailure();}
         if(research&&apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v45Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v45GridPrediction});diagnostics?.v45Geometry(v45Recovery.summary,v45Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v45GeometryFailure();}
         if(apertureGeometry&&v27Recovery&&v28Recovery?.summary.gridRejected)try{v46Recovery=recoverV28Sites(image,audited,apertureGeometry,measures,v27Recovery,page,{predict:v46EdgePrediction,gridSteps:5});diagnostics?.v46Geometry(v46Recovery.summary,v46Recovery.predictionTrace);}catch(error){signal.throwIfAborted();diagnostics?.v46GeometryFailure();}
+        let projected=null;
+        if(research&&apertureGeometry)try{
+          const start=performance.now();
+          projected=projectV48(image,audited,apertureGeometry,page);
+          const t=projected.trace;
+          diagnostics?.v48Projection?.(t);
+          if(t.targets)diagnostics?.v48Projection?.({targetPages:1,qualifiedTargetPages:t.qualifiedPages,targetHoldouts:t.held,targetHoldoutFailures:t.failed});
+          diagnostics?.v48Timing?.('projection',performance.now()-start);
+        }catch(error){signal.throwIfAborted();diagnostics?.v48Projection?.({exceptions:1});}
         let peerGeometry=null;
         if(apertureGeometry&&pdf.count>=4&&(donorPages.has(page)||v28Recovery?.summary.gridRejected))try{const st=performance.now();peerGeometry=collectV47Geometry(image,audited,apertureGeometry,page);transferMs+=performance.now()-st;diagnostics?.v47GeometryBank(peerGeometry.summary);if(donorPages.has(page)&&peerGeometry.valid)v47Bank.push(peerGeometry);}catch(error){signal.throwIfAborted();diagnostics?.v47TransferFailure();}
         const result={page,grade:attachBatchEvidence(grade,audited.items)};
         diagnostics?.studentReading(observation);
         results.push(result);
-        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,v27Recovery,v28Recovery,v43Recovery,v45Recovery,v46Recovery,peerGeometry,result});
+        aperturePages.push({page,audited,measures,recoveredMeasures,v24RecoveredMeasures,pythonSites,v25Recovery,v27Recovery,v28Recovery,v43Recovery,v45Recovery,v46Recovery,projected,peerGeometry,result});
         diagnostics?.v47Timing('studentPass',performance.now()-pageStarted);
       } catch (error) {
         signal.throwIfAborted();
@@ -727,6 +740,15 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const byId=new Map(audited.items.map(i=>[i.id,i]));
         p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>({...g,handwritingShadow:byId.get(g.id)?.handwritingShadow??null,nrReaderSummary:byId.get(g.id)?.nrStudentAudit??null,handwritingSuggestion:byId.has(g.id)?multipleMarkSuggestion(byId.get(g.id)):null,geometrySuggestion:byId.has(g.id)?geometryReviewSuggestion(byId.get(g.id)):null}))};
       } catch(error) {signal.throwIfAborted();diagnostics?.handwritingShadowFailure();}
+      // Attach after operational grading, integrations and review suggestions.
+      if(p.projected)try{
+        const shadow=attachV48(audited,p.projected,bank,apertureGeometry);
+        diagnostics?.v48Projection?.(shadow.trace);
+        const readings=new Map(shadow.items.filter(i=>i.kind==='nr').map(i=>[i.id,i.nrStudentAudit.v48Projected]));
+        p.result.grade={...p.result.grade,items:p.result.grade.items.map(g=>readings.has(g.id)?
+          {...g,nrReaderSummary:{...g.nrReaderSummary,v48Projected:readings.get(g.id)}}:g)};
+        audited={...audited,items:shadow.items};
+      }catch(error){signal.throwIfAborted();diagnostics?.v48Projection?.({exceptions:1});}
       auditPage(p.page,audited.items);
     }
     diagnostics?.v47Timing('firstPass',firstPassMs);diagnostics?.v47Timing('comparison',performance.now()-comparisonStarted);diagnostics?.v47Timing('transfer',transferMs);diagnostics?.v47Timing('activeTotal',performance.now()-started-confirmationMs);

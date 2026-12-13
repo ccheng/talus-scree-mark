@@ -178,12 +178,12 @@ export function fitV47Transfer(pairs){
 }
 export function predictV47Peer(target,targetPage,donorPages,trace={}){
  const inc=(k,n=1)=>{trace[k]=(trace[k]??0)+n;};
- if(!targetPage?.valid||targetPage.page!==target.page||!finite(target.nominal)||target.nominal<=0)return null;
+ if(!targetPage?.valid||targetPage.page!==target.page||!finite(target.nominal)||target.nominal<=0){inc('invalidTarget');return null;}
  const known=targetPage.records.filter(s=>s.key!==target.key),qualified=[],seen=new Set();
  for(const donor of donorPages){
-  if(!donor?.valid||donor.page===target.page||seen.has(donor.page))continue;seen.add(donor.page);
+  if(!donor?.valid||donor.page===target.page||seen.has(donor.page)){inc('excludedDonor');continue;}seen.add(donor.page);
   const byKey=new Map(donor.records.map(s=>[s.key,s])),witness=byKey.get(target.key);
-  if(!witness||witness.itemId!==target.itemId||witness.slot!==target.slot||witness.symbol!==target.symbol)continue;
+  if(!witness||witness.itemId!==target.itemId||witness.slot!==target.slot||witness.symbol!==target.symbol){inc('missingWitness');continue;}
   inc('donors');
   const pairs=known.map(to=>({to,from:byKey.get(to.key)})).filter(p=>p.from&&p.from.itemId===p.to.itemId&&p.from.slot===p.to.slot&&p.from.symbol===p.to.symbol);
   const same=pairs.filter(p=>p.to.itemId===target.itemId),column=same.filter(p=>p.to.slot===target.slot);
@@ -216,11 +216,11 @@ export function predictV47Peer(target,targetPage,donorPages,trace={}){
 export function validateV47Transfer(targetPage,donors,{predict=predictV47Peer}={}){
  const groups=new Map();for(const s of targetPage.records){const k=JSON.stringify([s.itemId,s.slot]),a=groups.get(k)??[];a.push(s);groups.set(k,a);}
  const held=[];for(const a of groups.values()){a.sort((x,y)=>x.y-y.y);if(a.length>=3)held.push(a[0],a.at(-1));}
- const out={attempted:held.length,predicted:0,passed:0,failed:0,items:0,columns:0,maxError:null,qualified:false,qualifiedGroups:new Set()},items=new Set(),columns=new Set();
+ const out={trace:{},attempted:held.length,predicted:0,passed:0,failed:0,items:0,columns:0,maxError:null,qualified:false,qualifiedGroups:new Set()},items=new Set(),columns=new Set();
  for(const s of held){
-  if(![s.sourceX,s.sourceY].every(finite))continue;
+  if(![s.sourceX,s.sourceY].every(finite)){out.trace.noSource=(out.trace.noSource??0)+1;continue;}
   const hidden={...targetPage,records:targetPage.records.filter(v=>v.key!==s.key)};
-  const p=predict({...s,x:s.sourceX,y:s.sourceY},hidden,donors,{});if(!p)continue;
+  const p=predict({...s,x:s.sourceX,y:s.sourceY},hidden,donors,out.trace);if(!p)continue;
   out.predicted++;const e=dist(p,s)/s.nominal;out.maxError=Math.max(out.maxError??0,e);
   if(e<=.12&&dist(p,s)<=p.uncertainty){out.passed++;items.add(s.itemId);columns.add(s.slot);out.qualifiedGroups.add(JSON.stringify([s.itemId,s.slot]));}else out.failed++;
  }
