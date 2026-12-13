@@ -107,7 +107,7 @@ export function centeredHandCrop(paper){
  return {pixels,width:38,height:38};
 }
 
-export async function readPageTinyHandwriting(job,observation,progress,centerJob=null){
+export async function readPageTinyHandwriting(job,observation,progress,centerJob=null,{extendedResearch=true}={}){
  const entries=[],rows=[],haloEntries=[],centerEntries=[],boundaryEntries=[],boundaryRows=[],stripEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map(),centerById=new Map(),boundaryById=new Map(),boundaryRowById=new Map(),stripById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
@@ -119,13 +119,13 @@ export async function readPageTinyHandwriting(job,observation,progress,centerJob
   }));
   byId.set(i.id,tinySlots);
   const haloTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(haloPapers?.[j]?.[k],true);if(q&&job)haloEntries.push({id:i.id,j,k,...q});return null;}));haloById.set(i.id,haloTiny);
-  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centerJob?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(centerJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
+  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centerJob&&extendedResearch?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(centerJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
   const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
   const tinyRows=[null,null];rowById.set(i.id,tinyRows);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
-  const boundaryTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(boundaryPapers?.[j]?.[k],true);if(q&&centerJob)boundaryEntries.push({id:i.id,j,k,...q});return null;}));boundaryById.set(i.id,boundaryTiny);
+  const boundaryTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(boundaryPapers?.[j]?.[k],true);if(q&&centerJob&&extendedResearch)boundaryEntries.push({id:i.id,j,k,...q});return null;}));boundaryById.set(i.id,boundaryTiny);
   const boundaryRow=[null,null];boundaryRowById.set(i.id,boundaryRow);
-  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&centerJob)boundaryRows.push({id:i.id,k,crop});}
+  for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>boundaryPapers?.[j]?.[k]));if(crop&&centerJob&&extendedResearch)boundaryRows.push({id:i.id,k,crop});}
   const stripReads=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[null,null]]));stripById.set(i.id,stripReads);
   const stripAcquisition=Object.fromEntries(['raw','padded','attenuated'].map(mode=>[mode,[false,false]]));
   for(const mode of ['raw','padded','attenuated'])for(let k=0;k<2;k++){const q=wholeStrips?.[k]?.[mode];if(q&&q.pixels instanceof Uint8Array&&q.pixels.length===q.width*q.height&&Number.isInteger(q.width)&&Number.isInteger(q.height)&&q.width>=8&&q.width<=192&&q.height>=8&&q.height<=96){stripAcquisition[mode][k]=true;if(centerJob)stripEntries.push({id:i.id,k,mode,crop:{pixels:new Uint8Array(q.pixels),width:q.width,height:q.height,sequence:true,preserveFrame:true},changed:q.changed??0});}}

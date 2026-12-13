@@ -50,6 +50,48 @@ export function v43WidePrediction(target,sites,fits,trace={}){
  return {x:target.x+dx,y:target.y+dy,uncertainty:Math.max(.10*target.nominal,...inliers.map(o=>Math.hypot(o.x-dx,o.y-dy)))};
 }
 
+
+export function v45GridPrediction(target,sites,fits,trace={}){
+ const reject=k=>{trace[k]=(trace[k]??0)+1;return null;};
+ const n=target.nominal;if(!finite(n)||n<=0)return reject('invalid');
+ const a=sites.filter(s=>s.key!==target.key&&s.observable===true&&shape(s,fits.get(s.key))&&dist(s,target)<=12*n).sort((x,y)=>dist(x,target)-dist(y,target));
+ const same=a.filter(s=>s.slot===target.slot).slice(0,6),other=a.filter(s=>s.slot!==target.slot).slice(0,12);
+ trace.anchors=(trace.anchors??0)+same.length+other.length;
+ if(same.length<2||other.length<4||new Set(other.map(s=>s.slot)).size<2)return reject('support');
+ const p=[...same,...other].map(s=>({x:(s.x-target.x)/n,y:(s.y-target.y)/n,u:(fits.get(s.key).region.x-s.x)/n,v:(fits.get(s.key).region.y-s.y)/n}));
+ // A target must lie within the anchor hull (including a same-column
+ // segment). Check triangles explicitly instead of allowing extrapolation.
+ const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),origin={x:0,y:0};
+ let inside=false;
+ for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)for(let k=j+1;k<p.length;k++){
+  const [a,b,c]=[p[i],p[j],p[k]],z=cross(a,b,c);if(Math.abs(z)<.1)continue;
+  if([cross(a,b,origin),cross(b,c,origin),cross(c,a,origin)].every(v=>v/z>=-1e-8))inside=true;
+ }
+ if(!inside)return reject('outsideHull');
+ function fit(rows){
+  const m=Array.from({length:3},()=>Array(5).fill(0));
+  for(const q of rows){const f=[1,q.x,q.y];for(let i=0;i<3;i++){for(let j=0;j<3;j++)m[i][j]+=f[i]*f[j];m[i][3]+=f[i]*q.u;m[i][4]+=f[i]*q.v;}}
+  for(let k=0;k<3;k++){let best=k;for(let j=k+1;j<3;j++)if(Math.abs(m[j][k])>Math.abs(m[best][k]))best=j;[m[k],m[best]]=[m[best],m[k]];const d=m[k][k];if(Math.abs(d)<1e-6)return null;for(let j=k;j<5;j++)m[k][j]/=d;for(let i=0;i<3;i++)if(i!==k){const f=m[i][k];for(let j=k;j<5;j++)m[i][j]-=f*m[k][j];}}
+  const u=m.map(r=>r[3]),v=m.map(r=>r[4]);if(![...u,...v].every(finite)||Math.hypot(u[1],u[2])>.06||Math.hypot(v[1],v[2])>.06||Math.hypot(u[0],v[0])>.4)return null;
+  return {u,v,at:q=>[u[0]+u[1]*q.x+u[2]*q.y,v[0]+v[1]*q.x+v[2]*q.y]};
+ }
+ const f=fit(p);if(!f)return reject('model');
+ let error=0,spread=0;
+ for(const q of p){
+  const h=fit(p.filter(v=>v!==q));if(!h)return reject('heldModel');
+  const [u,v]=h.at(q),err=Math.hypot(u-q.u,v-q.v);if(err>.12)return reject('heldResidual');
+  error=Math.max(error,err);spread=Math.max(spread,Math.hypot(h.u[0]-f.u[0],h.v[0]-f.v[0]));
+ }
+ if(spread>.10)return reject('unstable');
+ // Keep same-column anchors as independent witnesses: if they bracket
+ // target, compare their interpolated offset against the full 2D model.
+ const sc=p.slice(0,same.length),lo=sc.filter(q=>q.y<0).sort((a,b)=>b.y-a.y)[0],hi=sc.filter(q=>q.y>0).sort((a,b)=>a.y-b.y)[0];
+ if(lo&&hi){const z=-lo.y/(hi.y-lo.y);if(Math.hypot(lo.u+z*(hi.u-lo.u)-f.u[0],lo.v+z*(hi.v-lo.v)-f.v[0])>.12)return reject('columnConflict');}
+ const uncertainty=Math.max(.10,error+spread);if(uncertainty>.18)return reject('uncertainty');
+ trace.qualified=(trace.qualified??0)+1;
+ return {x:target.x+n*f.u[0],y:target.y+n*f.v[0],uncertainty:n*uncertainty};
+}
+
 export function recoverV28Sites(image,observation,geometry,original,v27,page,{fitRing=refineKeyNrRing,predict=localPrediction}={}){
  const gray=toGrayImage(image),summary=Object.fromEntries(v28SiteFields.map(k=>[k,0])),sites=[];
  const base=new Map((v27?.observable??original).map(s=>[s.key,s])),rings=new Map(base),envelopes=[],predictionTrace={};
@@ -140,16 +182,16 @@ export function attachV28Students(observation,template,measurements,bank,geometr
  return {observation:{...observation,items},summary};
 }
 
-export function attachV43Geometry(observation,template,measurements,bank,geometry,recovery){
+export function attachV43Geometry(observation,template,measurements,bank,geometry,recovery,version=43){
  const shadow=recovery?attachV28Students(observation,template,measurements,bank,geometry,recovery):null,byId=new Map((shadow?.observation?.items??[]).map(i=>[i.id,i]));
  const items=observation.items.map(i=>{
   if(i.kind!=='nr')return i;const q=byId.get(i.id);
-  const names={v43GeometryRing:'v28LastRing',v43GeometryEnvelope:'v28LastEnvelope'},added={},audits=[];
+  const names={['v'+version+'GeometryRing']:'v28LastRing',['v'+version+'GeometryEnvelope']:'v28LastEnvelope'},added={},audits=[];
   for(const [a,b] of Object.entries(names)){
    const candidate=q?.nrStudentAudit?.[b]??i.nrStudentAudit?.[b]??i.nrStudentAudit?.v27Integrated;
    if(candidate)added[a]=candidate;
    const label=b==='v28LastRing'?'v28-last-ring':'v28-last-envelope',e=(q??i).bubbleAudit?.findLast(v=>v.engine===label);
-   if(e)audits.push({...e,engine:b==='v28LastRing'?'v43-geometry-ring':'v43-geometry-envelope',selected:false,shadow:true});
+   if(e)audits.push({...e,engine:'v'+version+(b==='v28LastRing'?'-geometry-ring':'-geometry-envelope'),selected:false,shadow:true});
   }
   return {...i,nrStudentAudit:{...i.nrStudentAudit,...added},bubbleAudit:[...(i.bubbleAudit??[]),...audits]};
  });
