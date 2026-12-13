@@ -373,6 +373,34 @@ export function qualifyUnknownKeyPatternsV46(sites){
  return {frozen:qualifyUnknownKeyPatternsV41(adjusted),trace};
 }
 
+
+export function qualifyUnknownKeyPatternsV47(sites){
+ const trace={weak:0,normalizer:0,blocks:0,qualifiedBlocks:0,ringTested:0,ringPassed:0,inkTested:0,inkPassed:0,inkPositive:0,inkNegative:0,patterns:0};
+ const byId=new Map();for(const s of sites){const a=byId.get(s.id)??[];a.push(s);byId.set(s.id,a);}
+ const normalizers=new Map(sites.map(s=>[s,neighborKeyContrast(s,sites)])),qualified=new Set();
+ for(const [id,block] of byId){
+  trace.blocks++;let ringTested=0,ringPassed=0,inkTested=0,inkPassed=0,positive=0,negative=0;
+  for(const s of block.filter(s=>s.photo&&['filled','unfilled'].includes(s.state))){
+   const c=normalizers.get(s);if(c===null)continue;
+   if(s.state==='unfilled'&&!s.flagged&&s.photo.contrast>=28){ringTested++;ringPassed+=Number(Math.abs(c/s.photo.contrast-1)<=.20);}
+   const peers=sites.filter(p=>p.symbol===s.symbol&&p.state==='unfilled'&&!p.flagged&&p.pattern&&!(p.id===s.id&&p.j===s.j));
+   if(new Set(peers.map(p=>JSON.stringify([p.id,p.j]))).size<2)continue;
+   const filled=s.state==='filled',pattern=keyPatternAt(s.photo,(filled?1.20:.80)*c);
+   const pass=compareRivalInk(pattern,peers.map(p=>p.pattern)).status===(filled?'high-ink':'low-ink');
+   inkTested++;inkPassed+=Number(pass);if(pass){if(filled)positive++;else negative++;}
+  }
+  trace.ringTested+=ringTested;trace.ringPassed+=ringPassed;trace.inkTested+=inkTested;trace.inkPassed+=inkPassed;trace.inkPositive+=positive;trace.inkNegative+=negative;
+  if(ringTested>=8&&ringPassed===ringTested&&inkTested>=6&&inkPassed===inkTested&&positive>=2&&negative>=4){qualified.add(id);trace.qualifiedBlocks++;}
+ }
+ const adjusted=sites.map(s=>{
+  if(s.state!=='unknown'||s.pattern||!s.photo||s.photo.contrast>=28)return s;
+  trace.weak++;const c=normalizers.get(s);if(c===null)return s;trace.normalizer++;
+  if(!qualified.has(s.id)||s.flagged)return s;
+  const pattern=keyPatternAt(s.photo,.80*c);if(pattern)trace.patterns++;return {...s,pattern};
+ });
+ return {frozen:qualifyUnknownKeyPatternsV41(adjusted),trace};
+}
+
 export function keyRivalPattern(gray,matrix,c,project,grayAt,trace=null){
  const fail=reason=>{if(trace)trace.reason=reason;return null;};
  if(!c||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<=0)return fail('invalid-geometry');
@@ -532,10 +560,10 @@ export function freezeUnknownKeySites(items,geometry,gray,matrix,project,grayAt,
    const flagged=controls.some(n=>i.nrAudit?.[n]?.slots?.[j]?.choices?.some(v=>v.symbol===c.symbol&&keyControlStrong(v)));
    const pt={reason:'provenance'},pattern=['measured','fitted'].includes(c.provenance)?keyRivalPattern(gray,matrix,c,project,grayAt,pt):null;
    if(trace&&state==='unknown')trace[pt.reason]=(trace[pt.reason]??0)+1;
-   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern,...(policy==='v46'?{x:c.x,y:c.y,radius:c.radius,photo:['measured','fitted'].includes(c.provenance)?keyRingPhotometry(gray,matrix,c,project,grayAt):null}:{})});
+   sites.push({id:i.id,j,symbol:c.symbol,state,flagged,provenance:c.provenance,pattern,...(['v46','v47'].includes(policy)?{x:c.x,y:c.y,radius:c.radius,photo:['measured','fitted'].includes(c.provenance)?keyRingPhotometry(gray,matrix,c,project,grayAt):null}:{})});
   }
  }
- if(policy==='v46'){const v=qualifyUnknownKeyPatternsV46(sites);if(trace)Object.assign(trace,v.trace);return v.frozen;}
+ if(policy==='v46'||policy==='v47'){const v=(policy==='v47'?qualifyUnknownKeyPatternsV47:qualifyUnknownKeyPatternsV46)(sites);if(trace)Object.assign(trace,v.trace);return v.frozen;}
  return policy==='v41'?qualifyUnknownKeyPatternsV41(sites):qualifyUnknownKeyPatterns(sites);
 }
 export function auditUnknownKeySites(frozen,answers){
