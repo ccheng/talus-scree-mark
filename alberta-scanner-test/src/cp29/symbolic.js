@@ -380,7 +380,7 @@ export function measureRectHalo(sample){
   const values=dark.filter((_,i)=>i%38>=inset&&i%38<38-inset&&Math.floor(i/38)>=inset&&Math.floor(i/38)<38-inset);
   return {inset,mean:mean(values),peak:Math.max(...values),mass:values.reduce((a,b)=>a+b,0)};
  });
- return {corrected,profiles,apertures,removed:mean(dark)-mean(Array.from(corrected,v=>Math.max(0,bg-v)))};
+ return {corrected,profiles,apertures,removed:Math.max(0,mean(dark)-mean(Array.from(corrected,v=>Math.max(0,bg-v))))};
 }
 export function haloRectangleEvidence(grid,reference,j,sample,refSample){
  if(!grid?.qualified||!reference?.qualified)return null;
