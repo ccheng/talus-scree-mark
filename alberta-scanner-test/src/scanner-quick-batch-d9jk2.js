@@ -112,7 +112,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   const keyImage = await importPdfSheet(keyFile, signal);
   diagnostics?.pages(keyImage,null);
   const pdf = await openPdf(stackFile, signal);
-  let glyphJob=null;
+  let glyphJob=null,centerJob=null;
   try {
     diagnostics?.stage('marked-discovery');
     const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
@@ -491,6 +491,8 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         const controls=await runSyntheticGlyphResearch(glyphJob,(n,total)=>progress('Checking synthetic glyphs '+n+' of '+total+'…'));
         diagnostics?.glyphOcrControls(controls);
       }catch(error){signal.throwIfAborted();glyphJob?.close();glyphJob=null;diagnostics?.glyphOcrFailure('controls');}
+      // Isolate the centered-crop experiment from the established OCR worker.
+      if(glyphJob)try{centerJob=startGlyphResearch(signal);}catch(error){signal.throwIfAborted();diagnostics?.v42CenteredFailure();}
     }
     let apertureGeometry=null;
     try{
@@ -508,9 +510,10 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         let observation = await readStudent(image,{studentMarking:true,nrWitnessBank,nrExcludePage:page,scannerPageIndex:page,handwritingShadow:true,inspectInk:typeof onInkInspection==='function'});
         if(observation.status==='read'){
           if(typeof onInkInspection==='function')try{for(const i of observation.items)for(const [j,pair] of (i.handwritingObservation?.inkInspection??[]).entries())for(const [k,crop] of pair.entries())if(crop)onInkInspection({page,id:i.id,slot:j+1,pose:k+1,crop});}catch(error){signal.throwIfAborted();}
-          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'));
+          const h=await readPageTinyHandwriting(glyphJob,observation,(n,total)=>progress('Reading handwritten NR on page '+page+' · '+n+'/'+total+'…'),centerJob);
           signal.throwIfAborted();observation=h.observation;
           if(h.failed){diagnostics?.tinyHandwritingFailure();glyphJob?.close();glyphJob=null;}
+          if(h.centeredFailed){centerJob?.close();centerJob=null;diagnostics?.v42CenteredFailure();}
         }
         if(controlEnvelope&&page<=3){try{const secondary=await read(image,'read-profile',{studentMarking:true},controlEnvelope);diagnostics?.referenceComparison('students',compareReferenceReadings(observation,secondary));}catch(error){signal.throwIfAborted();}}
         if (observation.status !== 'read') {
@@ -680,7 +683,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     }
     return { results, answers, comparisonWarning, integratedNr, integrationFailedPages };
   } finally {
-    glyphJob?.close();
+    glyphJob?.close();centerJob?.close();
     await pdf.close();
   }
 }

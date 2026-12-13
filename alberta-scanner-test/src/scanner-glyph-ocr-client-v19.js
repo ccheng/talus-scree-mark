@@ -107,7 +107,7 @@ export function centeredHandCrop(paper){
  return {pixels,width:38,height:38};
 }
 
-export async function readPageTinyHandwriting(job,observation,progress){
+export async function readPageTinyHandwriting(job,observation,progress,centerJob=null){
  const entries=[],rows=[],haloEntries=[],centerEntries=[],byId=new Map(),rowById=new Map(),haloById=new Map(),centerById=new Map();
  const clean={...observation,items:observation.items.map(i=>{
   const source=i.handwritingObservation;if(!source)return i;
@@ -119,7 +119,7 @@ export async function readPageTinyHandwriting(job,observation,progress){
   }));
   byId.set(i.id,tinySlots);
   const haloTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const q=tinyHandCrop(haloPapers?.[j]?.[k],true);if(q&&job)haloEntries.push({id:i.id,j,k,...q});return null;}));haloById.set(i.id,haloTiny);
-  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centeredHandCrop(tinyPapers?.[j]?.[k]);if(job&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
+  const centeredTiny=Array.from({length:4},(_,j)=>[0,1].map(k=>{const crop=centerJob?centeredHandCrop(tinyPapers?.[j]?.[k]):null;if(centerJob&&crop)centerEntries.push({id:i.id,j,k,crop});return null;}));centerById.set(i.id,centeredTiny);
   const spatialBlank=Array.from({length:4},(_,j)=>[0,1].map(k=>handBlankSpatial(tinyPapers?.[j]?.[k])));
   const tinyRows=[null,null];rowById.set(i.id,tinyRows);
   for(let k=0;k<2;k++){const crop=tinyHandRow(Array.from({length:4},(_,j)=>tinyPapers?.[j]?.[k]));if(job&&crop)rows.push({id:i.id,k,crop});}
@@ -137,8 +137,9 @@ export async function readPageTinyHandwriting(job,observation,progress){
   try{const reads=await job.readRaw(rows.map(e=>e.crop),progress);if(reads.length!==rows.length)throw Error('Handwriting row count');rows.forEach((e,n)=>{rowById.get(e.id)[e.k]=safeHandRowResult(reads[n]);});}catch{failed=true;}
  }
  if(haloEntries.length&&!failed)try{const reads=await job.readRaw(haloEntries.map(e=>e.crop),progress);if(reads.length!==haloEntries.length)throw Error('Halo OCR count');haloEntries.forEach((e,k)=>{haloById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],e.blankEvidence);});}catch{/* Optional corrected-crop experiment must not change baseline status. */}
- if(centerEntries.length&&!failed)try{const reads=await job.readRaw(centerEntries.map(e=>e.crop),progress);if(reads.length!==centerEntries.length)throw Error('Centered OCR count');centerEntries.forEach((e,k)=>{centerById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],false);});}catch{/* shadow only */}
- return {observation:clean,failed};
+ let centeredFailed=false;
+ if(centerEntries.length&&!failed)try{const reads=await centerJob.readRaw(centerEntries.map(e=>e.crop),progress);if(reads.length!==centerEntries.length)throw Error('Centered OCR count');centerEntries.forEach((e,k)=>{centerById.get(e.id)[e.j][e.k]=tinyHandResult(reads[k],false);});}catch{centeredFailed=true;}
+ return {observation:clean,failed,centeredFailed};
 }
 
 // Spatial blank control: robust interior background, no coherent dark stroke.
