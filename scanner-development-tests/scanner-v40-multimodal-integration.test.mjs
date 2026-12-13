@@ -27,3 +27,13 @@ test('key unknown negative candidates require held-out same-print controls; trut
 test('new diagnostics whitelist aggregate numbers only',()=>{
  const d=createScannerDiagnostics('12345678');d.v40Integration({items:1,recovered:1,secret:'PRIVATE'});d.v40KeyUnknown({sites:1,candidates:1,reasons:{'negative-candidate':1,PRIVATE:1},secret:'PRIVATE'});assert(!d.json().includes('PRIVATE'));assert.equal(JSON.parse(d.json()).v40KeyUnknown.sites,1);
 });
+
+import {gradeScan} from '../alberta-scanner-test/src/grading.js';
+import {attachBatchEvidence,compactRecognitionAuditCsv} from '../alberta-scanner-test/src/scanner-bubble-audit.js';
+import {auditStudentNrPage} from '../alberta-scanner-test/src/scanner-nr-reference-audit.js';
+test('v40 regrading and comparison use recovered decision and preserve prior reader',()=>{
+ const {i,t}=fixture(),template={id:'mock',revision:1,items:[t]},key={template,answers:{N:'1234'}},raw={items:[i]},p=attachV40Integrated(raw,template);
+ assert.equal(gradeScan({template,observation:raw,history:[]},key).pending,1);
+ const g=attachBatchEvidence(gradeScan({template,observation:p.observation,history:[]},key),p.observation.items);assert.equal(g.pending,0);assert.equal(g.score,1);assert.equal(g.items[0].reason,'weak-multimodal-corroboration');assert(compactRecognitionAuditCsv({results:[{page:1,grade:g}]}).includes('v40-integrated'));
+ const a=auditStudentNrPage({kind:'teacher-reference',records:new Map([['1:N',{response:'1234'}]])},1,template,p.observation.items,key.answers);assert.equal(a.engines.v40Integrated.exact,1);assert.equal(a.engines.v27Integrated.review,1);
+});
