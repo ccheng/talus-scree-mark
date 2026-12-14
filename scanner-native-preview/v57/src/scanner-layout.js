@@ -1,4 +1,4 @@
-import { portrait,fullPageEvidence,filterValidatedRows } from './scanner-full-page-v50.js';
+import { portrait,fullPageEvidence,filterValidatedRows,rebuildLanes } from './scanner-full-page-v50.js';
 import { validateAlbertaMapping } from './alberta-nr-grid.js';
 import { proposedWritingBoxes, validatedWritingBoxes } from './completed-handwriting.js';
 import { proposeNrReview } from './cp29/nr-convergence.js';
@@ -181,6 +181,17 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
       diagnostics?.fullPage?.({mcClusters:shadow.stats.clusters,mcAccepted:shadow.stats.accepted,mcPending:shadow.stats.unresolved,
         shadowOverlap:shadow.stats.partialNrOverlap,shadowAmbiguous:Number(shadow.reason==='ambiguous-spatial-cluster'),
         shadowDuplicate:Number(shadow.reason==='duplicate-spatial-row')});
+      // Compare the structural hypothesis without passing it to enrollment.
+      if(numerical&&shadow.status==='unresolved'&&diagnostics?.v55){
+        try{
+          const stats={};
+          const trial=rebuildLanes(markedPages,grids,stats,true);
+          const candidate=corroborateScannerMc(filterValidatedRows(trial,grids),page,grids,{blankRows});
+          diagnostics.v55('layout',{baselineRows:shadow.stats.accepted,trialRows:candidate.stats.accepted,
+            inferredVotes:stats.inferredVotes??0,trialComplete:Number(candidate.status==='corroborated'),
+            unresolvedOverlap:candidate.stats.partialNrOverlap});
+        }catch{diagnostics.v55('layout',{measurementError:1});}
+      }
       if(numerical)markedPages=aligned;
     }
   }

@@ -1,3 +1,4 @@
+import {inspectPrint} from './print-v57.js';
 import {engineRaster} from '../scanner-page.js';
 import {frameObservability} from '../scanner-observability-v24.js';
 // Browser-native port of frozen CP28. Candidate, not selected for grading.
@@ -204,8 +205,16 @@ function tileEvidence(tiles,photo,local=false){
  const check=local&&rows.some(r=>r.state==='contradicted')&&!rows.some(r=>r.state==='missing')?
   localPrintCheck(rows,tiles,photo):null;
  if(check?.match)rows[check.index]=check.match;
+ let print57;
+ if(local&&rows.some(r=>r.state!=='matched')){
+  try{
+   const test=inspectPrint(rows,tiles,photo);
+   print57=test.stats;
+   if(test.match)rows[test.index]=test.match;
+  }catch{print57={error:1};}
+ }
  const matched=rows.filter(r=>r.state==='matched'),missing=rows.filter(r=>r.state==='missing'),contradicted=rows.filter(r=>r.state==='contradicted');
- return {local:check?.stats,total:rows.length,matched:matched.length,missing:missing.length,contradicted:contradicted.length,loss:mean(rows.map(r=>r.state==='missing'?1:1-r.ncc)),bands:[...new Set(rows.map(r=>r.band))].map(b=>({band:b,total:rows.filter(r=>r.band===b).length,matched:matched.filter(r=>r.band===b).length,missing:missing.filter(r=>r.band===b).length,contradicted:contradicted.filter(r=>r.band===b).length})),rows};
+ return {print57,local:check?.stats,total:rows.length,matched:matched.length,missing:missing.length,contradicted:contradicted.length,loss:mean(rows.map(r=>r.state==='missing'?1:1-r.ncc)),bands:[...new Set(rows.map(r=>r.band))].map(b=>({band:b,total:rows.filter(r=>r.band===b).length,matched:matched.filter(r=>r.band===b).length,missing:missing.filter(r=>r.band===b).length,contradicted:contradicted.filter(r=>r.band===b).length})),rows};
 }
 // Scanner PDFs supply page bounds. Register small feeder drift against
 // blank-template print patches outside the response areas before retrying.
@@ -333,7 +342,7 @@ function mapsFor(components,geometry,m){
    const corrected=scannerCorners(m,expected);
    if(corrected){
     const retry=recognize(enrollment,photo,{corners:corrected,handwriting,allowPartialKey:false,studentCapture,scannerBlank,measureBlank,inspectInk});
-    if(retry.status==='research-read')return {...retry,scannerAligned:true};
+    if(retry.status==='research-read')return {...retry,scannerAligned:true,print57:expected.print57};
    }
   }
   // Registered scanner keys can move their response grid while retaining

@@ -1,3 +1,5 @@
+import {shadowLayout} from './scanner-research-v56.js';
+import {rejectedStudentCounts} from './scanner-shadow-v55.js';
 import {integrateV49} from './scanner-integration-v49.js';
 import {projectV48,attachV48} from './scanner-template-v48.js';
 import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
@@ -61,7 +63,8 @@ async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   await run(first,'first-native','native');
   await run(first,'first-marked-native','marked-native');
 }
-async function discoverMarkedPages(pdf,signal,progress,diagnostics){
+async function discoverMarkedPages(pdf,signal,progress,diagnostics,research=false){
+  const trial=[];let bytes=0;
   const count=Math.min(5,pdf.count),samples=[];
   let page;
   for(let i=0;i<count;i++){
@@ -75,6 +78,13 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
       const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
       if(result.bands)diagnostics?.fullPage?.({bands:result.bands});
       samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
+      if(research&&diagnostics?.v56&&page.height>page.width){
+        try{
+          const matrix=pageTransform(page,image.pdfCorners);
+          bytes+=image.width*image.height;
+          if(matrix&&bytes<=16*1024*1024)trial.push({...samples.at(-1),gray:toGrayImage(image),toPixels:matrix});
+        }catch{diagnostics.v56({sampleError:1});}
+      }
       if(index===1&&diagnostics){
         try{const repeat=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);diagnostics.v26Repeat(compareRepeatRows(samples[0].rows,scannerPageRows(repeat)));}
         catch(error){signal.throwIfAborted();diagnostics.v26Failure('repeat-discovery');}
@@ -86,6 +96,13 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
   if(samples.length&&samples[0].index!==1){
     const research=alignMarkedScannerPages(samples.map((s,i)=>({...s,index:i+1})),page);
     diagnostics?.fullPage?.({alternateAligned:research.length});
+  }
+  if(research&&diagnostics?.v56&&page?.height>page?.width){
+    try{
+      diagnostics.v56(trial.length===samples.length&&trial.length>=3?
+        shadowLayout(trial,page):{skipped:1});
+    }catch{diagnostics.v56({trialError:1});}
+    trial.length=0;
   }
   const aligned=page?alignMarkedScannerPages(samples,page):[];
   diagnostics?.markedPages({sampled:count,detected:samples.length,aligned:aligned.length,rows:samples.map(s=>s.rows.length),fitRms:aligned.slice(1).map(s=>s.heldOutRms)});
@@ -128,7 +145,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   let glyphJob=null,centerJob=null,researchJob=null;
   try {
     elapsed('opening');diagnostics?.stage('marked-discovery');
-    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
+    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics,true);
     let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,readStudent,batch;
     // Keep the open PDFs and original student evidence across a fallback.
     for(;;){
@@ -214,7 +231,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     // A native pose is only a proposal: run the same full CP29 gate again.
     // Per-attempt, identical PDF page and dimensions only. Never cache a
     // registration outcome. Every retry still runs the full profile checks.
-    const poseCache=new Map();
+    const poseCache=new Map(),failedPose=new WeakMap();
     readStudent=async(image,options,model=envelope,kind='student')=>{
       const first=await read(image,'read-profile',options,model);diagnostics?.registrationTrial(kind==='student'?'student-primary':kind,first);
       if(!retryableRegistration(first)||supplied||!markedPages[0]?.rows)return first;
@@ -233,6 +250,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         if(!corners){diagnostics?.registrationRetry('no-pose');return first;}
         const retry=await read(image,'read-profile',{...options,corners},model);diagnostics?.registrationTrial(kind==='student'?'student-geometry':kind+'-geometry',retry);
         diagnostics?.registrationRetry(retry.status==='read'?'accepted':'rejected');
+        if(retry.status!=='read')failedPose.set(retry,corners);
         return retry; // preserve the actual final failed gate, not the initial failure
       }catch(error){signal.throwIfAborted();diagnostics?.registrationRetry('error');return first;}
     };
@@ -270,6 +288,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const readStrict=readStudent;
     readStudent=async(image,options,model=envelope,kind='student')=>{
       const first=await readStrict(image,options,model,kind);
+      if(kind==='student'&&Number.isSafeInteger(options.scannerPageIndex))
+        diagnostics?.v57?.(options.nrWitnessOnly?'calibration':'marking',
+          first.registration?.print57??first.registration?.diagnostics?.registrationEvidence?.print57);
       if(kind!=='student'||supplied||!Number.isSafeInteger(options.scannerPageIndex))return first;
       const portrait=page.height>page.width;
       if(portrait)diagnostics?.v54?.(first.registration?.local??first.registration?.diagnostics?.registrationEvidence?.local);
@@ -309,6 +330,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const retry=await readStrict(image,options,printAlternative.envelope,'print-recovery');
       diagnostics?.printRecovery(retry.status==='read');
       return retry.status==='read'?retry:first;
+    };
+    // Count the final decision once per page in each distinct pass.
+    const registeredRead=readStudent;
+    readStudent=async(image,options,...rest)=>{
+      const result=await registeredRead(image,options,...rest);
+      if(options.studentMarking&&Number.isSafeInteger(options.scannerPageIndex)){
+        diagnostics?.v55?.(options.nrWitnessOnly?'calibration':'marking',result.status==='read'?
+          {registered:1}:rejectedStudentCounts(result,profile,image,failedPose.get(result)??image.pdfCorners));
+      }
+      return result;
     };
     if(supplied){
       progress('Checking the supplied blank against the student stack…');

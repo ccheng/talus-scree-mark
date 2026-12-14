@@ -384,7 +384,7 @@ export function filterValidatedRows(samples,grids,diagnostics){
 
 // Recover gaps in a printed lane. The model proposes search windows only.
 // Every replacement requires a unique measured circle in each column.
-export function rebuildLanes(samples,grids,stats={}){
+export function rebuildLanes(samples,grids,stats={},research=false){
  const anchors=[];
  const eligible=r=>!r.conflict&&Number.isSafeInteger(r.number)&&r.number>0&&r.number<=300&&
   r.observed>=r.points.length-1&&!grids.some(b=>r.points.some(p=>inside(p,b.bounds)));
@@ -401,8 +401,9 @@ export function rebuildLanes(samples,grids,stats={}){
  for(const a of stable)for(const b of stable){
   const gap=b.number-a.number;
   if(gap<2||gap>6||!lane(a,b))continue;
+  if(research&&stable.some(c=>c.number>a.number&&c.number<b.number&&!lane(a,c)))continue;
   if(stable.some(c=>c.number>a.number&&c.number<b.number&&lane(a,c)))continue;
-  if(gap===2&&!samples.some(s=>s.rows.some(r=>r.number===a.number+1&&lane(r,a)&&r.observed<r.points.length)))continue;
+  if(!research&&gap===2&&!samples.some(s=>s.rows.some(r=>r.number===a.number+1&&lane(r,a)&&r.observed<r.points.length)))continue;
   const step=(b.points[0].y-a.points[0].y)/gap;
   if(step<2.2*a.points[0].radius||step>3*(a.points[1].x-a.points[0].x))continue;
   // A third printed row must independently predict this spacing.
@@ -428,17 +429,34 @@ export function rebuildLanes(samples,grids,stats={}){
    if(matches.length>1||matches.some(r=>r.conflict||r.number&&r.number!==n)||
       s.rows.some(r=>r.header&&r.number===n&&!compatible(r,model))){conflict=true;break;}
    const r=matches[0];
-   if(!r||!eligible(r)||r.number!==n)continue;
+   const inferred=!r||!r.number;
+   if(inferred&&research){
+    // Reject nearby shifted windows, competing identities and alternate
+    // option counts. Require a complete, unique physical row on each voter.
+    if(s.rows.some(q=>q!==r&&(q.number===n||q.points.some(p=>model.points.some(v=>dist(p,v)<1.5))))){
+     conflict=true;break;
+    }
+    const pitch=model.points[1].x-model.points[0].x;
+    const ends=[{...model.points[0],x:model.points[0].x-pitch},
+     {...model.points.at(-1),x:model.points.at(-1).x+pitch}];
+    if((s.rings??[]).some(q=>ends.some(p=>dist(q,p)<1.5))){conflict=true;break;}
+   }else if(!r||!eligible(r)||r.number!==n)continue;
    const points=model.points.map((p,i)=>{
     const hits=(s.rings??[]).filter(q=>dist(q,p)<=1.5&&Math.abs(q.radius-p.radius)<=.3*p.radius);
     if(hits.length)return hits.length===1?hits[0]:null;
+    if(inferred)return null;
     const q=r.points[i];
     return q.radius>0&&Math.abs(q.radius-p.radius)<=.3*p.radius?q:null;
    });
    if(points.every(Boolean))changes.push({s,r,points});
   }
   if(conflict||new Set(changes.map(c=>c.s.index)).size<3){count(stats,'laneBlocked');continue;}
-  for(const {s,r,points} of changes)s.rows[s.rows.indexOf(r)]={...r,header:true,observed:points.length,points};
+  for(const {s,r,points} of changes){
+   const row={...r,header:true,observed:points.length,points,number:n};
+   if(!r||!r.number){row.structuralIdentity=true;count(stats,'inferredVotes');}
+   if(r)s.rows[s.rows.indexOf(r)]=row;
+   else s.rows.push(row);
+  }
   count(stats,'laneRecovered');
  }
  return result;
