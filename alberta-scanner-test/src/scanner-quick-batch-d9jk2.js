@@ -1,3 +1,4 @@
+import {rejectedStudentCounts} from './scanner-shadow-v55.js';
 import {integrateV49} from './scanner-integration-v49.js';
 import {projectV48,attachV48} from './scanner-template-v48.js';
 import {attachQualifiedKeySuggestions} from './scanner-key-review.js';
@@ -214,7 +215,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     // A native pose is only a proposal: run the same full CP29 gate again.
     // Per-attempt, identical PDF page and dimensions only. Never cache a
     // registration outcome. Every retry still runs the full profile checks.
-    const poseCache=new Map();
+    const poseCache=new Map(),failedPose=new WeakMap();
     readStudent=async(image,options,model=envelope,kind='student')=>{
       const first=await read(image,'read-profile',options,model);diagnostics?.registrationTrial(kind==='student'?'student-primary':kind,first);
       if(!retryableRegistration(first)||supplied||!markedPages[0]?.rows)return first;
@@ -233,6 +234,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
         if(!corners){diagnostics?.registrationRetry('no-pose');return first;}
         const retry=await read(image,'read-profile',{...options,corners},model);diagnostics?.registrationTrial(kind==='student'?'student-geometry':kind+'-geometry',retry);
         diagnostics?.registrationRetry(retry.status==='read'?'accepted':'rejected');
+        if(retry.status!=='read')failedPose.set(retry,corners);
         return retry; // preserve the actual final failed gate, not the initial failure
       }catch(error){signal.throwIfAborted();diagnostics?.registrationRetry('error');return first;}
     };
@@ -309,6 +311,16 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const retry=await readStrict(image,options,printAlternative.envelope,'print-recovery');
       diagnostics?.printRecovery(retry.status==='read');
       return retry.status==='read'?retry:first;
+    };
+    // Count the final decision once per page in each distinct pass.
+    const registeredRead=readStudent;
+    readStudent=async(image,options,...rest)=>{
+      const result=await registeredRead(image,options,...rest);
+      if(options.studentMarking&&Number.isSafeInteger(options.scannerPageIndex)){
+        diagnostics?.v55?.(options.nrWitnessOnly?'calibration':'marking',result.status==='read'?
+          {registered:1}:rejectedStudentCounts(result,profile,image,failedPose.get(result)??image.pdfCorners));
+      }
+      return result;
     };
     if(supplied){
       progress('Checking the supplied blank against the student stack…');

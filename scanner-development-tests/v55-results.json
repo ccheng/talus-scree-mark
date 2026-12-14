@@ -1,0 +1,294 @@
+{
+  "development": {
+    "discovery": {
+      "rawRows": 106,
+      "complete": 37,
+      "numbered": 64,
+      "header": 68,
+      "gridProposals": 5,
+      "threeOrMore": 60,
+      "uniqueComplete": 4
+    },
+    "A_mc": {
+      "total": 68,
+      "missing": 0,
+      "review": 6,
+      "multipleFlag": 4,
+      "vetoedCorrect": 0,
+      "correct": 62,
+      "wrong": 0
+    },
+    "A_nr": {
+      "total": 4,
+      "missing": 0,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 4,
+      "wrong": 0
+    },
+    "B_mc": {
+      "total": 68,
+      "missing": 0,
+      "review": 6,
+      "multipleFlag": 4,
+      "vetoedCorrect": 0,
+      "correct": 62,
+      "wrong": 0
+    },
+    "B_nr": {
+      "total": 4,
+      "missing": 0,
+      "review": 1,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 3,
+      "wrong": 0
+    },
+    "C_mc": {
+      "total": 68,
+      "missing": 64,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 4,
+      "wrong": 0
+    },
+    "C_nr": {
+      "total": 4,
+      "missing": 4,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    "D_mc": {
+      "total": 68,
+      "missing": 64,
+      "review": 1,
+      "multipleFlag": 0,
+      "vetoedCorrect": 1,
+      "correct": 3,
+      "wrong": 0
+    },
+    "D_nr": {
+      "total": 4,
+      "missing": 4,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    "sameSymbol_nr": {
+      "total": 4,
+      "missing": 3,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 1,
+      "wrong": 0
+    },
+    "joint_nr": {
+      "total": 4,
+      "missing": 0,
+      "review": 3,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 1,
+      "wrong": 0
+    },
+    "controls": {
+      "exclusion": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 13,
+        "pending": 3
+      },
+      "targeted": {
+        "status": "unresolved",
+        "reason": "nonconsecutive-printed-identities",
+        "clusters": 16,
+        "accepted": 16,
+        "pending": 0
+      },
+      "structural": {
+        "status": "unresolved",
+        "reason": "nonconsecutive-printed-identities",
+        "clusters": 16,
+        "accepted": 16,
+        "pending": 0
+      }
+    },
+    "consensus": {
+      "aligned": 4,
+      "status": "unresolved",
+      "reason": "unresolved-marked-row",
+      "stats": {
+        "sampled": 4,
+        "clusters": 26,
+        "accepted": 13,
+        "unresolved": 13,
+        "transient": 0,
+        "extra": 0,
+        "labelConflicts": 0,
+        "missingLabelVotes": 11,
+        "missingHeaderVotes": 10,
+        "missingSiteVotes": 3,
+        "partialNrOverlap": 0,
+        "blankMatched": 0,
+        "blankConflicts": 0,
+        "blankRecovered": 0,
+        "finalAccepted": 13
+      }
+    }
+  },
+  "heldOut": {
+    "discovery": {
+      "rawRows": 106,
+      "complete": 37,
+      "numbered": 64,
+      "header": 68,
+      "gridProposals": 5,
+      "threeOrMore": 60,
+      "uniqueComplete": 4
+    },
+    "A_mc": {
+      "total": 68,
+      "missing": 0,
+      "review": 6,
+      "multipleFlag": 4,
+      "vetoedCorrect": 0,
+      "correct": 62,
+      "wrong": 0
+    },
+    "A_nr": {
+      "total": 4,
+      "missing": 0,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 4,
+      "wrong": 0
+    },
+    "B_mc": {
+      "total": 68,
+      "missing": 0,
+      "review": 6,
+      "multipleFlag": 4,
+      "vetoedCorrect": 0,
+      "correct": 62,
+      "wrong": 0
+    },
+    "B_nr": {
+      "total": 4,
+      "missing": 0,
+      "review": 1,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 3,
+      "wrong": 0
+    },
+    "C_mc": {
+      "total": 68,
+      "missing": 64,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 4,
+      "wrong": 0
+    },
+    "C_nr": {
+      "total": 4,
+      "missing": 4,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    "D_mc": {
+      "total": 68,
+      "missing": 64,
+      "review": 1,
+      "multipleFlag": 0,
+      "vetoedCorrect": 1,
+      "correct": 3,
+      "wrong": 0
+    },
+    "D_nr": {
+      "total": 4,
+      "missing": 4,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 0,
+      "wrong": 0
+    },
+    "sameSymbol_nr": {
+      "total": 4,
+      "missing": 3,
+      "review": 0,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 1,
+      "wrong": 0
+    },
+    "joint_nr": {
+      "total": 4,
+      "missing": 0,
+      "review": 3,
+      "multipleFlag": 0,
+      "vetoedCorrect": 0,
+      "correct": 1,
+      "wrong": 0
+    },
+    "controls": {
+      "exclusion": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 9,
+        "pending": 7
+      },
+      "targeted": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 15,
+        "pending": 1
+      },
+      "structural": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 15,
+        "pending": 1
+      }
+    },
+    "consensus": {
+      "aligned": 4,
+      "status": "unresolved",
+      "reason": "unresolved-marked-row",
+      "stats": {
+        "sampled": 4,
+        "clusters": 26,
+        "accepted": 9,
+        "unresolved": 17,
+        "transient": 0,
+        "extra": 0,
+        "labelConflicts": 0,
+        "missingLabelVotes": 11,
+        "missingHeaderVotes": 10,
+        "missingSiteVotes": 6,
+        "partialNrOverlap": 0,
+        "blankMatched": 0,
+        "blankConflicts": 0,
+        "blankRecovered": 0,
+        "finalAccepted": 9
+      }
+    }
+  }
+}
