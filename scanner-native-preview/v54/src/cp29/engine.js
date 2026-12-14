@@ -69,6 +69,39 @@ export function canReadCroppedScannerKey(identity, evidence, tiles, matrix, imag
  });
 }
 
+// Test a single suspect tile against a translation estimated exclusively
+// from independent neighbouring print. Hold out every third neighbour.
+// Extra or missing ink is diagnostic only and cannot authorize a read.
+export function localPrintCheck(rows,tiles,photo){
+ const bad=rows.filter(r=>r.state==='contradicted');
+ if(bad.length!==1)return {stats:{distributedPrint:Number(new Set(bad.map(r=>r.band)).size>1)}};
+ const target=bad[0],index=rows.indexOf(target),tile=tiles[index];
+ const near=rows.filter(r=>r.state==='matched'&&r.ncc>=.83&&
+   (Math.abs(r.x-target.x)>=tile.w||Math.abs(r.y-target.y)>=tile.h))
+   .sort((a,b)=>Math.hypot(a.x-target.x,a.y-target.y)-Math.hypot(b.x-target.x,b.y-target.y)).slice(0,18);
+ const train=near.filter((_,i)=>i%3!==0),held=near.filter((_,i)=>i%3===0);
+ if(near.length<9||new Set(train.map(r=>r.band)).size<2||
+   Math.max(...train.map(r=>r.x))-Math.min(...train.map(r=>r.x))<photo.width*.12||
+   Math.hypot(near[0].x-target.x,near[0].y-target.y)>tile.w*4)return {stats:{localSparse:1}};
+ const dx=meanOffset('dx'),dy=meanOffset('dy');
+ function meanOffset(k){return train.reduce((n,r)=>n+r[k],0)/train.length;}
+ if(!near.every(r=>Math.hypot(r.dx-dx,r.dy-dy)<=1.5))return {stats:{localDrift:1}};
+ const stats={localHeld:held.length,localSupported:1};
+ const samples=[];
+ for(let j=-tile.h/2;j<tile.h/2;j+=3)for(let i=-tile.w/2;i<tile.w/2;i+=3)
+  samples.push(E.sample(photo,tile.x+i+dx,tile.y+j+dy));
+ const ncc=E.ncc(tile.samples,samples),ink=samples.filter(v=>v<.65).length/samples.length;
+ const common=samples.filter((v,i)=>v<.65&&tile.samples[i]<.65).length/samples.length;
+ if(ncc>=.72&&ink>=tile.ink*.3){
+  stats.localMatched=1;
+  return {stats,index,match:{...target,dx,dy,ncc,ink,state:'matched'}};
+ }
+ if(common>=tile.ink*.8&&ink>=tile.ink*1.25)stats.extraInk=1;
+ else if(common>=ink*.8&&ink<=tile.ink*.75)stats.lostInk=1;
+ else stats.changedPrint=1;
+ return {stats};
+}
+
 export async function createBrowserEngine({load=browserAsset,orientation='portrait',page:nativePage=null}={}){
  const api=await loadSymbolic(load);
  const landscape=orientation==='landscape';
@@ -158,7 +191,7 @@ function printTiles(ref,components){
  }
  return out;
 }
-function tileEvidence(tiles,photo){
+function tileEvidence(tiles,photo,local=false){
  const rows=tiles.map(t=>{
   const sample=(dx,dy)=>{const a=[];for(let j=-t.h/2;j<t.h/2;j+=3)for(let i=-t.w/2;i<t.w/2;i+=3)a.push(E.sample(photo,t.x+i+dx,t.y+j+dy));return a;};
   let best={ncc:-1,dx:0,dy:0,ink:0};
@@ -168,8 +201,11 @@ function tileEvidence(tiles,photo){
   const state=best.ink<t.ink*.3?'missing':best.ncc>=.72?'matched':'contradicted';
   return {x:t.x,y:t.y,band:t.band,referenceInk:t.ink,...best,state};
  });
+ const check=local&&rows.some(r=>r.state==='contradicted')&&!rows.some(r=>r.state==='missing')?
+  localPrintCheck(rows,tiles,photo):null;
+ if(check?.match)rows[check.index]=check.match;
  const matched=rows.filter(r=>r.state==='matched'),missing=rows.filter(r=>r.state==='missing'),contradicted=rows.filter(r=>r.state==='contradicted');
- return {total:rows.length,matched:matched.length,missing:missing.length,contradicted:contradicted.length,loss:mean(rows.map(r=>r.state==='missing'?1:1-r.ncc)),bands:[...new Set(rows.map(r=>r.band))].map(b=>({band:b,total:rows.filter(r=>r.band===b).length,matched:matched.filter(r=>r.band===b).length,missing:missing.filter(r=>r.band===b).length,contradicted:contradicted.filter(r=>r.band===b).length})),rows};
+ return {local:check?.stats,total:rows.length,matched:matched.length,missing:missing.length,contradicted:contradicted.length,loss:mean(rows.map(r=>r.state==='missing'?1:1-r.ncc)),bands:[...new Set(rows.map(r=>r.band))].map(b=>({band:b,total:rows.filter(r=>r.band===b).length,matched:matched.filter(r=>r.band===b).length,missing:missing.filter(r=>r.band===b).length,contradicted:contradicted.filter(r=>r.band===b).length})),rows};
 }
 // Scanner PDFs supply page bounds. Register small feeder drift against
 // blank-template print patches outside the response areas before retrying.
@@ -291,7 +327,7 @@ function mapsFor(components,geometry,m){
   const calibration=measureBlank?markingCalibration.scanner:markingCalibration[studentCapture];
   corners=corners??proposePageCorners(photo);
   if(!corners||corners.length!==4)return {status:'retake',reason:'page-corners',items:[]};
-  const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>b.smallMc?smallMcEvidence(ref,p,b,enrollment.smallAnchors?.[b.id],S,E):regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
+  const m=pageTransform(page,corners),gphoto=toGrayImage(photo),p=rectify(photo,m,gphoto),geo=components.map(b=>b.smallMc?smallMcEvidence(ref,p,b,enrollment.smallAnchors?.[b.id],S,E):regionEvidence(ref,p,b)),expected=tileEvidence(tiles,p,scannerPdf&&studentCapture==='scanner'&&H>W&&!allowPartialKey&&!altTiles.length),other=tileEvidence(altTiles,p),identity=decide(geo,expected,other);
   const geometry=geo.map(({predict,models,...g})=>g),provenance={identity,geometry,expected,other};
   if(scannerPdf&&identity.state!=='consistent'&&['unobserved-geometry','printed-content'].includes(identity.reason)){
    const corrected=scannerCorners(m,expected);

@@ -79,6 +79,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
   const sourceGroups=groups(item),targetGroups=groups(key);
+  if(item.kind==='mc'&&key.manualIdentity)return {id:item.id,kind:'mc',status:'unreadable',review:true,rawText:null,manualIdentity:true,reasons:['verify-printed-number']};
   if(item.kind==='mc')return readScannerMcKey(key,sourceGroups[0],{keyGray,keyMatrix,blankGray,blankMatrix,observe,read});
   let unsafe=false;
   const calibrated=targetGroups.map((target,j)=>target.map((c,k)=>{
@@ -120,4 +121,25 @@ export function validateConfirmedKey(template,answers,normalize){
  if(ids.size!==template.items.length||Object.keys(answers).length!==ids.size||Object.keys(answers).some(id=>!ids.has(id))||
     template.items.some(i=>!Object.hasOwn(answers,i.id)||normalize(i,answers[i.id]).status!=='valid'))throw Error('Confirm a valid answer for every question before marking.');
  return Object.fromEntries(template.items.map(i=>[i.id,answers[i.id]]));
+}
+
+// Research only. Never expose partial answers to confirmation or grading.
+export function measurePartialKey(profile,geometry,read){
+ const counts={};
+ if(geometry?.authorization!=='geometry-proposal-only')return counts;
+ for(const kind of ['mc','nr']){
+  const components=profile.components.filter(b=>b.kind===kind);
+  const part=geometry[kind]?.status==='review'?geometry[kind]:kind==='nr'?geometry.researchNr:null;
+  if(!components.length||part?.status!=='review'||part.authorization!=='geometry-proposal-only')continue;
+  try{
+   const result=read({...profile,components},{authorization:geometry.authorization,[kind]:part});
+   if(result.status!=='review'){counts[kind+'Failed']=1;continue;}
+   const n=result.items.length;
+   const single=result.items.filter(i=>i.status==='single'&&!i.review).length;
+   counts[kind+'Items']=n;
+   counts[kind+'Single']=single;
+   counts[kind+'Review']=n-single;
+  }catch{counts[kind+'Failed']=1;}
+ }
+ return counts;
 }

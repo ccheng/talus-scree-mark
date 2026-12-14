@@ -33,7 +33,7 @@ import { discoverScannerProfile } from './scanner-layout.js';
 import { deriveScannerReference } from './scanner-reference.js';
 import {reconstructAffineScannerReference,geometryCorners,holdoutIndices,shouldSelectAffine,retryableRegistration,printOnlyFailure,alternativeReferencePlan} from './scanner-affine-reference-v16.js';
 import { inspectScannerKeyGeometry } from './scanner-key-inspection.js';
-import { readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader-d9jk2.js';
+import { measurePartialKey, readIndependentScannerImage, validateConfirmedKey } from './scanner-key-reader-d9jk2.js';
 import { scannerPageRows,alignMarkedScannerPages,scannerPageFit } from './scanner-marked-consensus.js';
 import { refineScannerReference } from './scanner-guided-reference.js';
 import {reviewScannerRows} from './scanner-row-review.js';
@@ -270,11 +270,22 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const readStrict=readStudent;
     readStudent=async(image,options,model=envelope,kind='student')=>{
       const first=await readStrict(image,options,model,kind);
-      if(kind!=='student'||supplied||!affineSelected||!printOnlyFailure(first)||!Number.isSafeInteger(options.scannerPageIndex))return first;
+      if(kind!=='student'||supplied||!Number.isSafeInteger(options.scannerPageIndex))return first;
+      const portrait=page.height>page.width;
+      if(portrait)diagnostics?.v54?.(first.registration?.local??first.registration?.diagnostics?.registrationEvidence?.local);
+      if(portrait&&first.registration?.reasons?.[0]==='printed-content'){
+        const e=first.registration?.diagnostics?.registrationEvidence;
+        diagnostics?.v53?.({printFailures:1,printOnly:Number(!!printOnlyFailure(first)),
+          oneContradiction:Number(e?.contradicted===1),manyContradictions:Number(e?.contradicted>1)});
+      }
+      if((!affineSelected&&!portrait)||!printOnlyFailure(first))return first;
       const target=options.scannerPageIndex;
       if(!printAlternativeTried){
-        printAlternativeTried=true;
         const plan=alternativeReferencePlan(pdf.count,markedPages,target);
+        // Page one is the reference frame. Excluding it yields no plan.
+        // Do not consume the one attempt until an eligible target exists.
+        printAlternativeTried=!!plan||!portrait;
+        if(portrait)diagnostics?.v53?.({printPlan:Number(!!plan),printSkipped:Number(!plan)});
         if(plan){
           const stats={held:plan.held.length,read:0,construction:plan.construction.length,qualified:false};
           try{
@@ -287,6 +298,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
                 const trial=await readStrict(witness,{studentMarking:true,nrWitnessOnly:true},altEnvelope,'print-alternative');
                 stats.read+=Number(trial.status==='read');
               }
+              if(portrait)diagnostics?.v53?.({printHeld:stats.held,printPassed:stats.read});
               if(stats.read===stats.held){stats.qualified=true;printAlternative={envelope:altEnvelope,construction:new Set(plan.construction.map(a=>a.index))};}
             }
           }catch(error){signal.throwIfAborted();stats.error=true;}
@@ -389,12 +401,18 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     if (keyRead.status !== 'read' || unclear.length) {
       diagnostics?.stage('key-recovery');
       progress('Checking the answer key in its own printed layout…');
-      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics,progress);
+      const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics,progress,keyFile);
       diagnostics?.keyGeometry(geometry);
       signal.throwIfAborted();
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
         pageTransform(keyImage.pdfPage, keyImage.pdfCorners), blank, reference.matrix,nrWitnessBank);
       diagnostics?.keyReading(candidate);
+      if(candidate.status!=='review'&&keyImage.pdfPage.height>keyImage.pdfPage.width&&profile.page.height>profile.page.width){
+        diagnostics?.v54?.(measurePartialKey(profile,geometry,(partial,layout)=>
+          readIndependentScannerImage(partial,layout,keyImage,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),
+            blank,reference.matrix,nrWitnessBank)));
+        signal.throwIfAborted();
+      }
       let keyShadow=[],pythonKeySites=[],blindV25=[],blindV26=[],blindV27=[],blindV28=[],transferV42=null;
       if(candidate.status==='review'){
         try{keyShadow=measureKeyShadow(keyImage,geometry,pageTransform(keyImage.pdfPage,keyImage.pdfCorners),candidate.items);}

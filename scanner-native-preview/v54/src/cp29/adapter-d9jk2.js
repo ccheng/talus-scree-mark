@@ -196,7 +196,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
     };
    });
    const e=q.provenance?.expected,g=q.provenance?.geometry??[];
-   const registrationEvidence={tiles:e?.total??0,matched:e?.matched??0,missing:e?.missing??0,contradicted:e?.contradicted??0,bands:e?.bands?.length??0,loss:Number.isFinite(e?.loss)?e.loss:null,unobserved:g.reduce((n,b)=>n+(b.unobserved?.length??0),0),displaced:g.reduce((n,b)=>n+(b.displaced?.length??0),0),unavailable:g.filter(b=>!b.available).length};
+   const registrationEvidence={local:e?.local,tiles:e?.total??0,matched:e?.matched??0,missing:e?.missing??0,contradicted:e?.contradicted??0,bands:e?.bands?.length??0,loss:Number.isFinite(e?.loss)?e.loss:null,unobserved:g.reduce((n,b)=>n+(b.unobserved?.length??0),0),displaced:g.reduce((n,b)=>n+(b.displaced?.length??0),0),unavailable:g.filter(b=>!b.available).length};
    return failure(image,profile,q.reason??'cp29-engine-error',{diagnostics:{cp29Outlines:outlines,registrationEvidence}});
   }
   const byId=new Map(q.items.map(i=>[i.id,i]));
@@ -237,7 +237,7 @@ export function readCandidate(engine,profile,envelope,image,options={}){
    catch{items=items.map(i=>i.kind==='nr'?selectOperationalScannerNr(i,null,null,null):i);}
   }
   if(handwriting)items=items.map(i=>i.kind==='nr'?{...i,handwritingObservation:byId.get(i.id)?.handwriting??null}:i);
-  const registration={status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:q.scannerAligned?'scanner-print':options.scannerPdf?'pdf-page':options.corners?'manual-corners':'page-edges'};
+  const registration={local:q.provenance?.expected?.local,status:'registered',strategy:'cp29',reasons:[],pageToSource:q.pageToSource,sourceToPage:invertProjective(q.pageToSource),corners:q.corners,cornerPath:q.scannerAligned?'scanner-print':options.scannerPdf?'pdf-page':options.corners?'manual-corners':'page-edges'};
   if(q.keyReview){
    if(options.allowPartialKey!==true)return failure(image,profile,'printed-content');
    return {...failure(image,profile,'unused'),status:'partial',items,registration:{...registration,status:'partial',
