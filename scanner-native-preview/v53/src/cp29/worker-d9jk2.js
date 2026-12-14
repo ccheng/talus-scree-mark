@@ -49,17 +49,19 @@ async function dispatch(m){
    self.postMessage({revision:scannerRecognitionRevision,id,ok:true,result});return;
   }
   if(type==='inspect-scanner-key-geometry'){
-   let nr={status:'not-required',blocks:[]};
+   let nativeNr=null,nr={status:'not-required',blocks:[]};
    if(m.profile.components.some(b=>b.kind==='nr')){
     if(!m.image.pdfPage)nr={status:'unresolved',reason:'key-native-page-missing'};
     else {
      const e=await engine(m.image.pdfPage.orientation,m.image.pdfPage);
      const discovered=await e.discoverPage(m.image,m.corners);
      nr=inspectIndependentScannerKeyNR(discovered.nr,m.profile,m.image.pdfPage,m.tokens??[]);
+     if(m.regionalKey&&nr.status==='unresolved'&&discovered.nr?.status==='ok'&&!discovered.nr.incomplete)
+       nativeNr=discovered.nr;
     }
    }
    const mc=await inspectIndependentScannerKeyMC(m.image,m.profile,m.corners,nr,m.readers??[]);
-   self.postMessage({revision:scannerRecognitionRevision,id,ok:true,result:{status:'review',authorization:'geometry-proposal-only',mc,nr}});return;
+   self.postMessage({revision:scannerRecognitionRevision,id,ok:true,result:{status:'review',authorization:'geometry-proposal-only',mc,nr,nativeNr}});return;
   }
   const e=await engine((m.profile?.page??m.page)?.orientation,m.nativePage??null);let result;
   if(type==='read-key-handwriting')result=e.readKeyHandwriting(m.crops);

@@ -1,4 +1,4 @@
-import {recoverGuidedKeyMC} from './scanner-key-guided.js';
+import {fitGuidedKeyPose,recoverGuidedKeyMC} from './scanner-key-guided.js';
 import {findLocalRing} from './scanner-targeted-ring.js';
 import {toGrayImage,grayAt} from './omr-image.js';
 import {project} from './projective.js';
@@ -36,6 +36,10 @@ export async function inspectIndependentScannerKeyMC(image, studentProfile, corn
  const gray=toGrayImage(image);
  const sample=(x,y)=>{const p=project(matrix,x,y);return p?grayAt(gray,p.x,p.y):NaN;};
  const guided=recoverGuidedKeyMC({profile:studentProfile,rows:observed,rings:rings.map(([x,y,radius])=>({x:x/pageScale,y:y/pageScale,radius:radius/pageScale})),nr,page,readers,searchRing:(p,r)=>findLocalRing(sample,p,r)});
+ if(page.height>page.width&&guided.stats?.heldSites){
+  const pose=fitGuidedKeyPose(studentProfile,observed,nr);
+  if(pose.status==='fit')guided.keyPose=pose.matrix;
+ }
  diagnostics.guided={status:guided.status,reason:guided.reason,...guided.stats};
  // A fitted global pose is a hypothesis; every accepted site is measured.
  // Retain the older independent route only when no qualified pose exists.

@@ -57,6 +57,7 @@ export function recoverGuidedKeyMC({profile,rows,rings,nr,page,readers=[],search
  const pose=fitGuidedKeyPose(profile,rows,nr),stats={...pose.stats,expected:0,measured:0,localMeasured:0,missing:0,ambiguous:0,duplicateRowsResolved:0,identitySupported:0,identityMissing:0,identityConflict:0};
  if(pose.status!=='fit')return fail(pose.reason,stats);
  const m=pose.matrix,scale=Math.sqrt(m[0]*m[4]-m[1]*m[3]),used=[],blocks=[];
+ const portrait=page.height>page.width;
  const preferred=readers.find(r=>r.name==='Tiny OCR'&&r.status==='ok')??readers.find(r=>r.status==='ok');
  const tokens=(preferred?.tokens??[]).filter(tokenValid);
  const headings=tokens.filter(t=>/^heading-(mc|nr|wr)$/.test(t.key));
@@ -68,7 +69,12 @@ export function recoverGuidedKeyMC({profile,rows,rings,nr,page,readers=[],search
    const closeRows=rows.filter(r=>r.points.length===pred.length&&r.points.every((p,j)=>dist(p,pred[j])<=2));
    const matching=closeRows.some(r=>r.number===n&&r.points.filter(p=>p.observed&&valid(p)).length>=pred.length-1);
    const pitch=dist(pred[0],pred[1]);
-   const labels=[...new Set(tokens.filter(t=>/^number:[1-9][0-9]*$/.test(t.key)).filter(t=>{const p=center(t.bounds);return p.x<pred[0].x-pred[0].radius&&p.x>pred[0].x-Math.max(36,2.8*pitch)&&Math.abs(p.y-pred[0].y)<=Math.min(4,.3*pitch);}).map(t=>Number(t.key.slice(7))))];
+   const readLabels=list=>[...new Set(list.filter(t=>/^number:[1-9][0-9]*$/.test(t.key)).filter(t=>{const p=center(t.bounds);return p.x<pred[0].x-pred[0].radius&&p.x>pred[0].x-Math.max(36,2.8*pitch)&&Math.abs(p.y-pred[0].y)<=Math.min(4,.3*pitch);}).map(t=>Number(t.key.slice(7))))];
+   let labels=readLabels(tokens);
+   if(portrait&&!matching&&!labels.length){
+    labels=readLabels(readers.filter(v=>v!==preferred&&v.status==='ok').flatMap(v=>v.tokens??[]).filter(tokenValid));
+    if(labels.length===1&&labels[0]===n)stats.secondaryLabels=(stats.secondaryLabels??0)+1;
+   }
    const heading=headings.some(t=>pred.filter(p=>inside(p,t.bounds)).length>=2);
    if(heading||labels.some(v=>v!==n)||!matching&&closeRows.some(r=>Number.isSafeInteger(r.number)&&r.number!==n)){
     stats.identityConflict++;return fail('key-guided-identity-conflict',stats);
@@ -94,7 +100,21 @@ export function recoverGuidedKeyMC({profile,rows,rings,nr,page,readers=[],search
   }
   // Permit one missing printed number only between independently supported
   // neighbours in this same block. Never invent a terminal question.
-  if(identities.filter(Boolean).length<Math.ceil(.8*identities.length)||identities.some((v,j)=>!v&&!(identities[j-1]&&identities[j+1])))return fail('key-guided-numbering-incomplete',stats);
+  if(identities.filter(Boolean).length<Math.ceil(.8*identities.length)||identities.some((v,j)=>!v&&!(identities[j-1]&&identities[j+1]))){
+   // Never import an answer for an unnumbered end row. Permit manual
+   // entry only for one fully measured edge with two sequential neighbours.
+   const j=identities.indexOf(false),step=j===0?1:-1;
+   const edge=j===0||j===items.length-1;
+   const n=Number(items[j]?.id.slice(2));
+   if(!portrait||!edge||items.length<5||stats.manualIdentity||stats.missing||
+      identities.filter(v=>!v).length!==1||stats.heldSites<8||
+      ![1,2].every(k=>identities[j+k*step]&&items[j+k*step].id==='MC'+(n+k*step))||
+      !items[j].choices.every((p,k)=>{
+       const q=items[j+step].choices[k],r=items[j+2*step].choices[k];
+       return q&&r&&dist(p,q)>2*p.radius&&Math.hypot(p.x-2*q.x+r.x,p.y-2*q.y+r.y)<1.5;
+      }))return fail('key-guided-numbering-incomplete',stats);
+   items[j].manualIdentity=true;stats.manualIdentity=1;
+  }
   blocks.push({id:b.id,kind:'mc',items});
  }
  if(stats.missing)return fail('key-guided-unobserved-ring',stats);

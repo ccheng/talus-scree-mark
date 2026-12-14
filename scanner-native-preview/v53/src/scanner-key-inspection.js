@@ -1,0 +1,109 @@
+import {readScannerSemantics} from './scanner-ocr.js';
+import { pageTransform } from './markerless-registration.js';
+import { requestCandidate, serializeImage } from './cp29/local.js';
+
+import {openPdf} from './pdf-input.js';
+import {regional,ringWitness} from './scanner-full-page-v50.js';
+import {pagePsaProposals,pageScale} from './psa-nr-discovery.js';
+import {applyAffine} from './scanner-grid-fit.js';
+import {inspectIndependentScannerKeyNR} from './scanner-key-independent.js';
+import {nrDocumentLabel} from './document-semantics.js';
+// Only structural label tokens are passed to the local worker.
+export async function inspectScannerKeyGeometry(image,profile,signal,diagnostics,progress=()=>{},keyFile=null){
+ signal?.throwIfAborted();
+ const page=image.pdfPage,corners=image.pdfCorners;
+ if(!page||!corners)return {status:'unresolved',reason:'key-native-page-missing'};
+ const matrix=pageTransform(page,corners);
+ if(!matrix)return {status:'unresolved',reason:'invalid-key-page-transform'};
+ // Use the same local OCR backends as student discovery, without mixing
+ // their metrics into the student report. Retain Tesseract's successful
+ // NR labels; Tiny is an independent source for MC identity verification.
+ const readers=await readScannerSemantics(image,{items:[],pending:[]},signal,progress);
+ signal?.throwIfAborted();
+ const t=readers.find(r=>r.name==='Tesseract'),tiny=readers.find(r=>r.name==='Tiny OCR');
+ const tokens=t?.tokens?.some(v=>/^nr:/.test(v.key))?t.tokens:tiny?.tokens??[];
+ diagnostics?.keyOcr({status:t?.status,tokens:t?.tokens?.length,nrLabels:t?.tokens?.filter(v=>/^nr:/.test(v.key)).length,readers:readers.map(r=>({name:r.name,status:r.status,ms:r.ms,tokens:r.tokens.length,nrLabels:r.tokens.filter(v=>/^nr:/.test(v.key)).length,numbers:r.tokens.filter(v=>/^number:/.test(v.key)).length}))});
+ const regionalKey=!!keyFile&&page.height>page.width&&profile.page.height>profile.page.width;
+ const result=await requestCandidate('inspect-scanner-key-geometry',{profile,regionalKey,image:serializeImage(image),corners,tokens,readers:readers.map(r=>({name:r.name,status:r.status,tokens:r.tokens}))},signal);
+
+ const {nativeNr,mc}=result,stats={secondaryLabels:mc.stats?.secondaryLabels??0,manualIdentity:mc.stats?.manualIdentity??0};
+ delete result.nativeNr;
+ const pose=mc.keyPose;delete mc.keyPose;
+ if(regionalKey&&nativeNr&&pose){
+  let pdf;
+  try{
+   progress('Checking numerical grids directly on the answer key…');
+   pdf=await openPdf(keyFile,signal);
+   const recovered=await recoverRegionalKey(nativeNr,profile,page,tokens,pose,pdf,signal,stats);
+   if(recovered?.status==='review')result.nr=recovered;
+  }catch(error){signal.throwIfAborted();stats.keyRegionError=1;}
+  finally{await pdf?.close();}
+ }
+ diagnostics?.v53?.(stats);
+ return result;
+}
+
+// A projected student grid is a search region only. Require every printed
+// key label and every key ring. Never synthesize a missing key site.
+const sites=b=>b.items[0].slots.flatMap(s=>s.choices);
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const identity=[1,0,0,0,1,0,0,0,1];
+export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,signal,stats,search=regional){
+ const expected=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items);
+ const stop=k=>{stats[k]=1;return null;};
+ if(!expected.length||expected.length>8||native.proposals.length>16)return stop('keyBudget');
+ const retained=[],unresolved=[];
+ const map=p=>pagePsaProposals({proposals:[p]},page)[0];
+ for(const p of native.proposals){
+  const entry=map(p);
+  if(!entry)continue;
+  if(!entry.block&&!p.frameCenters?.length)return stop('keyUnlocalized');
+  if(entry.block&&p.completeOutlines&&entry.usable)retained.push(p);
+  else unresolved.push(p);
+ }
+ const label=p=>nrDocumentLabel(tokens,map(p).block.bounds);
+ const counters={regional:0,regionalAccepted:0,searchLimit:0,ambiguousCrop:0,displacedCrop:0,unverifiedCrop:0,emptyCrop:0};
+ for(const item of expected){
+  const number=Number(item.id.slice(2));
+  const matches=retained.filter(p=>label(p)===number);
+  if(matches.length>1)return stop('keyDuplicate');
+  if(matches.length)continue;
+  const point=c=>{const q=applyAffine(pose,c);return [q.x*pageScale,q.y*pageScale];};
+  const centers=Array.from({length:40},(_,i)=>point(item.slots[i%4].choices.find(c=>c.symbol===String(Math.floor(i/4)))));
+  const seeds=[{centers},...unresolved.filter(p=>map(p)?.block&&label(p)===number)];
+  let found=false;
+  for(const seed of seeds.slice(0,3)){
+   signal.throwIfAborted();
+   stats.keyCrops=(stats.keyCrops??0)+1;
+   const p=await search(seed,page,pdf,signal,counters,{index:1,matrix:identity});
+   if(!p||p.decision!=='accept'||!(p.evidence?.svm_margin>=0)||!(p.evidence.support>=32))continue;
+   const b=map(p)?.block;
+   if(!b||label(p)!==number)continue;
+   const margin=6,x=Math.max(0,b.bounds.x-margin),y=Math.max(0,b.bounds.y-margin);
+   const tile=await pdf.renderRegion(1,{x,y,width:Math.min(page.width-x,b.bounds.width+2*margin),height:Math.min(page.height-y,b.bounds.height+2*margin)},4);
+   if(!sites(b).every(q=>ringWitness(tile,q,q.radius))){stats.keyRingFailure=1;continue;}
+   retained.push({...p,completeOutlines:true});
+   stats.keyRegionalGrids=(stats.keyRegionalGrids??0)+1;
+   found=true;break;
+  }
+  if(!found)return stop('keyCropUnconfirmed');
+ }
+ // A redundant proposal must physically coincide with one and only one
+ // verified grid. Unexplained extra grids still block key import.
+ for(const p of unresolved){
+  const b=map(p)?.block;
+  const points=b?sites(b):p.frameCenters.map(([x,y])=>({x:x/pageScale,y:y/pageScale}));
+  if(points.length!==(b?42:40))return stop('keyUnlocalized');
+  const hits=retained.filter(q=>{
+   const target=b?sites(map(q).block):q.centers.map(([x,y])=>({x:x/pageScale,y:y/pageScale}));
+   const tol=Math.min(...q.rasterShape)/pageScale*.75;
+   return points.every((v,i)=>distance(v,target[i])<=tol);
+  });
+  if(hits.length!==1||b&&label(p)!=null&&label(p)!==label(hits[0]))return stop('keyExtraGrid');
+  stats.keyRedundant=(stats.keyRedundant??0)+1;
+ }
+ const check=inspectIndependentScannerKeyNR({status:'ok',proposals:retained},profile,page,tokens);
+ if(check.status!=='review'||check.blocks.some(b=>sites(b).some(c=>c.provenance!=='measured')))return stop('keyFitRejected');
+ stats.keyValidated=check.blocks.length;
+ return check;
+}

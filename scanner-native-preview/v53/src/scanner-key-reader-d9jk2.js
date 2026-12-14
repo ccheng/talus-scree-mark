@@ -79,6 +79,7 @@ export function readIndependentKey({profile,geometry,keyGray,keyMatrix,blankGray
   const key=map.get(item.id);
   if(signature(item)!==signature(key))return {id:item.id,kind:item.kind,status:'unreadable',review:true,rawText:null,reasons:['key-symbol-mismatch']};
   const sourceGroups=groups(item),targetGroups=groups(key);
+  if(item.kind==='mc'&&key.manualIdentity)return {id:item.id,kind:'mc',status:'unreadable',review:true,rawText:null,manualIdentity:true,reasons:['verify-printed-number']};
   if(item.kind==='mc')return readScannerMcKey(key,sourceGroups[0],{keyGray,keyMatrix,blankGray,blankMatrix,observe,read});
   let unsafe=false;
   const calibrated=targetGroups.map((target,j)=>target.map((c,k)=>{
