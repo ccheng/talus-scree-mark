@@ -1,0 +1,10 @@
+{
+  "maxLive": 3,
+  "pins": {
+    "v49": {
+      "tree": "0a874c0f02f79c267cbd566e68092f7173b13c10",
+      "build": "390fbe7d",
+      "snapshot": "a71b84bd8020feb79f6feb430271746fe1b99de1"
+    }
+  }
+}
