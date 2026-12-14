@@ -145,7 +145,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   let glyphJob=null,centerJob=null,researchJob=null;
   try {
     elapsed('opening');diagnostics?.stage('marked-discovery');
-    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics,research);
+    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics,true);
     let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,readStudent,batch;
     // Keep the open PDFs and original student evidence across a fallback.
     for(;;){
@@ -288,6 +288,9 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     const readStrict=readStudent;
     readStudent=async(image,options,model=envelope,kind='student')=>{
       const first=await readStrict(image,options,model,kind);
+      if(kind==='student'&&Number.isSafeInteger(options.scannerPageIndex))
+        diagnostics?.v57?.(options.nrWitnessOnly?'calibration':'marking',
+          first.registration?.print57??first.registration?.diagnostics?.registrationEvidence?.print57);
       if(kind!=='student'||supplied||!Number.isSafeInteger(options.scannerPageIndex))return first;
       const portrait=page.height>page.width;
       if(portrait)diagnostics?.v54?.(first.registration?.local??first.registration?.diagnostics?.registrationEvidence?.local);
