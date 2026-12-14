@@ -1,7 +1,7 @@
-// Immutable V51 portrait scanner research preview.
-export const releaseId = "2cfcfa7f0c910d9db16cc698";
+// V52 offline installation correction for V51.
+export const releaseId = "9eec0270f267c9dc5e19cf4a";
 export const shellAssets = {
-  "build-d9jk2.html": "0d4d41df20c991c6eb7762dd5b36353eedaa2854792062166f698df90196d159",
+  "build-d9jk2.html": "18f8a0dd9689e3ec9bcd4d6851577e82ea41396e63e3c2268a157ad31c430c22",
   "src/cp29/adapter-d9jk2.js": "eae44706a04d60de58a94cb476385655b7f3132292791a461f363c7da05e740c",
   "src/cp29/worker-d9jk2.js": "f3868a312c3a0c2b483e05cf0e3c1ac8b120a2833cfb2eaa1edcdb66e27e0a16",
   "src/cp29/local-d9jk2.js": "bf0e090546097fc7e7b567b35d4cb6c4fa370a17ab243bff58b58f7e34f4db0d",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "0d4d41df20c991c6eb7762dd5b36353eedaa2854792062166f698df90196d159",
+  "index.html": "18f8a0dd9689e3ec9bcd4d6851577e82ea41396e63e3c2268a157ad31c430c22",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -135,7 +135,7 @@ export const shellAssets = {
   "src/main.js": "e2499cc71f25ff485c5311f342a34f9fd927dbe35b878a126531fd9b85a3a3bc",
   "src/classroom.js": "76a461712a9cb8a3a242d8afdc9fec39b9fba47e8fc5a3fcffd4deb3dafbb2c3",
   "src/markerless-registration.js": "ee7130b26a6551e5026263ec1eaba597345e43cd9237c054ac8315de92ee5269",
-  "src/offline.js": "3a2afb8fcff420fa0fd2128be017a5c0bc129c569f002f08d0c88d507dfe3a7d",
+  "src/offline.js": "cf1af13ffe1ccfee589a2af786ac58467d36b2e93636bdf62267341f889f436c",
   "src/marks.js": "ec05492e490165752042a7135f67a8097b605bf292466ee6544e5570503cf22c",
   "src/omr.js": "ea5b30aa823a13a522b293c2b334af2a0dca9259e20c7e65be804e3b82c28a5b",
   "src/omr-image.js": "01872dece603608b5d2c6aa441effb004de7d13682efa4b62a66ed0d31d2437b",
