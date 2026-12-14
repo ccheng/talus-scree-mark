@@ -53,6 +53,13 @@ export function createScannerDiagnostics(build){
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  return {fullPage(v){
    const a=report.v50??={};
+   for(const k of ['badTransform','searchLimit','ambiguousCrop','displacedCrop','unverifiedCrop','emptyCrop',
+    'cropConflict','peerIdentity','singlePeer','cropFailure','missingDecimal','missingEdge','sparseDigits',
+    'heldRowFailure','affineFailure','affineOutliers','heldResidual','interpolationDrift','rowJump','columnPitch',
+    'rowPitch','decimalOffset','localResidual','localFits','headerClusters','sequenceRows','partialCandidates',
+    'nrAliases','mcAliases','unresolvedOverlap','shadowOverlap','shadowAmbiguous','shadowDuplicate']){
+     if(count(v?.[k])!==null){const b=report.v51??={};b[k]=(b[k]??0)+v[k];}
+   }
    for(const k of ['duplicateLabels','unmappedSeeds','reviewSeeds','rejectedSeeds','regional','regionalAccepted','missingMap','weakIdentity','insufficientPages','renderFailure','ringSites','geometryRejected','recovered','inferred','nrRows','fragments','retained','mcClusters','mcAccepted','mcPending','probeFailures','alternateAligned','bands']){
     if(count(v?.[k])!==null)a[k]=(a[k]??0)+v[k];
    }

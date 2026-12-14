@@ -74,17 +74,29 @@ export function corroborateScannerMc(aligned,page,numerical=[],{recover=null,sem
  const stats={sampled:aligned.length,clusters:0,accepted:0,unresolved:0,transient:0,extra:0,labelConflicts:0,missingLabelVotes:0,missingHeaderVotes:0,missingSiteVotes:0,partialNrOverlap:0};
  if(aligned.length<2)return fail('insufficient-aligned-pages',stats);
  const clusters=[];
+ // Finish counting independent portrait rows before reporting the first
+ // conflict. Never submit a partial set for marking.
+ let blocked=null;
  for(const s of aligned)for(const r of s.rows){
   if(!credible(r))continue;
   if(numerical.some(b=>r.points.every(p=>inside(p,b.bounds))))continue;
-  if(numerical.some(b=>r.points.some(p=>inside(p,b.bounds)))){stats.partialNrOverlap++;return fail('overlapping-mc-blocks',stats);}
+  if(numerical.some(b=>r.points.some(p=>inside(p,b.bounds)))){stats.partialNrOverlap++;
+   if(page.height<=page.width)return fail('overlapping-mc-blocks',stats);
+   blocked??='overlapping-mc-blocks';continue;}
   const hits=clusters.filter(c=>compatible(c.seed,r));
-  if(hits.length>1)return fail('ambiguous-spatial-cluster',stats);
+  if(hits.length>1){
+   if(page.height<=page.width)return fail('ambiguous-spatial-cluster',stats);
+   blocked??='ambiguous-spatial-cluster';continue;
+  }
   const cluster=hits[0]??{seed:r,observations:[]};
   if(!hits.length)clusters.push(cluster);
-  if(cluster.observations.some(o=>o.index===s.index))return fail('duplicate-spatial-row',stats);
+  if(cluster.observations.some(o=>o.index===s.index)){
+   if(page.height<=page.width)return fail('duplicate-spatial-row',stats);
+   blocked??='duplicate-spatial-row';continue;
+  }
   cluster.observations.push({...r,index:s.index});
  }
+ if(blocked){stats.clusters=clusters.length;return fail(blocked,stats);}
  // Corroborate existing spatial clusters before counting votes. Do not
  // create a new student row from the blank alone or pass a fictitious page
  // index into PDF rendering / targeted searches.

@@ -1,3 +1,5 @@
+import {localLattice,separateStructures} from './scanner-structure-v51.js';
+import {invertProjective} from './projective.js';
 // Portrait-only discovery. All locations are ephemeral PDF points in page-one space.
 import { applyAffine,fitGridAffine } from './scanner-grid-fit.js';
 import { pagePsaProposals,pageScale } from './psa-nr-discovery.js';
@@ -12,28 +14,34 @@ const scale=4;
 
 // Fit the digit lattice independently of the two decimal sites. Entire rows
 // are held out by fitGridAffine. Only interpolate short interior gaps.
-export function reconstructGrid(block,seen){
+export function reconstructGrid(block,seen,stats={}){
+ const reject=k=>{stats[k]=(stats[k]??0)+1;return null;};
  // Express lattice indices at a nominal ten points per step so the
  // shared fit's physical scale and handedness checks remain meaningful.
  const all=cells(block),pairs=[];
  for(const [column,slot] of block.items[0].slots.entries()){
   for(const c of slot.choices){
-   if(c.symbol==='.'){if(!seen.has(c))return null;continue;}
+   if(c.symbol==='.'){if(!seen.has(c))return reject('missingDecimal');continue;}
    const row=Number(c.symbol);
    if(seen.has(c))pairs.push({from:{x:column*10,y:row*10},to:c,row:c.symbol});
-   else if(row===0||row===9)return null;
+   else if(row===0||row===9)return reject('missingEdge');
   }
  }
- if(pairs.length<38||new Set(pairs.map(p=>p.row)).size!==10)return null;
+ if(pairs.length<38||new Set(pairs.map(p=>p.row)).size!==10)return reject('sparseDigits');
  const tolerance=Math.min(1.1,all[0].radius*.32);
  const fit=fitGridAffine(pairs,{tolerance});
- if(fit.status!=='fit'||fit.outliers.length||fit.heldOut.rms>tolerance*.8)return null;
+ if(fit.status!=='fit'||fit.outliers.length||fit.heldOut.rms>tolerance*.8){
+  const cause=fit.status==='held-out-contradiction'?'heldRowFailure':fit.status!=='fit'?'affineFailure':
+   fit.outliers.length?'affineOutliers':'heldResidual';
+  reject(cause);
+  if(!localLattice(block,seen,stats))return null;
+ }
  const result=structuredClone(block);
  for(const [i,c] of cells(result).entries()){
   if(seen.has(all[i])){c.provenance='observed';continue;}
   const x=block.items[0].slots.findIndex(s=>s.choices.includes(all[i]));
   const p=applyAffine(fit.matrix,{x:x*10,y:Number(c.symbol)*10});
-  if(distance(c,p)>c.radius*.45)return null;
+  if(distance(c,p)>c.radius*.45)return reject('interpolationDrift');
   Object.assign(c,p,{provenance:'inferred'});
  }
  return result;
@@ -71,13 +79,15 @@ function crop(pts,pad,page){
  return {x,y,width,height};
 }
 
-async function regional(seed,page,pdf,signal,stats){
+async function regional(seed,page,pdf,signal,stats,sample){
  const pts=(seed.centers??seed.frameCenters??[]).map(convert);
  if(pts.length!==40)return null;
  const pitch=distance(pts[0],pts[4]);
  if(!(pitch>=4&&pitch<=35))return null;
- const region=crop(pts,5*pitch,page);
- const tile=await pdf.renderRegion(1,region,scale);
+ const inverse=invertProjective(sample.matrix);
+ if(!inverse){stats.badTransform++;return null;}
+ const region=crop(pts.map(q=>applyAffine(sample.matrix,q)),5*pitch,page);
+ const tile=await pdf.renderRegion(sample.index,region,scale);
  const gray=new Uint8Array(tile.width*tile.height);
  for(let i=0;i<gray.length;i++)gray[i]=(tile.data[4*i]+2*tile.data[4*i+1]+tile.data[4*i+2])/4;
  const worker=new NRWorker(),cancel=()=>worker.close();
@@ -87,14 +97,47 @@ async function regional(seed,page,pdf,signal,stats){
   await worker.init();
   stats.regional++;
   const output=await worker.discover(gray.buffer,tile.width,tile.height,{referenceWidth:page.width*scale});
-  const map=([x,y])=>[(region.x+x/scale)*pageScale,(region.y+y/scale)*pageScale];
+  const map=([x,y])=>{
+   const q=applyAffine(inverse,{x:region.x+x/scale,y:region.y+y/scale});
+   return [q.x*pageScale,q.y*pageScale];
+  };
+  const factor=Math.sqrt(Math.abs(inverse[0]*inverse[4]-inverse[1]*inverse[3]));
+  if(output.status!=='ok'){stats.searchLimit++;return null;}
   const matches=output.proposals.filter(p=>p.decision==='accept'&&p.centers?.length===40&&p.decimals?.length===2&&
    p.centers.every((q,i)=>distance(convert(map(q)),pts[i])<pitch*.42));
-  if(matches.length!==1)return null;
+  if(matches.length!==1){
+   if(matches.length)stats.ambiguousCrop++;
+   else if(output.proposals.some(p=>p.decision==='accept'))stats.displacedCrop++;
+   else if(output.proposals.length)stats.unverifiedCrop++;
+   else stats.emptyCrop++;
+   return null;
+  }
   const p=matches[0];
   stats.regionalAccepted++;
-  return {...p,centers:p.centers.map(map),decimals:p.decimals.map(map),rasterShape:p.rasterShape.map(r=>r*pageScale/scale)};
+  return {...p,centers:p.centers.map(map),decimals:p.decimals.map(map),rasterShape:p.rasterShape.map(r=>r*factor*pageScale/scale)};
  }finally{signal.removeEventListener('abort',cancel);worker.close();}
+}
+
+// Keep the original first-page qualification. A rescue on later pages
+// requires agreement from two distinct sheets including the decimal pair.
+export async function retryIdentity(samples,probe,stats){
+ const accepted=[],used=new Set();
+ for(const sample of samples.slice(0,5)){
+  if(used.has(sample.index))continue;
+  used.add(sample.index);
+  const p=await probe(sample);
+  if(!p||!(p.evidence?.support>=32)||!(p.evidence.svm_margin>=0))continue;
+  if(sample.index===1)return p;
+  const points=[...p.centers,...p.decimals];
+  const tolerance=Math.min(...p.rasterShape)*.55;
+  if(accepted.some(q=>q.some((a,i)=>Math.hypot(a[0]-points[i][0],a[1]-points[i][1])>tolerance))){
+   stats.cropConflict++;return null;
+  }
+  accepted.push(points);
+  if(accepted.length===2){stats.peerIdentity++;return p;}
+ }
+ if(accepted.length)stats.singlePeer++;
+ return null;
 }
 
 // Keep conflicts in plausible MC columns for the existing review path.
@@ -141,22 +184,31 @@ export function classifyRows(samples,blocks,stats){
 }
 
 export async function fullPageEvidence(native,page,samples,pdf,signal,diagnostics){
- const stats={duplicateLabels:0,unmappedSeeds:0,reviewSeeds:0,rejectedSeeds:0,regional:0,regionalAccepted:0,missingMap:0,weakIdentity:0,insufficientPages:0,
+ const stats={badTransform:0,searchLimit:0,ambiguousCrop:0,displacedCrop:0,unverifiedCrop:0,emptyCrop:0,
+  cropConflict:0,peerIdentity:0,singlePeer:0,cropFailure:0,duplicateLabels:0,unmappedSeeds:0,reviewSeeds:0,rejectedSeeds:0,regional:0,regionalAccepted:0,missingMap:0,weakIdentity:0,insufficientPages:0,
   renderFailure:0,ringSites:0,geometryRejected:0,recovered:0,inferred:0,nrRows:0,fragments:0,retained:0};
- const recovered=new Map(),blocks=[];
+ const recovered=new Map(),blocks=[],qualified=[];
  for(const [i,seed] of native.proposals.entries()){
   signal.throwIfAborted();
   const id='psa-nr-'+(i+1);
   const mapped=p=>pagePsaProposals({proposals:[p]},page)[0]?.block;
   let p=seed,b=mapped(p);
+  const position=blocks.length;
   if(b)blocks.push(b);else stats.unmappedSeeds++;
+  if(b&&seed.completeOutlines&&seed.decision==='accept')qualified.push(b);
   if(seed.decision==='review')stats.reviewSeeds++;
   if(seed.decision==='reject')stats.rejectedSeeds++;
   if(seed.completeOutlines||i>=8||seed.decision==='reject')continue;
   if(samples.length<3){stats.insufficientPages++;continue;}
   try{
    if(!b||p.decision!=='accept'){
-    p=await regional(seed,page,pdf,signal,stats)??seed;
+    p=await retryIdentity(samples,async sample=>{
+     signal.throwIfAborted();
+     try{
+      const candidate=await regional(seed,page,pdf,signal,stats,sample);
+      return candidate&&mapped(candidate)?candidate:null;
+     }catch(error){signal.throwIfAborted();stats.cropFailure++;return null;}
+    },stats)??seed;
     b=mapped(p);
    }
    if(!b){stats.missingMap++;continue;}
@@ -172,13 +224,14 @@ export async function fullPageEvidence(native,page,samples,pdf,signal,diagnostic
    }
    const seen=new Set(all.filter((_,j)=>votes[j]>=3));
    stats.ringSites+=seen.size;
-   const grid=reconstructGrid(b,seen);
+   const grid=reconstructGrid(b,seen,stats);
    if(!grid){stats.geometryRejected++;continue;}
    grid.id=id;recovered.set(id,grid);stats.recovered++;stats.inferred+=42-seen.size;
-   if(!mapped(seed))blocks.push(grid);
+   blocks[position]=grid;qualified.push(grid);
   }catch(error){signal.throwIfAborted();stats.renderFailure++;}
  }
- const aligned=classifyRows(samples,blocks,stats);
+ const filtered=classifyRows(samples,blocks,stats);
+ const aligned=separateStructures(filtered,qualified,stats);
  stats.retained=aligned.reduce((n,s)=>n+s.rows.length,0);
  diagnostics?.fullPage?.(stats);
  return {aligned,recovered,blocks};
