@@ -33,7 +33,7 @@ export async function openPdf(file, signal, { identify = false } = {}) {
   try {
     const document = await task.promise;
     signal.throwIfAborted();
-    return { count: document.numPages, fingerprint, render: number => renderPage(document, number, signal), close };
+    return { count: document.numPages, fingerprint, render: number => renderPage(document, number, signal), renderRegion:(n,region,scale)=>renderPage(document,n,signal,{region,scale}), close };
   } catch (error) {
     await close();
     signal.throwIfAborted();
@@ -43,7 +43,7 @@ export async function openPdf(file, signal, { identify = false } = {}) {
   }
 }
 
-async function renderPage(pdf, number, signal) {
+async function renderPage(pdf, number, signal, crop=null) {
   signal.throwIfAborted();
   const page = await pdf.getPage(number);
   const canvas = document.createElement('canvas');
@@ -53,18 +53,29 @@ async function renderPage(pdf, number, signal) {
     signal.throwIfAborted();
     const size = page.getViewport({ scale: 1 });
     const pdfPage = nativePdfPage(size.width, size.height);
-    const viewport = page.getViewport({ scale: 1980 / Math.max(size.width, size.height) });
+    const viewport = page.getViewport({ scale: crop?.scale ?? 1980 / Math.max(size.width, size.height) });
     if (!Number.isFinite(viewport.width + viewport.height) || Math.min(viewport.width, viewport.height) < 2) {
       throw new ImageInputError('Unsupported PDF page size.');
     }
-    canvas.width = Math.round(viewport.width);
-    canvas.height = Math.round(viewport.height);
+    canvas.width = crop ? 1 : Math.round(viewport.width);
+    canvas.height = crop ? 1 : Math.round(viewport.height);
+    let transform;
+    if(crop){
+      const {region:{x,y,width,height},scale}=crop;
+      if(![x,y,width,height,scale].every(Number.isFinite)||scale!==4||x<0||y<0||width<=0||height<=0||
+          x+width>size.width+.11||y+height>size.height+.11||width>400||height>500||width*height>120000)
+        throw RangeError('Invalid scanner crop');
+      canvas.width=Math.ceil(width*scale);
+      canvas.height=Math.ceil(height*scale);
+      transform=[1,0,0,1,-x*scale,-y*scale];
+    }
     const context = canvas.getContext('2d', { willReadFrequently: true });
     signal.addEventListener('abort', cancel, { once: true });
-    render = page.render({ canvas, canvasContext: context, viewport, annotationMode: 0 });
+    render = page.render({ canvas, canvasContext: context, viewport, transform, annotationMode: 0 });
     await render.promise;
     signal.throwIfAborted();
     const { width, height } = canvas;
+    if(crop)return {x:crop.region.x,y:crop.region.y,width,height,data:context.getImageData(0,0,width,height).data};
     return {
       id: crypto.randomUUID(), source: 'pdf', width, height, pdfPage,
       pixels: context.getImageData(0, 0, width, height),

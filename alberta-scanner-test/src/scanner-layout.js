@@ -1,3 +1,4 @@
+import { portrait,fullPageEvidence } from './scanner-full-page-v50.js';
 import { validateAlbertaMapping } from './alberta-nr-grid.js';
 import { proposedWritingBoxes, validatedWritingBoxes } from './completed-handwriting.js';
 import { proposeNrReview } from './cp29/nr-convergence.js';
@@ -34,14 +35,21 @@ function blankDigitInteriors(slots, gray, matrix) {
   });
 }
 
-function numericalBlocks(established, native, page, gray, matrix) {
-  const mapped = pagePsaProposals(native, page);
+function numericalBlocks(established, native, page, gray, matrix, recovered=new Map()) {
+  const mapped = !recovered.size ? pagePsaProposals(native,page) : native.proposals.flatMap((proposal,i)=>{
+    const id='psa-nr-'+(i+1);
+    if(recovered.has(id))return [{block:recovered.get(id),usable:true}];
+    return pagePsaProposals({proposals:[proposal]},page).map(e=>{
+      if(e.block)e.block.id=id;
+      return e;
+    });
+  });
   const picks = [];
   for (const [i, proposal] of native.proposals.entries()) {
     // pagePsaProposals preserves each plausible proposal with either its
     // mapping or the bounds of the invalid proposal.
     const entry = mapped.find(({ block }) => block?.id === `psa-nr-${i + 1}`);
-    if (!entry?.block || !proposal.completeOutlines) continue;
+    if (!entry?.block || !proposal.completeOutlines && !recovered.has(entry.block.id)) continue;
     const item = entry.block.items[0];
     if (!entry.usable && !blankDigitInteriors(item.slots, gray, matrix)) continue;
     validateAlbertaMapping(item.slots, item.bounds);
@@ -144,7 +152,7 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows, readSemantics, blankRows=[]) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows, readSemantics, blankRows=[], pdf=null) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
@@ -158,7 +166,15 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   }
   const gray = toGrayImage(image);
   diagnostics?.stage('nr-validation');
-  const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix);
+  let evidence;
+  if(portrait(page)&&markedPages&&pdf?.renderRegion){
+    evidence=await fullPageEvidence(native.nr,page,markedPages,pdf,signal,diagnostics);
+    // A failed NR gate can still report MC evidence, never a partial grade.
+    const shadow=corroborateScannerMc(evidence.aligned,page,evidence.blocks,{blankRows});
+    diagnostics?.fullPage?.({mcClusters:shadow.stats.clusters,mcAccepted:shadow.stats.accepted,mcPending:shadow.stats.unresolved});
+  }
+  const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix,evidence?.recovered);
+  if(evidence)markedPages=evidence.aligned;
   diagnostics?.stage('mc-validation');
   let multipleChoice;
   if(markedPages){

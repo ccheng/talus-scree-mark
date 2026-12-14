@@ -46,7 +46,7 @@ function discover(im, w, h, svm, referenceWidth) {
     const rasterShape = evidence.sourceShape?.map((radius, i) => radius * norm(f.B[i]));
     const pitch = Math.min(norm(proposal.coef[1]), norm(proposal.coef[2]));
     const completeOutlines = observedOutlines(centers, decimals, rasterShape, pitch, extracted.outlines);
-    return { path: proposal.path, decision: evidence.decision, centers, decimals, rasterShape, completeOutlines, evidence };
+    return { path: proposal.path, decision: evidence.decision, centers, decimals, rasterShape, completeOutlines, evidence, frameCenters: centers ? undefined : C.map(f.toSource) };
   });
   return { status: 'ok', headers: extracted.headers.length, blobs: extracted.blobs, proposals };
 }

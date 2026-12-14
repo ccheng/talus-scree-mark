@@ -73,12 +73,19 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
       if(!page){if(index!==1)break;page=image.pdfPage;diagnostics?.pages(null,image);}
       if(!page||!image.pdfPage||Math.abs(image.pdfPage.width-page.width)>.1||Math.abs(image.pdfPage.height-page.height)>.1)continue;
       const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
+      if(result.bands)diagnostics?.fullPage?.({bands:result.bands});
       samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
       if(index===1&&diagnostics){
         try{const repeat=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);diagnostics.v26Repeat(compareRepeatRows(samples[0].rows,scannerPageRows(repeat)));}
         catch(error){signal.throwIfAborted();diagnostics.v26Failure('repeat-discovery');}
       }
-    }catch(error){signal.throwIfAborted();if(index===1)break;}
+    }catch(error){signal.throwIfAborted();if(page?.height>page?.width){diagnostics?.fullPage?.({probeFailures:1});continue;}if(index===1)break;}
+  }
+  // Preserve page-one coordinates for grading. A later reference may only
+  // contribute research counts when page one could not be sampled.
+  if(samples.length&&samples[0].index!==1){
+    const research=alignMarkedScannerPages(samples.map((s,i)=>({...s,index:i+1})),page);
+    diagnostics?.fullPage?.({alternateAligned:research.length});
   }
   const aligned=page?alignMarkedScannerPages(samples,page):[];
   diagnostics?.markedPages({sampled:count,detected:samples.length,aligned:aligned.length,rows:samples.map(s=>s.rows.length),fitRms:aligned.slice(1).map(s=>s.heldOutRms)});
@@ -165,7 +172,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     },async(aligned,consensus,searchSignal)=>{
       progress('Checking missing bubble outlines on aligned student pages…');
       return searchUnresolvedScannerRings(pdf,aligned,consensus,searchSignal,diagnostics);
-    },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics),supplied?blankConsensusWitness(supplied.rows,supplied.fit,blank):[]);}
+    },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics),supplied?blankConsensusWitness(supplied.rows,supplied.fit,blank):[],supplied?null:pdf);}
     catch(error){
       signal.throwIfAborted();if(error?.name==='AbortError')throw error;diagnostics?.fail(error.scannerCode??'unclassified');
       if(supplied)supplied.reject('blank-layout-unverified',supplied.fit.stats);
