@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {retryIdentity,reconstructGrid} from '../alberta-scanner-test/src/scanner-full-page-v50.js';
-import {separateStructures} from '../alberta-scanner-test/src/scanner-structure-v51.js';
+import {separateStructures} from '../alberta-scanner-test/src/scanner-full-page-v50.js';
 import {corroborateScannerMc} from '../alberta-scanner-test/src/scanner-marked-consensus.js';
 import {createScannerDiagnostics} from '../alberta-scanner-test/src/scanner-diagnostics-d9jk2.js';
 

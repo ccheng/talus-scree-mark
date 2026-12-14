@@ -28,6 +28,7 @@ export function attachQualifiedKeySuggestions(items,frozen,template){
  });
 }
 export function recoveredKeyField(item,observation){
+ if(observation?.manualIdentity)return {value:'',label:' — verify question number and enter answer from the key',provisional:false};
  const q=observation?.keyEvidenceQualified;
  if(item.kind==='nr'&&observation?.review===true&&observation.status!=='multiple'&&q&&['corroborated','rival-arbitrated'].includes(q.reason)&&typeof q.rawText==='string'&&q.rawText===observation.provisionalText&&normalizeAnswer(item,q.rawText).status==='valid')return {value:q.rawText.trim(),label:' — corroborated by bubbles and handwriting; confirm'+(q.unknown>0?' ('+q.unknown+' unresolved bubble sites)':''),provisional:true,qualified:true};
  const provisional=item.kind==='nr'&&observation?.review&&observation.status!=='multiple'&&typeof observation.provisionalText==='string'&&/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(observation.provisionalText);

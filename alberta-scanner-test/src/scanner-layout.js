@@ -1,4 +1,4 @@
-import { portrait,fullPageEvidence } from './scanner-full-page-v50.js';
+import { portrait,fullPageEvidence,filterValidatedRows } from './scanner-full-page-v50.js';
 import { validateAlbertaMapping } from './alberta-nr-grid.js';
 import { proposedWritingBoxes, validatedWritingBoxes } from './completed-handwriting.js';
 import { proposeNrReview } from './cp29/nr-convergence.js';
@@ -166,17 +166,24 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   }
   const gray = toGrayImage(image);
   diagnostics?.stage('nr-validation');
-  let evidence;
-  if(portrait(page)&&markedPages&&pdf?.renderRegion){
-    evidence=await fullPageEvidence(native.nr,page,markedPages,pdf,signal,diagnostics);
-    // A failed NR gate can still report MC evidence, never a partial grade.
-    const shadow=corroborateScannerMc(evidence.aligned,page,evidence.blocks,{blankRows});
-    diagnostics?.fullPage?.({mcClusters:shadow.stats.clusters,mcAccepted:shadow.stats.accepted,mcPending:shadow.stats.unresolved,
-      shadowOverlap:shadow.stats.partialNrOverlap,shadowAmbiguous:Number(shadow.reason==='ambiguous-spatial-cluster'),
-      shadowDuplicate:Number(shadow.reason==='duplicate-spatial-row')});
+  const evidence=portrait(page)&&markedPages&&pdf?.renderRegion?
+    await fullPageEvidence(native.nr,page,markedPages,pdf,signal,diagnostics,true):null;
+  let numerical;
+  try{
+    numerical=numericalBlocks(established.components.filter(block=>block.kind==='nr'),native.nr,page,gray,matrix,evidence?.recovered);
+  }finally{
+    if(evidence){
+      // Only final validated grids may own MC rings in the grading path.
+      // On rejection retain a diagnostic pass without issuing a profile.
+      const grids=numerical??evidence.qualified;
+      const aligned=filterValidatedRows(markedPages,grids,diagnostics);
+      const shadow=corroborateScannerMc(aligned,page,grids,{blankRows});
+      diagnostics?.fullPage?.({mcClusters:shadow.stats.clusters,mcAccepted:shadow.stats.accepted,mcPending:shadow.stats.unresolved,
+        shadowOverlap:shadow.stats.partialNrOverlap,shadowAmbiguous:Number(shadow.reason==='ambiguous-spatial-cluster'),
+        shadowDuplicate:Number(shadow.reason==='duplicate-spatial-row')});
+      if(numerical)markedPages=aligned;
+    }
   }
-  const numerical = numericalBlocks(established.components.filter(block => block.kind === 'nr'), native.nr, page, gray, matrix,evidence?.recovered);
-  if(evidence)markedPages=evidence.aligned;
   diagnostics?.stage('mc-validation');
   let multipleChoice;
   if(markedPages){
