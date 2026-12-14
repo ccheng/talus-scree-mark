@@ -10,6 +10,8 @@ import {fitGridAffine} from '../alberta-scanner-test/src/scanner-grid-fit.js';
 import {scannerPageRows,alignMarkedScannerPages,corroborateScannerMc} from '../alberta-scanner-test/src/scanner-marked-consensus.js';
 import {recoverScannerTargets} from '../alberta-scanner-test/src/scanner-targeted-recovery.js';
 import {filterValidatedRows,rebuildLanes} from '../alberta-scanner-test/src/scanner-full-page-v50.js';
+import {witnessMissing} from './v56-raster-probe.mjs';
+const probe=process.argv.includes('--raster-probe');
 const asset=name=>readFileSync(new URL('../alberta-scanner-test/assets/'+name,import.meta.url));
 const bank=loadBank(JSON.parse(asset('psa-mc/glyph-bank.json')),asset('psa-mc/glyph-bank.f32'));
 const svm=loadSVM(JSON.parse(asset('psa-nr/svm-meta.json')),asset('psa-nr/svm.f64'));
@@ -21,7 +23,7 @@ const report={};
 for(const split of ['development','heldOut']){
  let seed=split==='development'?173:8917;
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
- const samples=[];
+ const samples=[],witnessed=[];
  const totals=report[split]={};
  const trace=totals.discovery={rawRows:0,complete:0,numbered:0,header:0,gridProposals:0};
  for(let n=0;n<4;n++){
@@ -29,7 +31,7 @@ for(const split of ['development','heldOut']){
   const answers=['','AC',...mc.slice(2).map(()=> 'ABCD'[Math.floor(random()*4)]),['1111','1.25','22.2','34  '][n]];
   const values=execFileSync('python3',[fileURLToPath(new URL('v55-render.py',import.meta.url))],{input:JSON.stringify({items,answers,dx,dy,blur}),maxBuffer:4000000});
   const gray={values,width:1469,height:1901};
-  const rings=outlines(values,1469,1901,{marked:true});
+  const rings=probe?[]:outlines(values,1469,1901,{marked:true});
   const pairs=[];
   for(const item of mc)for(const p of item.choices){
    const hits=rings.filter(([x,y])=>Math.hypot(x/scale-p.x,y/scale-p.y)<4);
@@ -39,6 +41,13 @@ for(const split of ['development','heldOut']){
   const auto=discoverNative(values,1469,1901,bank);
   const rows=scannerPageRows({scale,mc:auto});
   samples.push({index:n+1,rows,rings:rings.map(([x,y,r])=>({x:x/scale,y:y/scale,radius:r/scale}))});
+  if(probe){
+   samples.at(-1).truth={dx,dy};
+   const improved=witnessMissing(gray,rows,scale);
+   witnessed.push({...samples.at(-1),rows:improved});
+   trace.witnesses=(trace.witnesses??0)+improved.reduce((n,r,i)=>n+r.observed-rows[i].observed,0);
+   continue;
+  }
   trace.rawRows+=rows.length;
   trace.complete+=rows.filter(r=>r.observed===4).length;
   trace.numbered+=rows.filter(r=>r.number).length;
@@ -77,6 +86,19 @@ for(const split of ['development','heldOut']){
  const probes={exclusion:corroborateScannerMc(filtered,page,grids),
   targeted:corroborateScannerMc(filtered,page,grids,{recover:recoverScannerTargets}),
   structural:corroborateScannerMc(trial,page,grids,{recover:recoverScannerTargets})};
+ if(probe){
+  const assisted=alignMarkedScannerPages(witnessed,page);
+  probes.raster=corroborateScannerMc(filterValidatedRows(assisted,grids),page,grids,{recover:recoverScannerTargets});
+  probes.withoutExclusion=corroborateScannerMc(filterValidatedRows(assisted,[]),page,[],{recover:recoverScannerTargets});
+  const {dx,dy}=samples[0].truth;
+  const errors=(probes.raster.blocks??[]).flatMap(b=>b.items.flatMap(item=>
+   item.choices.map((q,i)=>{
+    const p=mc.find(r=>r.id===item.id)?.choices[i];
+    return p?Math.hypot(q.x-p.x-dx/scale,q.y-p.y-dy/scale):Infinity;
+   })));
+  totals.geometry={sites:errors.length,withinOnePoint:errors.filter(v=>v<=1).length,maximum:errors.length?Math.max(...errors):null};
+  totals.discovery={witnesses:trace.witnesses,aligned:assisted.length};
+ }
  totals.controls=Object.fromEntries(Object.entries(probes).map(([k,v])=>[k,{status:v.status,reason:v.reason,
   clusters:v.stats.clusters,accepted:v.stats.finalAccepted??v.stats.accepted,pending:v.stats.unresolved}]));
  totals.consensus={aligned:aligned.length,status:check.status,reason:check.reason,stats:check.stats};

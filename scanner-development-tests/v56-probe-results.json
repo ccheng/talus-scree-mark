@@ -1,0 +1,140 @@
+{
+  "development": {
+    "discovery": {
+      "witnesses": 68,
+      "aligned": 4
+    },
+    "geometry": {
+      "sites": 68,
+      "withinOnePoint": 68,
+      "maximum": 0.26962558970732886
+    },
+    "controls": {
+      "exclusion": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 13,
+        "pending": 3
+      },
+      "targeted": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 13,
+        "pending": 3
+      },
+      "structural": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 13,
+        "pending": 3
+      },
+      "raster": {
+        "status": "corroborated",
+        "clusters": 17,
+        "accepted": 17,
+        "pending": 0
+      },
+      "withoutExclusion": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 27,
+        "accepted": 17,
+        "pending": 10
+      }
+    },
+    "consensus": {
+      "aligned": 4,
+      "status": "unresolved",
+      "reason": "unresolved-marked-row",
+      "stats": {
+        "sampled": 4,
+        "clusters": 26,
+        "accepted": 13,
+        "unresolved": 13,
+        "transient": 0,
+        "extra": 0,
+        "labelConflicts": 0,
+        "missingLabelVotes": 11,
+        "missingHeaderVotes": 10,
+        "missingSiteVotes": 3,
+        "partialNrOverlap": 0,
+        "blankMatched": 0,
+        "blankConflicts": 0,
+        "blankRecovered": 0,
+        "finalAccepted": 13
+      }
+    }
+  },
+  "heldOut": {
+    "discovery": {
+      "witnesses": 68,
+      "aligned": 4
+    },
+    "geometry": {
+      "sites": 68,
+      "withinOnePoint": 68,
+      "maximum": 0.30042658217407475
+    },
+    "controls": {
+      "exclusion": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 9,
+        "pending": 7
+      },
+      "targeted": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 9,
+        "pending": 7
+      },
+      "structural": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 16,
+        "accepted": 9,
+        "pending": 7
+      },
+      "raster": {
+        "status": "corroborated",
+        "clusters": 17,
+        "accepted": 17,
+        "pending": 0
+      },
+      "withoutExclusion": {
+        "status": "unresolved",
+        "reason": "unresolved-marked-row",
+        "clusters": 27,
+        "accepted": 17,
+        "pending": 10
+      }
+    },
+    "consensus": {
+      "aligned": 4,
+      "status": "unresolved",
+      "reason": "unresolved-marked-row",
+      "stats": {
+        "sampled": 4,
+        "clusters": 26,
+        "accepted": 9,
+        "unresolved": 17,
+        "transient": 0,
+        "extra": 0,
+        "labelConflicts": 0,
+        "missingLabelVotes": 11,
+        "missingHeaderVotes": 10,
+        "missingSiteVotes": 6,
+        "partialNrOverlap": 0,
+        "blankMatched": 0,
+        "blankConflicts": 0,
+        "blankRecovered": 0,
+        "finalAccepted": 9
+      }
+    }
+  }
+}

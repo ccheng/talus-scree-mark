@@ -28,3 +28,13 @@ test('invalid geometry is excluded before sampling',()=>{
  }
  assert.deepEqual(rejectedStudentCounts({status:'read'}),{});
 });
+import {witnessMissing} from './v56-raster-probe.mjs';
+import {toGrayImage} from '../alberta-scanner-test/src/omr-image.js';
+test('projected points need actual outline support even on a numbered row',()=>{
+ const row={number:1,header:true,observed:2,points:choices.map((p,i)=>i<2?{...p,radius:null}:p)};
+ const gray=toGrayImage(image);
+ assert.equal(witnessMissing(gray,[row],1)[0].observed,4);
+ assert.equal(witnessMissing({...gray,values:gray.values.slice().fill(255)},[row],1)[0].observed,2);
+ assert.equal(witnessMissing(gray,[{...row,conflict:true}],1)[0].observed,2);
+ assert.equal(row.observed,2);
+});
