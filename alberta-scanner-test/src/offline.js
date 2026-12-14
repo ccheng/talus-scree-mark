@@ -1,7 +1,7 @@
 function askWorker(controller, action, releaseId) {
   return new Promise((resolve, reject) => {
     const { port1, port2 } = new MessageChannel();
-    const timeout = setTimeout(() => finish(reject, new Error('Offline verification timed out.')), 7000);
+    const timeout = setTimeout(() => finish(reject, new Error('Offline verification timed out.')), 30000);
 
     function finish(callback, value) {
       clearTimeout(timeout);
@@ -27,6 +27,7 @@ export function prepareOffline(output, retry) {
   let registration;
   let checkId = 0;
   let setupFailed = false;
+  let failedAsset = '';
 
   function display(message, retryable = false) {
     if (output.textContent !== message) output.textContent = message;
@@ -37,7 +38,7 @@ export function prepareOffline(output, retry) {
     const request = ++checkId;
     const controller = serviceWorker.controller;
     if (!controller) {
-      if (setupFailed) display('Offline setup failed. Connect to the internet and retry.', true);
+      if (setupFailed) display('Offline setup failed. '+(failedAsset?'Could not install '+failedAsset+'. ':'')+'Connect to the internet and retry.', true);
       else display('Preparing offline use. Keep this page open.');
       return;
     }
@@ -75,6 +76,7 @@ export function prepareOffline(output, retry) {
 
   async function register() {
     setupFailed = false;
+    failedAsset = '';
     display('Preparing offline use. Keep this page open.');
     try {
       registration = await serviceWorker.register(registrationUrl, { scope: scope.href, type: 'module', updateViaCache: 'none' });
@@ -91,6 +93,12 @@ export function prepareOffline(output, retry) {
     display('Offline setup needs a supported browser on a secure page.');
     return;
   }
+  serviceWorker.addEventListener('message',({data})=>{
+    if(data?.action==='install-failure'&&data.releaseId===releaseId&&typeof data.asset==='string'&&/^[A-Za-z0-9_./-]{1,180}$/.test(data.asset)){
+      failedAsset=data.asset;
+      if(setupFailed)refresh();
+    }
+  });
   serviceWorker.addEventListener('controllerchange', () => refresh());
   window.addEventListener('pageshow', () => refresh());
   document.addEventListener('visibilitychange', () => {

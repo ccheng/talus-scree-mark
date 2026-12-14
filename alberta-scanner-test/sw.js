@@ -14,38 +14,56 @@ async function matchesDigest(response, digest) {
   return hex === digest;
 }
 
-async function fetchKnown(url) {
-  const response = await fetch(url, { cache: 'reload', credentials: 'same-origin', redirect: 'error' });
+async function fetchKnown(url, attempt=0) {
+  const source=new URL(url);
+  if(attempt)source.searchParams.set('release',releaseId+'-'+attempt);
+  const response = await fetch(source.href, { cache: 'reload', credentials: 'same-origin', redirect: 'error' });
   if (!await matchesDigest(response, expected.get(url))) {
     throw new Error('Shell asset failed release verification.');
   }
   return response;
 }
 
-async function stageShell() {
-  // Bound simultaneous requests on mobile connections. A retry must pass
-  // the same digest check before any content is eligible for cache storage.
-  const pending = Array.from(expected.keys());
-  const responses = [];
-  async function load() {
-    while (pending.length) {
-      const url = pending.pop();
-      let response;
-      try { response = await fetchKnown(url); }
-      catch { response = await fetchKnown(url); }
-      responses.push([url, response]);
-    }
+// Bound download, cache writes and verification together. Each URL has
+// its own retry budget. Only locally verified responses enter the cache.
+async function eachAsset(action) {
+  const queue=Array.from(expected.keys());
+  async function run(){
+    while(queue.length)await action(queue.pop());
   }
-  await Promise.all(Array.from({length: 8}, load));
-  const cache = await caches.open(cacheName);
-  await Promise.all(responses.map(([url, response]) => cache.put(url, response)));
+  await Promise.all(Array.from({length:5},run));
+}
+
+async function stageShell() {
+  const cache=await caches.open(cacheName);
+  await eachAsset(async url=>{
+    for(let attempt=0;attempt<4;attempt++){
+      try{
+        const response=await fetchKnown(url,attempt);
+        await cache.put(url,response);
+        return;
+      }catch(error){
+        if(attempt===3){
+          const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+          for(const client of clients)if(client.url.startsWith(base.href)){
+            client.postMessage({action:'install-failure',releaseId,asset:url.slice(base.href.length)});
+          }
+          throw error;
+        }
+        await new Promise(resolve=>setTimeout(resolve,300*(2**attempt)));
+      }
+    }
+  });
 }
 
 async function verifyShell() {
   if (!await caches.has(cacheName)) return false;
-  const cache = await caches.open(cacheName);
-  const verified = await Promise.all(Array.from(expected, async ([url, digest]) => matchesDigest(await cache.match(url), digest)));
-  return verified.every(Boolean);
+  const cache=await caches.open(cacheName);
+  let complete=true;
+  await eachAsset(async url=>{
+    if(!await matchesDigest(await cache.match(url),expected.get(url)))complete=false;
+  });
+  return complete;
 }
 
 self.addEventListener('install', (event) => {
