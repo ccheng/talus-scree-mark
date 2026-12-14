@@ -312,6 +312,20 @@ export function separateStructures(samples,qualified,stats){
   if(partial)count(stats,'partialCandidates');
   const anchored=r.header||runs.some(q=>lane(q,r));
   if(!anchored){
+   // A window straddling two known structures must have every measured
+   // circle uniquely owned. Preserve competing headers and unknown sites.
+   if(partial){
+    const measured=r.points.filter(p=>p.radius>0);
+    const owned=measured.map(p=>[
+     ...grids.flatMap(g=>g.filter(q=>dist(p,q)<=Math.min(2,q.radius*.6))),
+     ...runs.flatMap(q=>q.points.filter(c=>c.radius>0&&dist(p,c)<=1.5))
+    ]);
+    if(measured.length>=3&&owned.every(a=>a.length===1)&&new Set(owned.flat()).size===measured.length&&
+       grids.filter(g=>owned.some(([p])=>g.includes(p))).length+
+       runs.filter(q=>owned.some(([p])=>q.points.includes(p))).length>=2){
+     count(stats,'mixedWindows');return false;
+    }
+   }
    // Count only actual circles assigned to distinct sites on a single
    // digit row. Bounds intersection alone is never a reason to discard.
    for(const grid of grids){
@@ -342,7 +356,7 @@ export function separateStructures(samples,qualified,stats){
 // Require the same complete numbered row on three distinct sheets.
 export function filterValidatedRows(samples,grids,diagnostics){
  const stats={duplicateLabels:0,nrRows:0,fragments:0,validatedGrids:grids.length,bracketed:0};
- const aligned=separateStructures(classifyRows(samples,grids,stats),grids,stats);
+ const aligned=separateStructures(classifyRows(rebuildLanes(samples,grids,stats),grids,stats),grids,stats);
  const complete=r=>!r.conflict&&r.number&&r.observed===r.points.length;
  const result=aligned.map(s=>({...s,rows:s.rows.map(r=>{
   if(r.header||!complete(r)||grids.some(b=>r.points.some(p=>inside(p,b.bounds))))return r;
@@ -363,6 +377,69 @@ export function filterValidatedRows(samples,grids,diagnostics){
  })}));
  stats.retained=result.reduce((n,s)=>n+s.rows.length,0);
  diagnostics?.fullPage?.(stats);
+ diagnostics?.v54?.(stats);
  diagnostics?.v53?.(stats);
+ return result;
+}
+
+// Recover gaps in a printed lane. The model proposes search windows only.
+// Every replacement requires a unique measured circle in each column.
+export function rebuildLanes(samples,grids,stats={}){
+ const anchors=[];
+ const eligible=r=>!r.conflict&&Number.isSafeInteger(r.number)&&r.number>0&&r.number<=300&&
+  r.observed>=r.points.length-1&&!grids.some(b=>r.points.some(p=>inside(p,b.bounds)));
+ for(const s of samples)for(const r of s.rows){
+  if(!eligible(r)||!r.header||!r.points.every(p=>p.radius>0))continue;
+  let a=anchors.find(a=>a.r.number===r.number&&compatible(a.r,r));
+  if(!a){a={r,votes:new Set()};anchors.push(a);}
+  a.votes.add(s.index);
+ }
+ const stable=anchors.filter(a=>a.votes.size>=3).map(a=>a.r);
+ const result=samples.map(s=>({...s,rows:[...s.rows]}));
+ if(stable.length<3||stable.length>300)return result;
+ const proposed=new Map();
+ for(const a of stable)for(const b of stable){
+  const gap=b.number-a.number;
+  if(gap<2||gap>6||!lane(a,b))continue;
+  if(stable.some(c=>c.number>a.number&&c.number<b.number&&lane(a,c)))continue;
+  if(gap===2&&!samples.some(s=>s.rows.some(r=>r.number===a.number+1&&lane(r,a)&&r.observed<r.points.length)))continue;
+  const step=(b.points[0].y-a.points[0].y)/gap;
+  if(step<2.2*a.points[0].radius||step>3*(a.points[1].x-a.points[0].x))continue;
+  // A third printed row must independently predict this spacing.
+  if(!stable.some(c=>lane(a,c)&&[a.number-1,b.number+1].includes(c.number)&&
+    c.points.every((p,i)=>Math.abs(p.y-a.points[i].y-step*(c.number-a.number))<1.2)))continue;
+  for(let n=a.number+1;n<b.number;n++){
+   if(stable.some(r=>r.number===n))continue;
+   const t=(n-a.number)/gap;
+   const model={number:n,points:a.points.map((p,i)=>({x:p.x+t*(b.points[i].x-p.x),
+    y:p.y+t*(b.points[i].y-p.y),radius:(p.radius+b.points[i].radius)/2}))};
+   const prior=proposed.get(n);
+   if(!proposed.has(n))proposed.set(n,model);
+   else if(!prior||!compatible(prior,model))proposed.set(n,null);
+  }
+ }
+ for(const [n,model] of proposed){
+  if(!model||grids.some(b=>model.points.some(p=>inside(p,b.bounds))))continue;
+  count(stats,'laneProposals');
+  const changes=[];
+  let conflict=false;
+  for(const s of result){
+   const matches=s.rows.filter(r=>compatible(r,model));
+   if(matches.length>1||matches.some(r=>r.conflict||r.number&&r.number!==n)||
+      s.rows.some(r=>r.header&&r.number===n&&!compatible(r,model))){conflict=true;break;}
+   const r=matches[0];
+   if(!r||!eligible(r)||r.number!==n)continue;
+   const points=model.points.map((p,i)=>{
+    const hits=(s.rings??[]).filter(q=>dist(q,p)<=1.5&&Math.abs(q.radius-p.radius)<=.3*p.radius);
+    if(hits.length)return hits.length===1?hits[0]:null;
+    const q=r.points[i];
+    return q.radius>0&&Math.abs(q.radius-p.radius)<=.3*p.radius?q:null;
+   });
+   if(points.every(Boolean))changes.push({s,r,points});
+  }
+  if(conflict||new Set(changes.map(c=>c.s.index)).size<3){count(stats,'laneBlocked');continue;}
+  for(const {s,r,points} of changes)s.rows[s.rows.indexOf(r)]={...r,header:true,observed:points.length,points};
+  count(stats,'laneRecovered');
+ }
  return result;
 }

@@ -272,6 +272,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       const first=await readStrict(image,options,model,kind);
       if(kind!=='student'||supplied||!Number.isSafeInteger(options.scannerPageIndex))return first;
       const portrait=page.height>page.width;
+      if(portrait)diagnostics?.v54?.(first.registration?.local??first.registration?.diagnostics?.registrationEvidence?.local);
       if(portrait&&first.registration?.reasons?.[0]==='printed-content'){
         const e=first.registration?.diagnostics?.registrationEvidence;
         diagnostics?.v53?.({printFailures:1,printOnly:Number(!!printOnlyFailure(first)),

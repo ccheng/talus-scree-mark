@@ -1,3 +1,11 @@
+# Preview qualification update
+
+Packages B, C and D are now implemented for physical evaluation. The original checkpoint notes below document the baseline. Run node --test scanner-development-tests/scanner-v5*.test.mjs for 41 passing tests. The full suite passes 638 of 650 with the same 12 failures as the clean v53 base. No private assessment has been replayed.
+
+- Check v54.laneProposals, laneRecovered, laneBlocked and mixedWindows on the 17 MC batch. Only interior gaps supported by repeated numbered observations and physical rings qualify. Mixed windows require every observed circle to belong to established structures. Unexplained overlap still blocks.
+- Check localSparse, localDrift, localHeld, localSupported, localMatched, extraInk, lostInk, changedPrint and distributedPrint on the scratch-heavy batch. A translation estimated from other print patches may re-sample one contradictory tile under the original correlation gate. Ink differences and distributed contradictions are evidence only. Neither proves the cause.
+- Test both portrait batches and the original reference batch. Compare counts, flags and awarded points, and confirm wrong layouts remain blocked. Keep secure inputs local.
+
 # DADE v54 development checkpoint
 
 Resume on development/dade-scanner-v54. Base is the v53 package a66ba5bf62b0dc528dc84e0d57fd3ca19aee60b0. This source checkpoint has no release package. Keep v49 pinned and v53 live. No private scans, diagnostic files or responses belong in Git.
