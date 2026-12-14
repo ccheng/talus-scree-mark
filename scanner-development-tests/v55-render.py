@@ -26,9 +26,15 @@ for i,item in enumerate(cfg['items']):
             if i==3 and shade is None: shade=220
             mark(p,shade)
     else:
-        text(348,55,'NR 1')
+        if cfg.get('labelled'):
+            p=item['slots'][0]['choices'][0]
+            text(p['x']+24,p['y']-45,'NR '+item['id'][2:])
+        else:
+            text(348,55,'NR 1')
         for j,slot in enumerate(item['slots']):
             for p in slot['choices']:
                 mark(p,35 if answer[j]==p['symbol'] else None)
+                if cfg.get('labelled') and answer[j]!=p['symbol']:
+                    d.text(pt(p['x'],p['y']),p['symbol'],font=ImageFont.truetype('LiberationSans-Regular.ttf',10),fill=95,anchor='mm')
 if cfg['blur']: im=im.filter(ImageFilter.GaussianBlur(cfg['blur']))
 sys.stdout.buffer.write(im.tobytes())

@@ -1,3 +1,4 @@
+import {shadowLayout} from './scanner-research-v56.js';
 import {rejectedStudentCounts} from './scanner-shadow-v55.js';
 import {integrateV49} from './scanner-integration-v49.js';
 import {projectV48,attachV48} from './scanner-template-v48.js';
@@ -62,7 +63,8 @@ async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   await run(first,'first-native','native');
   await run(first,'first-marked-native','marked-native');
 }
-async function discoverMarkedPages(pdf,signal,progress,diagnostics){
+async function discoverMarkedPages(pdf,signal,progress,diagnostics,research=false){
+  const trial=[];let bytes=0;
   const count=Math.min(5,pdf.count),samples=[];
   let page;
   for(let i=0;i<count;i++){
@@ -76,6 +78,13 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
       const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
       if(result.bands)diagnostics?.fullPage?.({bands:result.bands});
       samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
+      if(research&&diagnostics?.v56&&page.height>page.width){
+        try{
+          const matrix=pageTransform(page,image.pdfCorners);
+          bytes+=image.width*image.height;
+          if(matrix&&bytes<=16*1024*1024)trial.push({...samples.at(-1),gray:toGrayImage(image),toPixels:matrix});
+        }catch{diagnostics.v56({sampleError:1});}
+      }
       if(index===1&&diagnostics){
         try{const repeat=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);diagnostics.v26Repeat(compareRepeatRows(samples[0].rows,scannerPageRows(repeat)));}
         catch(error){signal.throwIfAborted();diagnostics.v26Failure('repeat-discovery');}
@@ -87,6 +96,13 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics){
   if(samples.length&&samples[0].index!==1){
     const research=alignMarkedScannerPages(samples.map((s,i)=>({...s,index:i+1})),page);
     diagnostics?.fullPage?.({alternateAligned:research.length});
+  }
+  if(research&&diagnostics?.v56&&page?.height>page?.width){
+    try{
+      diagnostics.v56(trial.length===samples.length&&trial.length>=3?
+        shadowLayout(trial,page):{skipped:1});
+    }catch{diagnostics.v56({trialError:1});}
+    trial.length=0;
   }
   const aligned=page?alignMarkedScannerPages(samples,page):[];
   diagnostics?.markedPages({sampled:count,detected:samples.length,aligned:aligned.length,rows:samples.map(s=>s.rows.length),fitRms:aligned.slice(1).map(s=>s.heldOutRms)});
@@ -129,7 +145,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   let glyphJob=null,centerJob=null,researchJob=null;
   try {
     elapsed('opening');diagnostics?.stage('marked-discovery');
-    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics);
+    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics,research);
     let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,readStudent,batch;
     // Keep the open PDFs and original student evidence across a fallback.
     for(;;){
