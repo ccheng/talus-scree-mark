@@ -93,3 +93,70 @@ test('only aggregate counters enter the v53 export',()=>{
  const d=createScannerDiagnostics('12345678');d.v53({keyValidated:2,answers:['x'],pose,printOnly:1,manualIdentity:'private'});
  assert.deepEqual(JSON.parse(d.json()).v53,{keyValidated:2,printOnly:1});
 });
+
+const {measurePartialKey,readIndependentKey}=await import('../alberta-scanner-test/src/scanner-key-reader-d9jk2.js');
+test('v54 raw points can explain a duplicate only after independent key validation',async()=>{
+ for(const x of [328,455]){
+  const stats={},extra={...proposal(x,false),decimals:undefined};
+  const r=await recoverRegionalKey({proposals:[extra]},profile,page,tokens,pose,raster(),signal,stats,retry);
+  assert.equal(stats.keyExpectedVerified,1);
+  assert.equal(stats.keyCrops,1);
+  assert.equal(r?.status==='review',x===328);
+  assert.equal(x===328?stats.keyRawDuplicate:stats.keyExtraGrid,1);
+ }
+});
+test('v54 invalid extras permit measurements but never authorize import',async()=>{
+ for(const extra of [{decision:'review'},{...proposal(328),centers:proposal(328).centers.slice(1)},
+  {...proposal(328),decimals:[[0,0],[0,0]],rasterShape:undefined}]){
+  const stats={},geometry={authorization:'geometry-proposal-only'};
+  const r=await recoverRegionalKey({proposals:[extra]},profile,page,tokens,pose,raster(),signal,stats,retry,
+   nr=>{geometry.researchNr=nr;});
+  assert.equal(r,null);
+  assert.equal(stats.keyExpectedVerified,1);
+  assert.equal(readIndependentKey({profile,geometry,keyMatrix:pose}).status,'unresolved');
+  assert.deepEqual(measurePartialKey(profile,geometry,(_,g)=>{
+   assert.equal(g.nr,geometry.researchNr);
+   return {status:'review',items:[{status:'single',review:true,rawText:'private'}]};
+  }),{nrItems:1,nrSingle:0,nrReview:1});
+ }
+});
+test('v54 isolates reader failures and exports aggregate counts only',()=>{
+ const part={status:'review',authorization:'geometry-proposal-only'};
+ const g={...part,mc:part,researchNr:part};
+ const counts=measurePartialKey({components:[{kind:'mc'},...profile.components]},g,(p,layout)=>{
+  assert.equal(p.components.length,1);
+  if(layout.mc)throw Error('private');
+  return {status:'review',items:[{status:'single',review:false,rawText:'private'}]};
+ });
+ assert.deepEqual(counts,{mcFailed:1,nrItems:1,nrSingle:1,nrReview:0});
+ const d=createScannerDiagnostics('12345678');
+ d.v54({...counts,mcItems:-1,nrFailed:'private',answers:1,pose});
+ assert.deepEqual(JSON.parse(d.json()).v54,counts);
+});
+test('v54 real image readers run independently when joint geometry is blocked',async()=>{
+ const {readIndependentScannerImage}=await import('../alberta-scanner-test/src/scanner-key-reader-d9jk2.js');
+ const input=mc(),combined={page,components:[...input.profile.components,...profile.components]};
+ const image={...page,pixels:new Uint8ClampedArray(page.width*page.height*4).fill(255)};
+ const geometry={authorization:'geometry-proposal-only',mc:recoverGuidedKeyMC(input),nr:{status:'unresolved'}};
+ await recoverRegionalKey({proposals:[{decision:'review'}]},profile,page,tokens,pose,raster(),signal,{},retry,
+  nr=>{geometry.researchNr=nr;});
+ const read=(p,g)=>readIndependentScannerImage(p,g,image,pose,image,pose);
+ assert.equal(read(combined,geometry).status,'unresolved');
+ const counts=measurePartialKey(combined,geometry,read);
+ assert.equal(counts.mcItems,13);
+ assert.equal(counts.nrItems,1);
+ assert.equal(counts.nrSingle+counts.mcSingle,0);
+ assert.equal(read(combined,geometry).status,'unresolved');
+});
+test('v54 checks the second expected grid even when the first crop fails',async()=>{
+ const second=block(proposal(440));
+ second.items[0].id='NR2';
+ const two={page,components:[...profile.components,second]};
+ const labels=[...tokens,{key:'nr:2',bounds:{x:464,y:60,width:16,height:9}}];
+ const stats={},seen=[];
+ const r=await recoverRegionalKey({proposals:[{decision:'review'}]},two,page,labels,pose,raster(),signal,stats,
+  async seed=>{seen.push(Math.round(seed.centers[0][0]/2.4));return null;});
+ assert.deepEqual(seen,[328,448]);
+ assert.equal(stats.keyCropUnconfirmed,1);
+ assert.equal(r,null);
+});

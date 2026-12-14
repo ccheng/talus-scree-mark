@@ -51,7 +51,14 @@ export function createScannerDiagnostics(build){
  const report={schema:'scree-scanner-diagnostics-v1',recognitionRevision:'D9k4s-v22',build:/^[a-f0-9]{8,24}$/.test(build)?build:'unknown',stage:'opening',outcome:'running',pages:null,reconstruction:null,layout:null,probes:[],failure:null};
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
- return {v53(v){
+ return {v54(v){
+   for(const k of ['keyExpectedVerified','keyRawDuplicate','mcItems','mcSingle','mcReview','mcFailed',
+     'nrItems','nrSingle','nrReview','nrFailed']){
+    if(count(v?.[k])===null)continue;
+    const a=report.v54??={};
+    a[k]=(a[k]??0)+v[k];
+   }
+  },v53(v){
    const a=report.v53??={};
    for(const k of ['validatedGrids','bracketed','secondaryLabels','manualIdentity','keyRegionError','keyBudget',
      'keyUnlocalized','keyDuplicate','keyCrops','keyRingFailure','keyRegionalGrids','keyCropUnconfirmed',

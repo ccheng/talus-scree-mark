@@ -34,11 +34,13 @@ export async function inspectScannerKeyGeometry(image,profile,signal,diagnostics
   try{
    progress('Checking numerical grids directly on the answer key…');
    pdf=await openPdf(keyFile,signal);
-   const recovered=await recoverRegionalKey(nativeNr,profile,page,tokens,pose,pdf,signal,stats);
+   const recovered=await recoverRegionalKey(nativeNr,profile,page,tokens,pose,pdf,signal,stats,regional,verified=>{result.researchNr=verified;});
    if(recovered?.status==='review')result.nr=recovered;
   }catch(error){signal.throwIfAborted();stats.keyRegionError=1;}
   finally{await pdf?.close();}
  }
+ if(result.nr?.status==='review')delete result.researchNr;
+ diagnostics?.v54?.(stats);
  diagnostics?.v53?.(stats);
  return result;
 }
@@ -46,9 +48,8 @@ export async function inspectScannerKeyGeometry(image,profile,signal,diagnostics
 // A projected student grid is a search region only. Require every printed
 // key label and every key ring. Never synthesize a missing key site.
 const sites=b=>b.items[0].slots.flatMap(s=>s.choices);
-const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const identity=[1,0,0,0,1,0,0,0,1];
-export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,signal,stats,search=regional){
+export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,signal,stats,search=regional,onExpected=()=>{}){
  const expected=profile.components.filter(b=>b.kind==='nr').flatMap(b=>b.items);
  const stop=k=>{stats[k]=1;return null;};
  if(!expected.length||expected.length>8||native.proposals.length>16)return stop('keyBudget');
@@ -57,7 +58,6 @@ export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,sig
  for(const p of native.proposals){
   const entry=map(p);
   if(!entry)continue;
-  if(!entry.block&&!p.frameCenters?.length)return stop('keyUnlocalized');
   if(entry.block&&p.completeOutlines&&entry.usable)retained.push(p);
   else unresolved.push(p);
  }
@@ -66,7 +66,7 @@ export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,sig
  for(const item of expected){
   const number=Number(item.id.slice(2));
   const matches=retained.filter(p=>label(p)===number);
-  if(matches.length>1)return stop('keyDuplicate');
+  if(matches.length>1)stats.keyDuplicate=1;
   if(matches.length)continue;
   const point=c=>{const q=applyAffine(pose,c);return [q.x*pageScale,q.y*pageScale];};
   const centers=Array.from({length:40},(_,i)=>point(item.slots[i%4].choices.find(c=>c.symbol===String(Math.floor(i/4)))));
@@ -86,24 +86,36 @@ export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,sig
    stats.keyRegionalGrids=(stats.keyRegionalGrids??0)+1;
    found=true;break;
   }
-  if(!found)return stop('keyCropUnconfirmed');
+  if(!found)stats.keyCropUnconfirmed=1;
  }
- // A redundant proposal must physically coincide with one and only one
- // verified grid. Unexplained extra grids still block key import.
- for(const p of unresolved){
-  const b=map(p)?.block;
-  const points=b?sites(b):p.frameCenters.map(([x,y])=>({x:x/pageScale,y:y/pageScale}));
-  if(points.length!==(b?42:40))return stop('keyUnlocalized');
-  const hits=retained.filter(q=>{
-   const target=b?sites(map(q).block):q.centers.map(([x,y])=>({x:x/pageScale,y:y/pageScale}));
-   const tol=Math.min(...q.rasterShape)/pageScale*.75;
-   return points.every((v,i)=>distance(v,target[i])<=tol);
-  });
-  if(hits.length!==1||b&&label(p)!=null&&label(p)!==label(hits[0]))return stop('keyExtraGrid');
-  stats.keyRedundant=(stats.keyRedundant??0)+1;
- }
+ if(stats.keyDuplicate||stats.keyCropUnconfirmed)return null;
  const check=inspectIndependentScannerKeyNR({status:'ok',proposals:retained},profile,page,tokens);
  if(check.status!=='review'||check.blocks.some(b=>sites(b).some(c=>c.provenance!=='measured')))return stop('keyFitRejected');
+ stats.keyExpectedVerified=check.blocks.length;
+ onExpected(check);
+ // Invalid slot mappings sometimes carry raw digit centres instead of a
+ // fallback frame. These can prove coincidence only, never supply new sites.
+ const validPair=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&
+  v[0]>=0&&v[1]>=0&&v[0]<=page.width*pageScale&&v[1]<=page.height*pageScale;
+ for(const p of unresolved){
+  const entry=map(p),b=entry.block;
+  const digits=p.centers??p.frameCenters,decimals=p.decimals??[];
+  if(!Array.isArray(digits)||digits.length!==40||!Array.from(digits).every(validPair)||
+     !Array.isArray(decimals)||![0,2].includes(decimals.length)||!Array.from(decimals).every(validPair))
+   return stop('keyUnlocalized');
+  const hits=retained.filter(q=>{
+   const tol=Math.min(...q.rasterShape)*.75;
+   const matches=(points,targets)=>points.every(([x,y],i)=>Math.hypot(x-targets[i][0],y-targets[i][1])<=tol);
+   return matches(digits,q.centers)&&matches(decimals,q.decimals);
+  });
+  if(hits.length!==1)return stop('keyExtraGrid');
+  const target=label(hits[0]);
+  const region=b?.bounds??(p.centers?entry.invalidBounds:map(hits[0]).block.bounds);
+  if(tokens.some(t=>{const id=nrDocumentLabel([t],region);return id!=null&&id!==target;}))
+   return stop('keyExtraGrid');
+  if(!b&&p.centers)stats.keyRawDuplicate=(stats.keyRawDuplicate??0)+1;
+  stats.keyRedundant=(stats.keyRedundant??0)+1;
+ }
  stats.keyValidated=check.blocks.length;
  return check;
 }
