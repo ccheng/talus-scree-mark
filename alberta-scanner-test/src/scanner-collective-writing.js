@@ -68,8 +68,40 @@ export function writingReader(signal){
     cnn:poses.slice(0,2).map(p=>p&&[p.label,p.confidence]),
     tiny:tiny.map(t=>t&&[t.label,t.confidence,t.status])
    }));
+   if(!result.value&&result.status!=='conflict'){
+    const value=stableHand(result.slots);
+    if(value)Object.assign(result,{value,calibrated:true,status:'verified'});
+   }
    return [i.id,result];
   }));
   return items.map(i=>byId.get(i.id)??{status:'no frame'});
  }};
+}
+
+// Test one complete CNN transcription at a time. Other crops are stability
+// checks, not votes. No bubble answers or key enter this function.
+export function stableHand(slots){
+ if(slots?.length!==4)return null;
+ for(const k of [0,1]){
+  let word='',ok=true;
+  for(const {cnn,tiny} of slots){
+   const [label,score]=cnn[k]??[],[other,second]=cnn[1-k]??[];
+   if(!Number.isFinite(score)||!Number.isFinite(second)||label!==other){ok=false;break;}
+   if(label==='blank'){
+    if(score<.95||second<.80||!tiny.some(t=>t?.[2]==='blank-evidence')||
+      tiny.some(t=>t?.[2]==='glyph'&&t[1]>=.65)){ok=false;break;}
+    word+=' ';continue;
+   }
+   if(!/^[0-9.]$/.test(label)||score<.80||second<.50||
+     tiny.some(t=>t?.[2]==='blank-evidence'||t?.[2]==='glyph'&&t[1]>=.75&&t[0]!==label)){
+    ok=false;break;
+   }
+   const support=Math.max(0,...tiny.map(t=>t?.[0]===label&&t[2]==='glyph'?t[1]:0));
+   if(label==='.'?(score<.93||second<.90||support<.92):
+     !(support>=.95||support>=.80&&score>=.9||support>=.65&&score>=.95&&second>=.90)){ok=false;break;}
+   word+=label;
+  }
+  if(ok&&/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(word))return word;
+ }
+ return null;
 }

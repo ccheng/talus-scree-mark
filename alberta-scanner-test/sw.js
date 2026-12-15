@@ -37,6 +37,8 @@ async function eachAsset(action) {
 async function stageShell() {
   const cache=await caches.open(cacheName);
   await eachAsset(async url=>{
+    // Resume an interrupted model installation only after rechecking bytes.
+    if(await matchesDigest(await cache.match(url),expected.get(url)))return;
     for(let attempt=0;attempt<4;attempt++){
       try{
         const response=await fetchKnown(url,attempt);

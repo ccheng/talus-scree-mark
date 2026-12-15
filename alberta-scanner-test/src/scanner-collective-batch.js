@@ -1,7 +1,8 @@
+import {classifySites,contextualPage,reconcile} from './scanner-context-v62.js';
 import {writingReader} from './scanner-collective-writing.js';
 import {openPdf,importPdfSheet} from './pdf-input.js';
 import {toGrayImage} from './omr-image.js';
-import {circles,structure,recurring,allSites,pairLayouts,register,measure,printWindows,verifyPrint} from './scanner-collective.js';
+import {structure,recurring,allSites,register,measure,printWindows,verifyPrint} from './scanner-collective.js';
 import {gradeScan} from './grading.js';
 
 export function makeTemplate(layout){
@@ -51,24 +52,25 @@ export function provisional(template,answers,reading,identity){
  return grade;
 }
 export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,diagnostics,records){
+ records.collective=true;
  const writer=writingReader(signal);
- const counts={writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
+ const counts={ocrChecked:0,ocrRejected:0,ocrUnavailable:0,textRejected:0,adaptive:0,calibratedHand:0,writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
  const stop=message=>{throw Error(message);};
  let pdf;
  try{
   progress('Reading printed circles on the key…');
   const keyImage=await importPdfSheet(keyFile,signal),kg=toGrayImage(keyImage);
-  const kp=circles(kg),key=structure(kp);
-  counts.keyCandidates=kp.length;
-  if(!key?.mc.length)stop('Could not establish a unique MC layout on the key. Try Mark stack.');
-  records.set(0,{sites:allSites(key),mode:'Key layout',complete:true});
-  const keyReading=measure(kg,key);
+  const input=await contextualPage(kg,signal,counts),kp=input.usable;
+  let key=structure(kp);
+  counts.keyCandidates=input.raw.length;counts.keyText=input.text.length;
+  counts.keyMc=key?.mc.length??0;counts.keyNr=key?.nr.length??0;
+  records.set(0,{hints:input.text});
   counts.phase="sampling";
   pdf=await openPdf(stackFile,signal);
   if(pdf.count<3)stop('Recurring layout needs at least three student pages. Try Mark stack.');
   counts.pages=pdf.count;
   const samples=[],count=Math.min(17,pdf.count);
-  let dims;
+  let dims,hints=[];
   for(let i=0;i<count;i++){
    signal.throwIfAborted();
    const page=1+Math.round(i*(pdf.count-1)/(count-1));
@@ -76,13 +78,25 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    const image=await pdf.render(page);
    const size=image.width+'x'+image.height;
    dims??=size;
-   if(size===dims)samples.push(circles(toGrayImage(image)));
+   if(size===dims){
+    const g=toGrayImage(image);
+    const a=i===0?await contextualPage(g,signal,counts):classifySites(g,hints);
+    if(i===0){hints=a.text.filter(p=>p.ocr);records.hints=hints;}
+    counts.textRejected+=a.text.length;
+    samples.push(a.usable);
+   }
   }
-  const pool=recurring(samples),layout=structure(pool);
+  const pool=recurring(samples);let layout=structure(pool);
   Object.assign(counts,{samples:samples.length,recurring:pool.length,mcRows:layout?.mc.length??0,nrGrids:layout?.nr.length??0});
   counts.phase="pairing";
-  const fit=pairLayouts(key,layout);
-  if(!fit)stop('The key and recurring student layout could not be matched uniquely. Check the bubble audit or try Mark stack.');
+  const match=reconcile(key,layout,kp,pool,kg,samples,input.text);
+  Object.assign(counts,match.details,{pairing:match.reason,studentMc:counts.mcRows,studentNr:counts.nrGrids});
+  if(!match.fit)stop('Layout pairing stopped ('+match.reason+'). Key '+counts.keyMc+' MC / '+counts.keyNr+' NR. Students '+counts.studentMc+' MC / '+counts.studentNr+' NR. Choose Raw candidates or Rejected and unpaired to inspect.');
+  const fit=match.fit;
+  key=match.key;layout=match.student;
+  counts.mcRows=layout.mc.length;
+  records.set(0,{sites:allSites(key),mode:'Paired key',complete:true,hints:input.text});
+  const keyReading=measure(kg,key);
   counts.held=fit.heldOut.total;counts.supported=fit.heldOut.supported;
   counts.phase="registration";
   const template=makeTemplate(layout),pages=[];
@@ -91,17 +105,18 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    progress('Measuring original bubbles on page '+page+' of '+pdf.count+'…');
    try{
     const image=await pdf.render(page),g=toGrayImage(image);
-    const pose=dims===image.width+'x'+image.height?register(layout,circles(g)):null;
+    const pose=dims===image.width+'x'+image.height?register(layout,classifySites(g,hints).usable):null;
     if(!pose){pages.push({page,error:'Layout mismatch or insufficient registration'});continue;}
     const sites=allSites(pose.layout);
     records.set(page,{sites,mode:'Recurring layout',complete:true});
     const reading=measure(g,pose.layout);
+    counts.adaptive+=reading.mc.filter(q=>q.method==='page-pencil').length;
     for(const q of reading.mc)if(q.recovered)counts[q.method.endsWith('residual')?'dominant':'weak']++;
     if(reading.nr.length){
      progress('Checking handwriting on page '+page+' of '+pdf.count+'…');
      try{
       const hands=await writer.read(g,image.pdfPage,pose.layout,template,counts);
-      hands.forEach((h,j)=>{reading.nr[j].hand=h;if(h.value)counts.writingComplete++;});
+      hands.forEach((h,j)=>{reading.nr[j].hand=h;if(h.value)counts.writingComplete++;if(h.calibrated)counts.calibratedHand++;});
      }catch(error){
       signal.throwIfAborted();counts.writingFailures++;
       for(const q of reading.nr)q.hand={status:'unavailable'};
@@ -130,18 +145,18 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>i.method==='handwriting'&&i.points===1).length;
   counts.phase="complete";
   return {results,answers,counts};
- }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);await pdf?.close();}
+ }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);await pdf?.close();}
 }
 
 // Local, sensitive export. The shareable JSON contains aggregate counters only.
 export function collectiveCsv({results}){
- const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots']];
+ const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots','Page calibration']];
  for(const {page,reading,grade,error} of results){
-  if(!grade){rows.push([page,'','','','','yes','',error,...Array(8).fill('')]);continue;}
+  if(!grade){rows.push([page,'','','','','yes','',error,...Array(9).fill('')]);continue;}
   for(const [j,i] of grade.items.entries()){
    const q=[...reading.mc,...reading.nr][j],h=q.hand;
    rows.push([page,i.id,i.raw,i.effective,i.method,i.pending?'yes':'no',i.pending?'':i.points,i.reason,
-    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots)]);
+    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots),JSON.stringify(q.calibration)]);
   }
  }
  const cell=v=>{const s=String(v??'');return '"'+(/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';};

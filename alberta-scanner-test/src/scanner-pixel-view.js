@@ -1,3 +1,5 @@
+import {auditView} from './scanner-context-v62.js';
+import {toGrayImage} from './omr-image.js';
 import {maskSites,auditPdf,jpegZip} from './scanner-pixel-export.js';
 import {openPdf} from './pdf-input.js';
 import {pageTransform} from './markerless-registration.js';
@@ -44,7 +46,12 @@ async function detect(image,signal,existing){
  for(const p of sites)if(!distinct.some(q=>p.kind===q.kind&&Math.hypot(q.x-p.x,q.y-p.y)<1))distinct.push(p);
  return {sites:distinct,errors};
 }
-async function composite(image,record,signal,name,hide){
+async function composite(image,record,signal,name,hide,view,hints){
+ let audit=null;
+ if(view){
+  audit=auditView(view==='accepted'?null:toGrayImage(image),{...record,hints:record?.hints??hints},view);
+  record={sites:audit.sites,mode:audit.label,complete:true};
+ }
  const {width,height}=image;
  const existing=record?.sites??[];
  const missing=['mc','nr'].filter(k=>!existing.some(s=>s.kind===k));
@@ -52,7 +59,7 @@ async function composite(image,record,signal,name,hide){
  const shown=hide?sites.filter(p=>!p.projected):sites;
  const {data,counts:c}=maskSites(image,shown);
  const mode=record?.complete?record.mode:existing.length?record.mode+(missing.length?' / '+missing.join('+')+' probe':''):'Detection only';
- const label=name+'   /   '+mode+'   /   MC '+c.mc+'   NR '+c.nr+(hide?'   Hidden projections '+(sites.length-shown.length):'   Projected '+c.projected)+
+ const label=view&&view!=='accepted'?name+' / '+mode+' / '+shown.length+' sites / Text '+audit.rejections.filter(p=>p.reason==='text').length+' / '+(audit.rejections.some(p=>p.reason==='unpaired')?'Unpaired':'Outside layout')+' '+audit.rejections.filter(p=>p.reason!=='text').length:name+'   /   '+mode+'   /   MC '+c.mc+'   NR '+c.nr+(hide?'   Hidden projections '+(sites.length-shown.length):'   Projected '+c.projected)+
   (c.invalid?'   Invalid '+c.invalid:'')+(errors.length?'   Failed '+errors.join('/'):'');
  const canvas=document.createElement('canvas');
  try{
@@ -60,7 +67,7 @@ async function composite(image,record,signal,name,hide){
   canvas.getContext('2d').putImageData(new ImageData(data,width,height),0,0);
   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.98));
   if(jpeg?.type!=='image/jpeg')throw Error('JPEG export unavailable');
-  return {width,height,jpeg,label,warning:!!(errors.length||c.invalid||!c.mc&&!c.nr)};
+  return {width,height,jpeg,label,rejections:audit?.rejections??[],warning:!!(errors.length||c.invalid||(!shown.length&&view!=='rejected'))};
  }finally{canvas.width=canvas.height=1;}
 }
 const button=title=>{const b=document.createElement('button');b.type='button';b.textContent=title;return b;};
@@ -68,25 +75,31 @@ export function pixelControls(form){
  const controls=document.createElement('div'),note=document.createElement('p'),out=document.createElement('div');
  controls.className=out.className='controls';note.className='hint';note.role='status';
  const start=button('Prepare bubble audit'),stop=button('Cancel audit');
- const help='Select key and stack PDFs. Run after marking for recorded sites, even on failure. Unread pages use fresh detection. Files contain confidential scan fragments. Keep them local.';
+ const help='Run Mark by recurring bubbles for separate candidate, accepted and rejected views. Standard audits may use fresh detection. Files contain confidential scan fragments. Keep them local.';
+ const view=document.createElement('select');
+ view.setAttribute('aria-label','Bubble audit view');
+ for(const [n,title] of [['accepted','Accepted geometry'],['raw','Raw candidates'],['rejected','Rejected and unpaired']])view.add(new Option(title,n));
+ view.hidden=true;
+
  const hide=document.createElement('input'),label=document.createElement('label');
  hide.type='checkbox';label.append(hide,' Exclude projected sites');
- controls.append(start,stop,label);form.after(controls,note,out);
+ controls.append(view,start,stop,label);form.after(controls,note,out);
  let controller,records=new Map(),urls=[];
  const submit=form.querySelector('button[type=submit]'),second=form.querySelector('#collective-mark');
  function reset(clear=true){
   controller?.abort();controller=null;
   urls.forEach(url=>URL.revokeObjectURL(url));urls=[];out.replaceChildren();
   stop.hidden=true;second.disabled=submit.disabled=start.disabled=hide.disabled=false;note.textContent=help;
-  if(clear)records=new Map();
+  if(clear){records=new Map();view.hidden=true;view.value='accepted';}
+  view.disabled=false;hide.disabled=!view.hidden&&view.value!=='accepted';
  }
  reset();
  function link(blob,name,title){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);urls.push(a.href);a.download='bubble-audit-'+name;a.textContent=title;
+  a.href=URL.createObjectURL(blob);urls.push(a.href);a.download='bubble-audit-'+(records.collective?view.value+'-':'')+name;a.textContent=title;
   out.append(a);
  }
- hide.onchange=()=>reset(false);
+ view.onchange=hide.onchange=()=>reset(false);
  stop.onclick=()=>controller?.abort();
  start.onclick=async()=>{
   const key=form.elements.key.files[0],stack=form.elements.stack.files[0];
@@ -94,7 +107,10 @@ export function pixelControls(form){
   reset(false);
   const job=controller=new AbortController(),signal=job.signal;
   second.disabled=submit.disabled=start.disabled=hide.disabled=true;stop.hidden=false;
-  const pages=[];
+  const pages=[],mode=records.collective?view.value:null;
+  view.disabled=true;
+  const prefix=mode?mode+'-':'';
+
   try{
    for(const file of [key,stack]){
     const pdf=await openPdf(file,signal);
@@ -105,7 +121,7 @@ export function pixelControls(form){
       const index=pages.length,name=index?'Student '+i:'Answer key';
       note.textContent='Preparing '+name+(index?' of '+pdf.count:'')+'...';
       const image=await pdf.render(i);
-      pages.push(await composite(image,records.get(index),signal,name,hide.checked));
+      pages.push(await composite(image,records.get(index),signal,name,hide.checked&&(!mode||mode==='accepted'),mode,records.hints));
      }
     }finally{await pdf.close();}
    }
@@ -113,6 +129,11 @@ export function pixelControls(form){
    link(auditPdf(pages),'all.pdf','Download PDF - key and all students');
    link(auditPdf(pages.slice(1)),'students.pdf','Students PDF');
    link(auditPdf(pages.slice(0,1)),'key.pdf','Key PDF');
+   if(mode==='rejected'){
+    const rows=['Page,X px,Y px,Radius px,Reason'];
+    pages.forEach((p,i)=>p.rejections.forEach(q=>rows.push([i||'Key',q.x,q.y,q.radius,q.reason].join(','))));
+    link(new Blob([rows.join('\r\n')],{type:'text/csv'}),'reasons.csv','Download rejection reasons CSV');
+   }
    const zip=button('Prepare all JPEGs as ZIP');
    zip.onclick=async()=>{
     zip.disabled=true;
@@ -129,14 +150,19 @@ export function pixelControls(form){
    jpg.onclick=()=>{
     const i=Number(select.value),a=document.createElement('a');
     a.href=URL.createObjectURL(pages[i].jpeg);urls.push(a.href);
-    a.download='bubbles-'+(i?'student-'+String(i).padStart(3,'0'):'key')+'.jpg';a.click();
+    a.download='bubbles-'+prefix+(i?'student-'+String(i).padStart(3,'0'):'key')+'.jpg';a.click();
    };
    const clear=button('Clear audit files');
    clear.onclick=()=>reset(false);select.style.maxWidth='100%';
    out.append(select,jpg,clear);
-   note.textContent=pages.length+' pages. '+pages.filter(p=>p.warning).length+' with missing data or detection errors. '+(hide.checked?'Projected sites excluded.':'Projected counts included in totals.')+' Keep files confidential.';
+   note.textContent=pages.length+' pages. '+pages.filter(p=>p.warning).length+' with missing data or detection errors. '+(mode&&mode!=='accepted'?'Candidate locations only.':hide.checked?'Projected sites excluded.':'Projected counts included in totals.')+' Keep files confidential.';
   }catch(e){if(controller===job)note.textContent=signal.aborted?'Audit canceled.':'Audit stopped at page '+(pages.length+1)+'. '+e.message;}
-  finally{if(controller===job){controller=null;start.disabled=hide.disabled=false;stop.hidden=true;second.disabled=submit.disabled=false;}}
+  finally{if(controller===job){controller=null;start.disabled=view.disabled=false;hide.disabled=!!mode&&mode!=='accepted';stop.hidden=true;second.disabled=submit.disabled=false;}}
  };
- return {reset,begin(){start.disabled=hide.disabled=true;return records;},finish(){start.disabled=hide.disabled=false;}};
+ return {reset,begin(){start.disabled=hide.disabled=true;return records;},finish(){
+  view.hidden=!records.collective;
+  view.value=records.collective&&!records.get(0)?.complete?'raw':'accepted';
+  if(records.collective)note.textContent='Choose a view, then prepare the audit. Accepted geometry uses recorded sites only. Unpaired pages have no accepted sites. Rejected and unpaired includes a reasons CSV. Keep all files local.';
+  start.disabled=false;hide.disabled=!!records.collective&&view.value!=='accepted';
+ }};
 }
