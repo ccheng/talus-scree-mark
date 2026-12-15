@@ -1,15 +1,15 @@
-// Immutable V64 scanner preview.
-export const releaseId = "e86e09e5678548d601d45300";
+// Immutable V66 scanner preview.
+export const releaseId = "e47839d4a92ec8bbb4727093";
 export const shellAssets = {
-  "build-d9jk2.html": "9cbd61bdeb15b4436400ee622394a9ba95dfe3d7f84ec00490612d0a239a1929",
+  "build-d9jk2.html": "ccbefa6f8a5977db17bd9eac266088ca4b183b700af07d1a19dc643e51bae06b",
   "src/cp29/adapter-d9jk2.js": "912678445597b01e20c3f0c6a30bd6ac6e9ee025c5a6f08da7c104401505086b",
   "src/cp29/worker-d9jk2.js": "8c9ed4fbe97b09d452a2e0056e1c9e6de2b73c0314d4e8aae97d740dff0c7c18",
   "src/cp29/local-d9jk2.js": "bf0e090546097fc7e7b567b35d4cb6c4fa370a17ab243bff58b58f7e34f4db0d",
   "src/marks-d9jk2.js": "5d84e3defc427f820bcbf62976f47843c88c6568d0972a20cceb3c39315b650b",
   "src/scanner-key-reader-d9jk2.js": "5759cb4718c6f109dfed36c33c07549bddad1b12b4dcf32d9900b95bf2775959",
-  "src/scanner-diagnostics-d9jk2.js": "95934f5ad6b3706767cbb51f61deda0624308a940701c6fb71cfe2e8e5dbc626",
+  "src/scanner-diagnostics-d9jk2.js": "0b432144c52db84b30e63c5b3d2819e268cd6b4cce3e7c38879bc152a130bd02",
   "src/scanner-quick-batch-d9jk2.js": "23a66f3acd06eb07d336ff6492d4aebbe0bdf4ae03b34acc065e6f0b9cbd6843",
-  "src/scanner-quick-view-d9jk2.js": "d30f88a2b74b1fc50d98f55997a973117265e6674351c09ec9e48b9ea6615d34",
+  "src/scanner-quick-view-d9jk2.js": "8ed59774fa6218edc0ab3b440776a56a653f00f27e46f9f0e67c413e9f7dc7c1",
   "src/main-d9jk2.js": "a5b9c267b2a96c37025a7d66e7ad26cfe0460fac8c30050686270389b6326738",
   "assets/icon-180.png": "407e74edc23d2afe2d02aa4f66997f759dc1436bbdc79956082c0010d4add3de",
   "assets/r8/group.json": "6f92ee2e202a9ea7b18b49dd8c872a27426490a9e2608c5af2086f33bb8c2c3f",
@@ -66,7 +66,7 @@ export const shellAssets = {
   "fixtures/m3/mixed-blank.pdf": "1b264dba7ecd8c94f5e05695da27899e4732f8c7299a385ccbe0433d472f7e2b",
   "fixtures/m3/mixed-filled.pdf": "7bb83d1ec4cea4fe206a73b19085d3916926975f20b4fcb3423b536d4ba7923e",
   "fixtures/m3/mixed-key.json": "12d78b1fccaf32d2e14c9e5b9da6b5a90745724a98bbd80c95be092c3a4b08d0",
-  "index.html": "9cbd61bdeb15b4436400ee622394a9ba95dfe3d7f84ec00490612d0a239a1929",
+  "index.html": "ccbefa6f8a5977db17bd9eac266088ca4b183b700af07d1a19dc643e51bae06b",
   "manifest.webmanifest": "9f1d04c5b19d5770133ce5a5b8142db127cd23ed93202c9aae73bbf02c44488f",
   "reference/profile.js": "d6fe4399b594cd389594dd94ac904876f29630f04dfb0920a7434f5fe2ba04d6",
   "reference/profile.json": "3c47f44df558e3b5cb693d883bfe76b9c50a66f3b1e7a049d8b5c7127764e8e8",
@@ -264,9 +264,14 @@ export const shellAssets = {
   "src/scanner-pixel-view.js": "79cd970da999d62ceb5533b761fd4645a4361c97d2376455824bf2ea8146176d",
   "src/scanner-key-first.js": "dc3707fc2ad2058eff20278eca4d5f755467eb75082920bdec0ba332a5100066",
   "src/scanner-collective.js": "a2f757cf916c650d50b2d22a0543e44b9910b9a490a8b09236cb36dd3e09a4df",
-  "src/scanner-collective-batch.js": "e496011919530577b054e5669a024b2c1c7a7a9ededdd647b0b72e2be005fe23",
-  "src/scanner-collective-writing.js": "33bd5283ee4d4ee8b05303ce9aba54922015f6d9bcd7e90bc2758c4239a0ae3d",
+  "src/scanner-collective-batch.js": "b2d2a2cc8dfacee3602dd2d6272c8eae49de4489ff97595ec2d07a8deb5879a8",
+  "src/scanner-collective-writing.js": "e30a33bfb7fa93cedc4addc4625cd41f24a49a51b3924c40d9fabafeadd3517f",
   "src/scanner-context-v62.js": "cb4bc72897d524b7643be2eaf43ee31377965a51d240c65f0ea09804f6361cff",
-  "src/scanner-writing-audit-v63.js": "2774be2ab64bfa13f3c2d0b60fa02a4ed70e7aa36e42cf886b1444c6a84b50bc",
-  "src/scanner-handwriting-v64.js": "5b83fd71ecc87f8320938913d8dedfa1456247d931e7eda79edc413927fc43a5"
+  "src/scanner-writing-audit-v63.js": "88c2fa6e6601ed3e8879e9763c84878e2847a9ce5c8714069d4adf636cf274da",
+  "src/scanner-handwriting-v64.js": "6fb82c04d7e218273e23a30a4008fa44aaea41e7006e27ebcb10c7dd6ac254e0",
+  "src/scanner-hog-v65.js": "06ccde131f84524904b426137f6a180066a23910c59343ca9105b674088c23b5",
+  "src/scanner-linear-v65.js": "bf04de6dbd34c6f5eaf569f401af43f05bb22a1995af42db4c85ef14e6e30c24",
+  "src/scanner-weights-v65.js": "2ab76fd87b76acc2a52052f88f3e8740b34289b82d48e6bac16e3b5582419f06",
+  "src/scanner-ffn-v65.js": "d5e2c6389e29ea203433d2d7f4836893fe3de62ae18bdcf178743f45084ad257",
+  "src/scanner-sequences-v66.js": "41eabad6bdab5427b3f6f26b59ab74236e11d14076418ad3aac4798aa07a7398"
 };

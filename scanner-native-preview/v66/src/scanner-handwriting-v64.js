@@ -1,4 +1,6 @@
 // Research only. No key, bubble reading or grading API enters this module.
+import {features} from './scanner-hog-v65.js';
+import {inferHog,inferLinear,hogWord} from './scanner-ffn-v65.js';
 import {grayAt} from './omr-image.js';
 import {tinyHandRow,safeHandRowResult,tinyHandResult} from './scanner-glyph-ocr-client-v19.js';
 
@@ -119,6 +121,31 @@ export async function compareWriting(blocks,byId,cnn,ocr,counts){
   Object.assign(h.comparison,{slots,candidates,row,normalized,combined});
   if(combined.word)counts.combinedShared++;
   block.comparison=h.comparison;
+  // Separate experiment, with no access to the key or bubble decisions.
+  try{
+   const started=performance.now();
+   for(const [j,s] of slots.entries()){
+    const x=features(block.originals[j],block.normal[j]);
+    s.hog=inferHog(x);
+    s.linear=inferLinear(x);
+   }
+   const word=hogWord(slots);
+   h.comparison.hog={word,complete:valid(word),rowAgreement:valid(word)&&row.sequence===word.trimEnd()};
+   const control=hogWord(slots.map(s=>({...s,hog:s.linear})));
+   h.comparison.linear={word:control,complete:valid(control)};
+   if(valid(control))counts.linearWords++;
+   if(valid(control)&&valid(word)&&word===control)counts.hogLinearAgree++;
+   counts.hogMs+=performance.now()-started;
+   counts.hogFrames++;
+   if(valid(word)){
+    counts.hogWords++;
+    if(h.comparison.hog.rowAgreement)counts.hogRowAgree++;
+    if(valid(candidates[0].word)){
+     if(candidates[0].word===word)counts.hogCnnAgree++;
+     else counts.hogCnnConflict++;
+    }
+   }
+  }catch{counts.hogFailures++;}
   counts.normalRead++;
   if(normalized.word)counts.normalShared++;
   if(normalized.word&&h.comparison.original.word&&normalized.word!==h.comparison.original.word)counts.handDisagree++;
