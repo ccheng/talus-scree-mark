@@ -55,7 +55,8 @@ export function provisional(template,answers,reading,identity){
 export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,diagnostics,records){
  records.collective=true;
  const writer=writingReader(signal);
- const counts={sequenceFrames:0,sequenceBlanks:0,sequenceFailures:0,sequenceConflicts:0,sequenceShared:0,
+ const counts={stackWords:0,stackAdded:0,stackConflicts:0,stackMs:0,stackErrors:0,stackCandidates:0,stackCredits:0,shadowWords:0,additionalWords:0,physicalBlanks:0,ambiguousSlots:0,dotSlots:0,frameRecovered:0,shadowFailures:0,potentialCredits:0,
+  sequenceFrames:0,sequenceBlanks:0,sequenceFailures:0,sequenceConflicts:0,sequenceShared:0,
   ...Object.fromEntries(views.map(([key])=>['read_'+key,0])),linearWords:0,hogLinearAgree:0,hogMs:0,hogFrames:0,hogWords:0,hogCnnAgree:0,hogCnnConflict:0,hogRowAgree:0,hogFailures:0,combinedShared:0,originalShared:0,normalRead:0,normalShared:0,normalFailures:0,handDisagree:0,numberedRows:0,isolatedPencil:0,spatialSlots:0,spatialWords:0,handCandidates:0,wholeHand:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0,textRejected:0,adaptive:0,calibratedHand:0,writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
  const stop=message=>{throw Error(message);};
  let pdf;
@@ -149,10 +150,24 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
   counts.phase="grading";
   const results=pages.map(p=>p.error?p:{page:p.page,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
+  for(const p of results)for(const [j,q] of (p.reading?.nr??[]).entries()){
+   const s=q.hand?.sequences;
+   if(!s?.shadow)continue;
+   const key=answers['NR'+(j+1)];
+   const item=p.grade.items[p.reading.mc.length+j];
+   s.shadow.effect=p.grade.status==='identity unverified'?'identity withheld':!s.shadow.word?'abstain':
+    s.shadow.word!==key?'different from key':!item.pending&&item.points>0?'already matched':'potential credit';
+   if(s.stack){
+    s.stack.effect=p.grade.status==='identity unverified'?'identity withheld':!s.stack.word?'abstain':
+     s.stack.word!==key?'different from key':!item.pending&&item.points>0?'already matched':'potential credit';
+    if(s.stack.effect==='potential credit')counts.stackCredits++;
+   }
+   if(s.shadow.effect==='potential credit')counts.potentialCredits++;
+  }
   counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>i.method==='handwriting'&&i.points===1).length;
   counts.phase="complete";
   return {results,answers,counts};
- }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);diagnostics.v63?.(counts);diagnostics.v64?.(counts);diagnostics.v65?.(counts);diagnostics.v66?.(counts);await pdf?.close();}
+ }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);diagnostics.v63?.(counts);diagnostics.v64?.(counts);diagnostics.v65?.(counts);diagnostics.v66?.(counts);diagnostics.v67?.(counts);diagnostics.v68?.(counts);await pdf?.close();}
 }
 
 // Local, sensitive export. The shareable JSON contains aggregate counters only.
