@@ -52,7 +52,12 @@ export function createScannerDiagnostics(build){
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
- return {v59(v){
+ return {v60(v){
+   report.v60=numericFields(v,['pages','missing','multiple','uncertain','format','mcBlank','samples','keyCandidates','recurring','mcRows','nrGrids','held','supported','registered','printVerified','projected','mcSingle','nrSingle']);
+   report.v60.phase=['key','sampling','pairing','registration','confirmation','grading','complete'].includes(v.phase)?v.phase:'other';
+   report.stage='collective-'+report.v60.phase;
+   report.pages=report.v60.pages;
+  },v59(v){
    const a=report.v59??={};
    for(const key of ['keyRows','anchors','fits','guidedRows','keyProbeError','searched','recentered','ambiguousRing','refitAccepted','refitRejected'])if(count(v?.[key])!==null)a[key]=v[key];
    for(const key of ['guide','canonicalReason'])if(v?.[key])a[key]=guideReasons.includes(v[key])?v[key]:'other';
@@ -199,5 +204,5 @@ export function createScannerDiagnostics(build){
   if(!['reference-native','reference-letter-prior','first-native','first-marked-native'].includes(label))return;
   if(report.probes.length>=4)return;
   report.probes.push({label,status:status==='ok'?'ok':'unavailable',pixelScale:finite(scale),referenceBasisPx:finite(basis),marked:marked===true,...(status==='ok'?{mc:mcSummary(mc,scale)}:{})});
- },fail(reason){report.failure=reasons.includes(reason)?reason:'unclassified';},finish(ok,canceled=false){const s=report.studentRecognition;report.outcome=canceled?'canceled':!ok?'failed':s?.pages>0&&s.read===0?'failed':s?.failed>0?'partial':'complete';if(ok){report.stage='complete';if(s?.pages>0&&s.read===0)report.failure='all-student-pages-unreadable';}},json(){const q=summarizeV25Qualification(report.nrStudentReference);return JSON.stringify(q?{...report,v25Qualification:q}:report,null,2)+'\n';}};
+ },fail(reason){report.failure=reasons.includes(reason)?reason:'unclassified';},finish(ok,canceled=false){const s=report.studentRecognition;report.outcome=canceled?'canceled':!ok?'failed':s?.pages>0&&s.read===0?'failed':s?.failed>0||report.v60?.registered<report.v60?.pages?'partial':'complete';if(ok){report.stage='complete';if(s?.pages>0&&s.read===0)report.failure='all-student-pages-unreadable';}},json(){const q=summarizeV25Qualification(report.nrStudentReference);return JSON.stringify(q?{...report,v25Qualification:q}:report,null,2)+'\n';}};
 }

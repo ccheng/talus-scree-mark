@@ -1,3 +1,4 @@
+import {collectiveBatch} from './scanner-collective-batch.js';
 import { parseStudentNrReference, summarizeStudentQualification } from './scanner-nr-reference-audit.js';
 import {pixelControls} from './scanner-pixel-view.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
@@ -128,6 +129,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
   form.onsubmit = async event => {
     event.preventDefault();
     if (job) return;
+    const collective=event.submitter?.id==='collective-mark';
     const key = form.elements.key.files[0];
     const stack = form.elements.stack.files[0];
     const blank = form.elements.blank.files[0]??null;
@@ -141,6 +143,24 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
     const diagnostics=createScannerDiagnostics(document.querySelector('meta[name="scree-release"]')?.content??'');
     let startup='other';
     try {
+      if(collective){
+        const batch=await collectiveBatch(key,stack,job.signal,message=>{status.textContent=message;},confirmRecoveredKey,diagnostics,pixelRecords);
+        const c=batch.counts;
+        diagnostics.finish(true);
+        csv=quickBatchCsv(batch);download.hidden=false;
+        for(const {page,grade,error} of batch.results){
+          if(!error&&!grade?.pending)continue;
+          const entry=document.createElement('li');
+          const detail=error||(grade.status==='identity unverified'?'Print identity unverified. Responses only, no score.':
+            grade.items.filter(i=>i.pending).map(i=>i.id+' ('+i.reason+')').join(', '));
+          entry.textContent='Page '+page+' · '+detail;
+          pages.append(entry);
+        }
+        review.hidden=!pages.childElementCount;
+        status.textContent='Recurring layout · '+c.mcRows+' MC and '+c.nrGrids+' NR · '+c.registered+' of '+batch.results.length+
+          ' pages aligned · '+c.printVerified+' with provisional scores. Check flagged items and handwriting before use.';
+        return;
+      }
       let nrReference=null,comparisonWarning=null;
       try{if(auditFile.files.length){startup='csv-confirmation';if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');startup='csv-size';if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');startup='csv-read';const source=await auditFile.files[0].text();startup='csv-invalid';nrReference=parseStudentNrReference(source);}}catch(error){job.signal.throwIfAborted();diagnostics.comparisonFailure(error.referenceCode??startup);comparisonWarning=error.message;}
       startup='pdf-opening';
@@ -177,7 +197,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       review.hidden = !pages.childElementCount;
     } catch (error) {
       const canceled=job.signal.aborted||error?.name==='AbortError';
-      if(!canceled){const report=JSON.parse(diagnostics.json());if(error.referenceCode||report.stage==='opening')diagnostics.startupFailure(error.referenceCode??startup);}
+      if(!canceled){const report=JSON.parse(diagnostics.json());if(!collective&&(error.referenceCode||report.stage==='opening'))diagnostics.startupFailure(error.referenceCode??startup);}
       diagnostics.finish(false,canceled);
       status.textContent = canceled ? 'Marking canceled.' : error.message;
     } finally {
