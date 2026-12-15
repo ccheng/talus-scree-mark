@@ -105,7 +105,7 @@ export async function compareWriting(blocks,byId,cnn,ocr,counts){
   const h=byId.get(block.id);
   const slots=block.normal.map(({kind,frameLines},j)=>{
    const k=4*i+j,c=poses[k];
-   return {kind,frameLines,cnn:c?[c.label,c.confidence]:null,tiny:tinyHandResult(glyphs[k],kind==='blank')};
+   return {kind,frameLines,distribution:c?.distribution,cnn:c?[c.label,c.confidence]:null,tiny:tinyHandResult(glyphs[k],kind==='blank')};
   });
   const candidates=['cnn','tiny'].map(model=>{
    const word=slots.map(s=>{
