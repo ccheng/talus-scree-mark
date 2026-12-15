@@ -101,7 +101,7 @@ import {recoverScannerTargets} from './scanner-targeted-recovery.js';
 
 // The caller retains only counters. Registration and layout decisions for
 // actual marking use the original observations, never this trial.
-export function shadowLayout(samples,page){
+export function shadowLayout(samples,page,cacheKey){
  const trial=samples.map(s=>({...s,rows:witnessMissing(s.gray,s.rows,s.toPixels)}));
  const aligned=alignMarkedScannerPages(trial,page);
  for(const s of aligned){
@@ -111,6 +111,7 @@ export function shadowLayout(samples,page){
    return a[r]*b[c]+a[r+1]*b[c+3]+a[r+2]*b[c+6];
   });
  }
+ if(cacheKey&&aligned.length>=3)geometryOnly.set(cacheKey,aligned.map(({rows,index,rings})=>({rows,index,rings})));
  const panels=findPanels(aligned);
  const run=list=>corroborateScannerMc(list,page,[],{recover:recoverScannerTargets});
  const before=run(aligned),after=run(classifyPanels(aligned,panels));
@@ -118,4 +119,12 @@ export function shadowLayout(samples,page){
   witnessed:trial.reduce((n,s,i)=>n+s.rows.reduce((m,r,j)=>m+r.observed-samples[i].rows[j].observed,0),0),
   pendingBefore:before.stats.unresolved,pendingAfter:after.stats.unresolved,
   accepted:after.stats.finalAccepted??after.stats.accepted,complete:Number(after.status==='corroborated')};
+}
+
+// Keep only observations until validated NR geometry becomes available.
+const geometryOnly=new WeakMap();
+export function takeTrial(key){
+ const rows=geometryOnly.get(key);
+ geometryOnly.delete(key);
+ return rows;
 }

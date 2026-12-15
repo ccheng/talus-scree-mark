@@ -1,3 +1,5 @@
+import {takeTrial} from './scanner-research-v56.js';
+import {validatedTrial} from './scanner-overlap-v58.js';
 import { portrait,fullPageEvidence,filterValidatedRows,rebuildLanes } from './scanner-full-page-v50.js';
 import { validateAlbertaMapping } from './alberta-nr-grid.js';
 import { proposedWritingBoxes, validatedWritingBoxes } from './completed-handwriting.js';
@@ -191,6 +193,12 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
             inferredVotes:stats.inferredVotes??0,trialComplete:Number(candidate.status==='corroborated'),
             unresolvedOverlap:candidate.stats.partialNrOverlap});
         }catch{diagnostics.v55('layout',{measurementError:1});}
+      }
+      if(numerical&&diagnostics?.v58){
+        try{
+          const trial=takeTrial(diagnostics);
+          diagnostics.v58(validatedTrial(trial??markedPages,grids,page,!!trial));
+        }catch{diagnostics.v58({trialError:1});}
       }
       if(numerical)markedPages=aligned;
     }

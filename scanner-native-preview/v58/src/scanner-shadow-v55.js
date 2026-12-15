@@ -15,6 +15,7 @@ export function rejectedStudentCounts(result,profile,image,corners){
    const k=block.kind;
    if(k!=='mc'&&k!=='nr')continue;
    for(const item of readBubbleRegions(gray,matrix,block.items)){
+    if(k==='nr'&&item.review)countReviewedSlots(item,counts);
     const state=item.status==='unreadable'?'Unavailable':item.review?'Review':
       item.status==='blank'?'Blank':item.status==='single'?'Single':'Review';
     counts[k+state]=(counts[k+state]??0)+1;
@@ -22,4 +23,14 @@ export function rejectedStudentCounts(result,profile,image,corners){
   }
   return counts;
  }catch{return {measurementError:1};}
+}
+
+export function countReviewedSlots(item,counts){
+ for(const s of item.slots){
+  const reason=s.status==='multiple'?'multiple':s.status==='unreadable'?'unreadable':
+   s.status==='ambiguous'?(s.reasons?.includes('competing-mark')?'rival':'weak'):
+   s.status==='blank'?'blank':'single';
+  counts[reason]=(counts[reason]??0)+1;
+ }
+ if(item.reasons?.includes('nr-format'))counts.format=(counts.format??0)+1;
 }

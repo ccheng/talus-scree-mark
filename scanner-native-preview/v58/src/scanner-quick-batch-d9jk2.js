@@ -100,7 +100,7 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics,research=fals
   if(research&&diagnostics?.v56&&page?.height>page?.width){
     try{
       diagnostics.v56(trial.length===samples.length&&trial.length>=3?
-        shadowLayout(trial,page):{skipped:1});
+        shadowLayout(trial,page,diagnostics):{skipped:1});
     }catch{diagnostics.v56({trialError:1});}
     trial.length=0;
   }
