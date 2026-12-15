@@ -1,3 +1,4 @@
+import {acquireSequences,compareSequences} from './scanner-sequences-v66.js';
 import {compareWriting} from './scanner-handwriting-v64.js';
 import {proposedWritingBoxes} from './completed-handwriting.js';
 import {grayAt} from './omr-image.js';
@@ -22,11 +23,13 @@ export function writingCrops(gray,page,layout,audit){
  const boxes=proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:[sx,0,0,0,sy,0,0,0,1]},
   {allowInk:true,extendedFrame:true,robustFrame:true,stableInterior:true});
  if(audit)for(const {id,slots} of items){
+  const regions=[];
   const originals=slots.map(s=>{
    const b=boxes?.[s.id];if(!b)return null;
    const x=Math.floor(b.x*sx),y=Math.floor(b.y*sy);
    const width=Math.ceil((b.x+b.width)*sx)-x,height=Math.ceil((b.y+b.height)*sy)-y;
    if(x<0||y<0||x+width>gray.width||y+height>gray.height||width<1||height<1||width*height>65536)return null;
+   regions.push({x,y,width,height});
    const pixels=new Uint8Array(width*height);
    for(let j=0;j<height;j++){
     const start=(y+j)*gray.width+x;
@@ -34,7 +37,7 @@ export function writingCrops(gray,page,layout,audit){
    }
    return {pixels,width,height};
   });
-  audit.push({id,originals});
+  audit.push({id,originals,regions});
  }
  return items.map(({id,slots})=>({id,kind:'nr',handwritingObservation:{tinyPapers:slots.map(s=>[.08,.14].map(inset=>{
   const b=boxes?.[s.id];if(!b)return null;
@@ -111,6 +114,14 @@ export function writingReader(signal){
   }catch{
    signal.throwIfAborted();counts.normalFailures++;
    worker.close();worker=null;
+  }
+  try{
+   if(!worker)throw Error('OCR unavailable');
+   for(const b of audit)if(b.papers)b.inputs=acquireSequences(gray,b.regions,b.originals);
+   await compareSequences(audit,byId,crops=>worker.readRaw(crops),counts);
+  }catch{
+   signal.throwIfAborted();counts.sequenceFailures++;
+   worker?.close();worker=null;
   }
   return items.map(i=>byId.get(i.id)??{status:'no frame'});
  }};

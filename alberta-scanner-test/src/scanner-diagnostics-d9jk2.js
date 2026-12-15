@@ -52,7 +52,10 @@ export function createScannerDiagnostics(build){
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
- return {v65(v){
+ return {v66(v){
+   report.v66=numericFields(v,['sequenceFrames','sequenceBlanks','sequenceFailures','sequenceConflicts','sequenceShared',
+    'read_raw','read_padded','read_attenuated','read_full','read_two','read_four','read_eight','read_fourteen','read_normalized']);
+  },v65(v){
    report.v65={...numericFields(v,['linearWords','hogLinearAgree','hogFrames','hogWords','hogCnnAgree','hogCnnConflict','hogRowAgree','hogFailures']),ms:finite(v.hogMs)};
   },v64(v){
    report.v64=numericFields(v,['combinedShared','originalShared','normalRead','normalShared','normalFailures','handDisagree']);
