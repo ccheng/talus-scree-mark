@@ -1,3 +1,5 @@
+import {character69} from './scanner-character-v69.js';
+import {ensemble} from './scanner-ensemble-v68.js';
 import {frameBank} from './scanner-frame-v67.js';
 import {acquireSequences,compareSequences} from './scanner-sequences-v66.js';
 import {compareWriting} from './scanner-handwriting-v64.js';
@@ -204,7 +206,7 @@ export function writingReader(signal){
   for(const [i,h] of hands.entries()){
    try{
     const b=audit[i],frame=locate(gray,layout.nr[i],b);
-    let source=frame.reason;
+    let source=frame.reason,raw=h.slots;
     if(frame.boxes){
      const overrides={},sx=gray.width/page.width,sy=gray.height/page.height;
      frame.boxes.forEach(({x,y,width,height},j)=>{
@@ -213,7 +215,7 @@ export function writingReader(signal){
      const extra=[];
      const alternate=await retry.read(gray,page,layout,template,{},extra,overrides);
      if(alternate[i]?.sequences?.shadow){
-      audit[i]=extra[i];h.sequences=alternate[i].sequences;
+      audit[i]=extra[i];raw=alternate[i].slots;h.sequences=alternate[i].sequences;
       counts.frameRecovered++;
      }else source='recovery OCR unavailable';
     }
@@ -221,6 +223,29 @@ export function writingReader(signal){
     s.frame=source;
     s.shadow??={word:null,reason:source==='direct'?'comparison unavailable':source};
     audit[i].sequences=s;
+    try{
+     const start=performance.now();
+     s.stack=ensemble({slots:audit[i].comparison?.slots,raw,reads:s.reads,evidence:s.evidence});
+     counts.stackMs+=performance.now()-start;
+     if(s.stack.top)counts.stackCandidates++;
+     if(s.stack.word){
+      counts.stackWords++;
+      if(!s.shadow.word)counts.stackAdded++;
+      else if(s.stack.word!==s.shadow.word)counts.stackConflicts++;
+     }
+    }catch{counts.stackErrors++;s.stack={word:null,reason:'comparison failed'};}
+    try{
+     const start=performance.now();
+     const result=character69({slots:audit[i].comparison?.slots,raw,reads:s.reads,evidence:s.evidence});
+     s.character=result;
+     counts.characterMs+=performance.now()-start;
+     if(result.top)counts.characterRows++;
+     if(result.word){
+      counts.characterWords++;
+      if(!s.stack?.word)counts.characterAdded++;
+      else if(s.stack.word!==result.word)counts.characterConflicts++;
+     }
+    }catch{counts.characterErrors++;s.character={word:null,reason:'comparison failed'};}
     if(s.shadow.word){
      counts.shadowWords++;
      if(!h.value)counts.additionalWords++;

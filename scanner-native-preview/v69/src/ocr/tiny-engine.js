@@ -62,14 +62,20 @@ function trim(c){
  if(X<x||Y<y)return {image:c,box:[0,0,c.width,c.height]};
  const b=[Math.max(0,x-2),Math.max(0,y-2),Math.min(c.width,X+3),Math.min(c.height,Y+3)];return {image:crop(c,b),box:b};
 }
-function decode(t,i){
+function decode(t,i,scale){
+ const tokens=[];
  const [N,T,C]=t.dims;if(t.dims.length!==3||i>=N||![dict.length+1,dict.length+2].includes(C))throw Error('Unexpected CTC '+t.dims+' dict '+dict.length);
  let s='',sum=0,count=0,last=-1;
  for(let j=0;j<T;j++){
   const off=(i*T+j)*C;let best=0;for(let k=1;k<C;k++)if(t.data[off+k]>t.data[off+best])best=k;
-  if(best!==0&&best!==last){s+=dict[best-1]??' ';sum+=t.data[off+best];count++;}last=best;
+  if(best!==0&&best!==last){const label=dict[best-1]??' ';
+   if(/^[0-9.]$/.test(label)){
+    const scores=Array.from('0123456789.',c=>t.data[off+dict.indexOf(c)+1]);
+    tokens.push({label,score:t.data[off+best],scores,x:(j+.5)*scale/T,step:j});
+   }
+   s+=label;sum+=t.data[off+best];count++;}last=best;
  }
- return {string:s,score:count?sum/count:0};
+ return {string:s,score:count?sum/count:0,tokens};
 }
 async function recognize(cs,batch=1){
  const shape=meta.models.rec.inputs[0].dims,h=Number(shape[2])||48,fixed=Number(shape[3])||0,fixedBatch=Number(shape[0])||0,results=[];
@@ -78,7 +84,7 @@ async function recognize(cs,batch=1){
   const part=cs.slice(start,start+batch),widths=part.map(c=>Math.min(960,Math.max(8,Math.ceil(h*c.width/c.height)))),w=fixed||Math.max(48,Math.ceil(Math.max(...widths)/16)*16),n=part.length,a=new Float32Array(n*3*h*w);
   for(let i=0;i<n;i++)a.set(tensor(resize(part[i],Math.min(w,widths[i]),h),false,w),i*3*h*w);
   const input=new ort.Tensor('float32',a,[n,3,h,w]),outputs=await rec.run({[rec.inputNames[0]]:input}),t=outputs[rec.outputNames[0]];
-  for(let i=0;i<n;i++)results.push(decode(t,i));for(const o of Object.values(outputs))o.dispose();input.dispose();
+  for(let i=0;i<n;i++)results.push(decode(t,i,w/Math.min(w,widths[i])));for(const o of Object.values(outputs))o.dispose();input.dispose();
  }
  return results;
 }
@@ -113,15 +119,21 @@ export async function readTiny({pixels,width,height,mode='full'}){
 // Only a single ASCII alphanumeric/decimal glyph may leave this interface.
 export async function readTinyGlyphBatch(crops){
  if(!Array.isArray(crops)||!crops.length||crops.length>12)throw Error('Invalid glyph batch');
+ const bounds=[];
  const images=crops.map(({pixels,width,height,sequence,preserveFrame})=>{
   if(!(pixels instanceof Uint8Array)||!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>(sequence===true?192:96)||height>96||pixels.length!==width*height)throw Error('Invalid glyph crop');
   const c=canvas(width,height),g=c.getContext('2d'),d=g.createImageData(width,height);
   for(let i=0;i<pixels.length;i++){d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=pixels[i];d.data[4*i+3]=255;}
-  g.putImageData(d,0,0);return sequence===true&&preserveFrame===true?c:trim(c).image;
+  g.putImageData(d,0,0);const cut=sequence===true&&preserveFrame===true?{image:c,box:[0,0,width,height]}:trim(c);
+  bounds.push(cut.box);return cut.image;
  });
  return (await recognize(images,Math.min(6,images.length))).map((r,i)=>{
   const t=String(r.string??'').trim(),score=Number.isFinite(r.score)&&r.score>=0&&r.score<=1?r.score:null;
-  if(crops[i].sequence===true)return {sequence:/^[0-9.]{1,4}$/.test(t)?t:null,status:!t?'empty':/^[0-9.]{1,4}$/.test(t)?'sequence':'other',score,...(crops[i].preserveFrame===true?{length:Math.min(32,[...t].length),numericOnly:/^[0-9.]+$/.test(t)}:{})};
+  if(crops[i].sequence===true){
+   const [l,,right]=bounds[i];
+   const tokens=/^[0-9.]{1,4}$/.test(t)&&r.tokens.length===t.length?r.tokens.map(v=>({...v,x:(l+(right-l)*v.x)/crops[i].width})):[];
+   return {tokens,sequence:/^[0-9.]{1,4}$/.test(t)?t:null,status:!t?'empty':/^[0-9.]{1,4}$/.test(t)?'sequence':'other',score,...(crops[i].preserveFrame===true?{length:Math.min(32,[...t].length),numericOnly:/^[0-9.]+$/.test(t)}:{})};
+  }
   return {glyph:/^[A-Za-z0-9.]$/.test(t)?t:null,status:!t?'empty':/^[A-Za-z0-9.]$/.test(t)?'glyph':'other',score};
  });
 }

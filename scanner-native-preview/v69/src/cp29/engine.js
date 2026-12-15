@@ -432,7 +432,8 @@ function mapsFor(components,geometry,m){
   const trace={modelLoaded:1,workerLoaded:1,weightsFailure:0,gateFailure:0,otherLoadFailure:0,attempted:0,missingCrop:0,unavailable:0,exception:0,invalidSummary:0,digitTop:0,dotTop:0,blankTop:0,otherTop:0,lowConfidence:0,accepted:0};
   if(!Array.isArray(crops)||crops.length>400)throw Error('Invalid key crop batch');
   const poses=crops.map(p=>{if(!(p instanceof Uint8Array)||p.length!==1444){trace.missingCrop++;return null;}trace.attempted++;try{
-   const r=summarizeHandPose(api.hand(Float32Array.from(p,x=>x/255)));if(!r){trace.invalidSummary++;return null;}
+   const result=api.hand(Float32Array.from(p,x=>x/255)),r=summarizeHandPose(result);
+   if(r)r.distribution=[...'0123456789.','blank','other'].map(k=>result.probabilities[k]);if(!r){trace.invalidSummary++;return null;}
    trace[/^[0-9]$/.test(r.label)?'digitTop':r.label==='.'?'dotTop':r.label==='blank'?'blankTop':'otherTop']++;
    trace[r.label!=='other'&&r.confidence>=(r.label==='blank'?.95:r.label==='.'?.9219172932330828:.85)?'accepted':'lowConfidence']++;return r;
   }catch{trace.exception++;return null;}});
