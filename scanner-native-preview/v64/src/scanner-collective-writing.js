@@ -1,0 +1,185 @@
+import {compareWriting} from './scanner-handwriting-v64.js';
+import {proposedWritingBoxes} from './completed-handwriting.js';
+import {grayAt} from './omr-image.js';
+import {requestCandidate} from './cp29/local-d9jk2.js';
+import {startGlyphResearch,readPageTinyHandwriting} from './scanner-glyph-ocr-client-v19.js';
+import {attachHandwritingShadow} from './scanner-nr-reference-audit.js';
+
+// Convert registered raster positions to PDF points for the existing frame detector.
+export function writingCrops(gray,page,layout,audit){
+ const sx=gray.width/page.width,sy=gray.height/page.height;
+ const items=layout.nr.map((cells,n)=>({id:'NR'+(n+1),kind:'nr',slots:[0,1,2,3].map(j=>{
+  const indices=Array.from({length:10},(_,k)=>2+4*k+j);
+  if(j===1||j===2)indices.push(j-1);
+  return {id:'NR'+(n+1)+'-'+j,choices:indices.map((idx,k)=>{
+   const p=cells[idx];
+   return {symbol:k===10?'.':String(k),x:p.x/sx,y:p.y/sy,radius:p.radius/Math.min(sx,sy)};
+  })};
+ })}));
+ const components=[{kind:'nr',items},{kind:'mc',items:layout.mc.map(row=>({choices:row.map(p=>({
+  x:p.x/sx,y:p.y/sy,radius:p.radius/Math.min(sx,sy)
+ }))}))}];
+ const boxes=proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:[sx,0,0,0,sy,0,0,0,1]},
+  {allowInk:true,extendedFrame:true,robustFrame:true,stableInterior:true});
+ if(audit)for(const {id,slots} of items){
+  const originals=slots.map(s=>{
+   const b=boxes?.[s.id];if(!b)return null;
+   const x=Math.floor(b.x*sx),y=Math.floor(b.y*sy);
+   const width=Math.ceil((b.x+b.width)*sx)-x,height=Math.ceil((b.y+b.height)*sy)-y;
+   if(x<0||y<0||x+width>gray.width||y+height>gray.height||width<1||height<1||width*height>65536)return null;
+   const pixels=new Uint8Array(width*height);
+   for(let j=0;j<height;j++){
+    const start=(y+j)*gray.width+x;
+    pixels.set(gray.values.subarray(start,start+width),j*width);
+   }
+   return {pixels,width,height};
+  });
+  audit.push({id,originals});
+ }
+ return items.map(({id,slots})=>({id,kind:'nr',handwritingObservation:{tinyPapers:slots.map(s=>[.08,.14].map(inset=>{
+  const b=boxes?.[s.id];if(!b)return null;
+  const paper=new Uint8Array(1444);
+  for(let k=0;k<1444;k++){
+   const x=b.x+b.width*(inset+(1-2*inset)*(k%38+.5)/38);
+   const y=b.y+b.height*(inset+(1-2*inset)*(Math.floor(k/38)+.5)/38);
+   const v=grayAt(gray,sx*x,sy*y);if(!Number.isFinite(v))return null;
+   paper[k]=Math.round(v);
+  }
+  return paper;
+ }))}}));
+}
+// Only complete transcriptions can qualify. Two poses check stability within
+// a model. Neither reader sees the bubble answer or key.
+export function independentHand(variants){
+ const word=k=>variants?.[k]?.status==='single'?variants[k].rawText:null;
+ const a=word('handwritingPoseA'),b=word('handwritingPoseB'),tiny=word('tinyHandEnhancedConsensus');
+ const readings=[a,b,tiny,word('tinyHandRawA'),word('tinyHandRawB')].filter(Boolean);
+ const conflict=new Set(readings).size>1;
+ const value=!conflict&&a&&a===b&&a===tiny?a:null;
+ return {value,cnn:a&&a===b?a:null,tiny,status:value?'verified':conflict?'conflict':'uncertain'};
+}
+export function writingReader(signal){
+ let worker;
+ return {close(){worker?.close();},async read(gray,page,layout,template,counts,audit=[]){
+  if(!layout.nr.length)return [];
+  const items=writingCrops(gray,page,layout,audit);
+  const hasBox=i=>i.handwritingObservation.tinyPapers.flat().every(Boolean);
+  const active=items.filter(hasBox);
+  items.forEach((i,j)=>{
+   if(hasBox(i))audit[j].papers=i.handwritingObservation.tinyPapers.map(pair=>pair.map(p=>p.slice()));
+  });
+  counts.writingBoxes+=active.length;
+  if(!active.length)return items.map(()=>({status:'no frame'}));
+  const crops=active.flatMap(i=>i.handwritingObservation.tinyPapers.flat());
+  const {poses}=await requestCandidate('read-key-handwriting',{nativePage:page,crops},signal);
+  if(poses?.length!==crops.length)throw Error('Missing handwriting poses');
+  let k=0;
+  for(const i of active)i.handwritingObservation.poses=i.handwritingObservation.tinyPapers.map(pair=>pair.map(()=>poses[k++]));
+  worker??=startGlyphResearch(signal);
+  const h=await readPageTinyHandwriting(worker,{items:active},()=>{},null,{extendedResearch:false});
+  signal.throwIfAborted();
+  if(h.failed){worker.close();worker=null;throw Error('Handwriting OCR unavailable');}
+  const evidence=attachHandwritingShadow(h.observation,template).observation.items;
+  const byId=new Map(evidence.map(i=>{
+   const {variants,poseSlots}=i.handwritingShadow;
+   const result=independentHand(variants);
+   result.slots=poseSlots.map(({poses,tiny})=>({
+    cnn:poses.slice(0,2).map(p=>p&&[p.label,p.confidence]),
+    tiny:tiny.map(t=>t&&[t.label,t.confidence,t.status])
+   }));
+   if(!result.value&&result.status!=='conflict'){
+    const value=stableHand(result.slots);
+    if(value)Object.assign(result,{value,calibrated:true,status:'verified'});
+   }
+   const rows=i.handwritingObservation.tinyRows??[];
+   const full=wholeHand(result.slots,rows);
+   result.candidates=full.candidates;result.rows=rows;
+   if(full.candidates.length)counts.handCandidates++;
+   if(!result.value&&result.status!=='conflict'){
+    if(full.conflict)result.status='conflict';
+    else if(full.value){
+     Object.assign(result,{value:full.value,calibrated:true,status:'verified'});
+     counts.wholeHand++;
+    }
+   }
+   return [i.id,result];
+  }));
+  // Preserve the operational reading even if the additional experiment fails.
+  try{
+   await compareWriting(audit,byId,async crops=>(await requestCandidate('read-key-handwriting',{nativePage:page,crops},signal)).poses,
+    crops=>worker.readRaw(crops),counts);
+  }catch{
+   signal.throwIfAborted();counts.normalFailures++;
+   worker.close();worker=null;
+  }
+  return items.map(i=>byId.get(i.id)??{status:'no frame'});
+ }};
+}
+
+// Test one complete CNN transcription at a time. Other crops are stability
+// checks, not votes. No bubble answers or key enter this function.
+export function stableHand(slots){
+ if(slots?.length!==4)return null;
+ for(const k of [0,1]){
+  let word='',ok=true;
+  for(const {cnn,tiny} of slots){
+   const [label,score]=cnn[k]??[],[other,second]=cnn[1-k]??[];
+   if(!Number.isFinite(score)||!Number.isFinite(second)||label!==other){ok=false;break;}
+   if(label==='blank'){
+    if(score<.95||second<.80||!tiny.some(t=>t?.[2]==='blank-evidence')||
+      tiny.some(t=>t?.[2]==='glyph'&&t[1]>=.65)){ok=false;break;}
+    word+=' ';continue;
+   }
+   if(!/^[0-9.]$/.test(label)||score<.80||second<.50||
+     tiny.some(t=>t?.[2]==='blank-evidence'||t?.[2]==='glyph'&&t[1]>=.75&&t[0]!==label)){
+    ok=false;break;
+   }
+   const support=Math.max(0,...tiny.map(t=>t?.[0]===label&&t[2]==='glyph'?t[1]:0));
+   if(label==='.'?(score<.93||second<.90||support<.92):
+     !(support>=.95||support>=.80&&score>=.9||support>=.65&&score>=.95&&second>=.90)){ok=false;break;}
+   word+=label;
+  }
+  if(ok&&/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(word))return word;
+ }
+ return null;
+}
+
+// Read one entire pose at a time. Retain weak transcriptions for inspection,
+// but require a second model to support every glyph before authorizing one.
+export function wholeHand(slots,rows=[]){
+ const candidates=[];
+ if(slots?.length!==4)return {candidates};
+ for(let k=0;k<6;k++){
+  let word='',ok=true,unsupported=0;
+  for(const {cnn,tiny} of slots){
+   const [ch,confidence,status]=(k<2?cnn[k]:tiny[k-2])??[];
+   const blank=ch==='blank';
+   if(!blank&&!/^[0-9.]$/.test(ch)||!Number.isFinite(confidence)||
+      k>=2&&status!==(blank?'blank-evidence':'glyph'))break;
+   word+=blank?' ':ch;
+   if(blank){
+    if(!tiny.some(t=>t?.[2]==='blank-evidence')||tiny.some(t=>t?.[2]==='glyph')||
+       !cnn.every(c=>c?.[0]==='blank'&&c[1]>=.80)||!cnn.some(c=>c[1]>=.95))ok=false;
+    continue;
+   }
+   const rival=t=>t&&t[0]!==ch&&t[0]!=='other'&&t[1]>=.70;
+   if(cnn.some(rival)||tiny.some(t=>t?.[2]==='blank-evidence'||t?.[2]==='glyph'&&rival(t)))ok=false;
+   const strong=ch==='.' ? .97 : .92;
+   if(confidence<strong||!cnn.some(c=>c?.[0]===ch&&c[1]>=strong))ok=false;
+   if(!tiny.some(t=>t?.[2]==='glyph'&&t[0]===ch&&t[1]>=strong)){
+    // A stitched TinyOCR sequence can corroborate one isolated abstention.
+    // Never borrow a digit from the sequence or infer a blank from length.
+    if(k>=2||ch==='.'||!cnn.every(c=>c?.[0]===ch&&c[1]>=.95)||
+       tiny.some(t=>t?.[2]==='glyph'&&t[0]!==ch))ok=false;
+    unsupported++;
+   }
+  }
+  if(unsupported&&(unsupported>1||!rows.some(r=>r?.sequence===word.trimEnd()&&r.confidence>=.95)))ok=false;
+  if(word.length===4&&/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(word))
+   candidates.push({pose:k,word,ok});
+ }
+ const value=candidates.find(c=>c.ok)?.word;
+ const conflict=value&&(candidates.some(c=>c.word!==value)||
+  rows.some(r=>r?.sequence&&r.confidence>=.9&&r.sequence!==value.trimEnd()));
+ return {candidates,value:conflict?undefined:value,conflict:!!conflict};
+}
