@@ -10,9 +10,9 @@ export function maskSites({width,height,pixels},sites){
  const counts={mc:0,nr:0,projected:0,invalid:0};
  if(src.length!==data.length)throw Error('Invalid page raster');
  for(const {x,y,radius,kind,projected} of sites){
-  if(!['mc','nr'].includes(kind)||![x,y,radius].every(Number.isFinite)||radius<1||radius>Math.min(width,height)*.035||
+  if(!['mc','nr','candidate'].includes(kind)||![x,y,radius].every(Number.isFinite)||radius<1||radius>Math.min(width,height)*.035||
    x<0||y<0||x>=width||y>=height){counts.invalid++;continue;}
-  counts[kind]++;
+  counts[kind]=(counts[kind]??0)+1;
   if(projected)counts.projected++;
   const r=radius*1.2;
   for(let j=Math.max(0,Math.floor(y-r));j<Math.min(height,y+r);j++){

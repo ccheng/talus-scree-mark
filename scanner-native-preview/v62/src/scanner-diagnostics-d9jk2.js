@@ -52,7 +52,11 @@ export function createScannerDiagnostics(build){
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
- return {v61(v){
+ return {v62(v){
+   const codes=['paired','competing-layout','no-mc','nr-count','mc-count','nr-registration','competing-row','row-conflict','ambiguous-site','missing-evidence','unmatched-row','choice-count','insufficient-evidence','insufficient-rows','fit-failed','held-out-contradiction','held-error','low-support'];
+   report.v62={...numericFields(v,['keyText','textRejected','ocrChecked','ocrRejected','ocrUnavailable','keyMc','keyNr','studentMc','studentNr','pairs','inliers','held','supported','restored','adaptive','calibratedHand']),rms:finite(v.rms),pairing:codes.includes(v.pairing)?v.pairing:'not-run'};
+   if(v.pairing&&v.pairing!=='paired')report.failure=report.v62.pairing;
+  },v61(v){
    report.v61=numericFields(v,['dominant','weak','writingBoxes','writingComplete','writingFailures','writingCredits']);
   },v60(v){
    report.v60=numericFields(v,['pages','missing','multiple','uncertain','format','mcBlank','samples','keyCandidates','recurring','mcRows','nrGrids','held','supported','registered','printVerified','projected','mcSingle','nrSingle']);

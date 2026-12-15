@@ -62,7 +62,7 @@ export function recurring(pages){
   const a=[...g.seen.values()];return {x:med(a.map(p=>p.x)),y:med(a.map(p=>p.y)),radius:med(a.map(p=>p.radius)),votes:a.length};
  });
 }
-function rowCandidates(points){
+export function rowCandidates(points){
  const rows=[];
  for(const a of points){
   for(const b of points){
@@ -118,16 +118,20 @@ export const allSites=l=>[...l.mc.flat().map(p=>({...p,kind:'mc'})),...l.nr.flat
 function transform(layout,f){
  return {mc:layout.mc.map(r=>r.map(f)),nr:layout.nr.map(r=>r.map(f))};
 }
-export function pairLayouts(key,student){
+export function pairLayouts(key,student,details={}){
  if(!key||!student||!key.mc.length||!student.mc.length||key.nr.length!==student.nr.length||key.mc.length!==student.mc.length)return null;
  const pairs=[],target=groups(student);
  for(const [i,row] of groups(key).entries()){
-  if(row.length!==target[i].length)return null;
+  if(row.length!==target[i].length){details.reason='choice-count';return null;}
   row.forEach((p,j)=>pairs.push({row:String(i),from:p,to:target[i][j]}));
  }
  const r=med(target.flat().map(p=>p.radius));
  const fit=fitGridAffine(pairs,{tolerance:.68*r});
- if(fit.status!=='fit'||fit.heldOut.rms>.42*r||fit.inliers<.97*pairs.length)return null;
+ details.pairs=pairs.length;
+ if(fit.status!=='fit'){details.reason=fit.status;return null;}
+ Object.assign(details,{rms:fit.heldOut.rms,inliers:fit.inliers,held:fit.heldOut.total,supported:fit.heldOut.supported});
+ if(fit.heldOut.rms>.42*r){details.reason='held-error';return null;}
+ if(fit.inliers<.97*pairs.length){details.reason='low-support';return null;}
  return fit;
 }
 // The registration landmarks come from this page's visible circles alone.
@@ -187,6 +191,7 @@ export function choose(scores,kind){
 }
 export function measure(g,layout){
  const mc=layout.mc.map(row=>readMc(g,row));
+ calibratePencil(g,layout,mc);
  const nr=layout.nr.map(cells=>{
   const slots=[0,1,2,3].map(j=>{
    const col=Array.from({length:10},(_,i)=>cells[2+4*i+j]);
@@ -276,4 +281,33 @@ export function readMc(gray,row){
  if(a.f.coverage20>=.60&&a.f.coverage50>=.32&&a.f.coverage75>=.08)
   return recovered('partial-fill');
  return base;
+}
+
+// Estimate the paper floor and typical pencil density only from decisive
+// rows on this same sheet. Each uncertain row is excluded from calibration.
+export function pencilDecision(q,floor,typical){
+ if(q.reason!=='uncertain'||!q.ink||!Number.isFinite(typical)||!Number.isFinite(floor)||floor>.065)return null;
+ const ranked=q.ink.map((c,i)=>({...c,i})).sort((a,b)=>b.mean-a.mean);
+ const [a,b]=ranked;
+ if(a.mean<Math.max(.265,floor+.23,typical*.40)||a.coverage<.80||
+    q.scores[a.i]<.34||b.mean>Math.max(.05,2*floor)||a.mean-b.mean<.24||
+    ranked.slice(1).some(c=>c.coverage>.12||q.scores[c.i]>.06))return null;
+ return {...q,value:'ABCDE'[a.i],reason:undefined,method:'page-pencil',recovered:true};
+}
+export function calibratePencil(g,layout,mc){
+ if(!mc.some(q=>q.reason==='uncertain'))return;
+ const dark=[],paper=[];
+ mc.forEach((q,i)=>{
+  if(q.method!=='direct')return;
+  const j='ABCDE'.indexOf(q.value),fs=layout.mc[i].map(p=>features(g,p));
+  if(fs.some(f=>!f)||fs[j].f.coverage20<.8)return;
+  dark.push(fs[j].score);fs.forEach((f,k)=>{if(k!==j)paper.push(f.score);});
+ });
+ if(dark.length<6)return;
+ const floor=med(paper),typical=med(dark);
+ mc.forEach((q,i)=>{
+  if(q.reason==='uncertain'){
+   mc[i]={...(pencilDecision(q,floor,typical)??q),calibration:{floor,typical,controls:dark.length}};
+  }
+ });
 }
