@@ -1,10 +1,11 @@
-import {tinyHandCrop,tinyHandRow} from './scanner-glyph-ocr-client-v19.js';
+import {views} from './scanner-sequences-v66.js';
+import {tinyHandCrop} from './scanner-glyph-ocr-client-v19.js';
 
 // Only isolated frame pixels and copies of model inputs reach this renderer.
 export async function writingPage(record,page){
  const blocks=record?.writing??[];
  const label='Student '+page+' / Handwriting / '+blocks.length+' NR';
- const width=1530,height=160+Math.max(1,blocks.length)*1060;
+ const width=1530,height=160+Math.max(1,blocks.length)*1660;
  const canvas=document.createElement('canvas'),tile=document.createElement('canvas');
  let warning=!blocks.length;
  try{
@@ -25,15 +26,15 @@ export async function writingPage(record,page){
    ctx.drawImage(tile,x+(w-a)/2,y+(h-b)/2,a,b);
   }
   text(label,36,52,36);
-  text('Normalized predictions are diagnostic only. Scores from different readers are not directly comparable.',36,106);
+  text('Diagnostic only. _ indicates blank. ? indicates unresolved. Scores vary by reader.',36,106);
   if(!blocks.length)text('No registered handwriting inputs on this page.',36,215);
-  blocks.forEach(({id,originals,papers,status,normal,comparison},i)=>{
-   const y=154+1060*i;
+  blocks.forEach(({id,originals,papers,status,normal,comparison,inputs,sequences},i)=>{
+   const y=154+1660*i;
    ctx.fillStyle='#e6eef5';ctx.fillRect(24,y-31,1482,48);
    const show=w=>w?w.replaceAll(' ','_'):'none';
    const words=comparison?.candidates?.map(c=>show(c.word))??[];
    text(id+' / '+(status??'OCR incomplete')+'     Original agreement '+show(comparison?.original.word)+
-    '     Normalized CNN '+(words[0]??'n/a')+'   TinyOCR '+(words[1]??'n/a')+'   Row '+show(comparison?.row?.sequence)+'   FFN '+show(comparison?.hog?.word)+'   SVM '+show(comparison?.linear?.word),38,y,19);
+    '     Normalized CNN '+(words[0]??'n/a')+'   TinyOCR '+(words[1]??'n/a')+'   V66 comparison '+(sequences?.decision?.word?show(sequences.decision.word):sequences?.decision?.reason??'unavailable')+'   FFN '+show(comparison?.hog?.word)+'   SVM '+show(comparison?.linear?.word),38,y,17);
    if(!comparison||!status||!papers)warning=true;
    ['Original','Raw 8%','Raw 14%','Contrast 8%','Contrast 14%','Normalized'].forEach((s,k)=>text(s,165+224*k,y+54,24));
    for(let j=0;j<4;j++){
@@ -45,14 +46,24 @@ export async function writingPage(record,page){
     text(label('HOG FFN',s?.hog?.label,s?.hog?.confidence),875,top+172,22);
     text(label('HOG SVM',s?.linear?.label,s?.linear?.confidence),1200,top+172,22);
     text('Slot '+(j+1),40,top+80);
+    text(sequences?.evidence?.[j]?.state??'?',28,top+112,19);
+    text(sequences?.evidence?.[j]?.reason?.split(' ')[0]??'',26,top+140,17);
     draw(originals[j],130,top,186,142);
     draw(normal?.[j]?{pixels:normal[j].paper,width:38,height:38}:null,1250,top,186,142);
     if(papers)for(let k=0;k<4;k++)draw(tinyHandCrop(papers[j][k%2],k>=2)?.crop,354+224*k,top,186,142);
    }
-   if(papers)for(let k=0;k<3;k++){
-    text(['Stitched 8%','Stitched 14%','Normalized row'][k],50+490*k,y+883,23);
-    draw(tinyHandRow(k===2?normal?.map(n=>n?.paper):papers.map(pair=>pair[k])),50+490*k,y+891,450,110);
-   }
+   const trial=sequences?.shadow;
+   text('V67 diagnostic   '+show(trial?.word)+'    '+(trial?.reason??'unavailable')+'    /    '+(sequences?.frame??'')+'    /    '+(trial?.effect??''),44,y+1570,23);
+   views.forEach(([key,name],k)=>{
+    const x=44+490*(k%3),top=y+890+230*Math.floor(k/3);
+    const r=sequences?.reads?.[key];
+    text(name,x,top,23);
+    draw(inputs?.[key],x,top+8,450,132);
+    const score=r?.sequence&&Number.isFinite(r.confidence)?'  '+(100*r.confidence).toFixed(1)+'%':'';
+    const candidate=sequences?.shadow?.candidates?.find(c=>c.view===key);
+    const reason=candidate?.issues[0]??(candidate?'supports CNN':'');
+    text('TinyOCR  '+(r?.sequence??(r?'no numeric read':'unavailable'))+score+(reason?' / '+reason:''),x,top+174,18);
+   });
   });
   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.99));
   if(jpeg?.type!=='image/jpeg')throw Error('JPEG export unavailable');
