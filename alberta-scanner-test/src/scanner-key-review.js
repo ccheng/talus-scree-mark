@@ -45,7 +45,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   dialog.setAttribute('aria-label','Confirm recovered answer key');
   const intro=element('p','The key and student form have different or uncertain alignment. Compare the assessment versions, question numbers, and choice order. Check every answer against the original key. Corroborated answers have supporting bubble and handwriting evidence but still require confirmation. Other suggested answers are not qualified; inspect unresolved bubbles and possible multiple marks. Correct uncertain readings before marking.');
   if(referenceSource==='collective'){
-   intro.textContent='Check the complete key against the first aligned student sheet. MC columns run left to right and rows top to bottom within each column. Numerical grids run left to right. Cancel if any row is missing, out of order or belongs to another version. Only bubbles are read. Check handwriting separately before denying NR credit.';
+   intro.textContent='Check the complete key against the first aligned student sheet. MC columns run left to right and rows top to bottom within each column. Numerical grids run left to right. Cancel if any row is missing, out of order or belongs to another version. The key uses bubbles. Students can earn credit from a complete, verified handwritten answer. Review unresolved NR items manually.';
   }
   const images=element('details');images.open=true;
   images.append(element('summary','Compare the key and student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,referenceSource==='collective'?'Aligned student sheet':referenceSource==='supplied'?'Student reference (supplied blank, registered)':'Student reference (reconstructed)'));

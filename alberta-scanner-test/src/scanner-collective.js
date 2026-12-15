@@ -1,3 +1,5 @@
+import {grayAt} from './omr-image.js';
+import {spatialMcFeatures,evaluateMcRecovery,qualifyMcRecovery} from './scanner-mc-dominance-shadow.js';
 // Coordinates are in the working raster. No answer or question labels are
 // available to detection, registration or response measurement.
 import {applyAffine,fitGridAffine} from './scanner-grid-fit.js';
@@ -184,7 +186,7 @@ export function choose(scores,kind){
  return {value:mc?'ABCDE'[a.i]:a.i===10?'.':String(a.i)};
 }
 export function measure(g,layout){
- const mc=layout.mc.map(row=>choose(row.map(p=>sample(g,p)),'mc'));
+ const mc=layout.mc.map(row=>readMc(g,row));
  const nr=layout.nr.map(cells=>{
   const slots=[0,1,2,3].map(j=>{
    const col=Array.from({length:10},(_,i)=>cells[2+4*i+j]);
@@ -229,4 +231,49 @@ export function verifyPrint(windows,peers){
  const split=Math.ceil(matches.length/2);
  return matches.filter(Boolean).length>=Math.max(4,Math.ceil(matches.length*.7))&&
   [matches.slice(0,split),matches.slice(split)].every(a=>a.filter(Boolean).length>=a.length*.5);
+}
+
+// Measure paper around the ring. A deep black floor on the contrast keeps
+// pale erasure residue from being stretched to resemble a dark stroke.
+function features(gray,p){
+ const paper=[],rim=[];
+ for(let i=0;i<32;i++){
+  const angle=i*Math.PI/16,x=Math.cos(angle)*p.radius,y=Math.sin(angle)*p.radius;
+  const at=t=>grayAt(gray,p.x+t*x,p.y+t*y);
+  paper.push(at(1.18));
+  rim.push(Math.min(at(.8),at(.9),at(1),at(1.1)));
+ }
+ if(![...paper,...rim].every(Number.isFinite))return null;
+ const sort=(a,b)=>a-b;
+ const background=paper.sort(sort)[23],contrast=background-rim.sort(sort)[15];
+ if(background<185||contrast<70)return null;
+ const c={quality:{usable:true,background,contrast:Math.max(215,contrast)},evidence:{source:p,sourceRadius:p.radius}};
+ const f=spatialMcFeatures(gray,c);
+ return f?{...c,score:f.mean,f}:null;
+}
+export function readMc(gray,row){
+ const scores=row.map(p=>sample(gray,p)),first=choose(scores,'mc');
+ const base={...first,scores,method:first.reason??(first.value===' '?'blank':'direct')};
+ if(first.reason!=='uncertain')return base;
+ const choices=row.map((p,i)=>{
+  const f=features(gray,p);
+  return f?{...f,symbol:'ABCDE'[i],fraction:scores[i]}:null;
+ });
+ if(choices.includes(null))return base;
+ base.ink=choices.map(c=>({mean:c.score,coverage:c.f.coverage20}));
+ const [a,b]=[...choices].sort((x,y)=>y.score-x.score);
+ if(a.fraction!==Math.max(...scores))return base;
+ const reading={choices,review:true,reasons:['competing-mark']};
+ const recovery=evaluateMcRecovery(gray,reading,null);
+ const qualified=qualifyMcRecovery(recovery,reading);
+ const recovered=method=>({value:a.symbol,method,scores,ink:base.ink,recovered:true});
+ if(qualified.accepted&&a.fraction>=.65&&choices.every(c=>c===a||c.fraction<.55*a.fraction))
+  return recovered(qualified.method);
+ // Require isolation and broad coverage, including on light pencil.
+ if(b.score>.085||a.score-b.score<.29||a.score<.36||a.fraction<.25||
+    choices.some(c=>c!==a&&(c.fraction>.10||c.f.coverage20>.16)))return base;
+ if(a.f.coverage20>=.88)return recovered('broad-fill');
+ if(a.f.coverage20>=.60&&a.f.coverage50>=.32&&a.f.coverage75>=.08)
+  return recovered('partial-fill');
+ return base;
 }

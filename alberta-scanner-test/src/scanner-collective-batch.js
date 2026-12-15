@@ -1,3 +1,4 @@
+import {writingReader} from './scanner-collective-writing.js';
 import {openPdf,importPdfSheet} from './pdf-input.js';
 import {toGrayImage} from './omr-image.js';
 import {circles,structure,recurring,allSites,pairLayouts,register,measure,printWindows,verifyPrint} from './scanner-collective.js';
@@ -19,12 +20,30 @@ function observations(template,reading){
 }
 export function provisional(template,answers,reading,identity){
  const items=observations(template,reading);
- // Do not deny credit on bubble-only disagreements. Handwriting may
- // independently satisfy the key. Keep all four positions in the CSV.
- for(const i of items)if(i.kind==='nr'&&!i.review&&i.rawText!==answers[i.id]){
-  i.review=true;i.reasons=['check handwriting'];
+ const original=items.map(i=>i.rawText);
+ const methods=[];
+ for(const [j,i] of items.entries()){
+  if(i.kind==='mc'){
+   const q=reading.mc[j];
+   methods[j]=q.method;
+   if(q.recovered)i.reasons=[q.method];
+   continue;
+  }
+  const q=reading.nr[j-reading.mc.length],hand=q.hand;
+  const key=answers[i.id];
+  if(!i.review&&i.rawText===key){methods[j]='bubbles';continue;}
+  if(hand?.status==='verified'&&hand.value?.length===4&&hand.value===key){
+   i.rawText=hand.value;i.status='single';i.review=false;i.reasons=['independent handwriting'];
+   methods[j]='handwriting';
+  }else{
+   i.review=true;i.reasons.push('check handwriting');methods[j]='review';
+  }
  }
  const grade=gradeScan({template,observation:{items},history:[]},{template,answers});
+ for(const [j,i] of grade.items.entries()){
+  i.raw=original[j];i.method=methods[j];
+  i.recovered=!!reading.mc[j]?.recovered||methods[j]==='handwriting';
+ }
  if(!identity){
   grade.score='';grade.status='identity unverified';grade.pending=items.length;
   for(const i of grade.items){i.pending=true;i.points=0;i.status='pending';i.reason='verify form';}
@@ -32,7 +51,8 @@ export function provisional(template,answers,reading,identity){
  return grade;
 }
 export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,diagnostics,records){
- const counts={phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
+ const writer=writingReader(signal);
+ const counts={writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
  const stop=message=>{throw Error(message);};
  let pdf;
  try{
@@ -76,6 +96,17 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
     const sites=allSites(pose.layout);
     records.set(page,{sites,mode:'Recurring layout',complete:true});
     const reading=measure(g,pose.layout);
+    for(const q of reading.mc)if(q.recovered)counts[q.method.endsWith('residual')?'dominant':'weak']++;
+    if(reading.nr.length){
+     progress('Checking handwriting on page '+page+' of '+pdf.count+'…');
+     try{
+      const hands=await writer.read(g,image.pdfPage,pose.layout,template,counts);
+      hands.forEach((h,j)=>{reading.nr[j].hand=h;if(h.value)counts.writingComplete++;});
+     }catch(error){
+      signal.throwIfAborted();counts.writingFailures++;
+      for(const q of reading.nr)q.hand={status:'unavailable'};
+     }
+    }
     for(const q of [...reading.mc,...reading.nr])if(q.reason)counts[q.reason]++;
     counts.mcBlank+=reading.mc.filter(q=>q.value===' ').length;
     counts.projected=(counts.projected??0)+sites.filter(s=>s.projected).length;
@@ -95,8 +126,24 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
     studentReference:await pdf.render(good[0].page),referenceSource:'collective'},signal);
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
   counts.phase="grading";
-  const results=pages.map(p=>p.error?p:{page:p.page,grade:provisional(template,answers,p.reading,p.identity)});
+  const results=pages.map(p=>p.error?p:{page:p.page,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
+  counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>i.method==='handwriting'&&i.points===1).length;
   counts.phase="complete";
   return {results,answers,counts};
- }finally{diagnostics.v60(counts);await pdf?.close();}
+ }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);await pdf?.close();}
+}
+
+// Local, sensitive export. The shareable JSON contains aggregate counters only.
+export function collectiveCsv({results}){
+ const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots']];
+ for(const {page,reading,grade,error} of results){
+  if(!grade){rows.push([page,'','','','','yes','',error,...Array(8).fill('')]);continue;}
+  for(const [j,i] of grade.items.entries()){
+   const q=[...reading.mc,...reading.nr][j],h=q.hand;
+   rows.push([page,i.id,i.raw,i.effective,i.method,i.pending?'yes':'no',i.pending?'':i.points,i.reason,
+    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots)]);
+  }
+ }
+ const cell=v=>{const s=String(v??'');return '"'+(/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';};
+ return rows.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }

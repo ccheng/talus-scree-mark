@@ -1,4 +1,4 @@
-import {collectiveBatch} from './scanner-collective-batch.js';
+import {collectiveBatch,collectiveCsv} from './scanner-collective-batch.js';
 import { parseStudentNrReference, summarizeStudentQualification } from './scanner-nr-reference-audit.js';
 import {pixelControls} from './scanner-pixel-view.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
@@ -148,17 +148,19 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         const c=batch.counts;
         diagnostics.finish(true);
         csv=quickBatchCsv(batch);download.hidden=false;
+        bubbleCsv=collectiveCsv(batch);bubbleDownload.hidden=false;
         for(const {page,grade,error} of batch.results){
-          if(!error&&!grade?.pending)continue;
+          if(!error&&!grade?.pending&&!grade?.items.some(i=>i.recovered))continue;
           const entry=document.createElement('li');
           const detail=error||(grade.status==='identity unverified'?'Print identity unverified. Responses only, no score.':
-            grade.items.filter(i=>i.pending).map(i=>i.id+' ('+i.reason+')').join(', '));
+            grade.items.filter(i=>i.pending||i.recovered).map(i=>i.id+(i.pending?' (review · '+i.reason+')':' (recovered '+i.effective.trim()+' · '+i.reason+')')).join(', '));
           entry.textContent='Page '+page+' · '+detail;
           pages.append(entry);
         }
         review.hidden=!pages.childElementCount;
         status.textContent='Recurring layout · '+c.mcRows+' MC and '+c.nrGrids+' NR · '+c.registered+' of '+batch.results.length+
-          ' pages aligned · '+c.printVerified+' with provisional scores. Check flagged items and handwriting before use.';
+          ' pages aligned · '+c.printVerified+' with provisional scores · '+(c.weak+c.dominant)+' MC recovered · '+c.writingComplete+' verified handwriting readings · '+c.writingCredits+' handwriting credits.'+
+          (c.writingFailures?' Handwriting unavailable on '+c.writingFailures+' pages.':'')+' Review flagged items and recovered marks before use.';
         return;
       }
       let nrReference=null,comparisonWarning=null;
