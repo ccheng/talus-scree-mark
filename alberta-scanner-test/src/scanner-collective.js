@@ -1,0 +1,232 @@
+// Coordinates are in the working raster. No answer or question labels are
+// available to detection, registration or response measurement.
+import {applyAffine,fitGridAffine} from './scanner-grid-fit.js';
+const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const byX=(a,b)=>a.x-b.x,byY=(a,b)=>a.y-b.y;
+const around=Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16),Math.sin(i*Math.PI/16)]);
+const at=(g,x,y)=>x<0||y<0||x>=g.width||y>=g.height?255:g.values[Math.floor(y)*g.width+Math.floor(x)];
+export function rim(g,{x,y,radius:r}){
+ let count=0;
+ for(const [u,v] of around){
+  const sample=f=>at(g,x+u*r*f,y+v*r*f);
+  const low=Math.min(sample(.78),sample(.9),sample(1),sample(1.1),sample(1.2));
+  if(sample(1.4)-low>55)count++;
+ }
+ return count;
+}
+export function circles(g){
+ const {width:w,height:h,values:a}=g,seen=new Uint8Array(a.length);
+ const stack=new Int32Array(a.length),out=[],unit=Math.min(w,h)/1530;
+ for(let k=w+1;k<a.length-w-1;k++){
+  if(seen[k]||a[k]>175)continue;
+  let left=w,right=0,top=h,bottom=0,n=1;
+  stack[0]=k;seen[k]=1;
+  while(n){
+   const j=stack[--n],x=j%w,y=(j/w)|0;
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+   if(x===0||x===w-1||y===0||y===h-1)continue;
+   for(let r=j-w;r<=j+w;r+=w)for(let t=r-1;t<=r+1;t++)if(!seen[t]&&a[t]<=175){
+    seen[t]=1;stack[n++]=t;
+   }
+  }
+  const dx=right-left+1,dy=bottom-top+1;
+  if(Math.min(dx,dy)<10*unit||Math.max(dx,dy)>29*unit||Math.min(dx,dy)<.72*Math.max(dx,dy))continue;
+  const p={x:(left+right+1)/2,y:(top+bottom+1)/2,radius:(dx+dy)/4};
+  if(rim(g,p)>=21)out.push(p);
+ }
+ return out.length>1800?[]:out;
+}
+function nearest(points,p,t){
+ let best=null;
+ for(const q of points){
+  if(Math.abs(q.x-p.x)>t||Math.abs(q.y-p.y)>t)continue;
+  const d=dist(p,q);if(d<t){best=q;t=d;}
+ }
+ return best;
+}
+// Vote once per sheet. A site need not exist on the first sheet.
+export function recurring(pages){
+ if(pages.length<3)return [];
+ const groups=[];
+ for(const [i,points] of pages.entries()){
+  for(const p of points){
+   let g=nearest(groups,p,1.15*p.radius);
+   if(!g){g={...p,seen:new Map()};groups.push(g);}
+   if(!g.seen.has(i))g.seen.set(i,p);
+  }
+ }
+ return groups.filter(g=>g.seen.size>=Math.max(3,Math.ceil(.6*pages.length))).map(g=>{
+  const a=[...g.seen.values()];return {x:med(a.map(p=>p.x)),y:med(a.map(p=>p.y)),radius:med(a.map(p=>p.radius)),votes:a.length};
+ });
+}
+function rowCandidates(points){
+ const rows=[];
+ for(const a of points){
+  for(const b of points){
+   const dx=b.x-a.x,dy=b.y-a.y;
+   if(dx<2.6*a.radius||dx>6.3*a.radius||Math.abs(dy)>.14*dx)continue;
+   const step=i=>nearest(points,{x:a.x+i*dx,y:a.y+i*dy},.16*dx);
+   if(step(-1))continue;
+   const row=[a,b];
+   for(let i=2;i<=5;i++){const q=step(i);if(!q)break;row.push(q);}
+   if(row.length<4||row.length>5)continue;
+   const r=med(row.map(p=>p.radius));
+   if(row.some(p=>Math.abs(p.radius-r)>.32*r))continue;
+   rows.push({x:a.x,y:a.y,dx,r,points:row});
+  }
+ }
+ return rows.sort(byY);
+}
+export function structure(points){
+ const rows=rowCandidates(points),lanes=[],mc=[],nr=[];
+ for(const row of rows){
+  let lane=lanes.find(a=>Math.abs(a[0].x-row.x)<.24*row.dx&&Math.abs(a[0].dx-row.dx)<.16*row.dx&&a[0].points.length===row.points.length);
+  if(!lane){lane=[];lanes.push(lane);}
+  lane.push(row);
+ }
+ const used=new Set();
+ for(const lane of lanes.sort((a,b)=>a[0].x-b[0].x)){
+  if(lane.length<2)continue;
+  const pitch=med(lane.map(r=>r.dx));
+  const rowStep=med(lane.slice(1).map((r,j)=>r.y-lane[j].y));
+  if(rowStep<.55*pitch||rowStep>2.5*pitch)continue;
+  let numeric=false;
+  if(lane[0].points.length===4&&lane.length>=10){
+   for(let i=0;i<=lane.length-10;i++){
+    const digit=lane.slice(i,i+10),first=digit[0];
+    if(digit.some((r,j)=>Math.abs(r.y-first.y-j*rowStep)>.25*rowStep))continue;
+    const dots=first.points.map(p=>nearest(points,{x:p.x,y:p.y-rowStep},.32*rowStep));
+    if(dots[0]||!dots[1]||!dots[2]||dots[3])continue;
+    const cells=[dots[1],dots[2],...digit.flatMap(r=>r.points)];
+    if(cells.some(p=>used.has(p)))return null;
+    cells.forEach(p=>used.add(p));nr.push(cells);numeric=true;break;
+   }
+  }
+  if(numeric){if(lane.length!==10)return null;continue;}
+  // A truncated dense digit grid must never become a column of MC items.
+  if(rowStep<pitch*1.02)continue;
+  if(lane.some(r=>r.points.some(p=>used.has(p))))return null;
+  for(const row of lane){mc.push(row.points);row.points.forEach(p=>used.add(p));}
+ }
+ return {mc,nr};
+}
+const groups=l=>[...l.mc,...l.nr];
+export const allSites=l=>[...l.mc.flat().map(p=>({...p,kind:'mc'})),...l.nr.flat().map(p=>({...p,kind:'nr'}))];
+function transform(layout,f){
+ return {mc:layout.mc.map(r=>r.map(f)),nr:layout.nr.map(r=>r.map(f))};
+}
+export function pairLayouts(key,student){
+ if(!key||!student||!key.mc.length||!student.mc.length||key.nr.length!==student.nr.length||key.mc.length!==student.mc.length)return null;
+ const pairs=[],target=groups(student);
+ for(const [i,row] of groups(key).entries()){
+  if(row.length!==target[i].length)return null;
+  row.forEach((p,j)=>pairs.push({row:String(i),from:p,to:target[i][j]}));
+ }
+ const r=med(target.flat().map(p=>p.radius));
+ const fit=fitGridAffine(pairs,{tolerance:.68*r});
+ if(fit.status!=='fit'||fit.heldOut.rms>.42*r||fit.inliers<.97*pairs.length)return null;
+ return fit;
+}
+// The registration landmarks come from this page's visible circles alone.
+export function register(layout,points){
+ if(!layout||!points.length)return null;
+ const rows=groups(layout),sites=rows.flat(),pairs=[],used=new Set();
+ let sparse=0;
+ if(!sites.length)return null;
+ const r=med(sites.map(p=>p.radius));
+ for(const [i,row] of rows.entries()){
+  let count=0;
+  for(const p of row){
+   const q=nearest(points,p,1.32*r);
+   if(!q||used.has(q)||Math.abs(q.radius-p.radius)>.42*p.radius)continue;
+   used.add(q);count++;
+   pairs.push({row:String(i),from:p,to:q});
+  }
+  if(count<row.length*.55&&(row.length>5||++sparse>1))return null;
+ }
+ if(pairs.length<.87*sites.length)return null;
+ const fit=fitGridAffine(pairs,{tolerance:.43*r});
+ if(fit.status!=='fit'||fit.heldOut.rms>.29*r||fit.inliers<.93*pairs.length)return null;
+ const m=fit.matrix;
+ if(Math.abs(m[0]-1)>.025||Math.abs(m[4]-1)>.025||Math.abs(m[1])>.025||Math.abs(m[3])>.025)return null;
+ // A second printed response lane is positive evidence of a different form.
+ const extra=rowCandidates(points).filter(row=>row.points.every(p=>!nearest(sites,applyAffineInverse(m,p),r)));
+ if(extra.some((q,i)=>extra.slice(i+1).some(t=>Math.abs(t.x-q.x)<r&&Math.abs(t.y-q.y)>2*r)))return null;
+ const projected=transform(layout,p=>{
+  const v=applyAffine(m,p),q=nearest(points,v,.45*r);
+  return q&&Math.abs(q.radius-p.radius)<.38*p.radius?{...q,projected:false}:{...v,radius:p.radius,projected:true};
+ });
+ return {layout:projected,held:fit.heldOut,anchors:pairs.length,matrix:m,sparse};
+}
+function applyAffineInverse(m,p){
+ const x=p.x-m[2],y=p.y-m[5],d=m[0]*m[4]-m[1]*m[3];
+ return {x:(m[4]*x-m[1]*y)/d,y:(m[0]*y-m[3]*x)/d};
+}
+export function sample(g,p,kind='mc'){
+ const r=p.radius;
+ if(rim(g,p)<18||p.x<r||p.y<r||p.x+r>=g.width||p.y+r>=g.height)return null;
+ let n=0,dark=0;
+ const size=r*(kind==='nr' ? .76 : .62);
+ for(let j=-Math.ceil(size);j<=size;j++)for(let i=-Math.ceil(size);i<=size;i++)if(i*i+j*j<=size*size){
+  n++;if(at(g,Math.round(p.x)+i,Math.round(p.y)+j)<145)dark++;
+ }
+ return dark/n;
+}
+export function choose(scores,kind){
+ if(scores.some(x=>x===null))return {reason:'missing'};
+ const ranked=scores.map((score,i)=>({score,i})).sort((a,b)=>b.score-a.score);
+ const [a,b]=ranked,mc=kind==='mc';
+ const low=mc ? .13 : .43,high=mc ? .52 : .55;
+ if(b.score>=high)return {reason:'multiple'};
+ if(a.score<=low)return {value:' '};
+ if(a.score<high||b.score>low||a.score-b.score<.15)return {reason:'uncertain'};
+ return {value:mc?'ABCDE'[a.i]:a.i===10?'.':String(a.i)};
+}
+export function measure(g,layout){
+ const mc=layout.mc.map(row=>choose(row.map(p=>sample(g,p)),'mc'));
+ const nr=layout.nr.map(cells=>{
+  const slots=[0,1,2,3].map(j=>{
+   const col=Array.from({length:10},(_,i)=>cells[2+4*i+j]);
+   if(j===1||j===2)col.push(cells[j-1]);
+   return choose(col.map(p=>sample(g,p,'nr')),'nr');
+  });
+  const value=slots.map(s=>s.value??'?').join('');
+  const reason=slots.find(s=>s.reason)?.reason;
+  if(reason)return {reason,slots};
+  if(value!=='    '&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(value))return {reason:'format',slots};
+  return {value,slots};
+ });
+ return {mc,nr};
+}
+
+// Sample question-number print outside the bubbles. Compare against other
+// pages only. A single damaged patch cannot establish or veto identity.
+export function printWindows(g,layout){
+ return layout.mc.map(row=>{
+  const p=row[0],dx=row[1].x-p.x;
+  const window=new Uint8Array(24*14);
+  for(let y=0;y<14;y++)for(let x=0;x<24;x++){
+   const u=p.x+(x-32)*dx/20,v=p.y+(y-7)*dx/20;
+   window[y*24+x]=Number(Math.min(at(g,u,v),at(g,u+1,v),at(g,u,v+1),at(g,u+1,v+1))<155);
+  }
+  return window;
+ });
+}
+function similar(a,b){
+ const na=a.reduce((n,v)=>n+v,0),nb=b.reduce((n,v)=>n+v,0);
+ if(Math.min(na,nb)<8||Math.max(na,nb)>180)return false;
+ for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+  let hits=0;
+  for(let j=0;j<a.length;j++)if(a[j]&&j%24+dx>=0&&j%24+dx<24&&b[j+dy*24+dx])hits++;
+  if(2*hits>=.69*(na+nb))return true;
+ }
+ return false;
+}
+export function verifyPrint(windows,peers){
+ if(peers.length<2)return false;
+ const matches=windows.map((w,i)=>peers.filter(p=>similar(w,p[i])).length>=Math.max(2,Math.ceil(peers.length*.55)));
+ const split=Math.ceil(matches.length/2);
+ return matches.filter(Boolean).length>=Math.max(4,Math.ceil(matches.length*.7))&&
+  [matches.slice(0,split),matches.slice(split)].every(a=>a.filter(Boolean).length>=a.length*.5);
+}

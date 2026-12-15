@@ -73,11 +73,11 @@ export function pixelControls(form){
  hide.type='checkbox';label.append(hide,' Exclude projected sites');
  controls.append(start,stop,label);form.after(controls,note,out);
  let controller,records=new Map(),urls=[];
- const submit=form.querySelector('button[type=submit]');
+ const submit=form.querySelector('button[type=submit]'),second=form.querySelector('#collective-mark');
  function reset(clear=true){
   controller?.abort();controller=null;
   urls.forEach(url=>URL.revokeObjectURL(url));urls=[];out.replaceChildren();
-  stop.hidden=true;submit.disabled=start.disabled=hide.disabled=false;note.textContent=help;
+  stop.hidden=true;second.disabled=submit.disabled=start.disabled=hide.disabled=false;note.textContent=help;
   if(clear)records=new Map();
  }
  reset();
@@ -93,7 +93,7 @@ export function pixelControls(form){
   if(!key||!stack){note.textContent='Select both PDFs first.';return;}
   reset(false);
   const job=controller=new AbortController(),signal=job.signal;
-  submit.disabled=start.disabled=hide.disabled=true;stop.hidden=false;
+  second.disabled=submit.disabled=start.disabled=hide.disabled=true;stop.hidden=false;
   const pages=[];
   try{
    for(const file of [key,stack]){
@@ -136,7 +136,7 @@ export function pixelControls(form){
    out.append(select,jpg,clear);
    note.textContent=pages.length+' pages. '+pages.filter(p=>p.warning).length+' with missing data or detection errors. '+(hide.checked?'Projected sites excluded.':'Projected counts included in totals.')+' Keep files confidential.';
   }catch(e){if(controller===job)note.textContent=signal.aborted?'Audit canceled.':'Audit stopped at page '+(pages.length+1)+'. '+e.message;}
-  finally{if(controller===job){controller=null;start.disabled=hide.disabled=false;stop.hidden=true;submit.disabled=false;}}
+  finally{if(controller===job){controller=null;start.disabled=hide.disabled=false;stop.hidden=true;second.disabled=submit.disabled=false;}}
  };
  return {reset,begin(){start.disabled=hide.disabled=true;return records;},finish(){start.disabled=hide.disabled=false;}};
 }
