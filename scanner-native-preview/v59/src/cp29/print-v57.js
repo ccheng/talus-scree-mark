@@ -39,9 +39,20 @@ export function inspectPrint(rows,tiles,photo){
   // second, local estimate agreeing with the distributed prediction.
   const q=applyAffine(m,t);
   const support=near.filter(r=>Math.hypot(r.dx-(q.x-t.x),r.dy-(q.y-t.y))<=1.25);
-  if(!['x','y'].some(bracket)||support.length<5||support.length<.85*near.length||
+  const weak=!['x','y'].some(bracket)||support.length<5||support.length<.85*near.length||
     new Set(support.map(r=>r.band)).size<2||!support.some(r=>Math.hypot(r.x-t.x,r.y-t.y)<=192)||
-    fit.heldOut.rms>.8||fit.heldOut.supported!==fit.heldOut.total)return {stats};
+    fit.heldOut.rms>.8||fit.heldOut.supported!==fit.heldOut.total;
+  if(weak){
+   const region=good.filter(r=>Math.hypot(r.x-t.x,r.y-t.y)<560).slice(0,128);
+   if(region.length<12||new Set(region.map(r=>r.band)).size<4||
+      !region.some(r=>Math.hypot(r.x-t.x,r.y-t.y)<=240))return {stats};
+   const local=fitGridAffine(region.map(r=>({row:String(r.band),from:r,to:{x:r.x+r.dx,y:r.y+r.dy}})),{tolerance:1});
+   if(local.status!=='fit'||local.heldOut.supported!==local.heldOut.total||local.heldOut.rms>.65||
+      local.inliers<.95*region.length||region.length===sites.length)return {stats};
+   const b=applyAffine(local.matrix,t);
+   if(Math.hypot(q.x-b.x,q.y-b.y)>.65)return {stats};
+   stats.regionalAgreement=1;
+  }
   stats.edgeSupported=1;
  }
  const values=[];
@@ -52,7 +63,7 @@ export function inspectPrint(rows,tiles,photo){
  const score=ncc(tile.samples,values),ink=values.filter(v=>v<.65).length/values.length;
  const shared=values.filter((v,i)=>v<.65&&tile.samples[i]<.65).length/values.length;
  const q=applyAffine(m,t),dx=q.x-t.x,dy=q.y-t.y;
- if(score>=(stats.edge?.83:.72)&&ink>=.3*tile.ink&&Math.hypot(dx,dy)<=12){
+ if(score>=(stats.regionalAgreement ? .9 : stats.edge ? .83 : .72)&&ink>=.3*tile.ink&&Math.hypot(dx,dy)<=12){
   stats.rematched=1;
   return {stats,index,match:{...t,state:'matched',dx,dy,ncc:score,ink}};
  }

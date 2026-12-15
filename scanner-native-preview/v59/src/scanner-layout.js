@@ -12,6 +12,7 @@ import { createMarkerlessProfile, intersects } from './profile-authoring.js';
 import { project } from './projective.js';
 import { pagePsaProposals } from './psa-nr-discovery.js';
 import { recoverScannerMcRow, expandScannerMcBlock } from './scanner-mc-recovery.js';
+import {guideStudents} from './scanner-key-first.js';
 import { corroborateScannerMc } from './scanner-marked-consensus.js';
 import { recoverScannerTargets,resolveScannerTargets,makeItem } from './scanner-targeted-recovery.js';
 import {reconcileScannerSemantics} from './scanner-spatial-semantics.js';
@@ -154,7 +155,7 @@ function scannerWritingBoxes(gray, page, components, matrix) {
   return frames;
 }
 
-export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows, readSemantics, blankRows=[], pdf=null) {
+export async function discoverScannerProfile(image, page, corners, signal, diagnostics, markedPages, reviewRows, searchRows, readSemantics, blankRows=[], pdf=null,keyRows=[]) {
   signal?.throwIfAborted();
   const matrix = pageTransform(page, corners);
   if (!matrix) throw layoutError('The scanner page has unusable bounds.','invalid-page');
@@ -207,6 +208,11 @@ export async function discoverScannerProfile(image, page, corners, signal, diagn
   let multipleChoice;
   if(markedPages){
     let consensus=corroborateScannerMc(markedPages,page,numerical,{blankRows,recover:recoverScannerTargets});
+    if(consensus.reason==='overlapping-mc-blocks'&&keyRows.length){
+      const guided=guideStudents(keyRows,markedPages,page,numerical);
+      diagnostics?.v59?.({...guided.stats,guide:guided.reason});
+      if(guided.result)consensus=guided.result;
+    }
     diagnostics?.consensus(consensus);
     if(consensus.status==='unresolved'&&consensus.pending?.length&&searchRows){
       markedPages=await searchRows(markedPages,consensus,signal);

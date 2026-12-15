@@ -1,4 +1,5 @@
 import { parseStudentNrReference, summarizeStudentQualification } from './scanner-nr-reference-audit.js';
+import {pixelControls} from './scanner-pixel-view.js';
 import { markTwoPdfs, quickBatchCsv } from './scanner-quick-batch-d9jk2.js';
 import { recognitionAuditCsv, compactRecognitionAuditCsv } from './scanner-bubble-audit.js';
 import { confirmRecoveredKey } from './scanner-key-review.js';
@@ -65,9 +66,11 @@ export function setupQuickScanner() {
   const pages = byId('quick-scanner-pages');
   let job;
   let csv;
+  const pixels=pixelControls(form);
   byId('quick-scanner').hidden = false;
 
   function clearResults() {
+    pixels.reset();
     download.hidden = review.hidden = diagnosticDownload.hidden = bubbleDownload.hidden = true;
     bubbleCsv=undefined;forensicBatch=undefined;forensicDownload.hidden=true;
     diagnosticJson=undefined;
@@ -130,8 +133,9 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
     const blank = form.elements.blank.files[0]??null;
     if (!key || !stack) return;
     const controls = [...form.querySelectorAll('input, button[type=submit]')];
-    controls.forEach(control => { control.disabled = true; });removeBlank.disabled=true;
     clearResults();
+    controls.forEach(control=>{control.disabled=true;});removeBlank.disabled=true;
+    const pixelRecords=pixels.begin();
     cancel.hidden = false;
     job = new AbortController();
     const diagnostics=createScannerDiagnostics(document.querySelector('meta[name="scree-release"]')?.content??'');
@@ -140,7 +144,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       let nrReference=null,comparisonWarning=null;
       try{if(auditFile.files.length){startup='csv-confirmation';if(!auditConfirm.checked)throw Error('Confirm that the comparison CSV matches this exact student stack.');startup='csv-size';if(auditFile.files[0].size>12000000)throw Error('NR comparison CSV is too large.');startup='csv-read';const source=await auditFile.files[0].text();startup='csv-invalid';nrReference=parseStudentNrReference(source);}}catch(error){job.signal.throwIfAborted();diagnostics.comparisonFailure(error.referenceCode??startup);comparisonWarning=error.message;}
       startup='pdf-opening';
-      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference,{integratedNr:true,onInkInspection:inkKeep.checked?inspectCrop:null,research:!!nrReference||forensicKeep.checked||inkKeep.checked});
+      const batch = await markTwoPdfs(key, stack, job.signal, message => { status.textContent = message; }, confirmRecoveredKey, diagnostics, blank, chooseBlankFallback,nrReference,{pixelRecords,integratedNr:true,onInkInspection:inkKeep.checked?inspectCrop:null,research:!!nrReference||forensicKeep.checked||inkKeep.checked});
       diagnostics.finish(true);
       const comparison=JSON.parse(diagnostics.json()).nrStudentReference;
       const warning=comparisonWarning??batch.comparisonWarning;
@@ -177,7 +181,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
       diagnostics.finish(false,canceled);
       status.textContent = canceled ? 'Marking canceled.' : error.message;
     } finally {
-      diagnosticJson=diagnostics.json();diagnosticDownload.hidden=false;
+      pixels.finish();diagnosticJson=diagnostics.json();diagnosticDownload.hidden=false;
       job = undefined;
       cancel.hidden = true;
       controls.forEach(control => { control.disabled = false; });removeBlank.disabled=false;

@@ -51,7 +51,13 @@ export function createScannerDiagnostics(build){
  const report={schema:'scree-scanner-diagnostics-v1',recognitionRevision:'D9k4s-v22',build:/^[a-f0-9]{8,24}$/.test(build)?build:'unknown',stage:'opening',outcome:'running',pages:null,reconstruction:null,layout:null,probes:[],failure:null};
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
- return {v58(v){
+ const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
+ return {v59(v){
+   const a=report.v59??={};
+   for(const key of ['keyRows','anchors','fits','guidedRows','keyProbeError','searched','recentered','ambiguousRing','refitAccepted','refitRejected'])if(count(v?.[key])!==null)a[key]=v[key];
+   for(const key of ['guide','canonicalReason'])if(v?.[key])a[key]=guideReasons.includes(v[key])?v[key]:'other';
+  },v58(v){
+   for(const key of ['ownedReason','excludedReason','validatedReason'])if(v?.[key])(report.v58??={})[key]=guideReasons.includes(v[key])?v[key]:'other';
    const keys=['grids','witnessedTrial','partial','header','numbered','noSite','oneSite','severalSites',
     'owned','ownedRows','ownedPending','ownedComplete','excludedRows','excludedPending','excludedComplete',
     'validatedRows','validatedComplete','trialError','canonicalWitnessed','canonicalFailed','rowJump','columnPitch',
@@ -65,7 +71,7 @@ export function createScannerDiagnostics(build){
    if(!v||!['calibration','marking'].includes(phase))return;
    const a=(report.v57??={})[phase]??={};
    for(const k of ['examined','localized','distributed','landmarks','held','supported','outliers','missing',
-    'sparse','inconsistent','uncertain','stable','edge','edgeSupported','rematched','addedInk','lostInk','unexplained','error'])
+    'sparse','inconsistent','uncertain','stable','edge','edgeSupported','regionalAgreement','rematched','addedInk','lostInk','unexplained','error'])
     if(count(v[k])!==null)a[k]=(a[k]??0)+v[k];
    if(count(v.rmsMilliPixels)!==null)a.maxRmsMilliPixels=Math.max(a.maxRmsMilliPixels??0,v.rmsMilliPixels);
   },v56(v){
@@ -76,7 +82,7 @@ export function createScannerDiagnostics(build){
    if(!['calibration','marking','layout'].includes(phase))return;
    const a=(report.v55??={})[phase]??={};
    for(const k of ['baselineRows','trialRows','inferredVotes','trialComplete','unresolvedOverlap','registered','ineligible','invalidPose','measurementError','printRejected',
-    'mcUnavailable','mcReview','mcBlank','mcSingle','nrUnavailable','nrReview','nrBlank','nrSingle','multiple','unreadable','rival','weak','blank','single','format']){
+    'mcUnavailable','mcReview','mcBlank','mcSingle','nrUnavailable','nrReview','nrBlank','nrSingle','multiple','unreadable','rival','weak','blank','single','format','annulusSingle','annulusLight','annulusMissing','annulusMultiple','uncalibrated']){
     if(count(v?.[k])!==null)a[k]=(a[k]??0)+v[k];
    }
   },v54(v){
