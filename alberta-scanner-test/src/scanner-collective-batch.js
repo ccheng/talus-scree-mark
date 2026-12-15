@@ -54,7 +54,7 @@ export function provisional(template,answers,reading,identity){
 export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,diagnostics,records){
  records.collective=true;
  const writer=writingReader(signal);
- const counts={numberedRows:0,isolatedPencil:0,spatialSlots:0,spatialWords:0,handCandidates:0,wholeHand:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0,textRejected:0,adaptive:0,calibratedHand:0,writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
+ const counts={combinedShared:0,originalShared:0,normalRead:0,normalShared:0,normalFailures:0,handDisagree:0,numberedRows:0,isolatedPencil:0,spatialSlots:0,spatialWords:0,handCandidates:0,wholeHand:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0,textRejected:0,adaptive:0,calibratedHand:0,writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
  const stop=message=>{throw Error(message);};
  let pdf;
  try{
@@ -150,18 +150,18 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>i.method==='handwriting'&&i.points===1).length;
   counts.phase="complete";
   return {results,answers,counts};
- }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);diagnostics.v63?.(counts);await pdf?.close();}
+ }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);diagnostics.v63?.(counts);diagnostics.v64?.(counts);await pdf?.close();}
 }
 
 // Local, sensitive export. The shareable JSON contains aggregate counters only.
 export function collectiveCsv({results}){
- const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots','Page calibration','Whole handwriting poses','Stitched rows']];
+ const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots','Page calibration','Whole handwriting poses','Stitched rows','Handwriting comparison (diagnostic)']];
  for(const {page,reading,grade,error} of results){
-  if(!grade){rows.push([page,'','','','','yes','',error,...Array(11).fill('')]);continue;}
+  if(!grade){rows.push([page,'','','','','yes','',error,...Array(12).fill('')]);continue;}
   for(const [j,i] of grade.items.entries()){
    const q=[...reading.mc,...reading.nr][j],h=q.hand;
    rows.push([page,i.id,i.raw,i.effective,i.method,i.pending?'yes':'no',i.pending?'':i.points,i.reason,
-    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots),JSON.stringify(q.calibration),JSON.stringify(h?.candidates),JSON.stringify(h?.rows)]);
+    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots),JSON.stringify(q.calibration),JSON.stringify(h?.candidates),JSON.stringify(h?.rows),JSON.stringify(h?.comparison)]);
   }
  }
  const cell=v=>{const s=String(v??'');return '"'+(/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';};

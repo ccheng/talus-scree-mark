@@ -75,41 +75,44 @@ const button=title=>{const b=document.createElement('button');b.type='button';b.
 export function pixelControls(form){
  const controls=document.createElement('div'),note=document.createElement('p'),out=document.createElement('div');
  controls.className=out.className='controls';note.className='hint';note.role='status';
- const start=button('Prepare bubble audit'),stop=button('Cancel audit');
+ const writing=button('Prepare handwriting PDF and JPEGs'),start=button('Prepare bubble audit'),stop=button('Cancel audit');
  const help='Run Mark by recurring bubbles for separate candidate, accepted and rejected views. Standard audits may use fresh detection. Files contain confidential scan fragments. Keep them local.';
  const view=document.createElement('select');
  view.setAttribute('aria-label','Bubble audit view');
- for(const [n,title] of [['accepted','Accepted geometry'],['raw','Raw candidates'],['rejected','Rejected and unpaired'],['writing','Handwriting inputs (students)']])view.add(new Option(title,n));
+ for(const [n,title] of [['accepted','Accepted geometry'],['raw','Raw candidates'],['rejected','Rejected and unpaired']])view.add(new Option(title,n));
  view.hidden=true;
 
  const hide=document.createElement('input'),label=document.createElement('label');
  hide.type='checkbox';label.append(hide,' Exclude projected sites');
- controls.append(view,start,stop,label);form.after(controls,note,out);
+ controls.append(writing,view,start,stop,label);form.after(controls,note,out);
  let controller,records=new Map(),urls=[];
  const submit=form.querySelector('button[type=submit]'),second=form.querySelector('#collective-mark');
  function reset(clear=true){
   controller?.abort();controller=null;
   urls.forEach(url=>URL.revokeObjectURL(url));urls=[];out.replaceChildren();
   stop.hidden=true;second.disabled=submit.disabled=start.disabled=hide.disabled=false;note.textContent=help;
-  if(clear){records=new Map();view.hidden=true;view.value='accepted';}
-  start.textContent=view.value==='writing'?'Prepare handwriting audit':'Prepare bubble audit';
+  if(clear){writing.hidden=true;writing.disabled=false;records=new Map();view.hidden=true;view.value='accepted';}
+
   view.disabled=false;hide.disabled=!view.hidden&&view.value!=='accepted';
  }
  reset();
- function link(blob,name,title){
+ function link(blob,name,title,mode){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);urls.push(a.href);a.download='bubble-audit-'+(records.collective?view.value+'-':'')+name;a.textContent=title;
+  a.href=URL.createObjectURL(blob);urls.push(a.href);a.download=mode==='writing'?'handwriting-'+name:'bubble-audit-'+(records.collective?view.value+'-':'')+name;a.textContent=title;
   out.append(a);
  }
  view.onchange=hide.onchange=()=>reset(false);
  stop.onclick=()=>controller?.abort();
- start.onclick=async()=>{
+ writing.onclick=()=>prepare(true);
+ start.onclick=()=>prepare(false);
+ async function prepare(hand){
   const key=form.elements.key.files[0],stack=form.elements.stack.files[0];
   if(!key||!stack){note.textContent='Select both PDFs first.';return;}
   reset(false);
   const job=controller=new AbortController(),signal=job.signal;
   second.disabled=submit.disabled=start.disabled=hide.disabled=true;stop.hidden=false;
-  const pages=[],mode=records.collective?view.value:null;
+  const pages=[],mode=hand?'writing':records.collective?view.value:null;
+  writing.disabled=true;
   view.disabled=true;
   const prefix=mode?mode+'-':'';
 
@@ -135,7 +138,7 @@ export function pixelControls(form){
     }finally{await pdf.close();}
    }
    signal.throwIfAborted();
-   if(mode==='writing')link(auditPdf(pages),'students.pdf','Handwriting PDF - all students');
+   if(mode==='writing')link(auditPdf(pages),'students.pdf','Download handwriting PDF - all students',mode);
    else {
    link(auditPdf(pages),'all.pdf','Download PDF - key and all students');
    link(auditPdf(pages.slice(1)),'students.pdf','Students PDF');
@@ -152,7 +155,7 @@ export function pixelControls(form){
     try{
      const file=await jpegZip(pages,signal,mode==='writing'?1:0);
      if(!zip.isConnected)return;
-     link(file,'images.zip','Download all JPEGs (ZIP)');zip.remove();
+     link(file,'images.zip','Download all JPEGs (ZIP)',mode);zip.remove();
     }catch{zip.textContent='ZIP unavailable. Use individual JPEGs.';}
    };
    out.append(zip);
@@ -163,19 +166,20 @@ export function pixelControls(form){
     const i=Number(select.value),a=document.createElement('a');
     a.href=URL.createObjectURL(pages[i].jpeg);urls.push(a.href);
     const page=i+Number(mode==='writing');
-    a.download='bubbles-'+prefix+(page?'student-'+String(page).padStart(3,'0'):'key')+'.jpg';a.click();
+    a.download=(hand?'handwriting-':'bubbles-'+prefix)+(page?'student-'+String(page).padStart(3,'0'):'key')+'.jpg';a.click();
    };
    const clear=button('Clear audit files');
    clear.onclick=()=>reset(false);select.style.maxWidth='100%';
    out.append(select,jpg,clear);
    note.textContent=pages.length+' pages. '+pages.filter(p=>p.warning).length+' with missing data or detection errors. '+(mode==='writing'?'Student inputs only. The key uses bubbles.':mode&&mode!=='accepted'?'Candidate locations only.':hide.checked?'Projected sites excluded.':'Projected counts included in totals.')+' Keep files confidential.';
   }catch(e){if(controller===job)note.textContent=signal.aborted?'Audit canceled.':'Audit stopped at page '+(pages.length+1)+'. '+e.message;}
-  finally{if(controller===job){controller=null;start.disabled=view.disabled=false;hide.disabled=!!mode&&mode!=='accepted';stop.hidden=true;second.disabled=submit.disabled=false;}}
+  finally{if(controller===job){controller=null;writing.disabled=start.disabled=view.disabled=false;hide.disabled=!!mode&&mode!=='accepted';stop.hidden=true;second.disabled=submit.disabled=false;}}
  };
  return {reset,begin(){start.disabled=hide.disabled=true;return records;},finish(){
   view.hidden=!records.collective;
+  writing.hidden=![...records.values()].some(r=>r.writing?.length);
   view.value=records.collective&&!records.get(0)?.complete?'raw':'accepted';
-  if(records.collective)note.textContent='Choose a bubble view or Handwriting inputs, then prepare the audit. Accepted geometry uses recorded sites only. Unpaired pages have no accepted sites. Rejected and unpaired includes a reasons CSV. Keep all files local.';
+  if(records.collective)note.textContent='Use the handwriting button for student boxes. Choose a view for the bubble audit. Accepted geometry uses recorded sites only. Unpaired pages have no accepted sites. Rejected and unpaired includes a reasons CSV. Keep all files local.';
   start.disabled=false;hide.disabled=!!records.collective&&view.value!=='accepted';
  }};
 }

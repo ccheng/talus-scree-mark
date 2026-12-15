@@ -25,23 +25,27 @@ export async function writingPage(record,page){
    ctx.drawImage(tile,x+(w-a)/2,y+(h-b)/2,a,b);
   }
   text(label,36,52,36);
-  text('Original grayscale boxes   /   CNN and TinyOCR raw inputs   /   TinyOCR contrast and stitched inputs',36,106);
+  text('Original and model inputs   /   Normalized readings are experimental and do not affect grades.',36,106);
   if(!blocks.length)text('No registered handwriting inputs on this page.',36,215);
-  blocks.forEach(({id,originals,papers,status},i)=>{
+  blocks.forEach(({id,originals,papers,status,normal,comparison},i)=>{
    const y=154+885*i;
    ctx.fillStyle='#e6eef5';ctx.fillRect(24,y-31,1482,48);
-   text(id+' / '+(status??'OCR incomplete'),38,y,24);
-   if(!status||!papers)warning=true;
-   ['Original','Raw 8%','Raw 14%','Contrast 8%','Contrast 14%'].forEach((s,k)=>text(s,217+260*k,y+54));
+   const show=w=>w?w.replaceAll(' ','_'):'none';
+   const words=comparison?.candidates?.map(c=>show(c.word))??[];
+   text(id+' / '+(status??'OCR incomplete')+'     Original agreement '+show(comparison?.original.word)+
+    '     Normalized CNN '+(words[0]??'n/a')+'   TinyOCR '+(words[1]??'n/a')+'   Row '+show(comparison?.row?.sequence),38,y,23);
+   if(!comparison||!status||!papers)warning=true;
+   ['Original','Raw 8%','Raw 14%','Contrast 8%','Contrast 14%','Normalized'].forEach((s,k)=>text(s,165+224*k,y+54,24));
    for(let j=0;j<4;j++){
     const top=y+70+j*154;
     text('Slot '+(j+1),40,top+80);
-    draw(originals[j],180,top,186,142);
-    if(papers)for(let k=0;k<4;k++)draw(tinyHandCrop(papers[j][k%2],k>=2)?.crop,440+260*k,top,186,142);
+    draw(originals[j],130,top,186,142);
+    draw(normal?.[j]?{pixels:normal[j].paper,width:38,height:38}:null,1250,top,186,142);
+    if(papers)for(let k=0;k<4;k++)draw(tinyHandCrop(papers[j][k%2],k>=2)?.crop,354+224*k,top,186,142);
    }
-   if(papers)for(let k=0;k<2;k++){
-    text(k?'Stitched 14%':'Stitched 8%',60+735*k,y+715,23);
-    draw(tinyHandRow(papers.map(pair=>pair[k])),60+735*k,y+723,590,122);
+   if(papers)for(let k=0;k<3;k++){
+    text(['Stitched 8%','Stitched 14%','Normalized row'][k],50+490*k,y+715,23);
+    draw(tinyHandRow(k===2?normal?.map(n=>n?.paper):papers.map(pair=>pair[k])),50+490*k,y+723,450,110);
    }
   });
   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.99));

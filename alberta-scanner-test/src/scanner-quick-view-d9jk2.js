@@ -40,7 +40,7 @@ export function setupQuickScanner() {
   forensicDetails.append(forensicSummary,forensicLabel,forensicHelp,forensicDownload);
   form.append(forensicDetails);
   const inkDetails=document.createElement('details'),inkSummary=document.createElement('summary'),inkKeep=document.createElement('input'),inkLabel=document.createElement('label'),inkHelp=document.createElement('p'),inkList=document.createElement('div'),inkClear=document.createElement('button');
-  inkSummary.textContent='Advanced: local writing-box inspection';inkKeep.type='checkbox';inkKeep.style.width='auto';inkLabel.append(inkKeep,document.createTextNode(' Inspect rejected blank candidates on this device'));inkHelp.textContent='Confidential crops remain in memory only, are not included in downloads, and are cleared on a new run or page exit. Up to 48 crop pairs.';inkHelp.className='hint';inkClear.type='button';inkClear.textContent='Clear inspection images';inkClear.onclick=()=>inkList.replaceChildren();inkDetails.append(inkSummary,inkLabel,inkHelp,inkClear,inkList);form.append(inkDetails);
+  inkSummary.textContent='Mark stack only — rejected blank inspection';inkKeep.type='checkbox';inkKeep.style.width='auto';inkLabel.append(inkKeep,document.createTextNode(' Inspect rejected blank candidates on this device'));inkHelp.textContent='Confidential crops remain in memory only, are not included in downloads, and are cleared on a new run or page exit. Up to 48 crop pairs.';inkHelp.className='hint';inkClear.type='button';inkClear.textContent='Clear inspection images';inkClear.onclick=()=>inkList.replaceChildren();inkDetails.append(inkSummary,inkLabel,inkHelp,inkClear,inkList);form.append(inkDetails);
   function inspectCrop({page,id,slot,pose,crop}){
     if(inkList.childElementCount>=48)return;
     const entry=document.createElement('details'),summary=document.createElement('summary');
@@ -93,7 +93,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
   auditFile.addEventListener('change',()=>{auditConfirm.checked=false;});
   form.elements.stack.addEventListener('change',()=>{auditConfirm.checked=false;});
   form.elements.key.addEventListener('change',()=>{auditConfirm.checked=false;});
-  form.addEventListener('change',()=>{clearResults();removeBlank.hidden=!form.elements.blank.files.length;});
+  form.addEventListener('change',event=>{if(event.target.type!=='file')return;clearResults();removeBlank.hidden=!form.elements.blank.files.length;});
   removeBlank.onclick=()=>{if(job)return;form.elements.blank.value='';removeBlank.hidden=true;clearResults();};
   cancel.onclick = () => job?.abort();
   window.addEventListener('pagehide', () => {job?.abort();inkList.replaceChildren();});
@@ -159,7 +159,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         }
         review.hidden=!pages.childElementCount;
         status.textContent='Recurring layout · '+c.mcRows+' MC and '+c.nrGrids+' NR · '+c.registered+' of '+batch.results.length+
-          ' pages aligned · '+c.printVerified+' with provisional scores · '+(c.weak+c.dominant)+' MC recovered · '+c.spatialWords+' NR recovered · '+c.writingComplete+' verified handwriting readings · '+c.writingCredits+' handwriting credits.'+
+          ' pages aligned · '+c.printVerified+' with provisional scores · '+(c.weak+c.dominant)+' MC recovered · '+c.spatialWords+' NR recovered · '+c.writingComplete+' verified handwriting readings · '+c.normalRead+' normalized comparisons (diagnostic) · '+c.writingCredits+' handwriting credits.'+
           (c.writingFailures?' Handwriting unavailable on '+c.writingFailures+' pages.':'')+' Review flagged items and recovered marks before use.';
         return;
       }

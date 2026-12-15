@@ -1,3 +1,4 @@
+import {compareWriting} from './scanner-handwriting-v64.js';
 import {proposedWritingBoxes} from './completed-handwriting.js';
 import {grayAt} from './omr-image.js';
 import {requestCandidate} from './cp29/local-d9jk2.js';
@@ -103,6 +104,14 @@ export function writingReader(signal){
    }
    return [i.id,result];
   }));
+  // Preserve the operational reading even if the additional experiment fails.
+  try{
+   await compareWriting(audit,byId,async crops=>(await requestCandidate('read-key-handwriting',{nativePage:page,crops},signal)).poses,
+    crops=>worker.readRaw(crops),counts);
+  }catch{
+   signal.throwIfAborted();counts.normalFailures++;
+   worker.close();worker=null;
+  }
   return items.map(i=>byId.get(i.id)??{status:'no frame'});
  }};
 }

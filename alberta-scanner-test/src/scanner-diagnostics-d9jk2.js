@@ -52,7 +52,9 @@ export function createScannerDiagnostics(build){
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
- return {v63(v){
+ return {v64(v){
+   report.v64=numericFields(v,['combinedShared','originalShared','normalRead','normalShared','normalFailures','handDisagree']);
+  },v63(v){
    report.v63=numericFields(v,['numberedRows','isolatedPencil','spatialSlots','spatialWords','handCandidates','wholeHand']);
   },v62(v){
    const codes=['paired','competing-layout','no-mc','nr-count','mc-count','nr-registration','competing-row','row-conflict','ambiguous-site','missing-evidence','unmatched-row','choice-count','insufficient-evidence','insufficient-rows','fit-failed','held-out-contradiction','held-error','low-support'];
