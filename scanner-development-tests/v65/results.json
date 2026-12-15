@@ -1,0 +1,158 @@
+{
+  "winner": "340-64-32",
+  "validation": {
+    "324-svm": 6291,
+    "340-svm": 6331,
+    "324-64": 6315,
+    "340-32": 6329,
+    "340-64": 6340,
+    "340-64-32": 6369
+  },
+  "temperature": 1.1035519887557337,
+  "clean": {
+    "models": {
+      "324-svm": 12731,
+      "340-svm": 12863,
+      "324-64": 12763,
+      "340-32": 12822,
+      "340-64": 12825,
+      "340-64-32": 12846
+    },
+    "cnn": 11480,
+    "rawECE": 0.001585308542135665,
+    "calibratedECE": 0.0028366048903003065,
+    "digitModels": {
+      "324-svm": 9809,
+      "340-svm": 9873,
+      "324-64": 9800,
+      "340-32": 9841,
+      "340-64": 9835,
+      "340-64-32": 9854
+    },
+    "all": {
+      "both": 11405,
+      "hogOnly": 1441,
+      "cnnOnly": 75,
+      "neither": 79,
+      "sameWrong": 55,
+      "high": 11247,
+      "highWrong": 6
+    },
+    "digits": {
+      "both": 9673,
+      "hogOnly": 181,
+      "cnnOnly": 75,
+      "neither": 71,
+      "sameWrong": 49,
+      "high": 8489,
+      "highWrong": 3
+    },
+    "dot": {
+      "both": 674,
+      "hogOnly": 326,
+      "cnnOnly": 0,
+      "neither": 0,
+      "sameWrong": 0,
+      "high": 897,
+      "highWrong": 0
+    },
+    "blank": {
+      "both": 1000,
+      "hogOnly": 0,
+      "cnnOnly": 0,
+      "neither": 0,
+      "sameWrong": 0,
+      "high": 1000,
+      "highWrong": 0
+    },
+    "other": {
+      "both": 58,
+      "hogOnly": 934,
+      "cnnOnly": 0,
+      "neither": 8,
+      "sameWrong": 6,
+      "high": 861,
+      "highWrong": 3
+    },
+    "linear": {
+      "temperature": 0.36860164397014183,
+      "rawECE": 0.19053183348601546,
+      "calibratedECE": 0.00478723348626353,
+      "sameWrongDigitsAsFFN": 72,
+      "agreeDigitsWithFFN": 9884
+    }
+  },
+  "degraded": {
+    "models": {
+      "324-svm": 12554,
+      "340-svm": 12607,
+      "324-64": 12582,
+      "340-32": 12611,
+      "340-64": 12631,
+      "340-64-32": 12632
+    },
+    "cnn": 11300,
+    "rawECE": 0.006271322166797522,
+    "calibratedECE": 0.003241275055369624,
+    "digitModels": {
+      "324-svm": 9739,
+      "340-svm": 9745,
+      "324-64": 9735,
+      "340-32": 9730,
+      "340-64": 9725,
+      "340-64-32": 9742
+    },
+    "all": {
+      "both": 11157,
+      "hogOnly": 1475,
+      "cnnOnly": 143,
+      "neither": 225,
+      "sameWrong": 154,
+      "high": 10219,
+      "highWrong": 13
+    },
+    "digits": {
+      "both": 9458,
+      "hogOnly": 284,
+      "cnnOnly": 141,
+      "neither": 117,
+      "sameWrong": 76,
+      "high": 7657,
+      "highWrong": 4
+    },
+    "dot": {
+      "both": 662,
+      "hogOnly": 338,
+      "cnnOnly": 0,
+      "neither": 0,
+      "sameWrong": 0,
+      "high": 879,
+      "highWrong": 0
+    },
+    "blank": {
+      "both": 1000,
+      "hogOnly": 0,
+      "cnnOnly": 0,
+      "neither": 0,
+      "sameWrong": 0,
+      "high": 1000,
+      "highWrong": 0
+    },
+    "other": {
+      "both": 37,
+      "hogOnly": 853,
+      "cnnOnly": 2,
+      "neither": 108,
+      "sameWrong": 78,
+      "high": 683,
+      "highWrong": 9
+    },
+    "linear": {
+      "temperature": 0.36860164397014183,
+      "rawECE": 0.22354933212452202,
+      "calibratedECE": 0.004653492856988219,
+      "sameWrongDigitsAsFFN": 140,
+      "agreeDigitsWithFFN": 9792
+    }
+  }
+}
