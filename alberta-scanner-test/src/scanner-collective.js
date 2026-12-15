@@ -1,3 +1,5 @@
+import {adaptiveApertureGroup,lowerTailNoise} from './scanner-variance-v24.js';
+import {candidateSlot} from './scanner-convergence-v25.js';
 import {grayAt} from './omr-image.js';
 import {spatialMcFeatures,evaluateMcRecovery,qualifyMcRecovery} from './scanner-mc-dominance-shadow.js';
 // Coordinates are in the working raster. No answer or question labels are
@@ -189,20 +191,69 @@ export function choose(scores,kind){
  if(a.score<high||b.score>low||a.score-b.score<.15)return {reason:'uncertain'};
  return {value:mc?'ABCDE'[a.i]:a.i===10?'.':String(a.i)};
 }
-export function measure(g,layout){
+// Estimate preprinted digit density from the lighter same-symbol sites
+// on this page. A second aperture measures greyscale ink, including pencil.
+function spatialRead(g,groups){
+ const bank=new Map();
+ for(const col of groups.flat())for(const c of col){
+  if(c.score===null||c.p.projected)continue;
+  const {x,y,radius}=c.p,r=.68*radius;
+  let ink=0,n=0;
+  for(let j=-Math.floor(r);j<=r;j++)for(let i=-Math.floor(r);i<=r;i++){
+   if(i*i+j*j>r*r)continue;
+   ink+=1-at(g,Math.round(x)+i,Math.round(y)+j)/255;n++;
+  }
+  c.mean=ink/n;
+  if(!bank.has(c.symbol))bank.set(c.symbol,[]);
+  bank.get(c.symbol).push(c);
+ }
+ for(const peers of bank.values()){
+  for(const c of peers){
+   const others=peers.filter(p=>p!==c&&p.score<=.43);
+   if(others.length<2)continue;
+   const baseline=k=>{
+    const v=others.map(p=>p[k]).sort((a,b)=>a-b);
+    return (v[0]+v[1])/2;
+   };
+   c.local=c.mean-baseline('mean');
+   c.x=c.score-baseline('score');
+   c.delta={signal:c.x,spread:Math.abs(c.local-c.x)};
+  }
+ }
+ return lowerTailNoise(groups.flat(2).map(c=>c.x));
+}
+function readColumn(col,noise){
+ const fractions=col.map(c=>c.score),first=choose(fractions,'nr');
+ const out={...first,fractions};
+ if(first.reason!=='uncertain')return out;
+ if(!Number.isFinite(noise)||col.some(c=>!c.delta))return {...out,veto:'insufficient controls'};
+ const a=adaptiveApertureGroup(col,noise,.18);
+ const b=candidateSlot(col.map(c=>({symbol:c.symbol,signal:c.local,
+  state:c.local>=.18?'filled':c.local<.12?'unfilled':'uncertain'})));
+ out.spatial={noise,binary:col.map(c=>c.x),gray:col.map(c=>c.local),
+  adaptive:a.symbol??a.status,local:b.symbol??b.status};
+ const top=col.find(c=>c.symbol===a.symbol);
+ if(a.status!=='single'||b.status!=='single'||a.symbol!==b.symbol||
+    top.score!==Math.max(...fractions)||top.x<5*noise||
+    col.some(c=>c!==top&&(c.x>=.12||c.score>=.55)))return {...out,veto:'insufficient separation or disagreement'};
+ return {value:a.symbol,method:'adaptive-spatial',fractions,spatial:out.spatial};
+}
+export function measure(g,layout,{student=true}={}){
  const mc=layout.mc.map(row=>readMc(g,row));
  calibratePencil(g,layout,mc);
- const nr=layout.nr.map(cells=>{
-  const slots=[0,1,2,3].map(j=>{
-   const col=Array.from({length:10},(_,i)=>cells[2+4*i+j]);
-   if(j===1||j===2)col.push(cells[j-1]);
-   return choose(col.map(p=>sample(g,p,'nr')),'nr');
-  });
+ const groups=layout.nr.map(cells=>[0,1,2,3].map(j=>{
+  const col=Array.from({length:10},(_,i)=>cells[2+4*i+j]);
+  if(j===1||j===2)col.push(cells[j-1]);
+  return col.map((p,i)=>({p,symbol:i===10?'.':String(i),score:sample(g,p,'nr')}));
+ }));
+ const noise=student?spatialRead(g,groups):null;
+ const nr=groups.map(cols=>{
+  const slots=cols.map(col=>readColumn(col,noise));
   const value=slots.map(s=>s.value??'?').join('');
   const reason=slots.find(s=>s.reason)?.reason;
   if(reason)return {reason,slots};
   if(value!=='    '&&!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(value))return {reason:'format',slots};
-  return {value,slots};
+  return {value,slots,recovered:slots.some(s=>s.method)};
  });
  return {mc,nr};
 }
@@ -289,10 +340,13 @@ export function pencilDecision(q,floor,typical){
  if(q.reason!=='uncertain'||!q.ink||!Number.isFinite(typical)||!Number.isFinite(floor)||floor>.065)return null;
  const ranked=q.ink.map((c,i)=>({...c,i})).sort((a,b)=>b.mean-a.mean);
  const [a,b]=ranked;
- if(a.mean<Math.max(.265,floor+.23,typical*.40)||a.coverage<.80||
+ const isolated=floor<=.025&&a.coverage>=.82&&q.scores[a.i]>=.40&&
+  ranked.slice(1).every(c=>c.mean<=.03&&c.coverage<=.04&&q.scores[c.i]<=.02);
+ const threshold=isolated?floor+.35*(typical-floor):typical*.40;
+ if(a.mean<Math.max(.265,floor+.23,threshold)||a.coverage<.80||
     q.scores[a.i]<.34||b.mean>Math.max(.05,2*floor)||a.mean-b.mean<.24||
     ranked.slice(1).some(c=>c.coverage>.12||q.scores[c.i]>.06))return null;
- return {...q,value:'ABCDE'[a.i],reason:undefined,method:'page-pencil',recovered:true};
+ return {...q,value:'ABCDE'[a.i],reason:undefined,method:a.mean<typical*.40?'isolated-pencil':'page-pencil',recovered:true};
 }
 export function calibratePencil(g,layout,mc){
  if(!mc.some(q=>q.reason==='uncertain'))return;
@@ -310,4 +364,35 @@ export function calibratePencil(g,layout,mc){
    mc[i]={...(pencilDecision(q,floor,typical)??q),calibration:{floor,typical,controls:dark.length}};
   }
  });
+}
+
+// A small loop in a question number one pitch before option A can
+// suppress a whole row on both forms. Restore only interior holes with
+// four observed, unused sites and no full-sized fifth option on either side.
+export function numberedLayout(points,counts){
+ const layout=structure(points);
+ if(!layout)return layout;
+ const used=new Set([...layout.mc.flat(),...layout.nr.flat()]);
+ const rows=[];
+ for(const [i,a] of layout.mc.entries()){
+  rows.push(a);
+  const b=layout.mc[i+1];
+  if(a.length!==4||b?.length!==4)continue;
+  const r=med(a.map(p=>p.radius)),dx=a[1].x-a[0].x;
+  const gap=b[0].y-a[0].y;
+  if(gap<2*dx||b.some((p,j)=>Math.abs(p.x-a[j].x)>.5*r))continue;
+  const lane=layout.mc.filter(row=>row.length===4&&Math.abs(row[0].x-a[0].x)<.5*r);
+  if(lane.slice(1).filter((row,j)=>Math.abs(row[0].y-lane[j][0].y-gap/2)<.4*r).length<3)continue;
+  const predicted=a.map((p,j)=>({x:(p.x+b[j].x)/2,y:(p.y+b[j].y)/2}));
+  const near=p=>points.filter(q=>dist(q,p)<.16*dx);
+  const before=near({...predicted[0],x:predicted[0].x-dx});
+  if(before.length!==1||used.has(before[0])||before[0].radius>=.75*r||
+     near({...predicted[3],x:predicted[3].x+dx}).length)continue;
+  const hits=predicted.map(near);
+  if(hits.some(list=>list.length!==1||used.has(list[0])||Math.abs(list[0].radius-r)>.16*r))continue;
+  const row=hits.flat();
+  rows.push(row);row.forEach(p=>used.add(p));
+  counts.numberedRows++;
+ }
+ return {...layout,mc:rows};
 }

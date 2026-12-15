@@ -51,7 +51,7 @@ export function auditPdf(pages){
  add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-export async function jpegZip(pages,signal){
+export async function jpegZip(pages,signal,offsetPages=0){
  const pieces=[],directory=[];
  let offset=0;
  const header=(size,fields)=>{
@@ -62,7 +62,7 @@ export async function jpegZip(pages,signal){
  if(pages.length>65535)throw RangeError('Too many pages for ZIP');
  for(const [i,{jpeg}] of pages.entries()){
   signal.throwIfAborted();
-  const name=encode(i?'student-'+String(i).padStart(4,'0')+'.jpg':'0000-key.jpg');
+  const name=encode(i+offsetPages?'student-'+String(i+offsetPages).padStart(4,'0')+'.jpg':'0000-key.jpg');
   let crc=-1;
   for(const b of new Uint8Array(await jpeg.arrayBuffer())){
    crc^=b;
