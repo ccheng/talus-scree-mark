@@ -1,5 +1,5 @@
 {
-  "maxLive": 3,
+  "maxLive": 4,
   "pins": {
     "v49": {
       "tree": "0a874c0f02f79c267cbd566e68092f7173b13c10",
@@ -10,6 +10,11 @@
       "tree": "71cbf3dcc73d60d968495cc2e67494f74afbcfe9",
       "build": "f6f67245",
       "snapshot": "a66ba5bf62b0dc528dc84e0d57fd3ca19aee60b0"
+    },
+    "v60": {
+      "tree": "150bdb1834ecb4c6f78d25aeca1b7807862a6802",
+      "build": "f2ab44c4",
+      "snapshot": "493a00e315522ef4a79d2ace15a94ddf75469c8c"
     }
   }
 }
