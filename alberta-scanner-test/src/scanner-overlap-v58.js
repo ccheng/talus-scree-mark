@@ -32,10 +32,11 @@ export function validatedTrial(samples,grids,page,witnessed){
  // This is a sensitivity experiment only. It cannot establish correctness.
  for(const [label,set] of [['owned',owned],['excluded',partial]]){
   const result=run(filtered.map(s=>({...s,rows:s.rows.filter(r=>!set.has(r))})));
+  stats[label+'Reason']=result.reason??'verified';
   stats[label+'Rows']=result.stats.finalAccepted??result.stats.accepted;
   stats[label+'Pending']=result.stats.unresolved;
   stats[label+'Complete']=Number(result.status==='corroborated');
  }
- return {...stats,owned:owned.size,validatedRows:before.stats.finalAccepted??before.stats.accepted,
+ return {...stats,validatedReason:before.reason??'verified',owned:owned.size,validatedRows:before.stats.finalAccepted??before.stats.accepted,
   validatedComplete:Number(before.status==='corroborated')};
 }

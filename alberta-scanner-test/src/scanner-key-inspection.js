@@ -40,6 +40,7 @@ export async function inspectScannerKeyGeometry(image,profile,signal,diagnostics
   finally{await pdf?.close();}
  }
  if(result.nr?.status==='review')delete result.researchNr;
+ diagnostics?.v59?.(stats);
  diagnostics?.v58?.(stats);
  diagnostics?.v54?.(stats);
  diagnostics?.v53?.(stats);
@@ -102,7 +103,19 @@ export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,sig
   const canonical={components:profile.components.filter(b=>b.kind==='nr').map(b=>({...b,
    items:b.items.map(i=>({...i,slots:i.slots.map((s,j)=>({...s,choices:s.choices.map(c=>({...c,
     x:20+j*12,y:20+(c.symbol==='.'?0:1+Number(c.symbol))*12}))}))}))}))};
-  const alternative=inspect(canonical);
+  let alternative=inspect(canonical);
+  if(!measured(alternative)){
+   stats.canonicalReason=alternative.status==='review'?'inferred-site':alternative.reason;
+   const seed=alternative.status==='review'?alternative:check;
+   if(seed.status==='review'){
+    const repaired=await repairInferred(seed,retained,label,pdf,page,stats,signal);
+    if(repaired){
+     const refit=inspectIndependentScannerKeyNR({status:'ok',proposals:repaired},canonical,page,tokens);
+     if(measured(refit)){retained.splice(0,retained.length,...repaired);alternative=refit;stats.refitAccepted=1;}
+     else stats.refitRejected=1;
+    }
+   }
+  }
   if(!measured(alternative)){stats.canonicalFailed=1;return stop('keyFitRejected');}
   for(const p of retained){
    signal.throwIfAborted();
@@ -143,4 +156,54 @@ export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,sig
  }
  stats.keyValidated=check.blocks.length;
  return check;
+}
+
+// Local circumference search only. Do not choose by center darkness.
+export function recenterRing(tile,p){
+ const r=p.radius;
+ const at=(x,y)=>{
+  const a=Math.floor(4*(x-tile.x)),b=Math.floor(4*(y-tile.y));
+  if(a<0||a>=tile.width||b<0||b>=tile.height)return NaN;
+  const i=(b*tile.width+a)*4,d=tile.data;
+  return (d[i]+2*d[i+1]+d[i+2])/4;
+ };
+ const options=[];
+ for(let u=-5;u<=5;u++)for(let v=-5;v<=5;v++){
+  const q={...p,x:p.x+u/4,y:p.y+v/4};
+  let hits=0,score=0;
+  for(let i=0;i<32;i++){
+   const t=i*Math.PI/16;
+   const read=f=>at(q.x+Math.cos(t)*f*r,q.y+Math.sin(t)*f*r);
+   const paper=read(1.35),contrast=paper-Math.min(read(.93),read(1),read(1.07));
+   if(paper>155&&contrast>35){hits++;score+=contrast;}
+  }
+  if(hits>=25)options.push({q,score});
+ }
+ options.sort((a,b)=>b.score-a.score);
+ const best=options[0];
+ if(!best||options.some(o=>o.score>=best.score*.92&&Math.hypot(o.q.x-best.q.x,o.q.y-best.q.y)>.85))return null;
+ return best.q;
+}
+async function repairInferred(check,retained,label,pdf,page,stats,signal){
+ const next=[];
+ for(const original of retained){
+  const p={...original,centers:original.centers.slice(),decimals:original.decimals.slice()};
+  const block=check.blocks.find(b=>b.items[0].id==='NR'+label(original));
+  if(!block)return null;
+  for(const [j,s] of block.items[0].slots.entries())for(const c of s.choices){
+   if(c.provenance==='measured')continue;
+   signal.throwIfAborted();
+   stats.searched=(stats.searched??0)+1;
+   if(stats.searched>8)return null;
+   const x=Math.max(0,c.x-12),y=Math.max(0,c.y-12);
+   const tile=await pdf.renderRegion(1,{x,y,width:Math.min(page.width-x,24),height:Math.min(page.height-y,24)},4);
+   const q=recenterRing(tile,c);
+   if(!q){stats.ambiguousRing=1;return null;}
+   const pair=[q.x*pageScale,q.y*pageScale];
+   if(c.symbol==='.')p.decimals[j-1]=pair;else p.centers[4*Number(c.symbol)+j]=pair;
+   stats.recentered=(stats.recentered??0)+1;
+  }
+  next.push(p);
+ }
+ return next;
 }

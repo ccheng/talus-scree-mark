@@ -1,3 +1,5 @@
+import {blockSites,probeRows,rowSites} from './scanner-pixel-view.js';
+import {sampleSites} from './scanner-pixel-export.js';
 import {shadowLayout} from './scanner-research-v56.js';
 import {rejectedStudentCounts} from './scanner-shadow-v55.js';
 import {integrateV49} from './scanner-integration-v49.js';
@@ -63,7 +65,7 @@ async function probeDiscoveryFailure(pdf,blank,signal,progress,diagnostics){
   await run(first,'first-native','native');
   await run(first,'first-marked-native','marked-native');
 }
-async function discoverMarkedPages(pdf,signal,progress,diagnostics,research=false){
+async function discoverMarkedPages(pdf,signal,progress,diagnostics,research=false,pixelRecords=null){
   const trial=[];let bytes=0;
   const count=Math.min(5,pdf.count),samples=[];
   let page;
@@ -78,6 +80,7 @@ async function discoverMarkedPages(pdf,signal,progress,diagnostics,research=fals
       const result=await requestCandidate('probe-scanner-mc',{image:serializeImage(image),corners:image.pdfCorners,variant:'marked-native'},signal);
       if(result.bands)diagnostics?.fullPage?.({bands:result.bands});
       samples.push({index,rows:scannerPageRows(result),rings:result.mc.outlines.map(([x,y,radius])=>({x:x/result.scale,y:y/result.scale,radius:radius/result.scale}))});
+      if(pixelRecords)pixelRecords.set(index,{mode:'Discovery',sites:rowSites(image,samples.at(-1).rows)});
       if(research&&diagnostics?.v56&&page.height>page.width){
         try{
           const matrix=pageTransform(page,image.pdfCorners);
@@ -130,7 +133,7 @@ async function extendPhotometricSamples(pdf,aligned,profile,signal,progress){
 import {compareReferenceReadings,compareNumericalGeometry} from './scanner-reference-comparison.js';
 import {pagePsaProposals} from './psa-nr-discovery.js';
 
-export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{integratedNr=true,onInkInspection=null,research=!!nrReference}={}) {
+export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmRecoveredKey, diagnostics, blankFile=null, chooseBlankFallback=null, nrReference=null,{pixelRecords=null,integratedNr=true,onInkInspection=null,research=!!nrReference}={}) {
   const started=performance.now();let confirmationMs=0,checkpoint=started;
   const elapsed=stage=>{const now=performance.now()-confirmationMs;diagnostics?.v48Timing?.(stage,now-checkpoint);checkpoint=now;};
   let grayKey=null;
@@ -145,7 +148,15 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
   let glyphJob=null,centerJob=null,researchJob=null;
   try {
     elapsed('opening');diagnostics?.stage('marked-discovery');
-    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics,true);
+    let keyRows=[];
+    if(keyImage.pdfPage.height>keyImage.pdfPage.width){
+      progress('Locating printed rows on the key…');
+      try{keyRows=await probeRows(keyImage,signal);
+       if(pixelRecords)pixelRecords.set(0,{mode:'Key discovery',sites:rowSites(keyImage,keyRows)});
+       diagnostics?.v59?.({keyRows:keyRows.length});}
+      catch{signal.throwIfAborted();diagnostics?.v59?.({keyProbeError:1});}
+    }
+    const markedPages=await discoverMarkedPages(pdf,signal,progress,diagnostics,true,pixelRecords);
     let blank,supplied=null,profile,page,reference,envelope,controlReference=null,controlEnvelope=null,read,readStudent,batch;
     // Keep the open PDFs and original student evidence across a fallback.
     for(;;){
@@ -189,7 +200,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     },async(aligned,consensus,searchSignal)=>{
       progress('Checking missing bubble outlines on aligned student pages…');
       return searchUnresolvedScannerRings(pdf,aligned,consensus,searchSignal,diagnostics);
-    },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics),supplied?blankConsensusWitness(supplied.rows,supplied.fit,blank):[],supplied?null:pdf);}
+    },async(consensus,ocrSignal)=>readScannerSemantics(await pdf.render(1),consensus,ocrSignal,progress,diagnostics),supplied?blankConsensusWitness(supplied.rows,supplied.fit,blank):[],supplied?null:pdf,keyRows);}
     catch(error){
       signal.throwIfAborted();if(error?.name==='AbortError')throw error;diagnostics?.fail(error.scannerCode??'unclassified');
       if(supplied)supplied.reject('blank-layout-unverified',supplied.fit.stats);
@@ -336,8 +347,14 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     readStudent=async(image,options,...rest)=>{
       const result=await registeredRead(image,options,...rest);
       if(options.studentMarking&&Number.isSafeInteger(options.scannerPageIndex)){
+        const record=(items,projected)=>{if(!pixelRecords)return;
+          const sites=sampleSites(items,projected);
+          if(sites.length)pixelRecords.set(options.scannerPageIndex,{sites,mode:projected?'Rejected / projected':options.nrWitnessOnly?'Calibration sites':'Reader sites',complete:true});
+        };
+        if(result.status==='read')record(result.items,false);
+        else if(pixelRecords?.get(options.scannerPageIndex)?.complete)pixelRecords.delete(options.scannerPageIndex);
         diagnostics?.v55?.(options.nrWitnessOnly?'calibration':'marking',result.status==='read'?
-          {registered:1}:rejectedStudentCounts(result,profile,image,failedPose.get(result)??image.pdfCorners));
+          {registered:1}:rejectedStudentCounts(result,profile,image,failedPose.get(result)??image.pdfCorners,record));
       }
       return result;
     };
@@ -418,6 +435,7 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
     progress('Locating and reading the answer key…');
     elapsed('registration');diagnostics?.stage('key-registration');
     const keyRead = await read(keyImage, 'read-scanner-key', { allowPartialKey: true });
+    if(pixelRecords&&keyRead.items?.length)pixelRecords.set(0,{mode:'Reader sites',sites:sampleSites(keyRead.items),complete:keyRead.status==='read'});
     const template = templateSnapshot(profile);
     const readings = new Map((keyRead.items??[]).map(item => [item.id, item]));
     let answers = {},pythonCalibrations=null;
@@ -433,6 +451,10 @@ export async function markTwoPdfs(keyFile, stackFile, signal, progress, confirmR
       diagnostics?.stage('key-recovery');
       progress('Checking the answer key in its own printed layout…');
       const geometry = await inspectScannerKeyGeometry(keyImage, profile, signal,diagnostics,progress,keyFile);
+      if(pixelRecords){
+       const blocks=[...(geometry.mc?.blocks??[]),...(geometry.nr?.blocks??geometry.researchNr?.blocks??[])];
+       if(blocks.length)pixelRecords.set(0,{mode:'Key geometry',sites:blockSites(keyImage,blocks),complete:false});
+      }
       diagnostics?.keyGeometry(geometry);
       signal.throwIfAborted();
       const candidate = readIndependentScannerImage(profile, geometry, keyImage,
