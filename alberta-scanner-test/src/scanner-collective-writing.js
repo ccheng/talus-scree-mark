@@ -1,3 +1,4 @@
+import {frameBank} from './scanner-frame-v67.js';
 import {acquireSequences,compareSequences} from './scanner-sequences-v66.js';
 import {compareWriting} from './scanner-handwriting-v64.js';
 import {proposedWritingBoxes} from './completed-handwriting.js';
@@ -7,7 +8,7 @@ import {startGlyphResearch,readPageTinyHandwriting} from './scanner-glyph-ocr-cl
 import {attachHandwritingShadow} from './scanner-nr-reference-audit.js';
 
 // Convert registered raster positions to PDF points for the existing frame detector.
-export function writingCrops(gray,page,layout,audit){
+export function writingCrops(gray,page,layout,audit,override){
  const sx=gray.width/page.width,sy=gray.height/page.height;
  const items=layout.nr.map((cells,n)=>({id:'NR'+(n+1),kind:'nr',slots:[0,1,2,3].map(j=>{
   const indices=Array.from({length:10},(_,k)=>2+4*k+j);
@@ -20,7 +21,7 @@ export function writingCrops(gray,page,layout,audit){
  const components=[{kind:'nr',items},{kind:'mc',items:layout.mc.map(row=>({choices:row.map(p=>({
   x:p.x/sx,y:p.y/sy,radius:p.radius/Math.min(sx,sy)
  }))}))}];
- const boxes=proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:[sx,0,0,0,sy,0,0,0,1]},
+ const boxes=override??proposedWritingBoxes(gray,{page,components},{status:'registered',pageToSource:[sx,0,0,0,sy,0,0,0,1]},
   {allowInk:true,extendedFrame:true,robustFrame:true,stableInterior:true});
  if(audit)for(const {id,slots} of items){
   const regions=[];
@@ -61,11 +62,11 @@ export function independentHand(variants){
  const value=!conflict&&a&&a===b&&a===tiny?a:null;
  return {value,cnn:a&&a===b?a:null,tiny,status:value?'verified':conflict?'conflict':'uncertain'};
 }
-export function writingReader(signal){
+function readerCore(signal){
  let worker;
- return {close(){worker?.close();},async read(gray,page,layout,template,counts,audit=[]){
+ return {close(){worker?.close();},async read(gray,page,layout,template,counts,audit=[],override){
   if(!layout.nr.length)return [];
-  const items=writingCrops(gray,page,layout,audit);
+  const items=writingCrops(gray,page,layout,audit,override);
   const hasBox=i=>i.handwritingObservation.tinyPapers.flat().every(Boolean);
   const active=items.filter(hasBox);
   items.forEach((i,j)=>{
@@ -193,4 +194,48 @@ export function wholeHand(slots,rows=[]){
  const conflict=value&&(candidates.some(c=>c.word!==value)||
   rows.some(r=>r?.sequence&&r.confidence>=.9&&r.sequence!==value.trimEnd()));
  return {candidates,value:conflict?undefined:value,conflict:!!conflict};
+}
+
+// Recovery reads use a separate worker and can only supply diagnostic fields.
+export function writingReader(signal){
+ const primary=readerCore(signal),retry=readerCore(signal),locate=frameBank();
+ return {close(){primary.close();retry.close();},async read(gray,page,layout,template,counts,audit=[]){
+  const hands=await primary.read(gray,page,layout,template,counts,audit);
+  for(const [i,h] of hands.entries()){
+   try{
+    const b=audit[i],frame=locate(gray,layout.nr[i],b);
+    let source=frame.reason;
+    if(frame.boxes){
+     const overrides={},sx=gray.width/page.width,sy=gray.height/page.height;
+     frame.boxes.forEach(({x,y,width,height},j)=>{
+      overrides[b.id+'-'+j]={x:(x+.05)/sx,y:(y+.05)/sy,width:(width-.1)/sx,height:(height-.1)/sy};
+     });
+     const extra=[];
+     const alternate=await retry.read(gray,page,layout,template,{},extra,overrides);
+     if(alternate[i]?.sequences?.shadow){
+      audit[i]=extra[i];h.sequences=alternate[i].sequences;
+      counts.frameRecovered++;
+     }else source='recovery OCR unavailable';
+    }
+    const s=h.sequences??={};
+    s.frame=source;
+    s.shadow??={word:null,reason:source==='direct'?'comparison unavailable':source};
+    audit[i].sequences=s;
+    if(s.shadow.word){
+     counts.shadowWords++;
+     if(!h.value)counts.additionalWords++;
+    }
+    if(s.evidence)for(const e of s.evidence){
+     if(e.state==='blank')counts.physicalBlanks++;
+     if(e.state==='unknown')counts.ambiguousSlots++;
+     if(e.reason==='dot')counts.dotSlots++;
+    }
+   }catch{
+    signal.throwIfAborted();counts.shadowFailures++;
+    h.sequences??={};h.sequences.shadow={word:null,reason:'comparison error'};
+    if(audit[i])audit[i].sequences=h.sequences;
+   }
+  }
+  return hands;
+ }};
 }

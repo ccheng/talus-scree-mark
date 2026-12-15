@@ -28,40 +28,54 @@ const layout=c.structure(c.circles(g)),reader=writingReader(new AbortController(
 
 const {views}=await mod('scanner-sequences-v66')
 const stats=Object.fromEntries([...views.map(([k])=>k),'decision'].map(k=>[k,[0,0]]))
-let blanks=0,falseBlanks=0
+const challenge=process.argv.includes("--challenge")
+let recovered=0,blanks=0,falseBlanks=0,exact=0,wrong=0,abstain=0
 for(let i=0;i<24;i++){
  const truth=[]
  for(const [n,X] of [840,1150].entries()){
   let word=''
   for(let j=0;j<4;j++){
-   let idx=i*8+n*4+j
-   if(!j&&!labels[idx])idx=0
+   let idx=(challenge?5000:0)+i*8+n*4+j
+   if(!j&&!labels[idx])idx=challenge?labels.findIndex((v,k)=>k>=5400&&v>0):0
    const ch=n&&j===3?' ':n&&i%2&&j===1?'.':String(labels[idx])
    word+=ch
    for(let y=0;y<28;y++)for(let x=0;x<28;x++){
     const a=ch===' '?0:ch==='.'?(x>=12&&x<=14&&y>=21&&y<24?225:0):imgs[idx*784+y*28+x]
-    g.values[(384+y)*g.width+X+j*36+x-14]=Math.round(250-a*.92)
+    g.values[(384+y)*g.width+X+j*36+x-14]=Math.round(250-a*(challenge&&i%3===0?.32:.92))
    }
   }
   truth.push(word)
  }
+ if(challenge){
+  // Dust, mild background variation and intermittent loss of a separator.
+  for(let y=376;y<421;y++){
+   for(let x=1168;x<1170;x++)g.values[y*g.width+x]=i>=2&&i%3===2?250:15
+   for(let x=1244;x<1273;x++)g.values[y*g.width+x]=250-(x*17+y*13+i)%10
+  }
+  g.values[(390+i)*g.width+1252]=45
+ }
  audit.length=0
  const counts=new Proxy({},{get:(t,k)=>t[k]??0})
- await reader.read(g,{width:612,height:741.36},layout,makeTemplate(layout),counts,audit)
+ const hands=await reader.read(g,{width:612,height:741.36},layout,makeTemplate(layout),counts,audit)
 
 
- if(counts.sequenceFailures||counts.sequenceFrames!==2)throw Error('missing frames')
+ recovered+=counts.frameRecovered
+ if(counts.frameRecovered&&(hands[1].status!=='no frame'||hands[1].value))throw Error('recovery escaped comparison')
+ if(counts.shadowFailures||counts.sequenceFailures||counts.sequenceFrames+counts.frameRecovered!==2)throw Error('missing frames')
  for(const [n,{sequences:q}] of audit.entries()){
-  q.states.forEach((state,j)=>{
+  q.evidence.map(e=>e.state).forEach((state,j)=>{
    if(state==='blank'){
     if(truth[n][j]===' ')blanks++
     else falseBlanks++
    }
   })
+  if(!q.shadow.word)abstain++
+  else if(q.shadow.word===truth[n])exact++
+  else wrong++
   for(const k of Object.keys(stats)){
    const answer=k==='decision'?q.decision.word:q.reads[k]?.sequence
    if(answer)stats[k][Number(answer.padEnd(4)!==truth[n])]++
   }
  }
 }
-console.log(stats,{blanks,falseBlanks});reader.close();process.exit(0)
+console.log(stats,{recovered,blanks,falseBlanks,exact,wrong,abstain});reader.close();process.exit(0)

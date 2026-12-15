@@ -1,4 +1,5 @@
 // Local comparison only. No key, bubble observation, or grading entry point.
+import {occupancy,assess} from './scanner-evidence-v67.js';
 import {wholeHandStrips} from './cp29/symbolic.js';
 import {grayAt} from './omr-image.js';
 import {tinyHandRow,safeStripResult} from './scanner-glyph-ocr-client-v19.js';
@@ -102,6 +103,7 @@ export async function compareSequences(audit,byId,ocr,counts){
   const h=byId.get(block.id);
   if(!h||!block.papers)continue;
   const inputs=block.inputs??={};
+  const evidence=block.originals.map(occupancy);
   const states=block.originals.map(inspectBlank);
   const reads={eight:h.rows?.[0],fourteen:h.rows?.[1],normalized:h.comparison?.row};
   for(const [key,crop] of Object.entries(inputs))if(crop)jobs.push({key,crop,reads});
@@ -109,17 +111,18 @@ export async function compareSequences(audit,byId,ocr,counts){
   inputs.eight=tinyHandRow(block.papers.map(p=>p[0]));
   inputs.fourteen=tinyHandRow(block.papers.map(p=>p[1]));
   inputs.normalized=tinyHandRow(block.normal?.map(n=>n?.paper));
-  block.sequences=h.sequences={states,reads};
-  active.push(h.sequences);
+  block.sequences=h.sequences={states,reads,evidence};
+  active.push([h.sequences,h.comparison?.slots]);
  }
  if(!jobs.length&&active.length)throw Error('Missing sequence inputs');
  if(!jobs.length)return;
  const results=await ocr(jobs.map(({crop})=>({...crop,pixels:crop.pixels.slice()})));
  if(results.length!==jobs.length)throw Error('Incomplete sequence comparison');
  jobs.forEach(({reads,key,crop},i)=>{reads[key]=safeStripResult(results[i],crop.changed);});
- for(const item of active){
+ for(const [item,slots] of active){
   const {states,reads}=item;
   item.decision=arbitrate(reads,states);
+  item.shadow=assess(reads,item.evidence,slots);
   counts.sequenceFrames++;
   counts.sequenceBlanks+=states.filter(v=>v==='blank').length;
   if(item.decision.word)counts.sequenceShared++;
