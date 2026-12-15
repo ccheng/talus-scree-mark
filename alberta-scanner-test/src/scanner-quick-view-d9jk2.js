@@ -159,7 +159,7 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         }
         review.hidden=!pages.childElementCount;
         status.textContent='Recurring layout · '+c.mcRows+' MC and '+c.nrGrids+' NR · '+c.registered+' of '+batch.results.length+
-          ' pages aligned · '+c.printVerified+' with provisional scores · '+(c.weak+c.dominant)+' MC recovered · '+c.spatialWords+' NR recovered · '+c.writingComplete+' verified handwriting readings · '+c.normalRead+' normalized comparisons · '+c.hogWords+' complete HOG readings · '+c.sequenceShared+' legacy strip matches · '+c.shadowWords+' TinyOCR and CNN matches · '+c.frameRecovered+' recovered frames · '+c.potentialCredits+' potential credits (diagnostic only) · '+c.writingCredits+' handwriting credits.'+
+          ' pages aligned · '+c.printVerified+' with provisional scores · '+(c.weak+c.dominant)+' MC recovered · '+c.spatialWords+' NR recovered · '+c.writingComplete+' verified handwriting readings · '+c.normalRead+' normalized comparisons · '+c.hogWords+' complete HOG readings · '+c.sequenceShared+' legacy strip matches · '+c.shadowWords+' TinyOCR and CNN matches · '+c.frameRecovered+' recovered frames · '+c.potentialCredits+' V67 potential credits · '+c.stackWords+' V68 proposals · '+c.stackCredits+' V68 potential credits (diagnostic only) · '+c.writingCredits+' handwriting credits.'+
           (c.writingFailures?' Handwriting unavailable on '+c.writingFailures+' pages.':'')+' Review flagged items and recovered marks before use.';
         return;
       }

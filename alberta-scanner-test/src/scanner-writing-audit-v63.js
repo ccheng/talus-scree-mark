@@ -54,6 +54,9 @@ export async function writingPage(record,page){
    }
    const trial=sequences?.shadow;
    text('V67 diagnostic   '+show(trial?.word)+'    '+(trial?.reason??'unavailable')+'    /    '+(sequences?.frame??'')+'    /    '+(trial?.effect??''),44,y+1570,23);
+   const stack=sequences?.stack;
+   if(stack)text('V68 ensemble   '+show(stack.top)+'    '+(Number.isFinite(stack.probability)?(100*stack.probability).toFixed(2)+'% synthetic estimate    ':'')+
+    stack.reason+'    /    '+(stack.effect??''),44,y+1610,23);
    views.forEach(([key,name],k)=>{
     const x=44+490*(k%3),top=y+890+230*Math.floor(k/3);
     const r=sequences?.reads?.[key];
