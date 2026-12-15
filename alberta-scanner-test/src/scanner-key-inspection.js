@@ -3,7 +3,7 @@ import { pageTransform } from './markerless-registration.js';
 import { requestCandidate, serializeImage } from './cp29/local.js';
 
 import {openPdf} from './pdf-input.js';
-import {regional,ringWitness} from './scanner-full-page-v50.js';
+import {regional,ringWitness,localLattice} from './scanner-full-page-v50.js';
 import {pagePsaProposals,pageScale} from './psa-nr-discovery.js';
 import {applyAffine} from './scanner-grid-fit.js';
 import {inspectIndependentScannerKeyNR} from './scanner-key-independent.js';
@@ -40,6 +40,7 @@ export async function inspectScannerKeyGeometry(image,profile,signal,diagnostics
   finally{await pdf?.close();}
  }
  if(result.nr?.status==='review')delete result.researchNr;
+ diagnostics?.v58?.(stats);
  diagnostics?.v54?.(stats);
  diagnostics?.v53?.(stats);
  return result;
@@ -89,8 +90,32 @@ export async function recoverRegionalKey(native,profile,page,tokens,pose,pdf,sig
   if(!found)stats.keyCropUnconfirmed=1;
  }
  if(stats.keyDuplicate||stats.keyCropUnconfirmed)return null;
- const check=inspectIndependentScannerKeyNR({status:'ok',proposals:retained},profile,page,tokens);
- if(check.status!=='review'||check.blocks.some(b=>sites(b).some(c=>c.provenance!=='measured')))return stop('keyFitRejected');
+ const inspect=source=>inspectIndependentScannerKeyNR({status:'ok',proposals:retained},source,page,tokens);
+ let check=inspect(profile);
+ const measured=r=>r.status==='review'&&r.blocks.every(b=>sites(b).every(c=>c.provenance==='measured'));
+ if(!measured(check)){
+  const reason=check.status==='review'?'inferred-site':check.reason;
+  stats[reason]=1;
+  if(!['inferred-site','fit-failed','held-out-contradiction'].includes(reason))return stop('keyFitRejected');
+  // Isolate distortion in the student template by fitting a regular
+  // unit lattice to the actual key. Never substitute projected sites.
+  const canonical={components:profile.components.filter(b=>b.kind==='nr').map(b=>({...b,
+   items:b.items.map(i=>({...i,slots:i.slots.map((s,j)=>({...s,choices:s.choices.map(c=>({...c,
+    x:20+j*12,y:20+(c.symbol==='.'?0:1+Number(c.symbol))*12}))}))}))}))};
+  const alternative=inspect(canonical);
+  if(!measured(alternative)){stats.canonicalFailed=1;return stop('keyFitRejected');}
+  for(const p of retained){
+   signal.throwIfAborted();
+   const b=map(p).block,all=sites(b);
+   if(!localLattice(b,new Set(all),stats))return stop('keyFitRejected');
+   const x=Math.max(0,b.bounds.x-6),y=Math.max(0,b.bounds.y-6);
+   const tile=await pdf.renderRegion(1,{x,y,width:Math.min(page.width-x,b.bounds.width+12),
+    height:Math.min(page.height-y,b.bounds.height+12)},4);
+   if(!all.every(c=>ringWitness(tile,c,c.radius)))return stop('keyRingFailure');
+  }
+  stats.canonicalWitnessed=retained.length;
+  check=alternative;
+ }
  stats.keyExpectedVerified=check.blocks.length;
  onExpected(check);
  // Invalid slot mappings sometimes carry raw digit centres instead of a

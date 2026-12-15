@@ -32,8 +32,18 @@ export function inspectPrint(rows,tiles,photo){
  if(bad.length!==1||stats.missing)return {stats};
  const t=bad[0],index=rows.indexOf(t),tile=tiles[index];
  const near=sites.filter(r=>Math.hypot(r.x-t.x,r.y-t.y)<384);
- if(near.length<4||!['x','y'].every(k=>near.some(r=>r[k]<t[k])&&near.some(r=>r[k]>t[k])))
-  return {stats:{...stats,edge:1}};
+ const bracket=k=>near.some(r=>r[k]<t[k])&&near.some(r=>r[k]>t[k]);
+ if(near.length<4||!['x','y'].every(bracket)){
+  stats.edge=1;
+  // Boundary extrapolation needs support on the other axis and a
+  // second, local estimate agreeing with the distributed prediction.
+  const q=applyAffine(m,t);
+  const support=near.filter(r=>Math.hypot(r.dx-(q.x-t.x),r.dy-(q.y-t.y))<=1.25);
+  if(!['x','y'].some(bracket)||support.length<5||support.length<.85*near.length||
+    new Set(support.map(r=>r.band)).size<2||!support.some(r=>Math.hypot(r.x-t.x,r.y-t.y)<=192)||
+    fit.heldOut.rms>.8||fit.heldOut.supported!==fit.heldOut.total)return {stats};
+  stats.edgeSupported=1;
+ }
  const values=[];
  for(let j=-tile.h/2;j<tile.h/2;j+=3)for(let i=-tile.w/2;i<tile.w/2;i+=3){
   const p=applyAffine(m,{x:t.x+i,y:t.y+j});
@@ -42,7 +52,7 @@ export function inspectPrint(rows,tiles,photo){
  const score=ncc(tile.samples,values),ink=values.filter(v=>v<.65).length/values.length;
  const shared=values.filter((v,i)=>v<.65&&tile.samples[i]<.65).length/values.length;
  const q=applyAffine(m,t),dx=q.x-t.x,dy=q.y-t.y;
- if(score>=.72&&ink>=.3*tile.ink&&Math.hypot(dx,dy)<=12){
+ if(score>=(stats.edge?.83:.72)&&ink>=.3*tile.ink&&Math.hypot(dx,dy)<=12){
   stats.rematched=1;
   return {stats,index,match:{...t,state:'matched',dx,dy,ncc:score,ink}};
  }
