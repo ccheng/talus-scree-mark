@@ -38,7 +38,7 @@ function sample(){
  return {id:uid(),title:'CS 20 · Module assessment',sample:true,qs,rows,parts:2,log:[],date:Date.now()}
 }
 let temporary=false,db,a,tab='Overview',lib=[],busy=false,filter='',format='Fraction',pos=0,search='',timer,failed=false
-const tabs=['Library','Overview','Setup','Papers','Review','Gradebook','Responses']
+const tabs=['Library','Overview','Setup','Papers','Review','Results','Responses']
 const icons=['M4 4v16M9 4v16M14 5l5 14','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6m9 4v6','M5 3h10l4 4v14H5zM9 11h6m-6 5h6','M4 12l5 5L20 6','M3 4h18v16H3zM3 10h18M9 4v16M15 4v16','M4 5h16M4 12h10M4 19h8M17 17l2 2 4-5']
 function note(t){$('#notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',3500)}
 function modal(title,body){const m=$('#modal');m.innerHTML='<button class="push" style="float:right" onclick="closeModal()">Close</button><h2>'+esc(title)+'</h2>'+body;if(!m.open)m.showModal()}
@@ -53,7 +53,7 @@ function save(){
  writing++;return tx(w=>w.put(a,id)).finally(()=>writing--).then(()=>{if(!writing&&$('#saved')&&a.id===id&&!failed)$('#saved').textContent='✓ Saved here'}).catch(e=>{failed=true;if($('#saved'))$('#saved').textContent='Save failed';alert('Storage failed. Download a backup before leaving. '+e);throw e})
 }
 async function go(t){
- tab=t;filter='';search='';pos=0
+ scope='all';tab=t;filter='';search='';pos=0
  if(t==='Library')lib=temporary?[a]:await tx(w=>w.getAll(),'readonly')
  render();window.scrollTo(0,0)
 }
@@ -69,16 +69,16 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+q.id
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V75 development<br>Local browser storage</small></footer>'
- $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Gradebook:()=>matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V76 development<br>Local browser storage</small></footer>'
+ $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
  if(tab==='Review'&&n)draw(...pending()[pos%n])
 }
-function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+x.rows.length+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
+function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+(x.archive?'Archived · ':'')+versions(x).length+' versions · '+versions(x).reduce((n,v)=>n+v.rows.length,0)+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
 function overview(){
  const all=a.qs.length*a.rows.length,n=pending().length,done=a.rows.reduce((s,r)=>s+r.cells.filter(c=>c.score!==null).length,0)
- return sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open gradebook',"go('Gradebook')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the gradebook.</p>':'')
+ return sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
 }
 function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
@@ -86,7 +86,7 @@ function change(){save();render()}
 
 function review(){
  const list=pending()
- if(!list.length)return '<div class="card"><h2>Review queue clear</h2>'+(held()?flag(held()+' papers still held'):'')+' '+goto('Gradebook')+'</div>'
+ if(!list.length)return '<div class="card"><h2>Review queue clear</h2>'+(held()?flag(held()+' papers still held'):'')+' '+goto('Results')+'</div>'
  pos%=list.length
  const [i,j]=list[pos]
  return detail(i,j,true)
@@ -140,17 +140,17 @@ function assign(){
 }
 function applyGroup(){let values=axes.map(f=>$('#'+f).value.trim());if(values.some(v=>!v))return;for(let j of picks)axes.forEach((f,k)=>a.qs[j][f]=values[k]);closeModal();change()}
 function papers(){
- return '<div class="row">'+(a.mapping&&!a.next?button('Pair pages','pairing()'):'')+(!a.sample?button('Read names','nameRegion()'):'')+button('Match roster','roster()')+button('Find student','findName()')+(search?button('Clear','search=\'\';render()'):'')+'</div><div class="grid"><table><thead><tr><th>Student</th><th>Pages</th><th>Status</th><th>Identity</th></tr></thead><tbody>'+a.rows.map((r,i)=>{
+ return (a.bin?.length?button('Restore removed paper','bringBack()'):'')+(!a.sample&&ready(a)?button('Add submission','uploadOne(-1,-1)','primary'):'')+ '<div class="row">'+(a.mapping&&!a.next?button('Pair pages','pairing()'):'')+(!a.sample?button('Read names','nameRegion()'):'')+button('Match roster','roster()')+button('Find student','findName()')+(search?button('Clear','search=\'\';render()'):'')+'</div><div class="grid"><table><thead><tr><th>Student</th><th>Pages</th><th>Status</th><th>Identity</th></tr></thead><tbody>'+a.rows.map((r,i)=>{
  if(!r.name.toLowerCase().includes(search))return ''
  const n=r.cells.filter(c=>c.score===null).length
- return '<tr><td>'+button(r.name,'student('+i+')','flat')+'</td><td>'+range(a.parts).map(p=>button(a.sample?String(i*a.parts+p+1):a.mapping?'PDF '+a.mapping[i][p]:'Stack '+(p+1)+' · '+(i+1),'view('+p+','+(i+1)+')')).join(' ')+'</td><td>'+(r.cells.some(c=>c.held)?flag('Held'):a.next<a.parts?flag('In progress'):n?flag(n+' pending'):'✓ Complete')+'</td><td>'+button(r.check?'Check name':'Edit name','confirmName('+i+')',r.check?'warn':'')+'</td></tr>'
+ return '<tr><td>'+button(r.name,'student('+i+')','flat')+'</td><td>'+range(a.parts).map(p=>button(a.sample?String(i*a.parts+p+1):r.refs?.[p]?'Scan '+(p+1):a.mapping?'PDF '+fileRef(i,p)[1]:'Stack '+(p+1)+' · '+fileRef(i,p)[1],'view('+p+','+(i+1)+')')).join(' ')+'</td><td>'+(r.cells.some(c=>c.held)?flag('Held'):a.next<a.parts?flag('In progress'):n?flag(n+' pending'):'✓ Complete')+'</td><td>'+button(r.check?'Check name':'Edit name','confirmName('+i+')',r.check?'warn':'')+'</td></tr>'
  }).join('')+'</tbody></table></div>'
 }
 function findName(){search=(prompt('Find a student')||'').toLowerCase();render()}
 
-function student(i){let r=a.rows[i];modal(r.name,a.qs.map((q,j)=>'<div class="item">'+esc(qname(q))+' · '+esc(r.cells[j].edit??r.cells[j].value)+'<span class="push">'+button((r.cells[j].score??'—')+' / 1  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
+function student(i){let r=a.rows[i];modal(r.name,controls(i)+a.qs.map((q,j)=>'<div class="item">'+esc(qname(q))+' · '+esc(r.cells[j].edit??r.cells[j].value)+'<span class="push">'+button((r.cells[j].score??'—')+' / 1  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
 function roster(){
- modal('Match roster','<p>Paste one name per line. Match against name scans or confirmed names in any order. Use paper order only for a pre-sorted list.</p><textarea id="names" rows="9" style="width:100%"></textarea>'+button('Suggest matches','smartRoster()','primary')+button('Use paper order','previewNames()'))
+ modal('Match roster','<p>Paste one name per line. Match against name scans or confirmed names in any order. Use paper order only for a pre-sorted list.</p><textarea id="names" rows="9" style="width:100%">'+esc((a.roster||[]).join('\n'))+'</textarea>'+button('Suggest matches','smartRoster()','primary')+button('Use paper order','previewNames()'))
 }
 let rosterNames
 function previewNames(){
@@ -184,9 +184,247 @@ function csv(audit){
 }
 
 async function fresh(){a=sample();await save();select(a)}
-const getFiles=id=>tx((w,f)=>f.get(id),'readonly')
+const versions=(x=a)=>[x,...(x.others||[])]
+const label=v=>v.version||'A'
+const ready=v=>v.qs.length&&(v.sample||v.next===v.parts)
+const countFiles=v=>v.sample?0:v.mapping?2:v.parts*2
+const allFiles=id=>tx((w,f)=>f.get(id),'readonly')
+async function getFiles(id){return (await allFiles(id)||[]).slice(a.offset||0)}
+function pack(v){
+ const {others,roster,removed,archive,...rest}=v
+ return {...rest,version:label(v)}
+}
+function activate(k){
+ if(!k)return
+ const v=versions()
+ a={...pack(v[k]),fileCount:a.fileCount,id:a.id,title:a.title,roster:a.roster,archive:a.archive,removed:a.removed,others:v.filter((_,i)=>i!==k).map(pack)}
+}
+function switchTo(k,t='Overview'){activate(k);closeModal();save();go(t)}
+function versionBar(){
+ return '<div class="row"><b>Version</b>'+versions().map((v,i)=>button(label(v),'switchTo('+i+')',i?'':'on')).join('')+button('+ Add version','addVersion()')+button('Manage','manage()','flat')+'</div>'
+}
+function manage(){
+ modal('Assessment versions',versions().map((v,i)=>'<div class="item"><b>'+esc(label(v))+'</b> · '+v.rows.length+' papers · '+v.parts+' pages each '+button('Open','switchTo('+i+')','push')+'</div>').join('')+
+ '<div class="row">'+button('Rename version','renameVersion()')+button('Shared roster','sharedRoster()')+button(a.archive?'Unarchive':'Archive','archiveDesk()')+'</div>'+
+ (a.others?.length&&ready(a)?'<h3>Copy reporting assignments from</h3>'+a.others.map((v,i)=>button(label(v),'copyStructure('+i+')')).join(''):'')+
+ '<p class="sub">Use Setup for a different question order or import the Talus version for each key. Results combines matching module, outcome, level and type.</p>'+button('Storage details','storageInfo()'))
+}
+async function storageInfo(){
+ const size=(await allFiles(a.id)||[]).reduce((n,b)=>n+b.byteLength,0),stats=await navigator.storage?.estimate?.()||{}
+ const mb=x=>(x/1048576).toFixed(1)+' MiB'
+ modal('Local storage','<p>Source PDFs including replacements · '+mb(size)+'</p><p>Browser site usage · '+(stats.quota?mb(stats.usage)+' / '+mb(stats.quota):'Unavailable')+'</p><p>Back up before deleting from Library. Archives retain local files.</p>')
+}
+function archiveDesk(){a.archive=!a.archive;closeModal();save();go('Library')}
+function renameVersion(){
+ const s=prompt('Version label',label(a))?.trim()
+ if(!s||versions().some(v=>label(v).toLowerCase()===s.toLowerCase()))return
+ a.version=s;closeModal();change()
+}
+function sharedRoster(){
+ modal('Shared roster','<p>One name per line in reporting order. In Papers, match each version to this list.</p><textarea id="shared" rows="10" style="width:100%">'+esc((a.roster||[]).join('\n'))+'</textarea>'+button('Save roster','saveRoster()','primary'))
+}
+function saveRoster(){
+ const names=$('#shared').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+ if(new Set(names.map(norm)).size!==names.length)return alert('Distinguish duplicate names with student IDs.')
+ a.roster=names;closeModal();change()
+}
+function copyStructure(k){
+ const base=a.others[k]
+ if(!ready(base)||base.qs.length!==a.qs.length||a.qs.some((q,j)=>q.type!==base.qs[j].type))return alert('Different question structure. Map questions in Setup.')
+ if(!confirm('Copy by position? Confirm that question order matches. Keys will stay separate.'))return
+ a.qs.forEach((q,j)=>axes.forEach(f=>q[f]=base.qs[j][f]));log('Copied structure from '+label(base));closeModal();change()
+}
+let adding=''
+function addVersion(){
+ let s=prompt('New version label',String.fromCharCode(65+versions().length))?.trim()
+ if(!s)return
+ if(versions().some(v=>label(v).toLowerCase()===s.toLowerCase()))return alert('Version already exists.')
+ if(a.sample){
+ const x=sample();x.rows=x.rows.slice(0,4);x.rows.forEach((r,i)=>{r.name=['Chris Park','Lin Shaw','Kelly King','Nadia Bell'][i];r.check=false})
+ x.qs.forEach((q,j)=>{if(q.type==='MC'){q.key='ABCD'[('ABCD'.indexOf(q.key)+1)%4];x.rows.forEach(r=>{let c=r.cells[j];c.score=Number(c.value===q.key)})}})
+ a.others??=[];a.others.push({...x,version:s});switchTo(a.others.length);return
+ }
+ createDesk(s)
+}
+function combinedData(audit=false){
+ const cols=new Map(),rows=[]
+ versions().forEach((v,k)=>{
+ if(!ready(v))return
+ const map=new Map()
+ v.qs.forEach((q,j)=>{
+ if(filter&&q.module!==filter)return
+ const id=audit?(q.slot||JSON.stringify([label(v),q.part,q.id])):group(q)
+ if(!map.has(id))map.set(id,[])
+ map.get(id).push(j)
+ if(!cols.has(id))cols.set(id,audit?(q.slot?'Aligned · ':'')+label(v)+' '+qname(q):[q.module,q.outcome,q.level,q.type].join(' · '))
+ })
+ v.rows.forEach((r,i)=>rows.push({v,k,i,r,map}))
+ })
+ let order=(a.roster||[]).map(norm)
+ const rank=x=>{let n=order.indexOf(norm(x.r.name));return n<0?Infinity:n}
+ rows.sort((x,y)=>rank(x)-rank(y)||label(x.v).localeCompare(label(y.v)))
+ for(const x of rows)x.duplicate=!x.r.check&&rows.some(y=>y!==x&&!y.r.check&&norm(y.r.name)===norm(x.r.name))
+ return {cols:[...cols],rows}
+}
+function allValue(x,id,audit){
+ let g=x.map.get(id)
+ if(!g)return ''
+ if(!audit)return score(x.r,g)
+ let c=x.r.cells[g[0]],q=x.v.qs[g[0]]
+ return qname(q)+' · '+(c.edit??c.value??'').replaceAll(' ','_')+' / '+q.key.replaceAll(' ','_')+' '+(c.score===null?'?':c.score?'✓':'×')
+}
+function combined(audit=false){
+ let {cols,rows}=combinedData(audit)
+ if(versions().some(v=>!ready(v)))return '<div class="card">Finish marking all versions for combined results. '+button('Active version','localOnly()')+'</div>'
+ const dupe=rows.some(x=>x.duplicate)
+ return '<div class="bar">'+button('Active version','localOnly()')+button(audit?'Combined results':'Aligned responses','showAll('+!audit+')')+(audit?'':'<select onchange="format=this.value;render()">'+['Fraction','Raw','Percent'].map(f=>'<option '+(f===format?'selected':'')+'>'+f+'</option>').join('')+'</select>')+button('Export all versions','exportAll('+audit+')','primary')+'</div>'+
+ (dupe?flag('Duplicate names · check identity before export'):'')+
+ '<p class="sub">'+rows.length+' submissions · '+cols.length+' columns. '+(audit?'Response / key in printed order. Shared Talus slots align across versions.':'Matching reporting groups share columns. Missing or pending marks stay blank.')+'</p><div class="grid"><table class="matrix"><thead><tr><th>Student</th><th>Version</th>'+cols.map(([id,h],k)=>'<th>'+esc(h)+(audit?'':'<br>'+button('Copy','copyAll('+k+')','flat'))+'</th>').join('')+'</tr></thead><tbody>'+rows.map((x,n)=>'<tr><td>'+button(x.r.name,'openAll('+n+',-1,'+audit+')','flat')+(x.duplicate||x.r.check?flag('Check'):'')+'</td><td>'+esc(label(x.v))+'</td>'+cols.map(([id],k)=>'<td>'+(x.map.has(id)?button(allValue(x,id,audit)||'—','openAll('+n+','+k+','+audit+')','flat'):'·')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+let scope='all'
+function showAll(audit){scope=audit?'audit':'all';filter='';render()}
+function localOnly(){scope='local';render()}
+function openAll(n,k,audit){
+ let {cols,rows}=combinedData(audit),x=rows[n],g=k<0?[]:x.map.get(cols[k][0])
+ activate(x.k);save();render()
+ if(k<0)student(x.i);else if(audit)inspect(x.i,g[0]);else groupDetail(x.i,groups().findIndex(t=>t.includes(g[0])))
+}
+async function copyAll(k){
+ const {rows,cols}=combinedData(),values=rows.map(x=>allValue(x,cols[k][0],false))
+ if(rows.some(x=>x.duplicate)||values.includes(''))return alert('Resolve duplicates and incomplete marks first.')
+ try{await navigator.clipboard.writeText(values.join('\n'));note('Copied '+values.length+' marks')}catch{modal('Copy marks','<textarea>'+esc(values.join('\n'))+'</textarea>')}
+}
+function exportAll(audit){
+ let {rows,cols}=combinedData(audit)
+ if(rows.some(x=>x.duplicate))return alert('Resolve duplicate student names or add IDs first.')
+ const lines=[['Student','Version','Identity',...cols.map(c=>c[1])],...rows.map(x=>[x.r.name,label(x.v),x.r.check?'Check':'Confirmed',...cols.map(([id])=>allValue(x,id,audit))])]
+ download('\uFEFF'+lines.map(row=>row.map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),audit?'all-responses.csv':'all-results.csv','text/csv')
+}
+function fileRef(i,p){
+ const r=a.rows[i]
+ if(r.refs?.[p])return r.refs[p]
+ const n=r.original??i
+ return [(a.offset||0)+(a.mapping?1:2*p+1),a.mapping?a.mapping[n][p]:n+1]
+}
+function moveMenu(i){
+ modal('Recheck '+a.rows[i].name+' under another key','<p>Choose the correct version. This will reread all pages against its saved layout. Prior corrections stay with the original paper.</p>'+a.others.map((v,k)=>ready(v)&&v.parts===a.parts&&v.profiles?.length===v.parts?button('Version '+label(v),'movePaper('+i+','+k+')'):'').join('')+'<small>Requires the same page count and a saved destination profile.</small>')
+}
+async function movePaper(i,k){
+ if(busy)return
+ busy=true
+ const src=a,dest=a.others[k],old=a.rows[i],refs=range(a.parts).map(p=>fileRef(i,p))
+ modal('Rechecking paper','<p id="moving">Registering with version '+esc(label(dest))+'…</p>')
+ try{
+ const files=await allFiles(a.id)
+ const next={name:old.name,check:old.check,refs,cells:[],nameRead:old.nameRead}
+ await models()
+ const {additionalPage}=await import('./batch76.js')
+ const previews=[]
+ for(let [p,[index,n]] of refs.entries()){
+ const pdf=await pdfOpen(files[index])
+ try{
+ const im=await pdf.render(n),qs=dest.qs.filter(q=>q.part===p)
+ const result=await additionalPage(im,dest.profiles[p],Object.fromEntries(qs.map(q=>[q.id,q.key])))
+ for(let q of qs){
+ const c=result.items.find(t=>t.id===q.id)
+ next.cells.push({score:c.pending?null:Number(c.points),value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:!!c.pending,image:q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined})
+ }
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0);previews.push(cv)
+ }finally{await pdf.close()}
+ }
+ if(src!==a||!$('#moving')||!$('#modal').open)return
+ modal('Move '+old.name+' to '+label(dest)+'?', '<p>'+next.cells.filter(c=>c.score===1).length+' awarded · '+next.cells.filter(c=>c.score===null).length+' pending. Confirm the student and destination key. Original retained under removed papers.</p><div id="proof"></div>'+button('Confirm move','', 'primary'))
+ $('#proof').append(...previews)
+ $('#modal .primary').onclick=()=>{
+ if(src!==a||a.rows[i]!==old)return
+ a.rows.forEach((r,j)=>r.original??=j)
+ a.bin??=[];a.bin.push(a.rows.splice(i,1)[0]);dest.rows.push(next)
+ log('Moved '+old.name+' to '+label(dest));dest.log.push({date:Date.now(),text:'Received '+old.name+' from '+label(a)})
+ switchTo(k+1,'Papers')
+ }
+ }catch(e){closeModal();alert(e.message)}finally{busy=false}
+}
+
+function controls(i){
+ if(!ready(a))return ''
+ const r=a.rows[i]
+ return '<div class="row">'+(!a.sample?button('Replace paper','uploadOne('+i+',-1)')+range(a.parts).map(p=>button('Replace page '+(p+1),'uploadOne('+i+','+p+')')).join(''):'')+(!a.sample&&a.others?.length?button('Change version','moveMenu('+i+')'):'')+(r.previous?button('Restore previous','rollback('+i+')'):'')+button('Remove','removeRow('+i+')','bad')+'</div>'
+}
+function removeRow(i){
+ if(!confirm('Remove this submission from active results? Restore it in Papers.'))return
+ a.rows.forEach((r,j)=>r.original??=j)
+ a.bin??=[];a.bin.push(a.rows.splice(i,1)[0]);log('Removed '+a.bin.at(-1).name);closeModal();change()
+}
+function bringBack(){const r=a.bin.pop();a.rows.push(r);log('Restored '+r.name);change()}
+function rollback(i){
+ const r=a.rows[i]
+ if(!r.previous||!confirm('Restore the previous paper and its decisions?'))return
+ Object.assign(r,r.previous);delete r.previous;log('Restored previous scan · '+r.name);closeModal();change()
+}
+let staged
+function uploadOne(i,part){
+ if(a.profiles?.length!==a.parts)return alert('No saved profile for this older scan. Single-paper scanning requires a stack marked in V76.')
+ let name=i<0?prompt('Student name or unique ID')?.trim():a.rows[i].name
+ if(!name)return
+ closeModal()
+ filePick('.pdf',async file=>{
+ if(busy)return
+ busy=true
+ let pdf
+ const doc=a
+ try{
+ modal('Checking '+name,'<p>Registering against version '+esc(label(a))+'…</p>')
+ const bytes=await file.arrayBuffer();pdf=await pdfOpen(bytes)
+ if(pdf.count!==(part<0?doc.parts:1))throw Error('Incorrect page count.')
+ const row=i<0?{name,check:false,cells:[]}:structuredClone(doc.rows[i])
+ await models()
+ const {additionalPage}=await import('./batch76.js')
+ let previews=[],evidence=[]
+ for(let n=1;n<=pdf.count;n++){
+ const p=part<0?n-1:part,im=await pdf.render(n)
+ const pairs=doc.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
+ const result=await additionalPage(im,doc.profiles[p],Object.fromEntries(pairs.map(([q])=>[q.id,q.key])))
+ evidence.push(result.evidence)
+ for(const [q,j] of pairs){
+ const c=result.items.find(t=>t.id===q.id)
+ if(!c)throw Error('Question mismatch')
+ row.cells[j]={score:c.pending?null:Number(c.points),value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:!!c.pending,image:q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined}
+ }
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ previews.push(cv)
+ }
+ if(doc!==a||!$('#modal').open)return
+ staged={doc,bytes,row,i,part}
+ const summary=r=>r?r.cells.filter(c=>c.score===1).length+' awarded · '+r.cells.filter(c=>c.score===null).length+' pending':'New submission'
+ modal(name+' · Version '+label(doc),'<p>Existing · '+summary(doc.rows[i])+'</p><p>Proposed · '+summary(row)+'</p><p>Print comparison · '+esc(evidence.join(', '))+'</p><div id="proof"></div><label><input type="checkbox" id="verified"> I checked the student, page order and version against the key.</label>'+button(i<0?'Add submission':'Accept replacement','commitOne()','primary'))
+ $('#proof').append(...previews)
+ }catch(e){closeModal();throw e}finally{busy=false;await pdf?.close()}
+ })
+}
+async function commitOne(){
+ if(!$('#verified').checked||!staged||busy)return
+ const {doc,bytes,row,i,part}=staged
+ if(doc!==a)return
+ busy=true
+ try{
+ const files=await allFiles(a.id),x=structuredClone(a)
+ if(i>=0){
+ const old=x.rows[i]
+ row.previous={cells:old.cells,refs:old.refs||{},nameRead:old.nameRead}
+ }
+ row.refs??={}
+ for(let p=0;p<x.parts;p++)if(part<0||part===p)row.refs[p]=[files.length,part<0?p+1:1]
+ if(part<=0)delete row.nameRead
+ x.rows[i<0?x.rows.length:i]=row
+ x.log.push({date:Date.now(),text:(i<0?'Added ':part<0?'Replaced paper · ':'Replaced page '+(part+1)+' · ')+row.name})
+ x.date=Date.now();files.push(bytes);x.fileCount=files.length
+ await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
+ a=x;staged=null;closeModal();go('Papers')
+ }catch(e){alert('Could not save. Original retained. '+e.message)}finally{busy=false}
+}
+
 async function duplicate(i){
- let x=structuredClone(lib[i]),files=await getFiles(x.id);x.id=uid();x.title+=' copy';x.date=Date.now()
+ let x=structuredClone(lib[i]),files=await allFiles(x.id);x.id=uid();x.title+=' copy';x.date=Date.now()
  await tx((w,f)=>{w.put(x,x.id);if(files)f.put(files,x.id)});select(x)
 }
 async function removeDesk(i){
@@ -197,15 +435,25 @@ async function removeDesk(i){
 }
 function filePick(accept,handle){let f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=async()=>{if(f.files.length)try{await handle(f.files[0])}catch(e){alert(e.message)}};f.click()}
 async function backup(){
- let files=temporary?[]:await getFiles(a.id)||[],data=JSON.stringify({schema:'scree-desk-1',assessment:a,sizes:files.map(b=>b.byteLength)})
+ let files=temporary?[]:await allFiles(a.id)||[],data=JSON.stringify({schema:'scree-desk-1',assessment:a,sizes:files.map(b=>b.byteLength)})
  download(new Blob([data,'\n',...files]),'assessment.scree','application/octet-stream')
 }
 function restore(){filePick('.scree',async f=>{
  let b=new Uint8Array(await f.arrayBuffer()),p=b.indexOf(10),x=JSON.parse(new TextDecoder().decode(b.slice(0,p++))),y=x.assessment
  if(x.schema!=='scree-desk-1'||!Number.isInteger(y.parts)||y.parts<1||y.parts>20||!Array.isArray(y.log)||!Array.isArray(y.qs)||!Array.isArray(y.rows)||y.qs.some(q=>!Number.isInteger(q.part)||q.part<0||q.part>=y.parts||typeof q.key!=='string')||y.rows.some(r=>!Array.isArray(r.cells)||r.cells.length!==y.qs.length||r.cells.some(c=>![0,1,null].includes(c.score)||c.held&&c.score!==null||c.image&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.image))))throw Error('Invalid backup')
  let files=x.sizes.map(n=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid PDF size');return b.buffer.slice(p,p+=n)})
- if(p!==b.length||files.length!==(y.sample?0:y.mapping?2:y.parts*2))throw Error('Incomplete backup')
- if(y.mapping&&!validMap(y.mapping,y.rows.length,y.parts))throw Error('Invalid page groups')
+ if(p!==b.length||files.length!==(y.fileCount??countFiles(y)))throw Error('Incomplete backup')
+ if(y.mapping&&!validMap(y.mapping,y.mapping.length,y.parts))throw Error('Invalid page groups')
+ if(y.others&&!Array.isArray(y.others))throw Error('Invalid versions')
+ for(const v of versions(y)){
+ if(!Array.isArray(v.rows)||!Array.isArray(v.qs)||!Number.isInteger(v.parts)||v.parts<1||v.parts>20||v.qs.some(q=>!Number.isInteger(q.part)||q.part<0||q.part>=v.parts))throw Error('Invalid version')
+ if((v.offset||0)+countFiles(v)>files.length)throw Error('Incomplete source')
+ for(const r of [...v.rows,...(v.bin||[])]){
+ if(r.cells.length!==v.qs.length||r.cells.some(c=>![null,0,1].includes(c.score)||c.held&&c.score!==null))throw Error('Invalid marks')
+ if(r.nameRead&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.nameRead.image))throw Error('Invalid crop')
+ for(let ref of Object.values(r.refs||{}))if(!Number.isInteger(ref[0])||!files[ref[0]]||!Number.isInteger(ref[1])||ref[1]<1)throw Error('Invalid replacement')
+ }
+ }
  if(y.rows.some(r=>r.nameRead&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.nameRead.image)))throw Error('Invalid image');y.id=uid();y.title+=' restored';y.date=Date.now()
  await tx((w,s)=>{w.put(y,y.id);s.put(files,y.id)});select(y)
 })}
@@ -314,9 +562,9 @@ function applyMatches(){
  log('Confirmed '+chosen.length+' roster matches');closeModal();change()
 }
 
-function createDesk(){
- modal('New assessment','<p>Choose at least three students. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
- parts(1)
+function createDesk(ver=''){adding=ver
+ modal(adding?'Add version '+adding:'New assessment','<p>Choose at least three students. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ parts(1);if(adding){$('#title').value=a.title;$('#title').disabled=true}
 }
 function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('')}
 const pdfOpen=async bytes=>(await import('../v73/src/pdf-input.js')).openPdf(new Blob([bytes],{type:'application/pdf'}),new AbortController().signal)
@@ -334,6 +582,12 @@ async function newDesk(){
  data.push(bytes)
  }
  let x={id:uid(),title,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
+ if(adding){
+ const old=await allFiles(a.id)||[]
+ x={...x,id:a.id,version:adding,offset:old.length,others:versions().map(pack),roster:a.roster,archive:a.archive}
+ data=old.concat(data)
+ }
+ x.fileCount=data.length
  await tx((w,f)=>{w.put(x,x.id);f.put(data,x.id)})
  closeModal();select(x);if(combined)pairing()
  }catch(e){alert(e.message)}finally{busy=false}
@@ -351,8 +605,8 @@ async function view(part,n){
  return
  }
  modal(n?a.rows[n-1].name:'Answer key','<canvas id="page"></canvas>');let cv=$('#page')
- const pdf=await pdfOpen((await getFiles(id))[(a.mapping?0:2*part)+Number(n>0)])
- try{let im=await pdf.render(a.mapping?(n?a.mapping[n-1][part]:part+1):n||1);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
+ const [index,page]=n?fileRef(n-1,part):[(a.offset||0)+(a.mapping?0:2*part),a.mapping?part+1:1];const pdf=await pdfOpen((await allFiles(id))[index])
+ try{let im=await pdf.render(page);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
 }
 function crop(block){
  if(block?.originals?.length!==4||block.originals.some(c=>!c?.pixels))return
@@ -406,7 +660,7 @@ async function readNames(){
  }
  if(a!==doc)return
  if(doc.mapping)doc.pageReads=suggestions.map(x=>({text:x.text}))
- doc.rows.forEach((r,i)=>r.nameRead=suggestions[doc.mapping?doc.mapping[i][0]-1:i]);closeModal();change()
+ doc.rows.forEach((r,i)=>{if(!r.refs?.[0])r.nameRead=suggestions[doc.mapping?doc.mapping[r.original??i][0]-1:r.original??i]});closeModal();change()
  if(doc.mapping&&!doc.next)pairing()
  }catch(e){engine=null;alert(e.message)}finally{busy=false;if(pdf)await pdf.close()}
 }
@@ -423,7 +677,7 @@ async function scan(){
  const m=$('#modal');m.onclose=()=>ctl.abort()
  try{
  await models()
- const [{collectiveBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all(['scanner-collective-batch','scanner-key-review','scanner-diagnostics-d9jk2'].map(x=>x==='scanner-collective-batch'?import('./batch75.js'):import('../v73/src/'+x+'.js')))
+ const [{collectiveBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all(['scanner-collective-batch','scanner-key-review','scanner-diagnostics-d9jk2'].map(x=>x==='scanner-collective-batch'?import('./batch76.js'):import('../v73/src/'+x+'.js')))
  const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
  let {results,answers}=await collectiveBatch(file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,createScannerDiagnostics('cd7bd71671cdd47afe878712'),records)
  ctl.signal.throwIfAborted()
@@ -437,7 +691,7 @@ async function scan(){
  r.cells.push({held,score:held||c.pending?null:Number(c.points),method:held?'Held':c.method,value:c?.raw||'',edit:c?.effective!==c?.raw?c?.effective:undefined,unresolved:!!c?.pending,image:crop(b)})
  }
  })
- updated.qs.push(...qs);updated.next++;a=updated;await save();render()
+ updated.profiles??=[];updated.profiles[p]=records.profile;updated.qs.push(...qs);updated.next++;a=updated;await save();render()
  }catch(e){if(!ctl.signal.aborted)alert(e.message);console.error(e)}finally{busy=false;m.onclose=null;closeModal()}
 }
 function talus(){filePick('.json',async file=>{
@@ -454,14 +708,14 @@ function talus(){filePick('.json',async file=>{
  let type=v.type==='numericalResponse'?'NR':'MC'
  if(v.points!==1||type==='MC'&&v.correctChoiceIds.length!==1)throw Error('Only single-answer, one-point items are supported.')
  let key=type==='MC'?String.fromCharCode(65+e.choiceOrder.indexOf(v.correctChoiceIds[0])):v.referenceAnswer.replace(/<[^>]*>/g,'').trim().padEnd(4)
- entries.push({type,key,number:++counts[type],section})
+ entries.push({type,key,number:++counts[type],section,slot:e.slotId})
  }
  let idx={MC:0,NR:0},qs=structuredClone(a.qs)
  if(entries.length!==qs.length||!qs.length)throw Error('Assessment length differs.')
  for(let q of qs){
  let e=entries.find(x=>x.type===q.type&&x.number===idx[q.type]+1);idx[q.type]++
  if(!e||e.key!==q.key)throw Error('Key mismatch at '+qname(q)+'. No changes made.')
- q.outcome=e.section.title||'Section';q.level=e.section.proficiency||'All'
+ if(src.id&&e.slot)q.slot=JSON.stringify([src.id,e.slot]);q.outcome=e.section.title||'Section';q.level=e.section.proficiency||'All'
  }
  if(confirm('All keys agree in MC and NR order. Apply section titles and levels from '+src.title+' version '+label+'?')){a.qs=qs;log('Applied version '+label);change()}
 })}
