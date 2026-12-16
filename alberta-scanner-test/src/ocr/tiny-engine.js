@@ -11,6 +11,7 @@ async function fetchJSON(f){const r=await fetch(asset(f),{redirect:'error',crede
 // Scanner inference reads only pinned local model bytes. The ordinary app
 // service worker verifies JS modules in the shell manifest before use.
 const scannerDigests=Object.freeze({
+ 'tsilva.onnx':'6d08004733080e83d458f5a5cb61c61344d4d526ee7914b4110779b9debad5ef',
  'provenance.json':'f180b137c03d9059c98b4ca0bb6de0a3b2a34fe68d59ffd5974d1d3c8908af3f',
  'dict.json':'b9bf03b8b02c9c22f6af847769269d5c1f877cfc8914bbaecac6a44d7a6061de',
  'rec-inference.onnx':'9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6',
@@ -136,4 +137,19 @@ export async function readTinyGlyphBatch(crops){
   }
   return {glyph:/^[A-Za-z0-9.]$/.test(t)?t:null,status:!t?'empty':/^[A-Za-z0-9.]$/.test(t)?'glyph':'other',score};
  });
+}
+
+// V72 digit specialist shares the bundled runtime. No network fallback.
+export async function loadSpecialist(release){
+ const runtime=await import(asset('ort.wasm.min.mjs'));
+ runtime.env.wasm.numThreads=1;runtime.env.wasm.proxy=false;runtime.env.wasm.wasmPaths=asset('');
+ runtime.env.wasm.wasmBinary=await cachedScannerAsset('ort-wasm-simd-threaded.wasm',release);
+ const model=await runtime.InferenceSession.create(new Uint8Array(await cachedScannerAsset('tsilva.onnx',release)),opts);
+ return async data=>{
+  const outputs=await model.run({images:new runtime.Tensor('float32',data,[1,1,28,28])});
+  const logits=outputs.logits.data;
+  if(logits.length!==10||!logits.every(Number.isFinite))throw Error('Invalid digit scores');
+  const max=Math.max(...logits),values=Array.from(logits,v=>Math.exp(v-max)),sum=values.reduce((x,y)=>x+y);
+  return values.map(v=>v/sum);
+ };
 }

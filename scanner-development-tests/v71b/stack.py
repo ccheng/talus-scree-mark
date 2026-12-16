@@ -48,6 +48,8 @@ def run():
  cal=(np.arange(len(y))>=600)&(np.arange(len(y))<1000)
  test=np.arange(len(y))>=1000
  out={}
+ weights={}
+ ref={}
  for strict in [False,True]:
   a,x,u=features(d,p69,p70,strict)
   b,z,v=features(d,p70,p69,strict)
@@ -56,11 +58,16 @@ def run():
    out['v69']=[int(sum(a[test]==y[test])),count(np.array([r['prediction']['word'] or '' for r in rows])[test],y[test])]
    out['v70']=[int(sum(b[test]==y[test])),count(np.where(v&(c.predict_proba(z[:,:9])[:,1]>=threshold),b,'')[test],y[test])]
    out['either']=int(sum(((a==y)|(b==y))[test]))
+  family='strict' if strict else 'padded'
+  weights[family]=[]
+  ref['v70']=b.tolist()
+  ref['v70score']=c.predict_proba(lib['rowdata'](d,p70)[1])[:,1].tolist()
   for hybrid in [False,True]:
    # Fit separate regularized models. Neither response can veto the other.
    def score(w,features,valid):
     use=valid&train
     model=LogisticRegression(C=.25,max_iter=500).fit(features[use],(w==y)[use])
+    if hybrid:weights[family].append([model.coef_[0].tolist(),float(model.intercept_[0])])
     return np.where(valid,model.predict_proba(features)[:,1],-1)
    sa=score(a,x,u)
    sb=score(b,z,v)
@@ -70,6 +77,9 @@ def run():
    ok=s>=0
    # Prespecified operating points and a calibration-only conservative cutoff.
    cut=max(.95,float(s[cal&(w!=y)].max(initial=0))+1e-7)
+   if hybrid:
+    weights[family].append(cut)
+    ref[family]=[[str(t),float(v)] for t,v in zip(w,s)]
    r={'validTopExact':int(sum((w==y)&test&ok)),'calCut':cut,'switched':int(sum(use&test&(a!=b)))}
    mask=test&ok
    r['loss']=float(log_loss((w==y)[mask],s[mask]))
@@ -77,6 +87,9 @@ def run():
     good,bad,held=count(np.where(s>=h,w,'')[test],y[test])
     r[name]=[good,bad,held,float(beta.ppf(.95,bad+1,good)) if good else 1.]
    out[('strict' if strict else 'padded')+('Hybrid' if hybrid else 'Single')]=r
- Path(__file__).with_name('stack.json').write_text(json.dumps(out,indent=2)+'\n')
- print(out)
+ assert out==json.loads(Path(__file__).with_name('stack.json').read_text())
+ if '--export' not in sys.argv:return
+ (root/'reference72').write_text(json.dumps(ref))
+ dst=Path('../alberta-scanner-test/src/scanner-weights-v72.js')
+ dst.write_text('export default '+json.dumps({'model':json.loads((root/'head70').read_text()),**weights},separators=(',',':'))+';\n')
 if __name__=='__main__':run()

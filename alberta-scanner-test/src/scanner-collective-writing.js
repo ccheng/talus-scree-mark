@@ -246,6 +246,19 @@ export function writingReader(signal){
       else if(s.stack.word!==result.word)counts.characterConflicts++;
      }
     }catch{counts.characterErrors++;s.character={word:null,reason:'comparison failed'};}
+    try{
+     const start=performance.now();
+     const {compare72}=await import('./scanner-hybrid-v72.js');
+     const v=await compare72({slots:audit[i].comparison?.slots,raw,reads:s.reads,evidence:s.evidence},s.character,audit[i].normal?.map(n=>n?.paper));
+     s.v72=v;
+     counts.hybridRows++;counts.hybridMs+=performance.now()-start;
+     if(v.word)counts.specialistWords++;
+     if(v.padded.word)counts.hybridWords++;
+     if(v.strict.word)counts.strictWords++;
+     if(v.padded.word!==v.strict.word)counts.hybridDifferences++;
+    }catch{
+     signal.throwIfAborted();counts.hybridFailures++;s.v72={unavailable:true};
+    }
     if(s.shadow.word){
      counts.shadowWords++;
      if(!h.value)counts.additionalWords++;
