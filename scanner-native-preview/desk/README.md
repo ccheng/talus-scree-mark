@@ -13,12 +13,21 @@ Open http://localhost:8765/desk/ and run python scanner-native-preview/desk/smok
 
 The fictional 16-paper sample uses a small glyph sheet from the public MNIST test set and constructed responses. It tests the interaction. No accuracy estimates should be inferred from these data. The separate synthetic PDF test uses V61 raster geometry and exercises the V73 recurring scanner.
 
-Use de-identified inputs only. Each page position needs a key PDF and its own stack of three or more student pages in matching order. Verify the order before importing. Equal counts alone cannot establish identity. Confirm independently recovered keys and review each stack. An interruption inside a stack requires rerunning that stack. Completed stacks and their source PDFs persist in IndexedDB. The desk and V73 assets cache separately. The sample can run temporarily without storage. Browser data may be evicted. Keep local backups secure as they contain unencrypted scans and marks. Use one tab at a time.
+Use de-identified inputs only. Use separate stacks in matching student order, or one multipage key plus one combined student PDF. Choose consecutive papers or all first pages followed by all second pages. At least three submissions are required. Verify the order before importing. Equal counts alone cannot establish identity. Confirm independently recovered keys and review each stack. An interruption inside a stack requires rerunning that stack. Completed stacks and their source PDFs persist in IndexedDB. The desk and V73 assets cache separately. The sample can run temporarily without storage. Browser data may be evicted. Keep local backups secure as they contain unencrypted scans and marks. Use one tab at a time.
 
 Each item contributes one point to one reporting column. Setup supports arbitrary groups and manual module, outcome and level assignment. The Talus importer applies section titles and levels to an already recognized assessment after checking single-choice and NR keys in type order. It does not authorize a form or resolve multiple versions within one stack. Verify question order, especially where keys repeat.
 
-Papers allows selecting opposite corners of a name line and inspecting local TinyOCR suggestions. Check every name. Roster paste assumes paper order. Confirmed names do not establish form identity. An excluded page cannot receive a grade. Pending marks export as empty cells. Use Raw when copying to a numeric spreadsheet.
+Papers allows selecting opposite corners of a name line and inspecting local TinyOCR suggestions. Check every name. Roster matching supports pasted names in arbitrary order, with explicit confirmation. Paper order remains optional. Confirmed names do not establish form identity. An excluded page cannot receive a grade. Pending marks export as empty cells. Use Raw when copying to a numeric spreadsheet.
 
 ## Remaining qualification
 
-Physical multi-page assessment trials, iOS Safari offline and storage stress, interleaved stacks, independent page pairing, roster matching, weighted items and multiple-version workflows remain open. Repeat the browser test on each release. Test a backup restore before relying on local persistence.
+Physical multi-page assessment trials, iOS Safari offline and storage stress, physical pairing and roster accuracy, weighted items and multiple-version workflows remain open. Repeat the browser test on each release. Test a backup restore before relying on local persistence.
+
+
+## V75 pairing
+
+Combined imports retain original PDF bytes. The local batch75.js module adapts the frozen V73 collective scanner to render a selected key page and a permutation of stack pages. The map must use every page exactly once. Inspect thumbnails and swap pages by editing a PDF number before marking. An incomplete group blocks import. A missing page offset by an extra sheet may pass the count check. Confirm groups visually.
+
+For repeated names or IDs, select Read names before marking. Choose the same region across all pages. Suggest by name or ID proposes only closed cycles of mutually unique matches. Names use normalized character edit similarity with a minimum of 0.80 and a 0.12 margin in both directions. Digit-bearing strings require exact normalized matches. These are heuristic suggestions. Confirm before grading. The test simulates swapped OCR evidence separately from exercising actual crop acquisition.
+
+The roster accepts one name per line. Review suggestions and correct them before confirmation. Duplicate assignments are blocked in suggestion mode. No student directory or cloud service is queried.
