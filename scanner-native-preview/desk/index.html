@@ -44,11 +44,13 @@ function note(t){$('#notice').textContent=t;clearTimeout(timer);timer=setTimeout
 function modal(title,body){const m=$('#modal');m.innerHTML='<button class="push" style="float:right" onclick="closeModal()">Close</button><h2>'+esc(title)+'</h2>'+body;if(!m.open)m.showModal()}
 function closeModal(){$('#modal').close()}
 function tx(fn,mode='readwrite'){return new Promise((ok,no)=>{const t=db.transaction(['work','files'],mode);let r=fn(t.objectStore('work'),t.objectStore('files'));t.oncomplete=()=>ok(r?.result);t.onabort=()=>no(t.error||Error('Storage failed'))})}
+let writing=0
+window.addEventListener('beforeunload',e=>{if(writing){e.preventDefault();e.returnValue=''}})
 function save(){
  if(temporary)return Promise.resolve()
  a.date=Date.now()
  const id=a.id
- return tx(w=>w.put(a,id)).then(()=>{if($('#saved')&&a.id===id&&!failed)$('#saved').textContent='✓ Saved here'}).catch(e=>{failed=true;if($('#saved'))$('#saved').textContent='Save failed';alert('Storage failed. Download a backup before leaving. '+e);throw e})
+ writing++;return tx(w=>w.put(a,id)).finally(()=>writing--).then(()=>{if(!writing&&$('#saved')&&a.id===id&&!failed)$('#saved').textContent='✓ Saved here'}).catch(e=>{failed=true;if($('#saved'))$('#saved').textContent='Save failed';alert('Storage failed. Download a backup before leaving. '+e);throw e})
 }
 async function go(t){
  tab=t;filter='';search='';pos=0
@@ -67,8 +69,8 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+q.id
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V74–80 development<br>Local browser storage</small></footer>'
- $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Gradebook:()=>matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V75 development<br>Local browser storage</small></footer>'
+ $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Gradebook:()=>matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
  if(tab==='Review'&&n)draw(...pending()[pos%n])
@@ -80,7 +82,7 @@ function overview(){
 }
 function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
-function change(){render();if(temporary)return;$('#saved').textContent='Saving…';save()}
+function change(){save();render()}
 
 function review(){
  const list=pending()
@@ -138,17 +140,17 @@ function assign(){
 }
 function applyGroup(){let values=axes.map(f=>$('#'+f).value.trim());if(values.some(v=>!v))return;for(let j of picks)axes.forEach((f,k)=>a.qs[j][f]=values[k]);closeModal();change()}
 function papers(){
- return '<div class="row">'+(!a.sample?button('Read names','nameRegion()'):'')+button('Match roster','roster()')+button('Find student','findName()')+(search?button('Clear','search=\'\';render()'):'')+'</div><div class="grid"><table><thead><tr><th>Student</th><th>Pages</th><th>Status</th><th>Identity</th></tr></thead><tbody>'+a.rows.map((r,i)=>{
+ return '<div class="row">'+(a.mapping&&!a.next?button('Pair pages','pairing()'):'')+(!a.sample?button('Read names','nameRegion()'):'')+button('Match roster','roster()')+button('Find student','findName()')+(search?button('Clear','search=\'\';render()'):'')+'</div><div class="grid"><table><thead><tr><th>Student</th><th>Pages</th><th>Status</th><th>Identity</th></tr></thead><tbody>'+a.rows.map((r,i)=>{
  if(!r.name.toLowerCase().includes(search))return ''
  const n=r.cells.filter(c=>c.score===null).length
- return '<tr><td>'+button(r.name,'student('+i+')','flat')+'</td><td>'+range(a.parts).map(p=>button(a.sample?String(i*a.parts+p+1):'Stack '+(p+1)+' · '+(i+1),'view('+p+','+(i+1)+')')).join(' ')+'</td><td>'+(r.cells.some(c=>c.held)?flag('Held'):a.next<a.parts?flag('In progress'):n?flag(n+' pending'):'✓ Complete')+'</td><td>'+button(r.check?'Check name':'Edit name','confirmName('+i+')',r.check?'warn':'')+'</td></tr>'
+ return '<tr><td>'+button(r.name,'student('+i+')','flat')+'</td><td>'+range(a.parts).map(p=>button(a.sample?String(i*a.parts+p+1):a.mapping?'PDF '+a.mapping[i][p]:'Stack '+(p+1)+' · '+(i+1),'view('+p+','+(i+1)+')')).join(' ')+'</td><td>'+(r.cells.some(c=>c.held)?flag('Held'):a.next<a.parts?flag('In progress'):n?flag(n+' pending'):'✓ Complete')+'</td><td>'+button(r.check?'Check name':'Edit name','confirmName('+i+')',r.check?'warn':'')+'</td></tr>'
  }).join('')+'</tbody></table></div>'
 }
 function findName(){search=(prompt('Find a student')||'').toLowerCase();render()}
 
 function student(i){let r=a.rows[i];modal(r.name,a.qs.map((q,j)=>'<div class="item">'+esc(qname(q))+' · '+esc(r.cells[j].edit??r.cells[j].value)+'<span class="push">'+button((r.cells[j].score??'—')+' / 1  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
 function roster(){
- modal('Match roster in paper order','<p>Paste one name per line in the same order as the papers. Verify each pairing before applying.</p><textarea id="names" rows="9" style="width:100%"></textarea>'+button('Preview','previewNames()','primary'))
+ modal('Match roster','<p>Paste one name per line. Match against name scans or confirmed names in any order. Use paper order only for a pre-sorted list.</p><textarea id="names" rows="9" style="width:100%"></textarea>'+button('Suggest matches','smartRoster()','primary')+button('Use paper order','previewNames()'))
 }
 let rosterNames
 function previewNames(){
@@ -202,15 +204,121 @@ function restore(){filePick('.scree',async f=>{
  let b=new Uint8Array(await f.arrayBuffer()),p=b.indexOf(10),x=JSON.parse(new TextDecoder().decode(b.slice(0,p++))),y=x.assessment
  if(x.schema!=='scree-desk-1'||!Number.isInteger(y.parts)||y.parts<1||y.parts>20||!Array.isArray(y.log)||!Array.isArray(y.qs)||!Array.isArray(y.rows)||y.qs.some(q=>!Number.isInteger(q.part)||q.part<0||q.part>=y.parts||typeof q.key!=='string')||y.rows.some(r=>!Array.isArray(r.cells)||r.cells.length!==y.qs.length||r.cells.some(c=>![0,1,null].includes(c.score)||c.held&&c.score!==null||c.image&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.image))))throw Error('Invalid backup')
  let files=x.sizes.map(n=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid PDF size');return b.buffer.slice(p,p+=n)})
- if(p!==b.length||files.length!==(y.sample?0:y.parts*2))throw Error('Incomplete backup')
+ if(p!==b.length||files.length!==(y.sample?0:y.mapping?2:y.parts*2))throw Error('Incomplete backup')
+ if(y.mapping&&!validMap(y.mapping,y.rows.length,y.parts))throw Error('Invalid page groups')
  if(y.rows.some(r=>r.nameRead&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.nameRead.image)))throw Error('Invalid image');y.id=uid();y.title+=' restored';y.date=Date.now()
  await tx((w,s)=>{w.put(y,y.id);s.put(files,y.id)});select(y)
 })}
+function pageMap(mode,n,k){
+ return range(n).map(i=>range(k).map(p=>mode==='consecutive'?i*k+p+1:p*n+i+1))
+}
+function validMap(m,n,k){
+ return Array.isArray(m)&&m.length===n&&m.every(row=>Array.isArray(row)&&row.length===k&&row.every(x=>Number.isInteger(x)&&x>=1&&x<=n*k))&&new Set(m.flat()).size===n*k
+}
+function pagesFile(files,p,i){
+ if(!a.mapping)return new File([files[2*p+i]],'sheet.pdf',{type:'application/pdf'})
+ if(!a.paired||!validMap(a.mapping,a.rows.length,a.parts))throw Error('Verify the pairing first.')
+ return Object.assign(new File([files[i]],'sheet.pdf',{type:'application/pdf'}),{sheetNumbers:i?a.mapping.map(row=>row[p]):[p+1]})
+}
+let draft,thumbs={},suggested=new Set()
+async function pairing(){
+ if(a.next||!a.mapping)return
+ draft=structuredClone(a.mapping);thumbs={};suggested.clear()
+ const doc=a,plan=draft
+ showPlan()
+ const pdf=await pdfOpen((await getFiles(doc.id))[1])
+ try{
+ for(let n=1;n<=pdf.count;n++){
+ if(!$('#plan')||!$('#modal').open||plan!==draft)return
+ const im=await pdf.render(n),cv=document.createElement('canvas'),sm=document.createElement('canvas')
+ cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ sm.width=168;sm.height=Math.round(im.height*168/im.width);sm.getContext('2d').drawImage(cv,0,0,sm.width,sm.height)
+ thumbs[n]=sm.toDataURL('image/jpeg',.72)
+ if($('#thumb'+n))$('#thumb'+n).src=thumbs[n]
+ cv.width=cv.height=0
+ }
+ }finally{await pdf.close()}
+}
+function showPlan(){
+ const top=$('#modal').scrollTop
+ modal('Pair student pages','<p>Each row is one student. Check the source page numbers and thumbnails. Change a number to swap two pages. Use the first page as the identity reference.</p>'+
+ (a.pageReads?button('Suggest by name or ID','alignNames()'):'<p class="sub">For matching by name or ID, close and choose Read names in Papers. Use a field repeated in the same position on each page.</p>')+
+ '<div id="plan">'+draft.map((row,i)=>'<div class="item"><b>'+(i+1)+'</b><div style="display:flex;overflow:auto;gap:8px">'+row.map((n,p)=>'<div style="min-width:113px"><small>Part '+(p+1)+'</small><img alt="PDF '+n+'" width="112" id="thumb'+n+'" '+(thumbs[n]?'src="'+thumbs[n]+'"':'')+'><br>'+esc(a.pageReads?.[n-1]?.text||'')+(suggested.has(n)?flag('Suggested'):'')+'<label>PDF page<input type="number" min="1" max="'+draft.flat().length+'" value="'+n+'" onchange="swapPage('+i+','+p+',+this.value)"></label></div>').join('')+'</div></div>').join('')+'</div>'+button('Confirm paper order','approvePlan()','primary'))
+ $('#modal').scrollTop=top
+}
+function swapPage(i,p,n){
+ for(let row of draft){let k=row.indexOf(n);if(k>=0){row[k]=draft[i][p];draft[i][p]=n;break}}
+ suggested.clear();showPlan()
+}
+function approvePlan(){
+ if(!$('#plan')||busy)return
+ if(!validMap(draft,a.rows.length,a.parts)||a.next)return
+ if(!confirm('I checked each group and its page order. Lock this pairing for marking?'))return
+ if(draft.some((r,i)=>r[0]!==a.mapping[i][0])){
+ const original=a.mapping.map(r=>r[0])
+ if(draft.some(r=>!original.includes(r[0]))&&!confirm('First pages changed. Reset names and check them again?'))return
+ a.rows=draft.map((r,i)=>a.rows[original.indexOf(r[0])]||{name:'Student '+(i+1),cells:[],check:true,nameRead:a.pageReads?.[r[0]-1]})
+ }
+ a.mapping=draft;a.paired=true;log('Confirmed page groups');closeModal();change()
+}
+function norm(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'')}
+function similarity(x,y){
+ if(!x||!y||x.length>100||y.length>100)return 0
+ if(x===y)return 1
+ if(/\d/.test(x+y))return 0
+ let prev=range(y.length+1)
+ for(let i=0;i<x.length;i++){
+ let row=[i+1]
+ for(let j=0;j<y.length;j++)row.push(Math.min(prev[j+1]+1,row[j]+1,prev[j]+Number(x[i]!==y[j])))
+ prev=row
+ }
+ return 1-prev[y.length]/Math.max(x.length,y.length)
+}
+function matchNames(src,dst){
+ function variants(s){let t=s.trim().split(/[\s,]+/);return [norm(s),norm(t.reverse().join(''))]}
+ const targets=dst.map(variants)
+ const scores=src.map(s=>{let v=variants(s);return targets.map(w=>Math.max(...v.flatMap(x=>w.map(y=>similarity(x,y)))))})
+ function best(row){
+ const hi=Math.max(...row),k=row.indexOf(hi)
+ return hi>=.8&&row.every((v,i)=>i===k||hi-v>=.12)?k:-1
+ }
+ return scores.map((row,i)=>{let j=best(row);return j>=0&&best(scores.map(r=>r[j]))===i?j:-1})
+}
+function alignNames(){
+ const text=n=>a.pageReads[n-1]?.text||''
+ suggested.clear()
+ for(let p=1;p<a.parts;p++){
+ const ids=draft.map(r=>r[p]),matches=matchNames(draft.map(r=>text(r[0])),ids.map(text))
+ // Only move mutually supported closed cycles. Unmatched papers stay put.
+ matches.forEach((j,i)=>{
+ let k=j
+ for(let t=0;k>=0&&t<matches.length;t++,k=matches[k])if(k===i){draft[i][p]=ids[j];suggested.add(ids[j]);break}
+ })
+ }
+ showPlan()
+}
+function smartRoster(){
+ rosterNames=$('#names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ if(!rosterNames.length||rosterNames.length>500||rosterNames.some(s=>s.length>100))return alert('Paste up to 500 names, one per line.')
+ const reads=a.rows.map(r=>r.check?r.nameRead?.text||(a.sample?r.name:''):r.name)
+ const picks=matchNames(reads,rosterNames)
+ modal('Review roster matches','<p>'+picks.filter(k=>k>=0).length+' suggestions. Check the scans before applying. Unmatched papers keep their current names.</p>'+a.rows.map((r,i)=>'<div class="card"><b>Paper '+(i+1)+' · '+esc(r.name)+'</b>'+(r.nameRead?'<br><img style="max-width:100%;max-height:60px" src="'+esc(r.nameRead.image)+'"><small>'+esc(reads[i])+'</small>':'')+'<select class="match"><option value="-1">Leave unchanged</option>'+rosterNames.map((name,j)=>'<option value="'+j+'" '+(picks[i]===j?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></div>').join('')+button('Confirm selected names','applyMatches()','primary'))
+}
+function applyMatches(){
+ const ids=[...document.querySelectorAll('.match')].map(e=>+e.value),chosen=ids.filter(i=>i>=0)
+ if(!chosen.length)return alert('Select at least one name.')
+ if(new Set(chosen).size!==chosen.length)return alert('One roster entry is assigned twice.')
+ const names=ids.map((j,i)=>norm(j<0?a.rows[i].name:rosterNames[j]))
+ if(new Set(names).size!==names.length)return alert('Duplicate names. Include a distinguishing ID.')
+ ids.forEach((j,i)=>{if(j>=0)Object.assign(a.rows[i],{name:rosterNames[j],check:false})})
+ log('Confirmed '+chosen.length+' roster matches');closeModal();change()
+}
+
 function createDesk(){
- modal('New assessment','<p>Use one key and one student stack per page position. Each stack must contain at least three papers in the same student order. Split interleaved PDFs first.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><div id="parts"></div><label><input id="order" type="checkbox"> I verified the keys, page counts and matching student order across stacks.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ modal('New assessment','<p>Choose at least three students. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
  parts(1)
 }
-function parts(n){$('#parts').innerHTML=range(n).map(p=>'<h3>Page '+(p+1)+'</h3><label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('')}
+function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('')}
 const pdfOpen=async bytes=>(await import('../v73/src/pdf-input.js')).openPdf(new Blob([bytes],{type:'application/pdf'}),new AbortController().signal)
 async function newDesk(){
  const title=$('#title').value.trim(),files=[...document.querySelectorAll('.pdf')].map(x=>x.files[0])
@@ -218,20 +326,20 @@ async function newDesk(){
  if(busy)return
  busy=true
  try{
- let data=[],n
+ let data=[],n,mode=$('#mode').value,k=+$('#count').value,combined=mode!=='separate'
  for(let [i,file] of files.entries()){
  let bytes=await file.arrayBuffer(),pdf=await pdfOpen(bytes),count=pdf.count;await pdf.close()
- if(i%2===0?count!==1:count<3||n&&count!==n)throw Error('Expected one-page keys and equal stacks of at least three pages.')
- if(i%2)n=count
+ if(combined){if(i===0&&count!==k)throw Error("Key page count differs from pages per student.");if(i===1){if(count%k||count<3*k)throw Error("Incomplete student groups. Check for missing or extra pages.");n=count/k}}else if(i%2===0?count!==1:count<3||n&&count!==n)throw Error('Expected one-page keys and equal stacks of at least three pages.')
+ if(!combined&&i%2)n=count
  data.push(bytes)
  }
- let x={id:uid(),title,parts:data.length/2,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
+ let x={id:uid(),title,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
  await tx((w,f)=>{w.put(x,x.id);f.put(data,x.id)})
- closeModal();select(x)
+ closeModal();select(x);if(combined)pairing()
  }catch(e){alert(e.message)}finally{busy=false}
 }
 function sources(){if(a.sample)return ''
- return '<div class="card"><h2>Source PDFs</h2>'+range(a.parts).map(p=>button('Key '+(p+1),'view('+p+',0)')).join(' ')+(a.next<a.parts?'<p>Saved inputs · '+a.next+' of '+a.parts+' stacks marked</p>'+button('Mark stack '+(a.next+1),'scan()','primary'):'<p>All stacks processed. Open Papers for student scans.</p>')+'</div>'
+ return '<div class="card"><h2>Source PDFs</h2>'+(a.mapping&&!a.next?button(a.paired?'Inspect pairing':'Pair pages','pairing()','primary'):'')+range(a.parts).map(p=>button('Key '+(p+1),'view('+p+',0)')).join(' ')+(a.mapping&&!a.paired?'<p>Confirm the paper order before marking.</p>':a.next<a.parts?'<p>Saved inputs · '+a.next+' of '+a.parts+' stacks marked</p>'+button('Mark stack '+(a.next+1),'scan()','primary'):'<p>All stacks processed. Open Papers for student scans.</p>')+'</div>'
 }
 async function view(part,n){
  const id=a.id
@@ -243,8 +351,8 @@ async function view(part,n){
  return
  }
  modal(n?a.rows[n-1].name:'Answer key','<canvas id="page"></canvas>');let cv=$('#page')
- const pdf=await pdfOpen((await getFiles(id))[2*part+Number(n>0)])
- try{let im=await pdf.render(n||1);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
+ const pdf=await pdfOpen((await getFiles(id))[(a.mapping?0:2*part)+Number(n>0)])
+ try{let im=await pdf.render(a.mapping?(n?a.mapping[n-1][part]:part+1):n||1);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
 }
 function crop(block){
  if(block?.originals?.length!==4||block.originals.some(c=>!c?.pixels))return
@@ -265,7 +373,7 @@ async function nameRegion(){
  const pdf=await pdfOpen((await getFiles(a.id))[1])
  try{
  let img=await pdf.render(1)
- modal('Select the name area','<p>Tap opposite corners of the name on the first paper. The same area will be read on every first page. Suggestions always need confirmation.</p><canvas id="region"></canvas><p id="msg"></p>'+button('Read names','readNames()','primary'))
+ modal('Select the name area','<p>Tap opposite corners of the name on the first paper. The same area will be read on every page in this stack. Suggestions always need confirmation.</p><canvas id="region"></canvas><p id="msg"></p>'+button('Read names','readNames()','primary'))
  const cv=$('#region'),ctx=cv.getContext('2d');cv.width=img.width;cv.height=img.height;ctx.putImageData(img.pixels,0,0);origin=selection=null
  cv.onclick=e=>{
  let rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
@@ -286,9 +394,9 @@ async function readNames(){
  if(!engine)engine=import('../v73/src/ocr/tiny-engine.js').then(async e=>{await e.loadTiny({scanner:true,releaseId:'cd7bd71671cdd47afe878712',recognitionOnly:true});return e})
  let ocr=await engine
  pdf=await pdfOpen((await getFiles(doc.id))[1])
- for(let i=0;i<doc.rows.length;i++){
+ for(let i=0;i<pdf.count;i++){
  if(!msg.isConnected||!$('#modal').open)return
- msg.textContent='Reading paper '+(i+1)+' of '+doc.rows.length
+ msg.textContent='Reading paper '+(i+1)+' of '+pdf.count
  const im=await pdf.render(i+1),[x,y,w,h]=sel.map((n,k)=>Math.floor(n*(k%2?im.height:im.width)))
  if(w<10||h<10||w*h>600000)throw Error('Select just the name line.')
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;let g=cv.getContext('2d');g.putImageData(im.pixels,-x,-y)
@@ -297,7 +405,9 @@ async function readNames(){
  suggestions.push({text,image:cv.toDataURL()})
  }
  if(a!==doc)return
- doc.rows.forEach((r,i)=>r.nameRead=suggestions[i]);closeModal();change()
+ if(doc.mapping)doc.pageReads=suggestions.map(x=>({text:x.text}))
+ doc.rows.forEach((r,i)=>r.nameRead=suggestions[doc.mapping?doc.mapping[i][0]-1:i]);closeModal();change()
+ if(doc.mapping&&!doc.next)pairing()
  }catch(e){engine=null;alert(e.message)}finally{busy=false;if(pdf)await pdf.close()}
 }
 function confirmName(i){
@@ -307,14 +417,14 @@ function confirmName(i){
 function commitName(i){let name=$('#person').value.trim();if(name){Object.assign(a.rows[i],{name,check:false});closeModal();change()}}
 
 async function scan(){
- if(busy||a.next>=a.parts)return
+ if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
  try{
  await models()
- const [{collectiveBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all(['scanner-collective-batch','scanner-key-review','scanner-diagnostics-d9jk2'].map(x=>import('../v73/src/'+x+'.js')))
- const files=await getFiles(a.id),records=new Map(),file=i=>new File([files[2*p+i]],'sheet.pdf',{type:'application/pdf'})
+ const [{collectiveBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all(['scanner-collective-batch','scanner-key-review','scanner-diagnostics-d9jk2'].map(x=>x==='scanner-collective-batch'?import('./batch75.js'):import('../v73/src/'+x+'.js')))
+ const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
  let {results,answers}=await collectiveBatch(file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,createScannerDiagnostics('cd7bd71671cdd47afe878712'),records)
  ctl.signal.throwIfAborted()
  let qs=Object.entries(answers).map(([id,key])=>({id,key,type:id.startsWith('NR')?'NR':'MC',module:'Part '+(p+1),level:'All',outcome:'All',part:p}))
