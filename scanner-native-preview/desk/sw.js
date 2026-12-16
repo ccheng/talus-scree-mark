@@ -2,7 +2,7 @@
 const shell='assessment-desk-1:'+self.registration.scope,entry=new URL('./',self.location).href
 const scanner=new URL('../v73/',entry).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- const c=await caches.open(shell);await c.add(new Request(entry,{cache:'reload'}));await self.skipWaiting()
+ const c=await caches.open(shell);const page=await fetch(entry+"index.html",{cache:"reload"});if(!page.ok)throw Error("Preview unavailable");await c.put(entry,page);await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
