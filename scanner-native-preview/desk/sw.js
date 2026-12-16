@@ -2,12 +2,13 @@
 const shell='assessment-desk-1:'+self.registration.scope,entry=new URL('./',self.location).href
 const scanner=new URL('../v73/',entry).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
- const c=await caches.open(shell);const page=await fetch(entry+"index.html",{cache:"reload"});if(!page.ok)throw Error("Preview unavailable");await c.put(entry,page);await self.skipWaiting()
+ const c=await caches.open(shell);const page=await fetch(entry+"index.html",{cache:"reload"});if(!page.ok)throw Error("Preview unavailable");await c.put(entry,page);await c.add(new Request(entry+"batch75.js",{cache:"reload"}));await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url)
  if(e.request.method!=='GET')return
+ if(url.href===entry+"batch75.js"){e.respondWith(caches.open(shell).then(async c=>await c.match(url.href)||fetch(e.request)));return}
  if(url.href.startsWith(scanner)){
   e.respondWith((async()=>await caches.match(url.href,{cacheName:'scree-mark-shell:'+scanner+':cd7bd71671cdd47afe878712'})||fetch(e.request))())
  }else if(e.request.mode==='navigate'&&[entry,entry+'index.html'].includes(url.origin+url.pathname)){
