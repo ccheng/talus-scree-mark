@@ -1,5 +1,5 @@
 """Train only on generated reader output. Run fit before opening final splits."""
-import json,sys,re,copy,pickle
+import os,json,sys,re,copy,pickle
 from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -8,7 +8,7 @@ from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.metrics import log_loss
 from scipy.special import expit
 A='0123456789. X'
-root=Path(sys.argv[1])
+root=Path(os.environ['OUT']) if __name__=='helpers' else Path(sys.argv[1])
 def save(name,data):
  (root/name).write_text(json.dumps(data,allow_nan=False,separators=(',',':'))+'\n')
 def read(name):
@@ -113,5 +113,6 @@ def test():
   save(split+'.pred',[[r[0],a,float(b),c] for r,a,b,c in zip(d.rows,w,prob,proposals)])
  save('qualification.json',results)
  print(results)
-if sys.argv[2]=='test':test()
-else:fit(sys.argv[2]=='smoke')
+if __name__=="__main__":
+ if sys.argv[2]=="test":test()
+ else:fit(sys.argv[2]=='smoke')
