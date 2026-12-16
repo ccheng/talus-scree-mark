@@ -52,7 +52,9 @@ export function createScannerDiagnostics(build){
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
- return {v69(v){
+ return {v72(v){
+   report.v72={...numericFields(v,['hybridRows','specialistWords','hybridWords','strictWords','hybridDifferences','hybridFailures']),ms:finite(v.hybridMs)};
+  },v69(v){
    report.v69={...numericFields(v,['characterRows','characterWords','characterAdded','characterConflicts','characterCredits','characterErrors']),ms:finite(v.characterMs)};
   },v68(v){
    report.v68={...numericFields(v,['stackWords','stackAdded','stackConflicts','stackErrors','stackCandidates','stackCredits']),ms:finite(v.stackMs)};
