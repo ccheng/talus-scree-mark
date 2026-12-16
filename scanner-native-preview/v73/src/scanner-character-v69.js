@@ -2,7 +2,7 @@ import {buildSlots,support,alphabet} from './scanner-slots-v69.js';
 import model from './scanner-weights-v69.js';
 
 const dot=(x,w,b)=>w.reduce((s,a,j)=>s+x[j]*a,b);
-function infer(x,m){
+export function infer(x,m){
  if(m.kind==='trees'){
   const z=m.bias.slice();
   for(const trees of m.trees)trees.forEach((node,j)=>{

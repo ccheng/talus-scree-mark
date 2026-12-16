@@ -5,7 +5,7 @@ import {tinyHandCrop} from './scanner-glyph-ocr-client-v19.js';
 export async function writingPage(record,page){
  const blocks=record?.writing??[];
  const label='Student '+page+' / Handwriting / '+blocks.length+' NR';
- const width=1530,height=160+Math.max(1,blocks.length)*1760;
+ const width=1530,height=160+Math.max(1,blocks.length)*2010;
  const canvas=document.createElement('canvas'),tile=document.createElement('canvas');
  let warning=!blocks.length;
  try{
@@ -29,7 +29,7 @@ export async function writingPage(record,page){
   text('Diagnostic only. _ indicates blank. ? indicates unresolved. Scores vary by reader.',36,106);
   if(!blocks.length)text('No registered handwriting inputs on this page.',36,215);
   blocks.forEach(({id,originals,papers,status,normal,comparison,inputs,sequences},i)=>{
-   const y=154+1760*i;
+   const y=154+2010*i;
    ctx.fillStyle='#e6eef5';ctx.fillRect(24,y-31,1482,48);
    const show=w=>w?w.replaceAll(' ','_'):'none';
    const words=comparison?.candidates?.map(c=>show(c.word))??[];
@@ -62,6 +62,19 @@ export async function writingPage(record,page){
     text('V69 characters   '+show(proposal.top)+'    '+(Number.isFinite(proposal.probability)&&proposal.reason!=='invalid or blank'?(100*proposal.probability).toFixed(2)+'% synthetic estimate    ':'')+
      proposal.reason+'    /    '+(proposal.effect??''),44,y+1650,23);
     proposal.slots?.forEach((slot,k)=>text('Slot '+(k+1)+'   '+show(slot.label)+'   '+(100*slot.score).toFixed(1)+'%',44+365*k,y+1692,22));
+   }
+   const v=sequences?.v72;
+   if(v?.digits){
+    const label=h=>show(h.top)+' / '+(h.word?'proposal':'withheld');
+    text('V70   '+label(v)+'     V72 hybrid   '+label(v.padded)+'     Strict blank   '+label(v.strict)+'     Diagnostic only',44,y+1735,22);
+    v.digits.forEach((p,k)=>text('Digit CNN   '+p.indexOf(Math.max(...p))+'   '+(100*Math.max(...p)).toFixed(1)+'%',44+365*k,y+1776,22));
+    text('Digit CNN always picks 0–9, even for blanks. Only the ensembles interpret blanks and decimals.',44,y+1811,19);
+   }else text('V72 unavailable',44,y+1735,22);
+   const v73=sequences?.v73;
+   if(v73){
+    text('V73   Native '+show(v73.native)+'    Inherited '+show(v73.inherited)+'    Combined '+show(v73.combined)+'    Ranked '+show(v73.top),44,y+1854,23);
+    text('Whole strips   '+(v73.strips?.map(s=>show(s.word)+' ('+s.views.length+')').join('   ')||'none'),44,y+1894,20);
+    text((v73.reason??'')+'   /   '+(v73.effect??'')+'   /   teacher confirmation required for new credit',44,y+1935,20);
    }
    views.forEach(([key,name],k)=>{
     const x=44+490*(k%3),top=y+890+230*Math.floor(k/3);
