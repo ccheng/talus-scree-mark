@@ -52,7 +52,9 @@ export function createScannerDiagnostics(build){
  const stages=['opening','marked-discovery','supplied-blank','guided-reference','reconstruction','discovery','nr-validation','mc-validation','profile-validation','enrollment','key-registration','key-recovery','key-confirmation','marking','complete'];
  const reasons=['invalid-page','native-search-incomplete','nr-validation','incomplete-mc-row','mc-overlap','mc-corroboration','mc-numbering','extra-mc-row','no-layout','profile-validation','marked-mc-consensus','unclassified'];
  const guideReasons=['verified','competing-key','incomplete-key','pose-support','pose-conflict','competing-row','extra-row','label-conflict','duplicate-row','coverage','insufficient-aligned-pages','overlapping-mc-blocks','ambiguous-spatial-cluster','duplicate-spatial-row','invalid-recovered-geometry','unresolved-marked-row','no-corroborated-mc','nonconsecutive-printed-identities','inferred-site','held-out-contradiction','fit-failed','insufficient-rows','insufficient-evidence'];
- return {v72(v){
+ return {v73(v){
+   report.v73=numericFields(v,['sequence73','conflicts73','failures73','potential73','confirmed73']);
+  },v72(v){
    report.v72={...numericFields(v,['hybridRows','specialistWords','hybridWords','strictWords','hybridDifferences','hybridFailures']),ms:finite(v.hybridMs)};
   },v69(v){
    report.v69={...numericFields(v,['characterRows','characterWords','characterAdded','characterConflicts','characterCredits','characterErrors']),ms:finite(v.characterMs)};

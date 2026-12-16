@@ -1,0 +1,30 @@
+{
+  "test": {
+    "rows": 1658,
+    "combined": 1600,
+    "ranked": 1601,
+    "fixes": 1,
+    "breaks": 0
+  },
+  "external": {
+    "rows": 436,
+    "combined": 318,
+    "ranked": 322,
+    "fixes": 5,
+    "breaks": 1
+  },
+  "usps": {
+    "rows": 435,
+    "combined": 378,
+    "ranked": 379,
+    "fixes": 1,
+    "breaks": 0
+  },
+  "uspsB": {
+    "rows": 826,
+    "combined": 775,
+    "ranked": 775,
+    "fixes": 0,
+    "breaks": 0
+  }
+}

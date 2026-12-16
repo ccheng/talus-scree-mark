@@ -1,0 +1,122 @@
+{
+  "valid": {
+    "rows": 1000,
+    "native": {
+      "loss": 0.03249031828903005,
+      "slots": 3965,
+      "exact": 967,
+      "fixes": 0,
+      "breaks": 0
+    },
+    "inherited": {
+      "loss": 0.03291481808358478,
+      "slots": 3967,
+      "exact": 969,
+      "fixes": 2,
+      "breaks": 0
+    },
+    "combined": {
+      "loss": 0.03247717397434399,
+      "slots": 3968,
+      "exact": 970,
+      "fixes": 3,
+      "breaks": 0
+    }
+  },
+  "test": {
+    "rows": 2000,
+    "native": {
+      "loss": 0.03685782282599534,
+      "slots": 7929,
+      "exact": 1930,
+      "fixes": 0,
+      "breaks": 0
+    },
+    "inherited": {
+      "loss": 0.03749772782927357,
+      "slots": 7926,
+      "exact": 1927,
+      "fixes": 1,
+      "breaks": 4
+    },
+    "combined": {
+      "loss": 0.037398328800127986,
+      "slots": 7927,
+      "exact": 1928,
+      "fixes": 1,
+      "breaks": 3
+    }
+  },
+  "external": {
+    "rows": 512,
+    "native": {
+      "loss": 0.263253125502941,
+      "slots": 1900,
+      "exact": 385,
+      "fixes": 0,
+      "breaks": 0
+    },
+    "inherited": {
+      "loss": 0.2739091950347662,
+      "slots": 1897,
+      "exact": 382,
+      "fixes": 3,
+      "breaks": 6
+    },
+    "combined": {
+      "loss": 0.27562642931195297,
+      "slots": 1892,
+      "exact": 379,
+      "fixes": 2,
+      "breaks": 8
+    }
+  },
+  "usps": {
+    "rows": 512,
+    "native": {
+      "loss": 0.13076791761959675,
+      "slots": 1981,
+      "exact": 448,
+      "fixes": 0,
+      "breaks": 0
+    },
+    "inherited": {
+      "loss": 0.13057929280645197,
+      "slots": 1981,
+      "exact": 448,
+      "fixes": 3,
+      "breaks": 3
+    },
+    "combined": {
+      "loss": 0.13065682876340493,
+      "slots": 1981,
+      "exact": 448,
+      "fixes": 2,
+      "breaks": 2
+    }
+  },
+  "uspsB": {
+    "rows": 1000,
+    "native": {
+      "loss": 0.06796822227777517,
+      "slots": 3936,
+      "exact": 939,
+      "fixes": 0,
+      "breaks": 0
+    },
+    "inherited": {
+      "loss": 0.07001868487103192,
+      "slots": 3933,
+      "exact": 936,
+      "fixes": 1,
+      "breaks": 4
+    },
+    "combined": {
+      "loss": 0.06987780452180574,
+      "slots": 3935,
+      "exact": 938,
+      "fixes": 1,
+      "breaks": 2
+    }
+  }
+}

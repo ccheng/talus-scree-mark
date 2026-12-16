@@ -1,3 +1,4 @@
+import {review73} from './scanner-supervised-v73.js';
 import {approvedPage} from './scanner-review-v71.js';
 import {recover,read as contrastRead} from './scanner-probes-v71.js';
 import {views} from './scanner-sequences-v66.js';
@@ -57,7 +58,7 @@ export function provisional(template,answers,reading,identity){
 export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,diagnostics,records){
  records.collective=true;
  const writer=writingReader(signal);
- const counts={hybridRows:0,hybridMs:0,specialistWords:0,hybridWords:0,strictWords:0,hybridDifferences:0,hybridFailures:0,characterRows:0,characterMs:0,characterWords:0,characterAdded:0,characterConflicts:0,characterCredits:0,characterErrors:0,
+ const counts={sequence73:0,conflicts73:0,failures73:0,potential73:0,confirmed73:0,hybridRows:0,hybridMs:0,specialistWords:0,hybridWords:0,strictWords:0,hybridDifferences:0,hybridFailures:0,characterRows:0,characterMs:0,characterWords:0,characterAdded:0,characterConflicts:0,characterCredits:0,characterErrors:0,
   stackWords:0,stackAdded:0,stackConflicts:0,stackMs:0,stackErrors:0,stackCandidates:0,stackCredits:0,shadowWords:0,additionalWords:0,physicalBlanks:0,ambiguousSlots:0,dotSlots:0,frameRecovered:0,shadowFailures:0,potentialCredits:0,
   sequenceFrames:0,sequenceBlanks:0,sequenceFailures:0,sequenceConflicts:0,sequenceShared:0,
   ...Object.fromEntries(views.map(([key])=>['read_'+key,0])),linearWords:0,hogLinearAgree:0,hogMs:0,hogFrames:0,hogWords:0,hogCnnAgree:0,hogCnnConflict:0,hogRowAgree:0,hogFailures:0,combinedShared:0,originalShared:0,normalRead:0,normalShared:0,normalFailures:0,handDisagree:0,numberedRows:0,isolatedPencil:0,spatialSlots:0,spatialWords:0,handCandidates:0,wholeHand:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0,textRejected:0,adaptive:0,calibratedHand:0,writingBoxes:0,writingComplete:0,writingFailures:0,writingCredits:0,dominant:0,weak:0,phase:'key',mcBlank:0,missing:0,multiple:0,uncertain:0,format:0};
@@ -168,6 +169,12 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    const item=p.grade.items[p.reading.mc.length+j];
    s.shadow.effect=p.grade.status==='identity unverified'?'identity withheld':!s.shadow.word?'abstain':
     s.shadow.word!==key?'different from key':!item.pending&&item.points>0?'already matched':'potential credit';
+   if(s.v73){
+    const v=s.v73;
+    v.effect=!p.grade.items.length||p.grade.status==='identity unverified'?'page held':!v.top?'no candidate':v.top!==key?'different from key':item.pending?'potential credit':'already matched';
+    if(v.effect==='potential credit')counts.potential73++;
+    v.contrast=p.reading.contrast?.details?.[j];
+   }
    if(s.character){
     const a=s.character;
     a.effect=p.grade.status==='identity unverified'?'identity withheld':!a.word?'abstain':
@@ -181,10 +188,13 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    }
    if(s.shadow.effect==='potential credit')counts.potentialCredits++;
   }
-  counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>i.method==='handwriting'&&i.points===1).length;
+  if(typeof document!=='undefined'&&document.createElement){
+   counts.confirmed73=await review73(results,records,template,answers,signal);
+  }
+  counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>['handwriting','teacher handwriting'].includes(i.method)&&i.points===1).length;
   counts.phase="complete";
   return {results,answers,counts};
- }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);diagnostics.v63?.(counts);diagnostics.v64?.(counts);diagnostics.v65?.(counts);diagnostics.v66?.(counts);diagnostics.v67?.(counts);diagnostics.v68?.(counts);diagnostics.v69?.(counts);diagnostics.v72?.(counts);await pdf?.close();}
+ }finally{writer.close();diagnostics.v60(counts);diagnostics.v61?.(counts);diagnostics.v62?.(counts);diagnostics.v63?.(counts);diagnostics.v64?.(counts);diagnostics.v65?.(counts);diagnostics.v66?.(counts);diagnostics.v67?.(counts);diagnostics.v68?.(counts);diagnostics.v69?.(counts);diagnostics.v72?.(counts);diagnostics.v73?.(counts);await pdf?.close();}
 }
 
 // Local, sensitive export. The shareable JSON contains aggregate counters only.

@@ -65,5 +65,9 @@ export function read(g,l){
    return (score-base)/(1-base);
   }),col.map(p=>p.symbol));
  }).join(''));
- return {mc,nr:adjusted};
+ const details=nr.map(panel=>panel.map(({symbol,col,score})=>{
+  const a=bank.get(symbol),base=a[Math.floor(a.length/4)];
+  return {symbol,col,score,base,controls:a.length,issue:score===null?'rim or paper':a.length<3?'too few controls':base>.5&&score<=.8?'dense baseline':null};
+ }));
+ return {mc,nr:adjusted,details};
 }

@@ -1,3 +1,4 @@
+import {rank73} from './scanner-supervised-v73.js';
 import {character69} from './scanner-character-v69.js';
 import {ensemble} from './scanner-ensemble-v68.js';
 import {frameBank} from './scanner-frame-v67.js';
@@ -259,6 +260,14 @@ export function writingReader(signal){
     }catch{
      signal.throwIfAborted();counts.hybridFailures++;s.v72={unavailable:true};
     }
+    try{
+     const {compare73}=await import('./scanner-sequence-v73.js');
+     if(!audit[i].comparison?.slots||s.evidence?.length!==4)throw Error('Missing slots');
+     s.v73=rank73(compare73({slots:audit[i].comparison.slots,raw,reads:s.reads,evidence:s.evidence}));
+     if(source==='recovered')s.v73.recoveredInput={slots:audit[i].comparison.slots,raw};
+     counts.sequence73++;
+     if(s.v73.strips.some(t=>t.word!==s.v73.combined))counts.conflicts73++;
+    }catch{counts.failures73++;s.v73={unavailable:true,reason:'missing or invalid input'};}
     if(s.shadow.word){
      counts.shadowWords++;
      if(!h.value)counts.additionalWords++;

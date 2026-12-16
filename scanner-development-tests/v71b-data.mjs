@@ -65,6 +65,7 @@ for(let i=worker;i<Math.min(worker+50,external?1000:5000);i+=total){
  const hands=await reader.read(g,{width:612,height:741.36},layout,makeTemplate(layout),counts,audit)
  for(const [j,b] of audit.entries()){
   const s=b.sequences
+  if(process.env.VERIFY73&&!s.v73?.combined)throw Error("No V73 comparison")
   if(process.env.VERIFY72&&(!s.v72?.digits||s.v72.digits.length!==4))throw Error("No V72 scores")
   console.log(JSON.stringify({id:2*i+j,split,...truth[j],patches:b.normal.map(n=>Buffer.from(n.paper).toString('base64')),prediction:s.character,slots:b.comparison?.slots,raw:hands[j].slots,reads:s?.reads,evidence:s?.evidence,base:s?.shadow?.word,stack:s?.stack?.word}))
  }
