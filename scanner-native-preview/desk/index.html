@@ -37,7 +37,7 @@ function sample(){
  }
  return {id:uid(),title:'CS 20 · Module assessment',sample:true,qs,rows,parts:2,log:[],date:Date.now()}
 }
-let db,a,tab='Overview',lib=[],busy=false,filter='',format='Fraction',pos=0,search='',timer,failed=false
+let temporary=false,db,a,tab='Overview',lib=[],busy=false,filter='',format='Fraction',pos=0,search='',timer,failed=false
 const tabs=['Library','Overview','Setup','Papers','Review','Gradebook','Responses']
 const icons=['M4 4v16M9 4v16M14 5l5 14','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6m9 4v6','M5 3h10l4 4v14H5zM9 11h6m-6 5h6','M4 12l5 5L20 6','M3 4h18v16H3zM3 10h18M9 4v16M15 4v16','M4 5h16M4 12h10M4 19h8M17 17l2 2 4-5']
 function note(t){$('#notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',3500)}
@@ -45,13 +45,14 @@ function modal(title,body){const m=$('#modal');m.innerHTML='<button class="push"
 function closeModal(){$('#modal').close()}
 function tx(fn,mode='readwrite'){return new Promise((ok,no)=>{const t=db.transaction(['work','files'],mode);let r=fn(t.objectStore('work'),t.objectStore('files'));t.oncomplete=()=>ok(r?.result);t.onabort=()=>no(t.error||Error('Storage failed'))})}
 function save(){
+ if(temporary)return Promise.resolve()
  a.date=Date.now()
  const id=a.id
  return tx(w=>w.put(a,id)).then(()=>{if($('#saved')&&a.id===id&&!failed)$('#saved').textContent='✓ Saved here'}).catch(e=>{failed=true;if($('#saved'))$('#saved').textContent='Save failed';alert('Storage failed. Download a backup before leaving. '+e);throw e})
 }
 async function go(t){
  tab=t;filter='';search='';pos=0
- if(t==='Library')lib=await tx(w=>w.getAll(),'readonly')
+ if(t==='Library')lib=temporary?[a]:await tx(w=>w.getAll(),'readonly')
  render();window.scrollTo(0,0)
 }
 function select(x,t='Overview'){a=x;failed=false;go(t)}
@@ -67,19 +68,19 @@ function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length
  $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V74–80 development<br>Local browser storage</small></footer>'
- $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(failed?'Save failed':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Gradebook:()=>matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
- try{localStorage.setItem('desk-last',JSON.stringify([a.id,tab]))}catch{}
+ $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Gradebook:()=>matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
+ if(!temporary)try{localStorage.setItem('desk-last',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
  if(tab==='Review'&&n)draw(...pending()[pos%n])
 }
-function library(){return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+x.rows.length+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
+function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+x.rows.length+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
 function overview(){
  const all=a.qs.length*a.rows.length,n=pending().length,done=a.rows.reduce((s,r)=>s+r.cells.filter(c=>c.score!==null).length,0)
  return sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open gradebook',"go('Gradebook')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the gradebook.</p>':'')
 }
 function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
-function change(){render();$('#saved').textContent='Saving…';save()}
+function change(){render();if(temporary)return;$('#saved').textContent='Saving…';save()}
 
 function review(){
  const list=pending()
@@ -194,7 +195,7 @@ async function removeDesk(i){
 }
 function filePick(accept,handle){let f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=async()=>{if(f.files.length)try{await handle(f.files[0])}catch(e){alert(e.message)}};f.click()}
 async function backup(){
- let files=await getFiles(a.id)||[],data=JSON.stringify({schema:'scree-desk-1',assessment:a,sizes:files.map(b=>b.byteLength)})
+ let files=temporary?[]:await getFiles(a.id)||[],data=JSON.stringify({schema:'scree-desk-1',assessment:a,sizes:files.map(b=>b.byteLength)})
  download(new Blob([data,'\n',...files]),'assessment.scree','application/octet-stream')
 }
 function restore(){filePick('.scree',async f=>{
@@ -363,8 +364,8 @@ async function init(){
  db=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
  let last=[];try{last=JSON.parse(localStorage.getItem('desk-last'))||[]}catch{}
  a=await tx(w=>w.get(last[0]||''),'readonly')
- if(!a){a=sample();await save()}
+ if(!a){a=sample();await tx(w=>w.put(a,a.id))}
  await digits.decode();go(tabs.includes(last[1])?last[1]:'Overview')
 }
-init().catch(e=>{$('main').textContent='Cannot open local workspace. '+e.message})
+init().catch(async e=>{console.warn('Local workspace unavailable',e);temporary=true;a=sample();await digits.decode();await go('Overview');note('Browser storage unavailable. Temporary sample only.')})
 </script></body></html>
