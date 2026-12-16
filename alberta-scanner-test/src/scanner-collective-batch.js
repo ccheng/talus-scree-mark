@@ -1,9 +1,11 @@
+import {approvedPage} from './scanner-review-v71.js';
+import {recover,read as contrastRead} from './scanner-probes-v71.js';
 import {views} from './scanner-sequences-v66.js';
 import {classifySites,contextualPage,reconcile} from './scanner-context-v62.js';
 import {writingReader} from './scanner-collective-writing.js';
 import {openPdf,importPdfSheet} from './pdf-input.js';
 import {toGrayImage} from './omr-image.js';
-import {numberedLayout,recurring,allSites,register,measure,printWindows,verifyPrint} from './scanner-collective.js';
+import {numberedLayout,recurring,allSites,register,measure,printWindows,peerEvidence} from './scanner-collective.js';
 import {gradeScan} from './grading.js';
 
 export function makeTemplate(layout){
@@ -109,7 +111,9 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    progress('Measuring original bubbles on page '+page+' of '+pdf.count+'…');
    try{
     const image=await pdf.render(page),g=toGrayImage(image);
-    const pose=dims===image.width+'x'+image.height?register(layout,classifySites(g,hints).usable):null;
+    const points=dims===image.width+'x'+image.height?classifySites(g,hints).usable:[];
+    const original=register(layout,points);
+    const pose=original??recover(layout,points);
     if(!pose){pages.push({page,error:'Layout mismatch or insufficient registration'});continue;}
     const sites=allSites(pose.layout);
     records.set(page,{sites,mode:'Recurring layout',complete:true});
@@ -136,18 +140,24 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
     counts.projected=(counts.projected??0)+sites.filter(s=>s.projected).length;
     counts.mcSingle=(counts.mcSingle??0)+reading.mc.filter(r=>r.value?.trim()).length;
     counts.nrSingle=(counts.nrSingle??0)+reading.nr.filter(r=>r.value?.trim()).length;
-    pages.push({page,reading,windows:printWindows(g,pose.layout)});
+    try{reading.contrast=contrastRead(g,pose.layout);}catch{reading.contrast=null;}
+    pages.push({page,reading,recoveredPose:!original,windows:printWindows(g,pose.layout)});
    }catch(e){signal.throwIfAborted();pages.push({page,error:'Page measurement failed'});}
   }
   const good=pages.filter(p=>p.reading);
   counts.registered=good.length;
   if(!good.length)stop('No student page matched the recurring layout.');
   const peers=good.slice(0,17);
-  for(const p of good)p.identity=verifyPrint(p.windows,peers.filter(q=>q!==p).map(q=>q.windows));
-  counts.printVerified=good.filter(p=>p.identity).length;
+  for(const p of good)p.evidence=p.recoveredPose?'inspect':peerEvidence(p.windows,peers.filter(q=>q!==p).map(q=>q.windows));
+  counts.printVerified=good.filter(p=>p.evidence==="consistent").length;
   counts.phase="confirmation";
-  const supplied=await confirm({template,observations:observations(template,keyReading),keyImage,
+  const confirmation=await confirm({template,batchReview:{total:pages.length,failed:pages.length-good.length,
+    sheets:good.map(({page,evidence,recoveredPose})=>({page,evidence,recoveredPose})),renderPage:page=>pdf.render(page)},observations:observations(template,keyReading),keyImage,
     studentReference:await pdf.render(good[0].page),referenceSource:'collective'},signal);
+  if(confirmation?.batchConfirmed!==true)stop('Confirm the stack before marking.');
+  const supplied=confirmation.answers;
+  for(const p of good)p.identity=approvedPage(p,confirmation);
+  counts.included=good.filter(p=>p.identity).length;
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
   counts.phase="grading";
   const results=pages.map(p=>p.error?p:{page:p.page,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
@@ -179,13 +189,13 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
 
 // Local, sensitive export. The shareable JSON contains aggregate counters only.
 export function collectiveCsv({results}){
- const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots','Page calibration','Whole handwriting poses','Stitched rows','Handwriting comparison (diagnostic)','Sequence comparison (diagnostic)']];
+ const rows=[['Page','Question','Recognized response','Effective response','Method','Review','Points','Reason','Handwriting response','Handwriting status','CNN','TinyOCR','MC fractions','MC ink','NR slots','Writing slots','Page calibration','Whole handwriting poses','Stitched rows','Handwriting comparison (diagnostic)','Sequence comparison (diagnostic)','V71 contrast (diagnostic only)']];
  for(const {page,reading,grade,error} of results){
-  if(!grade){rows.push([page,'','','','','yes','',error,...Array(13).fill('')]);continue;}
+  if(!grade){rows.push([page,'','','','','yes','',error,...Array(14).fill('')]);continue;}
   for(const [j,i] of grade.items.entries()){
    const q=[...reading.mc,...reading.nr][j],h=q.hand;
    rows.push([page,i.id,i.raw,i.effective,i.method,i.pending?'yes':'no',i.pending?'':i.points,i.reason,
-    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots),JSON.stringify(q.calibration),JSON.stringify(h?.candidates),JSON.stringify(h?.rows),JSON.stringify(h?.comparison),JSON.stringify(h?.sequences)]);
+    h?.value,h?.status,h?.cnn,h?.tiny,JSON.stringify(q.scores),JSON.stringify(q.ink),JSON.stringify(q.slots),JSON.stringify(h?.slots),JSON.stringify(q.calibration),JSON.stringify(h?.candidates),JSON.stringify(h?.rows),JSON.stringify(h?.comparison),JSON.stringify(h?.sequences),reading.contrast?[...reading.contrast.mc,...reading.contrast.nr][j]:null]);
   }
  }
  const cell=v=>{const s=String(v??'');return '"'+(/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';};
