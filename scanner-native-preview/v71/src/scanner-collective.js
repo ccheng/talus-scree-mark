@@ -396,3 +396,24 @@ export function numberedLayout(points,counts){
  }
  return {...layout,mc:rows};
 }
+
+// Peer agreement tests recurring print, never the answer pattern or key.
+export function peerEvidence(windows,peers){
+ if(peers.length<2||!windows.length)return 'inconclusive';
+ const usable=w=>w&&similar(w,w);
+ const need=Math.max(2,Math.ceil(peers.length*.55));
+ let reliable=0,different=0;
+ for(const [i,w] of windows.entries()){
+  const candidates=peers.map(p=>p[i]).filter(usable);
+  const ref=candidates.find(a=>candidates.filter(b=>similar(a,b)).length>=need);
+  if(!ref)continue;
+  reliable++;
+  if(!usable(w)||!similar(ref,w))different++;
+ }
+ if(reliable>=4&&different>=Math.max(3,Math.ceil(reliable*.30)))return 'inspect';
+ if(verifyPrint(windows,peers))return 'consistent';
+ // No majority can also mean two equally sized form groups.
+ const meaningful=windows.filter(usable).length;
+ if(meaningful>=4&&peers.filter(p=>p.filter(usable).length>=4).length>=2)return 'inspect';
+ return 'inconclusive';
+}

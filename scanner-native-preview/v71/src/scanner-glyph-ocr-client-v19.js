@@ -183,7 +183,10 @@ export function safeStripResult(r,changed=0){
  return {...s,status:['empty','sequence','other'].includes(r?.status)?r.status:'unavailable',length:Number.isInteger(r?.length)&&r.length>=0&&r.length<=32?r.length:null,numericOnly:r?.numericOnly===true,changed:Number.isInteger(changed)&&changed>=0&&changed<=18432?changed:0};
 }
 export function safeHandRowResult(r){
- return {sequence:r?.status==='sequence'&&typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:Number.isFinite(r?.score)&&r.score>=0&&r.score<=1?r.score:null};
+ const tokens=r?.tokens;
+ const valid=Array.isArray(tokens)&&tokens.length<=4&&tokens.map(t=>t?.label).join('')===r.sequence&&
+  tokens.every(t=>/^[0-9.]$/.test(t.label)&&Number.isFinite(t.x)&&Number.isFinite(t.score)&&Number.isInteger(t.step)&&Array.isArray(t.scores)&&t.scores.length===11&&t.scores.every(Number.isFinite));
+ return {...(valid?{tokens:tokens.map(({label,x,score,step,scores})=>({label,x,score,step,scores}))}:{}),sequence:r?.status==='sequence'&&typeof r.sequence==='string'&&/^[0-9.]{1,4}$/.test(r.sequence)?r.sequence:null,confidence:Number.isFinite(r?.score)&&r.score>=0&&r.score<=1?r.score:null};
 }
 
 // The teacher-confirmed field is trimmed by the UI. Restore trailing

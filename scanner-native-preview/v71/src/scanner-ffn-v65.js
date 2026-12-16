@@ -33,7 +33,7 @@ export function inferHog(input,modelOverride=model){
  }
  const best=Math.max(...x),winner=x.indexOf(best);
  const confidence=1/x.reduce((sum,z)=>sum+Math.exp((z-best)/selected.temperature),0);
- return {label:labels[winner],confidence};
+ return {label:labels[winner],confidence,distribution:Array.from(x,z=>confidence*Math.exp((z-best)/selected.temperature))};
 }
 
 // Keep raw top classes distinct from a diagnostic four-position transcription.

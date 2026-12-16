@@ -152,14 +152,14 @@ if(submit)submit.before(auditDetails);else form.append(auditDetails);
         for(const {page,grade,error} of batch.results){
           if(!error&&!grade?.pending&&!grade?.items.some(i=>i.recovered))continue;
           const entry=document.createElement('li');
-          const detail=error||(grade.status==='identity unverified'?'Print identity unverified. Responses only, no score.':
+          const detail=error||(grade.status==='identity unverified'?'Page held. Responses only, no score.':
             grade.items.filter(i=>i.pending||i.recovered).map(i=>i.id+(i.pending?' (review · '+i.reason+')':' (recovered '+i.effective.trim()+' · '+i.reason+')')).join(', '));
           entry.textContent='Page '+page+' · '+detail;
           pages.append(entry);
         }
         review.hidden=!pages.childElementCount;
         status.textContent='Recurring layout · '+c.mcRows+' MC and '+c.nrGrids+' NR · '+c.registered+' of '+batch.results.length+
-          ' pages aligned · '+c.printVerified+' with provisional scores · '+(c.weak+c.dominant)+' MC recovered · '+c.spatialWords+' NR recovered · '+c.writingComplete+' verified handwriting readings · '+c.normalRead+' normalized comparisons · '+c.hogWords+' complete HOG readings · '+c.sequenceShared+' legacy strip matches · '+c.shadowWords+' TinyOCR and CNN matches · '+c.frameRecovered+' recovered frames · '+c.potentialCredits+' V67 potential credits · '+c.stackWords+' V68 proposals · '+c.stackCredits+' V68 potential credits (diagnostic only) · '+c.writingCredits+' handwriting credits.'+
+          ' pages aligned · '+c.included+' with provisional scores · '+(batch.results.length-c.included)+' held or unaligned · '+(c.weak+c.dominant)+' MC recovered · '+c.spatialWords+' NR recovered · '+c.writingComplete+' verified handwriting readings · '+c.normalRead+' normalized comparisons · '+c.hogWords+' complete HOG readings · '+c.sequenceShared+' legacy strip matches · '+c.shadowWords+' TinyOCR and CNN matches · '+c.frameRecovered+' recovered frames · '+c.potentialCredits+' V67 potential credits · '+c.stackWords+' V68 proposals · '+c.stackCredits+' V68 potential credits · '+c.characterWords+' V69 proposals · '+c.characterCredits+' V69 potential credits (diagnostic only) · '+c.writingCredits+' handwriting credits.'+
           (c.writingFailures?' Handwriting unavailable on '+c.writingFailures+' pages.':'')+' Review flagged items and recovered marks before use.';
         return;
       }

@@ -5,7 +5,7 @@ import {tinyHandCrop} from './scanner-glyph-ocr-client-v19.js';
 export async function writingPage(record,page){
  const blocks=record?.writing??[];
  const label='Student '+page+' / Handwriting / '+blocks.length+' NR';
- const width=1530,height=160+Math.max(1,blocks.length)*1660;
+ const width=1530,height=160+Math.max(1,blocks.length)*1760;
  const canvas=document.createElement('canvas'),tile=document.createElement('canvas');
  let warning=!blocks.length;
  try{
@@ -29,7 +29,7 @@ export async function writingPage(record,page){
   text('Diagnostic only. _ indicates blank. ? indicates unresolved. Scores vary by reader.',36,106);
   if(!blocks.length)text('No registered handwriting inputs on this page.',36,215);
   blocks.forEach(({id,originals,papers,status,normal,comparison,inputs,sequences},i)=>{
-   const y=154+1660*i;
+   const y=154+1760*i;
    ctx.fillStyle='#e6eef5';ctx.fillRect(24,y-31,1482,48);
    const show=w=>w?w.replaceAll(' ','_'):'none';
    const words=comparison?.candidates?.map(c=>show(c.word))??[];
@@ -57,6 +57,12 @@ export async function writingPage(record,page){
    const stack=sequences?.stack;
    if(stack)text('V68 ensemble   '+show(stack.top)+'    '+(Number.isFinite(stack.probability)?(100*stack.probability).toFixed(2)+'% synthetic estimate    ':'')+
     stack.reason+'    /    '+(stack.effect??''),44,y+1610,23);
+   const proposal=sequences?.character;
+   if(proposal){
+    text('V69 characters   '+show(proposal.top)+'    '+(Number.isFinite(proposal.probability)&&proposal.reason!=='invalid or blank'?(100*proposal.probability).toFixed(2)+'% synthetic estimate    ':'')+
+     proposal.reason+'    /    '+(proposal.effect??''),44,y+1650,23);
+    proposal.slots?.forEach((slot,k)=>text('Slot '+(k+1)+'   '+show(slot.label)+'   '+(100*slot.score).toFixed(1)+'%',44+365*k,y+1692,22));
+   }
    views.forEach(([key,name],k)=>{
     const x=44+490*(k%3),top=y+890+230*Math.floor(k/3);
     const r=sequences?.reads?.[key];

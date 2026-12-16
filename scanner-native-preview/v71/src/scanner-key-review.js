@@ -1,3 +1,4 @@
+import {inspector} from './scanner-review-v71.js';
 import { normalizeAnswer } from './grading.js';
 
 function element(tag,text){
@@ -37,7 +38,7 @@ export function recoveredKeyField(item,observation){
  const label=provisional?' — verify suggested answer'+(t?.controlMultiple?' (possible multiple marks)':t?.controlConflict?' (readers disagree)':t?.unknown?' (unresolved bubbles)':''):observation?.review||!value?' — check answer':observation?.geometryInferred?' — check fitted geometry':'';
  return {value:value??'',label,provisional:!!provisional};
 }
-export function confirmRecoveredKey({template,observations,keyImage,studentReference,referenceSource='reconstructed'},signal){
+export function confirmRecoveredKey({template,observations,keyImage,studentReference,batchReview,referenceSource='reconstructed'},signal){
  signal.throwIfAborted();
  return new Promise((resolve,reject)=>{
   const dialog=element('dialog'),heading=element('h2','Confirm the recovered answer key');
@@ -48,7 +49,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
    intro.textContent='Check the complete key against the first aligned student sheet. MC columns run left to right and rows top to bottom within each column. Numerical grids run left to right. Cancel if any row is missing, out of order or belongs to another version. The key uses bubbles. Students can earn credit from a complete, verified handwritten answer. Review unresolved NR items manually.';
   }
   const images=element('details');images.open=true;
-  images.append(element('summary','Compare the key and student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,referenceSource==='collective'?'Aligned student sheet':referenceSource==='supplied'?'Student reference (supplied blank, registered)':'Student reference (reconstructed)'));
+  images.append(element('summary','Compare the key and student layout'),showImage(keyImage,'Answer key'),showImage(studentReference,batchReview,referenceSource==='collective'?'Aligned student sheet':referenceSource==='supplied'?'Student reference (supplied blank, registered)':'Student reference (reconstructed)'));
   const form=element('form'),rows=element('div'),status=element('p');
   status.setAttribute('role','alert');
   const found=new Map(observations.map(i=>[i.id,i])),inputs=new Map();
@@ -67,9 +68,18 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   const agreeLabel=element('label');agreeLabel.className='recovered-key-agree';
   agreeLabel.append(agree,element('span','I verified the assessment version, question identities, choice order, and all answers.'));
   if(referenceSource==='collective')agreeLabel.lastChild.textContent='I verified all answers, question order and the same assessment version throughout this stack.';
+  let review;
+  if(batchReview){
+   const mc=template.items.filter(i=>i.kind==='mc').length;
+   heading.textContent='Confirm assessment';
+   intro.textContent=batchReview.total+' pages · '+mc+' MC · '+(template.items.length-mc)+' NR. '+batchReview.failed+' unaligned pages will have no score. Verify the key and question order. Identical answer sheets cannot reveal different test versions. Separate stacks that need different keys.';
+   review=inspector({...batchReview,signal,showImage,element,agree});
+   agreeLabel.lastChild.textContent='I checked the answers and confirm that every included sheet uses this key, question order and choice order.';
+   form.oninput=e=>{if(e.target!==agree&&e.target.type==='text')agree.checked=false;};
+  }
   const confirm=element('button','Confirm key and mark'),cancel=element('button','Cancel');
   confirm.type='submit';cancel.type='button';
-  form.append(rows,agreeLabel,status,confirm,cancel);dialog.append(heading,intro,images,form);
+  form.append(rows);if(review)form.append(review.box);form.append(agreeLabel,status,confirm,cancel);dialog.append(heading,intro,images,form);
   let settled=false;
   function finish(ok,value){
    if(settled)return;settled=true;signal.removeEventListener('abort',abort);
@@ -85,7 +95,7 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
    const invalid=template.items.filter(i=>normalizeAnswer(i,answers[i.id]).status!=='valid');
    if(invalid.length){status.textContent='Check: '+invalid.map(i=>i.id).join(', ');inputs.get(invalid[0].id).focus();return;}
    if(!agree.checked){status.textContent='Confirm that you checked the assessment and every answer.';agree.focus();return;}
-   finish(true,answers);
+   finish(true,review?{answers,batchConfirmed:true,inspected:new Set(review.inspected),excluded:new Set(review.excluded)}:answers);
   };
   document.body.append(dialog);signal.addEventListener('abort',abort,{once:true});
   if(signal.aborted){abort();return;}

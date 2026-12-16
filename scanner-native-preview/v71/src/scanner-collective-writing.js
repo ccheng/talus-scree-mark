@@ -1,3 +1,4 @@
+import {character69} from './scanner-character-v69.js';
 import {ensemble} from './scanner-ensemble-v68.js';
 import {frameBank} from './scanner-frame-v67.js';
 import {acquireSequences,compareSequences} from './scanner-sequences-v66.js';
@@ -233,6 +234,18 @@ export function writingReader(signal){
       else if(s.stack.word!==s.shadow.word)counts.stackConflicts++;
      }
     }catch{counts.stackErrors++;s.stack={word:null,reason:'comparison failed'};}
+    try{
+     const start=performance.now();
+     const result=character69({slots:audit[i].comparison?.slots,raw,reads:s.reads,evidence:s.evidence});
+     s.character=result;
+     counts.characterMs+=performance.now()-start;
+     if(result.top)counts.characterRows++;
+     if(result.word){
+      counts.characterWords++;
+      if(!s.stack?.word)counts.characterAdded++;
+      else if(s.stack.word!==result.word)counts.characterConflicts++;
+     }
+    }catch{counts.characterErrors++;s.character={word:null,reason:'comparison failed'};}
     if(s.shadow.word){
      counts.shadowWords++;
      if(!h.value)counts.additionalWords++;
