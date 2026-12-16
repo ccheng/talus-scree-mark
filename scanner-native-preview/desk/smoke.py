@@ -23,6 +23,7 @@ def test(x):assert p.evaluate(x),x
 test("groups().length===24&&pending().length===3")
 click('Review next →')
 click('Confirm')
+p.wait_for_function("document.querySelector('#saved').textContent.includes('Saved here')")
 p.reload();p.wait_for_selector('#answer')
 test('pending().length===2&&a.rows[1].cells[2].score===1')
 click('Confirm')
@@ -69,7 +70,7 @@ p.wait_for_timeout(300);test('groups().length===4')
 print('version mapping PASS')
 
 from reportlab.pdfgen.canvas import Canvas
-for name,N in [('key',1),('stack',5)]:
+for name,N in [('key',2),('stack',10)]:
  c=Canvas(tmp+'/'+name+'.pdf',pagesize=(612,741.36))
  for t in range(N):
   c.saveState()
@@ -87,9 +88,18 @@ for name,N in [('key',1),('stack',5)]:
  c.save()
 
 click("Library");click("New assessment");p.fill('#title','Synthetic')
-p.locator('#modal select').select_option('2')
-for i,f in enumerate(['key','stack']*2):p.locator('.pdf').nth(i).set_input_files(tmp+'/'+f+'.pdf')
-p.check('#order');click('Save inputs');p.get_by_text('Mark stack 1',exact=True).wait_for();p.reload();click('Mark stack 1')
+p.locator('#count').select_option('2')
+p.select_option('#mode','consecutive')
+for i,f in enumerate(['key','stack']):p.locator('.pdf').nth(i).set_input_files(tmp+'/'+f+'.pdf')
+p.check('#order');click('Save inputs')
+p.wait_for_selector('#plan')
+test("draft[1][1]===4&&pageMap('grouped',5,2)[1][1]===7")
+test("matchNames(['Mia Flores','Kim','Alex','123'],['Alex','Alex','Flores, Mia','Kim','124']).join()==='2,3,-1,-1'")
+test("!validMap([[1,2],[2,4]],2,2)")
+p.evaluate("a.pageReads=['Avery','Noor','Noor','Avery','Jules','Jules','Kelly','Kelly','Max','Max'].map(text=>({text}));alignNames()")
+test('draft[0][1]===4&&draft[1][1]===2')
+click('Confirm paper order')
+p.get_by_text('Mark stack 1',exact=True).wait_for();p.reload();click('Mark stack 1')
 for i in range(40):
  p.wait_for_timeout(1000)
  if p.locator('dialog[open]').count()!=1:break
@@ -110,9 +120,16 @@ p.locator('dialog[open]').last.locator('input[type=checkbox]').last.check();clic
 p.wait_for_timeout(500)
 print(p.evaluate('[held(),a.rows[0].cells.filter(c=>c.held).length,groups().length]'))
 assert p.evaluate('held()===1&&a.rows[0].cells.slice(0,19).every(c=>c.score===null&&c.held)&&a.rows.every(r=>r.cells.length===38)')
-print('two stacks PASS')
+test("a.mapping[0][1]===4&&a.rows[0].cells[19].value==='D'&&a.rows[1].cells[19].value==='B'")
+print('interleaved PASS')
 
-click('Papers');click('Read names');p.wait_for_selector('#region')
+click('Papers')
+p.evaluate("a.rows[0].nameRead={text:'Mia Flore',image:''};a.rows[1].nameRead={text:'Avery Chen',image:''}")
+click('Match roster');p.fill('#names','Chen, Avery\nMia Flores\nMax Roy')
+click('Suggest matches');test("Array.from(document.querySelectorAll('.match')).map(x=>x.value).join()==='1,0,-1,-1,-1'")
+click('Confirm selected names');test("a.rows[0].name==='Mia Flores'&&a.rows[1].name==='Chen, Avery'&&a.rows[2].check")
+print('roster PASS')
+click('Read names');p.wait_for_selector('#region')
 p.evaluate('selection=[.05,.03,.26,.04];readNames()')
 test('a.rows.every(r=>r.nameRead?.image)')
 p.context.set_offline(True);p.reload();p.wait_for_selector('article')
