@@ -31,3 +31,17 @@ Combined imports retain original PDF bytes. The local batch75.js module adapts t
 For repeated names or IDs, select Read names before marking. Choose the same region across all pages. Suggest by name or ID proposes only closed cycles of mutually unique matches. Names use normalized character edit similarity with a minimum of 0.80 and a 0.12 margin in both directions. Digit-bearing strings require exact normalized matches. These are heuristic suggestions. Confirm before grading. The test simulates swapped OCR evidence separately from exercising actual crop acquisition.
 
 The roster accepts one name per line. Review suggestions and correct them before confirmation. Duplicate assignments are blocked in suggestion mode. No student directory or cloud service is queried.
+
+## V76 assessment versions and corrections
+
+V74 and V75 workspaces open as version A without a database reset. Use Add version for a new key and its own stack. Each version retains its own template, PDFs, decisions and corrections. Manage provides shared roster, storage usage, archive and copy-by-position setup. Use Setup to remap shuffled questions or verify each generated Talus manifest against its own key. Matching module, outcome, level and type define shared columns. Aligned responses use stable Talus master and slot IDs where supplied. Responses retain printed choice labels. Missing categories stay empty. Review duplicate identities before exporting.
+
+Select a student in Papers or Results to replace pages or whole submissions. Verify the paper and version in the comparison before accepting. Add submission uses the same saved profile. Registration failures or contradictory printed evidence block the proposal. Inconclusive print requires the teacher to verify the version. A changed version reruns acquisition and grading for the destination, preserving the old record in removed papers. Restore previous reverts one scan replacement. Retained sources and history use storage until the assessment is deleted. Backups include all versions and original and replacement PDFs, unencrypted. Use a single tab, wait for Saved here and keep a backup. New backups may require V76 or later.
+
+The new batch76.js adapter stores versioned layout, filter hints, dimensions and approved reference print windows alongside keys. Single submissions reuse registration, page-specific ink calibration and existing handwriting readers. Older assessments without this saved evidence retain their results but cannot yet acquire a new individual paper. Do not discard V73 or batch75.js during deployment cleanup.
+
+## Next research queue
+
+1. One key plus one student without a prior profile. Compare the previous markTwoPdfs and optional blank/profile paths with a teacher-confirmed key/student layout. Synthetic copies may serve as perturbation checks only. Never count copies toward independent peer evidence, identity or held-out qualification.
+2. Reconnect camera and JPEG/PNG capture, including perspective correction and saved profile review. See frozen capture-panel and legacy classroom flow. Test glare, partial edges, skew and retakes on device.
+3. Qualify physical late papers, rescans, version switches, duplicate identities and iOS storage pressure before production. Include fallback profile creation from older saved sources.
