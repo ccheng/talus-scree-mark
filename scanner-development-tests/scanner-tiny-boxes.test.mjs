@@ -1,6 +1,7 @@
+globalThis.self=globalThis;
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tinyScannerTokens} from '../alberta-scanner-test/src/scanner-ocr.js';
+const {tinyScannerTokens}=await import('../alberta-scanner-test/src/scanner-ocr.js');
 test('Tiny normalized text boxes map to native page points and join adjacent heading fragments',()=>{
  const region={x:40,y:20,width:200,height:100};
  const tokens=tinyScannerTokens([{region,text:[{string:'Multiple',score:.95,bbox:[10,100,210,200]},{string:'Choice',score:.97,bbox:[220,100,370,200]},{string:'14',score:.99,bbox:[30,400,60,460]}]}]);

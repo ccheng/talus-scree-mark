@@ -1,6 +1,7 @@
+globalThis.self=globalThis;
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {promoteScannerMc,evaluateScannerMc,compareScannerNumerical,thresholds} from '../alberta-scanner-test/src/marks-d9jk2.js';
+const {promoteScannerMc,evaluateScannerMc,compareScannerNumerical,thresholds}=await import('../alberta-scanner-test/src/marks-d9jk2.js');
 
 const I=[1,0,0,0,1,0,0,0,1];
 const mc={id:'MC1',kind:'mc',choices:'ABCD'.split('').map((symbol,i)=>({symbol,x:22+i*26,y:20,radius:8}))};
@@ -30,10 +31,10 @@ const nrPrimary=i=>({id:i.id,kind:'nr',status:'ambiguous',rawText:null,review:tr
 
 
 
-import {gradeScan} from '../alberta-scanner-test/src/grading.js';
-import {attachBatchEvidence,recognitionAuditCsv} from '../alberta-scanner-test/src/scanner-bubble-audit.js';
-import {createScannerDiagnostics} from '../alberta-scanner-test/src/scanner-diagnostics-d9jk2.js';
-import {evaluateMcRecovery} from '../alberta-scanner-test/src/scanner-mc-dominance-shadow.js';
+const {gradeScan}=await import('../alberta-scanner-test/src/grading.js');
+const {attachBatchEvidence,recognitionAuditCsv}=await import('../alberta-scanner-test/src/scanner-bubble-audit.js');
+const {createScannerDiagnostics}=await import('../alberta-scanner-test/src/scanner-diagnostics-d9jk2.js');
+const {evaluateMcRecovery}=await import('../alberta-scanner-test/src/scanner-mc-dominance-shadow.js');
 const primary=()=>mcPrimary('ambiguous',null,true);
 const template={id:'t',revision:1,items:[{id:'MC1',kind:'mc',choices:[...'ABCD']}]};
 const grade=r=>gradeScan({template,observation:{items:[r]},history:[]},{template,answers:{MC1:'A'}});
@@ -52,8 +53,8 @@ function mixed(h,l,pattern='uniform',radius=8){
  return {image:{width,height,values},item,p};
 }
 const run=(h,l,pattern,radius)=>{const x=mixed(h,l,pattern,radius);return promoteScannerMc(x.image,x.item,x.p)};
-import {qualifyMcRecovery} from '../alberta-scanner-test/src/scanner-mc-dominance-shadow.js';
-import {quickBatchCsv} from '../alberta-scanner-test/src/scanner-quick-batch-d9jk2.js';
+const {qualifyMcRecovery}=await import('../alberta-scanner-test/src/scanner-mc-dominance-shadow.js');
+const {quickBatchCsv}=await import('../alberta-scanner-test/src/scanner-quick-batch-d9jk2.js');
 const checks=[
  ['light residual recovered and grade awarded normally',()=>{const r=run(.68,.16);assert(!r.review&&r.rawText==='A'&&r.mcOperationalRecovery.method==='light-residual'&&grade(r).score===1&&grade(r).pending===0);}],
  ['patchy residual recovered and grade awarded normally',()=>{const r=run(.9,.32,'patchy');assert(!r.review&&r.rawText==='A'&&r.mcOperationalRecovery.method==='patchy-residual'&&grade(r).score===1);}],
@@ -68,7 +69,7 @@ const checks=[
  ['spatial missing and inadequate winner coverage fail closed',()=>{const x=mixed(.68,.16),e=evaluateScannerMc(x.image,x.item,x.p),r=evaluateMcRecovery(x.image,e.reading,x.p);const a={...r,spatialFeatures:r.spatialFeatures.filter(v=>v.symbol!=='C')};assert(!qualifyMcRecovery(a,e.reading).accepted);r.spatialFeatures.find(v=>v.symbol==='A').features.coverage50=.59;assert(qualifyMcRecovery(r,e.reading).reason==='winner-coverage');}],
  ['accepted recovery remains traceable in results CSV but not review questions',()=>{const r=run(.68,.16),g=attachBatchEvidence(grade(r),[r]),csv=quickBatchCsv({results:[{page:1,grade:g}],answers:{MC1:'A'}});assert(g.items[0].recovered&&g.items[0].reason.includes('dominant-mark-recovery (light-residual)')&&!g.items[0].reason.includes('still requires review')&&csv.includes('"final","","MC1 dominant-mark-recovery')&&csv.includes('accepted A via light-residual'));}],
  ['detailed audit preserves baseline rejection and operational acceptance separately',()=>{const r=run(.9,.32,'patchy'),g=attachBatchEvidence(grade(r),[r]),csv=recognitionAuditCsv({results:[{page:1,grade:g}]});assert(csv.includes('MC operational recovery')&&csv.includes('patchy-residual')&&csv.includes('"multiple"')&&csv.includes('"single","no","1"'));}],
- ['aggregate diagnostic counts operational method and no private response',()=>{const d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[run(.68,.16),run(.9,.32,'patchy'),run(.9,.32)]});const j=JSON.parse(d.json()),s=j.studentRecognition;assert(j.recognitionRevision==='D9k4s-v21'&&s.mcOperationalRecovery.accepted===2&&s.mcOperationalRecovery.lightResidual===1&&s.mcOperationalRecovery.patchyResidual===1&&s.mcOperationalRecovery.spatialRejected===1&&s.mc.review===1&&!d.json().includes('MC1')&&!d.json().includes('spatialFeatures'));}],
+ ['aggregate diagnostic counts operational method and no private response',()=>{const d=createScannerDiagnostics('12345678');d.studentReading({status:'read',items:[run(.68,.16),run(.9,.32,'patchy'),run(.9,.32)]});const j=JSON.parse(d.json()),s=j.studentRecognition;assert(j.recognitionRevision==='D9k4s-v22'&&s.mcOperationalRecovery.accepted===2&&s.mcOperationalRecovery.lightResidual===1&&s.mcOperationalRecovery.patchyResidual===1&&s.mcOperationalRecovery.spatialRejected===1&&s.mc.review===1&&!d.json().includes('MC1')&&!d.json().includes('spatialFeatures'));}],
  ['explicit frozen control preserves shadow-only semantics',()=>{const x=mixed(.68,.16),r=promoteScannerMc(x.image,x.item,x.p,{recover:false});assert(r.review&&!r.mcOperationalRecovery&&r.mcRecovery.capped);}]
 ];
 for(const [name,fn] of checks)test(name,fn);

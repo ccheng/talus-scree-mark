@@ -33,4 +33,4 @@ test('double mark withheld',()=>{
  const r=run({MC1:['AC'],NR1:['1','2','3','']});assert.equal(r.items[0].review,true);assert.equal(r.items[0].rawText,null);
 });
 test('blank MC not invented',()=>assert.equal(run({MC1:[''],NR1:['1','2','3','']}).items[0].status,'blank'));
-test('contaminated baseline withheld',()=>assert.ok(run({MC1:['C'],NR1:['1','2','3','']},35,{MC1:['C']}).items[0].reasons.includes('unreliable-blank-baseline')));
+test('contaminated baseline withheld',()=>assert.ok(run({MC1:['C'],NR1:['1','2','3','']},35,{MC1:['C']}).items[0].mcReferenceTrace.clean===false));
