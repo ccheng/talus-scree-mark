@@ -1,0 +1,1202 @@
+[
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 0,
+    "dy": 0,
+    "a": 0,
+    "ink": 25,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 19,
+    "dy": -16,
+    "a": 0,
+    "ink": 163,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        11,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": -22,
+    "dy": 17,
+    "a": 0.003,
+    "ink": 156,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": false,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        11,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 27,
+    "dy": 21,
+    "a": -0.004,
+    "ink": 100,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": false,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 3,
+    "dy": 5,
+    "a": 0,
+    "ink": 182,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        11,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 1,
+    "dy": 1,
+    "a": 0,
+    "ink": 112,
+    "version": "same",
+    "fraction": 0.4,
+    "exact": {
+      "mc": [
+        2,
+        0,
+        11
+      ],
+      "nr": [
+        0,
+        0,
+        2
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        0,
+        11
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        2,
+        0,
+        11
+      ],
+      "nr": [
+        0,
+        0,
+        2
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 2,
+    "dy": 1,
+    "a": 0,
+    "ink": 20,
+    "version": "wrong",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "version-conflict",
+    "old": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 13,
+    "opt": 4,
+    "dx": 0,
+    "dy": 0,
+    "a": 0,
+    "ink": 20,
+    "version": "absent",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "unconfirmed",
+    "old": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        13,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 0,
+    "dy": 0,
+    "a": 0,
+    "ink": 25,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 19,
+    "dy": -16,
+    "a": 0,
+    "ink": 163,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        20,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": -22,
+    "dy": 17,
+    "a": 0.003,
+    "ink": 156,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": false,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        20,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 27,
+    "dy": 21,
+    "a": -0.004,
+    "ink": 100,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": false,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 3,
+    "dy": 5,
+    "a": 0,
+    "ink": 182,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        20,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 1,
+    "dy": 1,
+    "a": 0,
+    "ink": 112,
+    "version": "same",
+    "fraction": 0.4,
+    "exact": {
+      "mc": [
+        2,
+        0,
+        20
+      ],
+      "nr": [
+        0,
+        0,
+        2
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        2,
+        0,
+        20
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        2,
+        0,
+        20
+      ],
+      "nr": [
+        0,
+        0,
+        2
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 2,
+    "dy": 1,
+    "a": 0,
+    "ink": 20,
+    "version": "wrong",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "version-conflict",
+    "old": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 22,
+    "opt": 5,
+    "dx": 0,
+    "dy": 0,
+    "a": 0,
+    "ink": 20,
+    "version": "absent",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "unconfirmed",
+    "old": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        22,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 0,
+    "dy": 0,
+    "a": 0,
+    "ink": 25,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 19,
+    "dy": -16,
+    "a": 0,
+    "ink": 163,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        3,
+        28,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": -22,
+    "dy": 17,
+    "a": 0.003,
+    "ink": 156,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": false,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        3,
+        28,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 27,
+    "dy": 21,
+    "a": -0.004,
+    "ink": 100,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": false,
+    "previous": false,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 3,
+    "dy": 5,
+    "a": 0,
+    "ink": 182,
+    "version": "same",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        3,
+        28,
+        0
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 1,
+    "dy": 1,
+    "a": 0,
+    "ink": 112,
+    "version": "same",
+    "fraction": 0.4,
+    "exact": {
+      "mc": [
+        3,
+        0,
+        28
+      ],
+      "nr": [
+        0,
+        0,
+        2
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "matched",
+    "old": {
+      "mc": [
+        3,
+        0,
+        28
+      ],
+      "nr": [
+        0,
+        2,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        3,
+        0,
+        28
+      ],
+      "nr": [
+        0,
+        0,
+        2
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 2,
+    "dy": 1,
+    "a": 0,
+    "ink": 20,
+    "version": "wrong",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "version-conflict",
+    "old": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "n": 31,
+    "opt": 4,
+    "dx": 0,
+    "dy": 0,
+    "a": 0,
+    "ink": 20,
+    "version": "absent",
+    "fraction": 0.87,
+    "exact": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "registered": true,
+    "previous": true,
+    "maxError": 0,
+    "identity": "unconfirmed",
+    "old": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    },
+    "probe": {
+      "mc": [
+        31,
+        0,
+        0
+      ],
+      "nr": [
+        2,
+        0,
+        0
+      ]
+    }
+  }
+]
