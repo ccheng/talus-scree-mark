@@ -1,0 +1,325 @@
+// Region discovery works on one raster at a time. No page type or answer key input.
+import {circles,sample,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js'
+import {fitGridAffine} from '../v73/src/scanner-grid-fit.js'
+import {pick,assess} from './printed77.js'
+import {makeTemplate} from './batch76.js'
+import {openPdf} from '../v73/src/pdf-input.js'
+import {toGrayImage} from '../v73/src/omr-image.js'
+import {approvedPage} from '../v73/src/scanner-review-v71.js'
+import {writingReader} from '../v73/src/scanner-collective-writing.js'
+import {review73} from '../v73/src/scanner-supervised-v73.js'
+
+const pitch=r=>r[1].x-r[0].x
+const median=a=>a.sort((a,b)=>a-b)[a.length>>1]
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const at=(points,x,y,t)=>points.find(p=>Math.abs(p.x-x)<t&&Math.abs(p.y-y)<t)
+function runs(points){
+ const rows=[],used=new Set()
+ for(const a of points.sort((a,b)=>a.x-b.x)){
+  if(used.has(a))continue
+  const near=points.filter(b=>b.x>a.x+2.25*a.radius&&b.x<a.x+6.4*a.radius&&
+    Math.abs(b.y-a.y)<.42*a.radius&&Math.abs(a.radius-b.radius)<.24*a.radius&&!used.has(b))
+  for(const b of near){
+   const r=[a,b];let dx=pitch(r)
+   while(true){
+    const p=at(points,a.x+r.length*dx,r.at(-1).y,dx*.14)
+    if(!p||used.has(p)||Math.abs(p.radius-a.radius)>.26*a.radius)break
+    r.push(p)
+    // Average over the run to avoid accumulated rounding error.
+    dx=(p.x-a.x)/(r.length-1)
+   }
+   if(r.length<3)continue
+   rows.push(r);r.forEach(p=>used.add(p));break
+  }
+ }
+ return rows
+}
+function style(g,rows){
+ // Discount strong fills. Printed glyphs leave ink in most remaining interiors.
+ const scores=rows.flat().map(p=>sample(g,p,'mc')).filter(x=>x!==null&&x<.52)
+ if(scores.length<rows.length*2)return 'unknown'
+ const ratio=scores.filter(x=>x>.039).length/scores.length
+ return ratio>.68?'printed':ratio<.25?'empty':'unknown'
+}
+export function discover(g){
+ const points=circles(g),rows=runs(points).sort((a,b)=>a[0].y-b[0].y)
+ const taken=new Set(),blocks=[]
+ for(const first of rows){
+  if(taken.has(first)||first.length!==4)continue
+  const d=pitch(first),{x,y}=first[0]
+  const second=rows.find(r=>r.length===4&&Math.abs(r[0].x-x)<.2*d&&r[0].y-y>.53*d&&r[0].y-y<1.65*d)
+  if(!second)continue
+  let dy=second[0].y-y
+  const dots=first.map(p=>at(points,p.x,p.y-dy,.24*dy))
+  if(dots[0]||dots[3]||!dots[1]||!dots[2])continue
+  const grid=[first,second]
+  for(let i=2;i<10;i++){
+   const r=rows.find(r=>r.length===4&&Math.abs(r[0].x-x)<.31*d&&Math.abs(pitch(r)-d)<.14*d&&Math.abs(r[0].y-y-i*dy)<.26*dy)
+   if(!r)break
+   grid.push(r);dy=(r[0].y-y)/i
+  }
+  if(grid.length!==10)throw Error('Incomplete numerical panel. Inspect the key or use standard scanning.')
+  grid.forEach(r=>taken.add(r))
+  blocks.push({kind:'nr',rows:[[dots[1],dots[2]],...grid]})
+ }
+ const occupied=new Set(rows.flat().concat(blocks.flatMap(b=>b.rows.flat())))
+ const lanes=[]
+ for(const r of rows){
+  if(taken.has(r))continue
+  const d=pitch(r),p=r[0]
+  let half
+  if(r.length<=7)for(let i=r.length+1;i<=9;i++){
+   const q=at(points,p.x+d*i,r.at(-1).y,.17*d)
+   if(q&&!occupied.has(q)&&Math.abs(q.radius-p.radius)<.24*p.radius){half=q;break}
+  }
+  if(half){blocks.push({kind:'wr',rows:[[...r,half]]});occupied.add(half);continue}
+  if(![4,5,26,27].includes(r.length))continue
+  let lane=lanes.find(l=>l[0].length===r.length&&Math.abs(l.at(-1)[0].x-p.x)<.24*d&&
+   Math.abs(pitch(l[0])-d)<.15*d&&p.y-l.at(-1)[0].y<3.6*d)
+  if(!lane)lanes.push(lane=[])
+  lane.push(r)
+ }
+ for(const lane of lanes){
+  if(lane[0].length>=26){
+   if(lane.length>=2)blocks.push({kind:'name',rows:lane,side:'left',turn:'ccw'})
+   continue
+  }
+  const d=pitch(lane[0])
+  // A damaged numerical panel must not silently become ten MC questions.
+  const dense=lane.length>=7&&lane[0].length===4&&median(lane.slice(1).map((r,i)=>r[0].y-lane[i][0].y))<=1.06*d
+  const method=lane.length<2||dense?'unknown':style(g,lane)
+  blocks.push({kind:'mc',rows:lane,method,detected:method})
+ }
+ if(!blocks.some(b=>['mc','nr'].includes(b.kind)))throw Error('No answer regions found.')
+ // Group by column, then order vertically within each column.
+ const columns=[]
+ for(const b of blocks.sort((a,b)=>a.rows[0][0].x-b.rows[0][0].x)){
+  const p=b.rows[0][0]
+  let c=columns.find(c=>Math.abs(c[0].rows[0][0].x-p.x)<p.radius)
+  if(!c)columns.push(c=[])
+  c.push(b)
+ }
+ return columns.flatMap(c=>c.sort((a,b)=>a.rows[0][0].y-b.rows[0][0].y))
+}
+export function align(ref,observed){
+ // Match by position rather than by index. Fit distributed anchors, then
+ // check every site, including sites omitted from the bounded fit.
+ if(ref.length!==observed.length)throw Error('Different region count')
+ const available=new Set(observed),pairs=[],out=[]
+ for(const [i,b] of ref.entries()){
+  const p=b.rows[0][0]
+  const other=[...available].filter(o=>o.kind===b.kind&&o.rows.length===b.rows.length)
+   .sort((a,c)=>distance(p,a.rows[0][0])-distance(p,c.rows[0][0]))[0]
+  if(!other||distance(p,other.rows[0][0])>4*p.radius)throw Error('Region moved or missing')
+  if(b.detected&&b.detected!=='unknown'&&other.detected!=='unknown'&&other.detected!==b.detected)throw Error('Different bubble print')
+  available.delete(other)
+  b.rows.forEach((r,j)=>{
+   if(r.length!==other.rows[j].length)throw Error('Different option count')
+   r.forEach((from,k)=>pairs.push({row:i+'-'+j,from,to:other.rows[j][k]}))
+  })
+  out.push({...b,rows:other.rows})
+ }
+ const r=median(pairs.map(p=>p.from.radius))
+ const anchors=pairs.length<=256?pairs:Array.from({length:256},(_,i)=>pairs[Math.floor(i*pairs.length/256)])
+ // Tiny layouts cannot establish an affine transform. Require near-identical
+ // translation at every site and individual teacher inspection instead.
+ if(pairs.length<9||new Set(pairs.map(p=>p.row)).size<3){
+  const dx=median(pairs.map(p=>p.to.x-p.from.x)),dy=median(pairs.map(p=>p.to.y-p.from.y))
+  if(Math.hypot(dx,dy)>r||pairs.some(({from:p,to:q})=>Math.abs(p.radius-q.radius)>.2*p.radius||
+   Math.hypot(p.x+dx-q.x,p.y+dy-q.y)>.24*p.radius))throw Error('Short layout mismatch')
+  out.short=true
+  return out
+ }
+ const fit=fitGridAffine(anchors,{tolerance:.52*r})
+ if(fit.status!=='fit'||fit.heldOut.rms>.34*r)throw Error('Insufficient registration support')
+ const [a,b,c,d,e,f]=fit.matrix
+ if(Math.max(Math.abs(a-1),Math.abs(e-1),Math.abs(b),Math.abs(d))>.035||
+  pairs.some(({from:p,to:q})=>Math.abs(p.radius-q.radius)>.32*p.radius||
+   Math.hypot(a*p.x+b*p.y+c-q.x,d*p.x+e*p.y+f-q.y)>.68*p.radius))throw Error('Layout mismatch')
+ return out
+}
+export function layout(blocks){
+ const mc=[],nr=[],wr=[],methods=[]
+ for(const b of blocks){
+  if(b.kind==='mc'&&b.method!=='ignore'){
+   if(!['empty','printed'].includes(b.method))throw Error('Select a reader for each uncertain block')
+   b.rows.forEach((r,i)=>{if(!b.skip?.includes(i)){mc.push(r);methods.push(b.method)}})
+  }
+  if(b.kind==='nr'){const r=b.rows.flat();r.step=pitch(b.rows[1]);nr.push(r)}
+  if(b.kind==='wr')wr.push(...b.rows)
+ }
+ if(!mc.length&&!nr.length)throw Error('No marked questions selected')
+ return {mc,nr,wr,methods,names:[],pitch:pitch(wr[0]||mc[0]||nr[0])}
+}
+export function read(g,l,student=true){
+ const base=measure(g,{mc:l.mc.filter((_,i)=>l.methods[i]==='empty'),nr:l.nr},{student})
+ let j=0
+ const mc=l.mc.map((r,i)=>{
+  if(l.methods[i]==='empty')return base.mc[j++]
+  const k=pick(g,r)
+  return k===-2?{reason:'Check marks'}:{value:k<0?' ':'ABCDE'[k],method:'printed'}
+ })
+ return {mc,nr:base.nr}
+}
+
+function nameBox(b){
+ const a=b.rows[0],z=b.rows.at(-1),d=pitch(a)
+ const x=b.side==='left'?Math.min(a[0].x,z[0].x)-2*d:Math.max(a.at(-1).x,z.at(-1).x)+.55*d
+ return [x,a[0].y-.5*d,1.45*d,z[0].y-a[0].y+d].map(Math.round)
+}
+function rotated(image,b){
+ const [x,y,w,h]=nameBox(b)
+ const src=document.createElement('canvas'),dest=document.createElement('canvas')
+ src.width=dest.height=w;src.height=dest.width=h
+ const s=src.getContext('2d'),ctx=dest.getContext('2d')
+ s.fillStyle='white';s.fillRect(0,0,w,h);s.putImageData(image.pixels,-x,-y)
+ if(b.turn==='ccw'){ctx.translate(0,w);ctx.rotate(-Math.PI/2)}
+ else{ctx.translate(h,0);ctx.rotate(Math.PI/2)}
+ ctx.drawImage(src,0,0)
+ return dest
+}
+async function identify(image,g,blocks,ocr){
+ const bubbles=[],writing=[],crops=[]
+ for(const b of blocks.filter(b=>b.kind==='name')){
+  const text=b.rows.map(r=>{
+   const k=pick(g,r),offset=r.length-26
+   return k===-2?'?':k<offset?' ':String.fromCharCode(65+k-offset)
+  }).join('').trim()
+  bubbles.push(text)
+  const c=rotated(image,b),{width,height}=c
+  crops.push(c)
+  const data=c.getContext('2d').getImageData(0,0,width,height).data
+  try{writing.push(await ocr({width,height,pixels:Uint8Array.from({length:width*height},(_,i)=>data[i*4])}))}
+  catch{writing.push('')}
+ }
+ if(!crops.length)return {}
+ const c=document.createElement('canvas')
+ c.width=Math.max(...crops.map(t=>t.width));c.height=crops.reduce((n,t)=>n+t.height,0)
+ let y=0
+ for(const t of crops){c.getContext('2d').drawImage(t,0,y);y+=t.height}
+ const bubbleName=bubbles.join(' ').trim(),writtenName=writing.join(' ').trim()
+ return {name:bubbleName||writtenName,bubbleName,writtenName,nameImage:c.toDataURL()}
+}
+function inspect(image,blocks,signal){
+ const el=(tag,msg='')=>{const e=document.createElement(tag);e.textContent=msg;return e}
+ const box=el('dialog'),cv=el('canvas'),ctx=cv.getContext('2d'),err=el('p')
+ box.style.cssText='width:min(92vw,850px);max-height:90dvh;overflow:auto'
+ cv.width=image.width;cv.height=image.height;cv.style.width='100%'
+ box.append(el('h2','Check detected regions'),el('p','Compare all rows with the key. Check column order, missing rows and any extra blocks. Cancel if incomplete. Name boxes are outlined in blue.'),cv)
+ const draw=()=>{
+  ctx.putImageData(image.pixels,0,0)
+  const n={mc:0,nr:0,wr:0,name:0}
+  for(const [i,b] of blocks.entries()){
+   const points=b.rows.flat(),r=points[0].radius*1.4
+   const x=Math.min(...points.map(p=>p.x))-r,y=Math.min(...points.map(p=>p.y))-r
+   ctx.lineWidth=4;ctx.strokeStyle=b.method==='ignore'?'#999':b.method==='unknown'?'#c60':'#007969'
+   ctx.strokeRect(x,y,Math.max(...points.map(p=>p.x))+r-x,Math.max(...points.map(p=>p.y))+r-y)
+   ctx.fillStyle=ctx.strokeStyle;ctx.font='bold 26px sans-serif';ctx.fillText(String(i+1),x,Math.max(28,y-5))
+   if(b.kind==='name'){ctx.strokeStyle='#1266db';ctx.strokeRect(...nameBox(b))}
+   const count=b.method==='ignore'?0:b.kind==='mc'?b.rows.length-(b.skip?.length||0):1
+   for(const j of b.skip||[]){
+    const row=b.rows[j]
+    ctx.strokeStyle='#c54129';ctx.beginPath();ctx.moveTo(row[0].x-r,row[0].y)
+    ctx.lineTo(row.at(-1).x+r,row.at(-1).y);ctx.stroke()
+   }
+   labels[i].textContent=(i+1)+' · '+b.kind.toUpperCase()+' '+(count?n[b.kind]+1+(count>1?'–'+(n[b.kind]+count):''):'omitted')
+   n[b.kind]+=count
+  }
+ }
+ const labels=[]
+ for(const b of blocks){
+  const line=el('div'),label=el('strong');labels.push(label)
+  line.className='row';line.style.marginBottom='10px';line.append(label);box.append(line)
+  function choice(field,options){
+   const sel=el('select');sel.setAttribute('aria-label',field+' '+labels.length)
+   for(const [k,v] of Object.entries(options))sel.add(new Option(v,k))
+   sel.value=b[field];sel.onchange=()=>{b[field]=sel.value;draw()};line.append(sel)
+  }
+  if(b.kind==='mc')choice('method',{unknown:'Choose reader…',empty:'Empty bubbles',printed:'Printed letters',ignore:'Exclude block'})
+  if(b.kind==='mc'){
+   b.skip=[]
+   const details=el('details')
+   details.append(el('summary','Exclude unused rows'))
+   b.rows.forEach((r,i)=>{
+    const label=el('label','Row '+(i+1)+' '),check=el('input')
+    check.type='checkbox';check.setAttribute('aria-label','Skip block '+labels.length+' row '+(i+1))
+    check.onchange=()=>{b.skip=check.checked?[...b.skip,i]:b.skip.filter(j=>j!==i);draw()}
+    label.append(check);details.append(label)
+   })
+   line.append(details)
+  }
+  if(b.kind==='name'){choice('side',{left:'Boxes on left',right:'Boxes on right'});choice('turn',{ccw:'Rotate left',cw:'Rotate right'})}
+ }
+ draw()
+ const ok=el('button','Use these regions'),cancel=el('button','Cancel')
+ ok.className='primary';box.append(err,ok,cancel);document.body.append(box)
+ return new Promise((resolve,reject)=>{
+  function finish(v){signal.removeEventListener('abort',abort);box.remove();if(v)resolve();else reject(Error('Region review cancelled'))}
+  const abort=()=>finish(false)
+  signal.addEventListener('abort',abort,{once:true})
+  box.oncancel=cancel.onclick=abort
+  ok.onclick=()=>{try{layout(blocks);finish(true)}catch(e){err.textContent=e.message}}
+  box.showModal()
+ })
+}
+async function process(image,g,blocks,answers,writer,signal,record){
+ const l=layout(blocks),reading=read(g,l),audit=record.writing=[]
+ if(l.nr.length)try{
+  const h=await writer.read(g,image.pdfPage,l,makeTemplate(l),{},audit)
+  h.forEach((v,i)=>reading.nr[i].hand=v)
+ }catch{signal.throwIfAborted()}
+ const {items}=assess(g,l,answers,reading)
+ return {items,reading,audit}
+}
+export async function extra(image,profile,answers){
+ const g=toGrayImage(image),blocks=align(profile.blocks,discover(g))
+ const evidence=blocks.short?'Check short layout':peerEvidence(printWindows(g,layout(blocks)),profile.peers)
+ if(evidence==='inspect')throw Error('Check the printed version.')
+ const signal=new AbortController().signal,writer=writingReader(signal)
+ try{return {...await process(image,g,blocks,answers,writer,signal,{}),evidence}}
+ finally{writer.close()}
+}
+export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr){
+ const kp=await openPdf(key,signal)
+ let keyImage
+ try{keyImage=await kp.render(key.sheetNumbers?.[0]||1)}finally{await kp.close()}
+ const kg=toGrayImage(keyImage),blocks=discover(kg)
+ signal.throwIfAborted()
+ await inspect(keyImage,blocks,signal)
+ const l=layout(blocks),template=makeTemplate(l),kr=read(kg,l,false)
+ const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,kind:template.items[i].kind,rawText:q.value,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank',review:!!q.reason}))
+ const pdf=await openPdf(stack,signal),writer=writingReader(signal)
+ try{
+  const pages=stack.sheetNumbers||Array.from({length:pdf.count},(_,i)=>i+1)
+  const renderPage=n=>pdf.render(pages[n-1])
+  const sheets=[],results=[]
+  for(let page=1;page<=pages.length;page++){
+   progress('Registering regions · '+page+' / '+pages.length)
+   const g=toGrayImage(await renderPage(page))
+   try{
+    const regions=align(blocks,discover(g))
+    sheets.push({page,regions,windows:printWindows(g,layout(regions))})
+   }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message})}
+  }
+  if(!sheets.length)throw Error('No registered papers. '+records.get(1)?.failure)
+  for(const s of sheets)s.evidence=s.regions.short?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
+  const verification=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',
+   batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
+  if(!verification?.batchConfirmed)throw Error('Confirm the key and stack first.')
+  const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?verification.answers[t.id].trimEnd().padEnd(4):verification.answers[t.id]]))
+  const approved=sheets.filter(s=>approvedPage({...s,reading:true},verification))
+  for(let page=1;page<=pages.length;page++){
+   const s=approved.find(t=>t.page===page)
+   if(!s){results.push({page});continue}
+   progress('Reading regions · '+page+' / '+pages.length)
+   const image=await renderPage(page),g=toGrayImage(image),record={}
+   records.set(page,record)
+   const {items,reading}=await process(image,g,s.regions,answers,writer,signal,record)
+   const names=await identify(image,g,s.regions,ocr)
+   results.push({page,...names,reading,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})
+  }
+  await review73(results,records,template,answers,signal)
+  records.profile={revision:78,blocks,peers:approved.slice(0,17).map(s=>s.windows.map(w=>Array.from(w)))}
+  return {results,answers,maxima:l.wr.map(r=>r.length-2)}
+ }finally{writer.close();await pdf.close()}
+}
