@@ -1,4 +1,5 @@
-import {review73} from '../v73/src/scanner-supervised-v73.js';
+import {tagged,any,match} from './nr-order.js'
+import {review73} from './review82.js';
 import {approvedPage} from '../v73/src/scanner-review-v71.js';
 import {recover,read as contrastRead} from '../v73/src/scanner-probes-v71.js';
 import {views} from '../v73/src/scanner-sequences-v66.js';
@@ -36,8 +37,8 @@ export function provisional(template,answers,reading,identity){
   }
   const q=reading.nr[j-reading.mc.length],hand=q.hand;
   const key=answers[i.id];
-  if(!i.review&&i.rawText===key){if(q.recovered)i.reasons=['adaptive-spatial'];methods[j]=q.recovered?'adaptive-spatial':'bubbles';continue;}
-  if(hand?.status==='verified'&&hand.value?.length===4&&hand.value===key){
+  if(!i.review&&match(key,i.rawText,any(answers,i.id))){if(q.recovered)i.reasons=['adaptive-spatial'];methods[j]=q.recovered?'adaptive-spatial':'bubbles';continue;}
+  if(hand?.status==='verified'&&hand.value?.length===4&&match(key,hand.value,any(answers,i.id))){
    i.rawText=hand.value;i.status='single';i.review=false;i.reasons=['independent handwriting'];
    methods[j]='handwriting';
   }else{
@@ -46,6 +47,12 @@ export function provisional(template,answers,reading,identity){
  }
  const grade=gradeScan({template,observation:{items},history:[]},{template,answers});
  for(const [j,i] of grade.items.entries()){
+  // Only a complete non-ambiguous bubble reading or verified handwriting can earn credit.
+  if(any(answers,i.id)&&items[j].kind==='nr'&&!items[j].review&&match(answers[i.id],i.effective,true)){
+   grade.score+=1-i.points
+   if(i.pending)grade.pending--
+   Object.assign(i,{pending:false,status:'correct',points:1,reason:'any order'})
+  }
   i.raw=original[j];i.method=methods[j];
   i.recovered=methods[j]==='adaptive-spatial'||!!reading.mc[j]?.recovered||methods[j]==='handwriting';
  }
@@ -161,6 +168,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   counts.included=good.filter(p=>p.identity).length;
   records.profile={revision:76,dims,hints:hints.map(({x,y,radius,ocr})=>({x,y,radius,ocr:!!ocr})),layout,peers:good.filter(x=>x.identity).slice(0,17).map(x=>x.windows.map(w=>Array.from(w)))};
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
+  tagged(answers,confirmation.anyOrder)
   counts.phase="grading";
   const results=pages.map(p=>p.error?p:{page:p.page,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
   for(const p of results)for(const [j,q] of (p.reading?.nr??[]).entries()){

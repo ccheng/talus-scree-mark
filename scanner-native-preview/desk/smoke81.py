@@ -3,7 +3,7 @@ import os, base64, io
 from playwright.sync_api import sync_playwright
 from reportlab.pdfgen.canvas import Canvas
 
-def pdf(kind, key, damaged=False, blank=False, size=3):
+def pdf(kind, key, damaged=False, blank=False, size=3, nr=(3,-1,7,1)):
     buf=io.BytesIO()
     c=Canvas(buf,pagesize=(612,741.36),invariant=1)
     for n in ([-1] if key else range(5 if damaged else size)):
@@ -28,7 +28,7 @@ def pdf(kind, key, damaged=False, blank=False, size=3):
         for j in range(4):
             for k in range(-1,10):
                 if k==-1 and j in (0,3):continue
-                c.circle(950+30*j,500+30*k,10,fill=int(not blank and k==[3,-1,7,1][j]))
+                c.circle(950+30*j,500+30*k,10,fill=int(not blank and k==nr[j]))
         c.restoreState();c.showPage()
     c.save()
     return base64.b64encode(buf.getvalue()).decode()

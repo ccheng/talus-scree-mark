@@ -1,3 +1,4 @@
+import {tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
 import {circles,sample,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js'
 import {fitGridAffine} from '../v73/src/scanner-grid-fit.js'
@@ -7,7 +8,7 @@ import {openPdf} from '../v73/src/pdf-input.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
 import {approvedPage} from '../v73/src/scanner-review-v71.js'
 import {writingReader} from '../v73/src/scanner-collective-writing.js'
-import {review73} from '../v73/src/scanner-supervised-v73.js'
+import {review73} from './review82.js'
 
 const pitch=r=>r[1].x-r[0].x
 const median=a=>a.sort((a,b)=>a-b)[a.length>>1]
@@ -314,6 +315,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
   if(!verification?.batchConfirmed)throw Error('Confirm the key and stack first.')
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?verification.answers[t.id].trimEnd().padEnd(4):verification.answers[t.id]]))
+  tagged(answers,verification.anyOrder)
   const approved=sheets.filter(s=>approvedPage({...s,reading:true},verification))
   for(let page=1;page<=pages.length;page++){
    const s=approved.find(t=>t.page===page)

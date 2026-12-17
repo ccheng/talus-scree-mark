@@ -1,3 +1,4 @@
+import {tagged} from './nr-order.js'
 // Printed-symbol grids. All sites are inferred separately on each raster.
 import {circles,sample} from '../v73/src/scanner-collective.js'
 import {openPdf} from '../v73/src/pdf-input.js'
@@ -141,6 +142,7 @@ export async function printedBatch(key,stack,signal,progress,confirm,records){
  const confirmation=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
  if(!confirmation?.batchConfirmed)throw Error('Key confirmation required')
  const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?confirmation.answers[t.id].trim().padEnd(4):confirmation.answers[t.id]]))
+  tagged(answers,confirmation.anyOrder)
  const results=[]
  for(let page=1;page<=pages.length;page++){
   const s=sheets.find(x=>x.page===page)
