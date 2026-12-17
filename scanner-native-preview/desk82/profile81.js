@@ -1,3 +1,4 @@
+import * as mcRules from './mc82.js'
 import {any} from './nr-order.js'
 import {openSource} from './photo82.js'
 import {prepare,locate,additionalPage as legacy,scanBatch as baseline} from './unified80.js'
@@ -94,7 +95,7 @@ export async function createProfile(key,blank,prior,signal){
   if(!ref.short){p.dims=p.blankSize;p.pool=p.basePool=p.blankSites}
  }
  const template=makeTemplate(l),reading=read(g,l,false)
- const observations=[...reading.mc,...reading.nr].map((q,i)=>({...template.items[i],rawText:q.value,review:!!q.reason,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank'}))
+ const observations=[...reading.mc,...reading.nr].map((q,i)=>({...template.items[i],multi:mcRules.multi(q),rawText:q.value,review:!!q.reason,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank'}))
  const pending=confirmRecoveredKey({template,observations,keyImage:key,studentReference:blank||key,referenceSource:'supplied'},signal)
  const dialog=document.querySelector('.recovered-key-dialog')
  dialog.querySelector('h2').textContent='Verify profile key'
@@ -106,7 +107,7 @@ export async function createProfile(key,blank,prior,signal){
   details.lastElementChild.remove()
  }
  const answers=await pending
- const questions=template.items.map(t=>({id:t.id,anyOrder:any(answers,t.id),type:t.kind.toUpperCase(),key:t.kind==='nr'?answers[t.id].padEnd(4):answers[t.id]}))
+ const questions=template.items.map(t=>({id:t.id,...mcRules.settings(answers,t.id),anyOrder:any(answers,t.id),type:t.kind.toUpperCase(),key:t.kind==='nr'?answers[t.id].padEnd(4):answers[t.id]}))
  if(l.wr.length&&!confirm('Confirm teacher score maxima '+l.wr.map(r=>r.length-2).join(', ')))throw Error('Cancelled')
  l.wr.forEach((r,i)=>questions.push({id:'WR'+(i+1),type:'WR',key:'',max:r.length-2}))
  return {profile:p,questions}

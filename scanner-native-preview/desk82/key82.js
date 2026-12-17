@@ -1,3 +1,4 @@
+import * as mcRules from './mc82.js'
 import {digits,tagged} from './nr-order.js'
 import {inspector} from '../v73/src/scanner-review-v71.js';
 import { normalizeAnswer } from '../v73/src/grading.js';
@@ -54,7 +55,8 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   const form=element('form'),rows=element('div'),status=element('p');
   status.setAttribute('role','alert');
   const found=new Map(observations.map(i=>[i.id,i])),inputs=new Map();
-  const orders=new Set()
+  const orders=new Set(),settings={}
+  if(template.items.some(t=>t.kind==='mc'))rows.append(element('small','For multiple answers enter letters together, e.g. AC. All requires both. Any accepts A, C or AC. Extra choices earn zero.'))
   for(const item of template.items){
    const observation=found.get(item.id),label=element('label'),input=element('input');
    label.className='recovered-key-row';
@@ -65,6 +67,16 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
    const text=element('span',item.id+field.label);
    if(field.provisional)input.setAttribute('aria-label',item.id+(field.qualified?' corroborated answer, confirm against key':' suggested answer, verify against key'));
    label.append(text,input);rows.append(label);inputs.set(item.id,input);
+   if(item.kind==='mc'){
+    const select=mcRules.selector(item.id)
+    input.setAttribute('aria-label',item.id+' key')
+    if(observation?.multi)input.value=observation.multi
+    settings[item.id]={mcMode:'single',options:item.choices.join('')}
+    select.onchange=()=>{settings[item.id].mcMode=select.value;agree.checked=false}
+    input.oninput=()=>agree.checked=false
+    label.style.flexWrap='wrap'
+    label.append(select)
+   }
    if(item.kind==='nr'){
     const option=element('label'),toggle=element('input')
     toggle.type='checkbox';toggle.setAttribute('aria-label',item.id+' any order')
@@ -101,10 +113,10 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   form.onsubmit=e=>{
    e.preventDefault();
    const answers=Object.fromEntries(template.items.map(i=>[i.id,inputs.get(i.id).value.trim().toUpperCase()]));
-   const invalid=template.items.filter(i=>orders.has(i.id)?!digits(answers[i.id]):normalizeAnswer(i,answers[i.id]).status!=='valid');
-   if(invalid.length){status.textContent=(invalid.some(i=>orders.has(i.id))?'Any order requires digits only. ':'')+'Check: '+invalid.map(i=>i.id).join(', ');inputs.get(invalid[0].id).focus();return;}
+   const invalid=template.items.filter(i=>i.kind==='mc'?!mcRules.validKey(answers[i.id],settings[i.id].mcMode,i.choices):orders.has(i.id)?!digits(answers[i.id]):normalizeAnswer(i,answers[i.id]).status!=='valid');
+   if(invalid.length){status.textContent=(invalid.some(i=>i.kind==='mc')?'Use one available letter for Single or two or more distinct letters for All or Any. ':'')+(invalid.some(i=>orders.has(i.id))?'Any order requires digits only. ':'')+'Check: '+invalid.map(i=>i.id).join(', ');inputs.get(invalid[0].id).focus();return;}
    if(!agree.checked){status.textContent='Confirm that you checked the assessment and every answer.';agree.focus();return;}
-   tagged(answers,orders);finish(true,review?{answers,anyOrder:[...orders],batchConfirmed:true,inspected:new Set(review.inspected),excluded:new Set(review.excluded)}:answers);
+   mcRules.attach(tagged(answers,orders),settings);finish(true,review?{answers,settings,anyOrder:[...orders],batchConfirmed:true,inspected:new Set(review.inspected),excluded:new Set(review.excluded)}:answers);
   };
   document.body.append(dialog);signal.addEventListener('abort',abort,{once:true});
   if(signal.aborted){abort();return;}

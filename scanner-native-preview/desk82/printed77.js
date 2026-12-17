@@ -1,3 +1,4 @@
+import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Printed-symbol grids. All sites are inferred separately on each raster.
 import {circles,sample} from '../v73/src/scanner-collective.js'
@@ -81,7 +82,7 @@ export function pick(g,row){
  return hits.length>1?-2:hits[0]??-1
 }
 function read(g,l){
- const mc=l.mc.map(row=>{let i=pick(g,row);return i===-2?{reason:'Check marks'}:{value:i<0?' ':'ABCD'[i],method:'printed'}})
+ const mc=l.mc.map(row=>{let i=pick(g,row);return i===-2?{reason:'Check marks',printed:true,scores:row.map(p=>sample(g,p,'nr'))}:{value:i<0?' ':'ABCD'[i],method:'printed'}})
  const nr=l.nr.map(row=>{
   let v=''
   for(let j=0;j<4;j++){
@@ -132,7 +133,7 @@ export async function printedBatch(key,stack,signal,progress,confirm,records){
  let keyImage
  try{keyImage=await kp.render(key.sheetNumbers?.[0]||1)}finally{await kp.close()}
  const kg=toGrayImage(keyImage),layout=discover(kg),template=makeTemplate(layout),kr=read(kg,layout)
- const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,rawText:q.value,status:q.value?.trim()?'single':'blank',review:!!q.reason}))
+ const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,multi:mcRules.multi(q),rawText:q.value,status:q.value?.trim()?'single':'blank',review:!!q.reason}))
  let sheets=[]
  for(let page=1;page<=pages.length;page++){
   progress('Checking printed grid '+page+' / '+pages.length)
@@ -142,7 +143,7 @@ export async function printedBatch(key,stack,signal,progress,confirm,records){
  const confirmation=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
  if(!confirmation?.batchConfirmed)throw Error('Key confirmation required')
  const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?confirmation.answers[t.id].trim().padEnd(4):confirmation.answers[t.id]]))
-  tagged(answers,confirmation.anyOrder)
+  mcRules.attach(tagged(answers,confirmation.anyOrder),confirmation.settings)
  const results=[]
  for(let page=1;page<=pages.length;page++){
   const s=sheets.find(x=>x.page===page)
