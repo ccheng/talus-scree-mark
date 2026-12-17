@@ -34,15 +34,15 @@ function runs(points){
  }
  return rows
 }
-function style(g,rows){
+export function style(g,rows){
  // Discount strong fills. Printed glyphs leave ink in most remaining interiors.
  const scores=rows.flat().map(p=>sample(g,p,'mc')).filter(x=>x!==null&&x<.52)
  if(scores.length<rows.length*2)return 'unknown'
  const ratio=scores.filter(x=>x>.039).length/scores.length
  return ratio>.68?'printed':ratio<.25?'empty':'unknown'
 }
-export function discover(g){
- const points=circles(g),rows=runs(points).sort((a,b)=>a[0].y-b[0].y)
+export function discover(g,points=circles(g)){
+ const rows=runs(points).sort((a,b)=>a[0].y-b[0].y)
  const taken=new Set(),blocks=[]
  for(const first of rows){
   if(taken.has(first)||first.length!==4)continue
@@ -205,7 +205,7 @@ function inspect(image,blocks,signal){
  const box=el('dialog'),cv=el('canvas'),ctx=cv.getContext('2d'),err=el('p')
  box.style.cssText='width:min(92vw,850px);max-height:90dvh;overflow:auto'
  cv.width=image.width;cv.height=image.height;cv.style.width='100%'
- box.append(el('h2','Check detected regions'),el('p','Compare all rows with the key. Check column order, missing rows and any extra blocks. Cancel if incomplete. Name boxes are outlined in blue.'),cv)
+ box.append(el('h2','Check detected regions'),el('p','Compare all rows with the key. Check column order, missing rows and any extra blocks. Cancel if incomplete. Name boxes are outlined in blue. Orange rings mark recovered key sites. Check each against the original.'),cv)
  const draw=()=>{
   ctx.putImageData(image.pixels,0,0)
   const n={mc:0,nr:0,wr:0,name:0}
@@ -217,6 +217,9 @@ function inspect(image,blocks,signal){
    ctx.fillStyle=ctx.strokeStyle;ctx.font='bold 26px sans-serif';ctx.fillText(String(i+1),x,Math.max(28,y-5))
    if(b.kind==='name'){ctx.strokeStyle='#1266db';ctx.strokeRect(...nameBox(b))}
    const count=b.method==='ignore'?0:b.kind==='mc'?b.rows.length-(b.skip?.length||0):1
+   for(const p of points.filter(p=>p.projected)){
+    ctx.strokeStyle='#b14a08';ctx.beginPath();ctx.arc(p.x,p.y,p.radius*1.4,0,2*Math.PI);ctx.stroke()
+   }
    for(const j of b.skip||[]){
     const row=b.rows[j]
     ctx.strokeStyle='#c54129';ctx.beginPath();ctx.moveTo(row[0].x-r,row[0].y)
@@ -271,38 +274,41 @@ async function process(image,g,blocks,answers,writer,signal,record){
  const {items}=assess(g,l,answers,reading)
  return {items,reading,audit}
 }
-export async function extra(image,profile,answers){
- const g=toGrayImage(image),blocks=align(profile.blocks,discover(g))
- const evidence=blocks.short?'Check short layout':peerEvidence(printWindows(g,layout(blocks)),profile.peers)
- if(evidence==='inspect')throw Error('Check the printed version.')
+export async function extra(image,profile,answers,strategy){
+ const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):align(profile.blocks,discover(g))
+ const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers)
+ const evidence=blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
+ if(comparison==='inspect')throw Error('Check the printed version.')
  const signal=new AbortController().signal,writer=writingReader(signal)
  try{return {...await process(image,g,blocks,answers,writer,signal,{}),evidence}}
  finally{writer.close()}
 }
-export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr){
+export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){
  const kp=await openPdf(key,signal)
  let keyImage
  try{keyImage=await kp.render(key.sheetNumbers?.[0]||1)}finally{await kp.close()}
- const kg=toGrayImage(keyImage),blocks=discover(kg)
- signal.throwIfAborted()
- await inspect(keyImage,blocks,signal)
- const l=layout(blocks),template=makeTemplate(l),kr=read(kg,l,false)
- const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,kind:template.items[i].kind,rawText:q.value,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank',review:!!q.reason}))
  const pdf=await openPdf(stack,signal),writer=writingReader(signal)
  try{
   const pages=stack.sheetNumbers||Array.from({length:pdf.count},(_,i)=>i+1)
   const renderPage=n=>pdf.render(pages[n-1])
+  const kg=toGrayImage(keyImage)
+  const model=strategy?await strategy.prepare(kg,pages.length,renderPage,progress,signal):{revision:78,blocks:discover(kg)}
+  const {blocks}=model
+  signal.throwIfAborted()
+ await inspect(keyImage,blocks,signal)
+ const l=layout(blocks),template=makeTemplate(l),kr=read(kg,l,false)
+ const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,kind:template.items[i].kind,rawText:q.value,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank',review:!!q.reason}))
   const sheets=[],results=[]
   for(let page=1;page<=pages.length;page++){
    progress('Registering regions · '+page+' / '+pages.length)
    const g=toGrayImage(await renderPage(page))
    try{
-    const regions=align(blocks,discover(g))
-    sheets.push({page,regions,windows:printWindows(g,layout(regions))})
+    const regions=strategy?strategy.locate(g,model):align(blocks,discover(g))
+    sheets.push({page,regions,recoveredPose:!!regions.recovered,windows:printWindows(g,layout(regions))})
    }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message})}
   }
   if(!sheets.length)throw Error('No registered papers. '+records.get(1)?.failure)
-  for(const s of sheets)s.evidence=s.regions.short?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
+  for(const s of sheets)s.evidence=s.regions.short||s.regions.recovered?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
   const verification=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',
    batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
   if(!verification?.batchConfirmed)throw Error('Confirm the key and stack first.')
@@ -312,14 +318,14 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    const s=approved.find(t=>t.page===page)
    if(!s){results.push({page});continue}
    progress('Reading regions · '+page+' / '+pages.length)
-   const image=await renderPage(page),g=toGrayImage(image),record={}
+   const image=await renderPage(page),g=toGrayImage(image),record={registration:s.regions.registration}
    records.set(page,record)
    const {items,reading}=await process(image,g,s.regions,answers,writer,signal,record)
    const names=await identify(image,g,s.regions,ocr)
    results.push({page,...names,reading,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})
   }
   await review73(results,records,template,answers,signal)
-  records.profile={revision:78,blocks,peers:approved.slice(0,17).map(s=>s.windows.map(w=>Array.from(w)))}
+  records.profile={...model,peers:approved.slice(0,17).map(s=>s.windows.map(w=>Array.from(w)))}
   return {results,answers,maxima:l.wr.map(r=>r.length-2)}
  }finally{writer.close();await pdf.close()}
 }
