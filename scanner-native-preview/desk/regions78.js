@@ -284,10 +284,11 @@ export async function extra(image,profile,answers,strategy){
  finally{writer.close()}
 }
 export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){
- const kp=await openPdf(key,signal)
+ const open=strategy?.openSource||openPdf
+ const kp=await open(key,signal)
  let keyImage
  try{keyImage=await kp.render(key.sheetNumbers?.[0]||1)}finally{await kp.close()}
- const pdf=await openPdf(stack,signal),writer=writingReader(signal)
+ const pdf=await open(stack,signal),writer=writingReader(signal)
  try{
   const pages=stack.sheetNumbers||Array.from({length:pdf.count},(_,i)=>i+1)
   const renderPage=n=>pdf.render(pages[n-1])

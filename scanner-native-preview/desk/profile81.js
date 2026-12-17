@@ -1,3 +1,4 @@
+import {openSource} from './photo82.js'
 import {prepare,locate,additionalPage as legacy,scanBatch as baseline} from './unified80.js'
 import {align,discover,inspect,layout,read,extra,regionalBatch} from './regions78.js?v=81'
 import {makeTemplate} from './batch76.js'
@@ -61,7 +62,7 @@ export async function additionalPage(image,p,answers){
 export async function scanBatch(a,key,stack,signal,progress,confirm,records,ocr,diagnostics){
  if(!a.v81)return baseline(a,key,stack,signal,progress,confirm,records,ocr,diagnostics)
  const samples=[]
- const strategy={locate,async observe(g,b){if(samples.length<17)samples.push(await observation(g,b))},async prepare(g,count,page,...args){
+ const strategy={openSource,locate,async observe(g,b){if(samples.length<17)samples.push(await observation(g,b))},async prepare(g,count,page,...args){
 
   const seen=new Set()
   const model=await prepare(g,count,page,...args,async gray=>{

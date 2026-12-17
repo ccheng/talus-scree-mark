@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V81</title>
+<title>Scree Mark · Assessment desk · V82</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -15,6 +15,7 @@ dialog{border:1px solid #ccd4dd;border-radius:14px;padding:22px;width:min(610px,
 @media(max-width:960px){.split{grid-template-columns:1fr;gap:0}}
 @media(max-width:760px){nav{position:static;width:100%;flex-direction:row;overflow:auto;padding:7px;border-bottom:1px solid var(--edge)}nav button{width:auto;flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}.brand,footer,.label{display:none}main{margin:0}article{padding:16px 12px}header{padding:9px 12px;font-size:12px}header button{padding:5px 7px}.card{padding:14px}h1{font-size:23px}.bar{margin-bottom:12px}td:first-child,th:first-child{max-width:120px}td,th{padding:8px}button{min-height:36px}.grid{max-height:62dvh}.matrix td button{min-width:44px}#notice{width:85%}}
 @media(max-width:570px){nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:4px 0}nav button{font-size:clamp(8px,2.45vw,12px);padding:6px 0;justify-content:flex-start;letter-spacing:-.25px}nav button span{white-space:nowrap}nav svg{width:17px}.entry{width:125px}header strong{max-width:54%}header{gap:5px}header .pill{font-size:10px}header button{font-size:11px}}
+.photo82{width:min(740px,98vw);padding:14px}.photo82 [hidden]{display:none!important}.photo82 canvas,.photo82 video{display:block;width:auto;max-width:100%;height:auto;max-height:52vh;margin:8px auto;touch-action:none}.photo82 canvas{cursor:crosshair}.photo82 input{max-width:100%}.photo82 p{margin:8px 0}.photo82 #quality82{color:#914900;font-weight:600}
 </style>
 <body><nav></nav><main></main><dialog id="modal"></dialog><div id="notice" role="status"></div>
 <script>
@@ -71,7 +72,7 @@ function render(){
  const n=pending().length
  $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V80 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
- if(!temporary)try{localStorage.setItem('desk-last-81',JSON.stringify([a.id,tab]))}catch{}
+ if(!temporary)try{localStorage.setItem('desk-last-82',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
  if(tab==='Review'&&n)draw(...pending()[pos%n])
 }
@@ -355,7 +356,7 @@ async function movePaper(i,k){
 function controls(i){
  if(!ready(a))return ''
  const r=a.rows[i]
- return '<div class="row">'+(!a.sample?button('Replace paper','uploadOne('+i+',-1)')+range(a.parts).map(p=>button('Replace page '+(p+1),'uploadOne('+i+','+p+')')).join(''):'')+(!a.sample&&a.others?.length?button('Change version','moveMenu('+i+')'):'')+(r.previous?button('Restore previous','rollback('+i+')'):'')+button('Remove','removeRow('+i+')','bad')+'</div>'
+ return '<div class="row">'+(!a.sample?button('Replace paper','uploadOne('+i+',-1)')+range(a.parts).map(p=>button('Replace page '+(p+1),'uploadOne('+i+','+p+')')).join(''):'')+(a.v81?range(a.parts).map(p=>button('Photograph page '+(p+1),'photoSubmission('+i+','+p+')')).join(''):'')+(!a.sample&&a.others?.length?button('Change version','moveMenu('+i+')'):'')+(r.previous?button('Restore previous','rollback('+i+')'):'')+button('Remove','removeRow('+i+')','bad')+'</div>'
 }
 function removeRow(i){
  if(!confirm('Remove this submission from active results? Restore it in Papers.'))return
@@ -369,12 +370,12 @@ function rollback(i){
  Object.assign(r,r.previous);delete r.previous;log('Restored previous scan · '+r.name);closeModal();change()
 }
 let staged
-function uploadOne(i,part){
+function uploadOne(i,part,photo){
  if(a.profiles?.length!==a.parts)return alert('No saved profile for this older scan. Single-paper scanning requires a stack marked in V76.')
  let name=i<0?prompt('Student name or unique ID')?.trim():a.rows[i].name
  if(!name)return
  closeModal()
- filePick('.pdf',async file=>{
+ const receive=async file=>{
  if(busy)return
  busy=true
  let pdf
@@ -403,7 +404,9 @@ function uploadOne(i,part){
  modal(name+' · Version '+label(doc),'<p>Existing · '+summary(doc.rows[i])+'</p><p>Proposed · '+summary(row)+'</p><p>Print comparison · '+esc(evidence.join(', '))+'</p><div id="proof"></div><label><input type="checkbox" id="verified"> I checked the student, page order and version against the key.</label>'+button(i<0?'Add submission':'Accept replacement','commitOne()','primary'))
  $('#proof').append(...previews)
  }catch(e){closeModal();throw e}finally{busy=false;await pdf?.close()}
- })
+ }
+ if(photo)return receive(photo)
+ filePick(".pdf",receive)
 }
 async function commitOne(){
  if(!$('#verified').checked||!staged||busy)return
@@ -578,13 +581,40 @@ function putCells81(row,pairs,result){
  row.cells[j]={score:c.pending?null:Number(c.points),value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined)}
  }
 }
+async function photo82(title,handle,sizes=[]){
+ try{
+  const {acquire}=await import('./photo82.js')
+  const file=await acquire(title,sizes)
+  if(file)await handle(file)
+ }catch(e){alert(e.message)}
+}
+function photoButtons(inputs){
+ for(const input of inputs){
+  const b=document.createElement('button'),label=input.closest('label')
+  b.textContent='Camera or images · '+label.textContent.trim().replace(' PDF','')
+  label.after(b)
+  b.onclick=()=>photo82(b.textContent,async file=>{
+   input.value='';input.photo=file
+   const pages=await pdfOpen(await file.arrayBuffer())
+   b.textContent='Change photos · '+pages.count+' pages selected'
+   await pages.close()
+   if(input.classList.contains('pdf')&&!$('#v81').checked)$('#v81').click()
+  })
+  input.onchange=()=>{delete input.photo;b.textContent='Camera or images · '+label.textContent.trim().replace(' PDF','')}
+ }
+}
+function photoSubmission(i,p){
+ const sizes=a.profiles.map(t=>t.keySize)
+ photo82(i<0?'Student submission':'Replacement',file=>uploadOne(i,p,file),p<0?sizes:[sizes[p]])
+}
 function profileForm(){
- modal('Prepare a profile','<p>Use a complete key PDF, a blank form, or both. No student papers required. Each file must use the same page order.</p><label>Assessment name<input id="profileTitle"></label><label>Key PDF<input type="file" id="key81" accept=".pdf"></label><label>Blank PDF<input type="file" id="blank81" accept=".pdf"></label>'+button('Inspect layout','prepare81()','primary'))
+ modal('Prepare a profile','<p>Choose PDFs or photograph a key, blank form or both. No student papers required. Each file must use the same page order.</p><label>Assessment name<input id="profileTitle"></label><label>Key PDF<input type="file" id="key81" accept=".pdf"></label><label>Blank PDF<input type="file" id="blank81" accept=".pdf"></label>'+button('Inspect layout','prepare81()','primary'))
+ photoButtons([$('#key81'),$('#blank81')])
 }
 async function prepare81(attached){
  if(busy)return
  const doc=a,title=attached?a.title:$('#profileTitle').value.trim()
- const key=attached||$('#key81').files[0],blank=!attached&&$('#blank81').files[0]
+ const key=attached||$('#key81').photo||$('#key81').files[0],blank=!attached&&($('#blank81').photo||$('#blank81').files[0])
  if(!title||!key&&!blank)return alert('Enter a title and select a key or blank.')
  busy=true
  const ctl=new AbortController(),m=$('#modal')
@@ -620,10 +650,10 @@ async function prepare81(attached){
 function profileStatus(){
  if(!a.v81||!a.profiles)return ''
  const status=a.profiles.map((p,i)=>'Page '+(i+1)+' · '+p.evidence.length+' distinct student scans sampled · '+p.synthetic.filter(t=>t.stable).length+' of '+p.synthetic.length+' stability checks passed').join('<br>')
- return '<div class="card"><h2>V81 · '+(a.blankOnly?'Blank template':'Recognition profile')+'</h2><p>'+status+'</p><p>Stability checks use altered copies of the source. They never count as student scans. Inspect any unstable layout carefully.</p>'+(a.blankOnly?button('Attach key',"filePick('.pdf',prepare81)",'primary'):ready(a)?button('Add submission','uploadOne(-1,-1)')+' '+button('Append class stack','append81()','primary'):'')+'</div>'
+ return '<div class="card"><h2>V82 · '+(a.blankOnly?'Blank template':'Recognition profile')+'</h2><p>'+status+'</p><p>Stability checks use altered copies of the source. They never count as student scans. Inspect any unstable layout carefully.</p>'+(a.blankOnly?button('Attach key',"filePick('.pdf',prepare81)",'primary')+button('Photograph key',"photo82('Key',prepare81,a.profiles.map(p=>p.keySize))"):ready(a)?button('Add submission','uploadOne(-1,-1)')+' '+button('Append class stack','append81()','primary')+button('Photograph submission','photoSubmission(-1,-1)')+button('Add photo stack',"photo82('Class stack',append81,a.profiles.map(p=>p.keySize))"):'')+'</div>'
 }
-function append81(){
- filePick('.pdf',async file=>{
+function append81(photo){
+ const receive=async file=>{
  if(busy)return
  const doc=a,ctl=new AbortController(),m=$('#modal')
  let pdf
@@ -669,17 +699,20 @@ function append81(){
  await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
  select(x,'Papers')
  }catch(e){if(!ctl.signal.aborted)alert('No papers appended. '+e.message)}finally{busy=false;m.onclose=null;closeModal();await pdf?.close()}
- })
+ }
+ if(photo)return receive(photo)
+ filePick(".pdf",receive)
 }
 function createDesk(ver=''){adding=ver
- modal(adding?'Add version '+adding:'New assessment',(adding?'':button('Prepare profile without students','profileForm()'))+'<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="v81" onchange="if(this.checked)for(const id of [&quot;unified&quot;,&quot;regions&quot;,&quot;printed&quot;])document.getElementById(id).checked=false"> Universal initialization · V81</label><label><input type="checkbox" id="unified"  onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ modal(adding?'Add version '+adding:'New assessment',(adding?'':button('Prepare profile without students','profileForm()'))+'<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="v81" onchange="if(this.checked)for(const id of [&quot;unified&quot;,&quot;regions&quot;,&quot;printed&quot;])document.getElementById(id).checked=false"> Universal initialization · V82</label><label><input type="checkbox" id="unified"  onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
  parts(1);if(adding){$('#title').value=a.title;$('#title').disabled=true}
 }
-function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('')}
-const pdfOpen=async bytes=>(await import('../v73/src/pdf-input.js')).openPdf(new Blob([bytes],{type:'application/pdf'}),new AbortController().signal)
+function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('');photoButtons(document.querySelectorAll('.pdf'))}
+const pdfOpen=async bytes=>(await import('./photo82.js')).openSource(new Blob([bytes],{type:'application/pdf'}),new AbortController().signal)
 async function newDesk(){
- const title=$('#title').value.trim(),files=[...document.querySelectorAll('.pdf')].map(x=>x.files[0])
- if(!title||files.includes(undefined)||!$('#order').checked)return alert('Enter a title, attach PDFs and verify order.')
+ const title=$('#title').value.trim(),files=[...document.querySelectorAll('.pdf')].map(x=>x.photo||x.files[0])
+ if(files.some(f=>f?.type==='application/x-scree-photo')&&!$('#v81').checked)return alert('Select Universal initialization for photos.')
+ if(!title||files.includes(undefined)||!$('#order').checked)return alert('Enter a title, attach the pages and verify order.')
  if(busy)return
  busy=true
  try{
@@ -845,10 +878,10 @@ async function init(){
  navigator.serviceWorker?.register('./sw.js').catch(()=>note('Offline mode unavailable'))
  new MutationObserver(()=>{for(const c of document.querySelectorAll('.recovered-key-figure figcaption'))if(c.textContent==='[object Object]')c.textContent='Aligned student sheet'}).observe(document.body,{childList:true})
 
- let req=indexedDB.open('scree-assessment-desk-81',1)
+ let req=indexedDB.open('scree-assessment-desk-82',1)
  req.onupgradeneeded=()=>{req.result.createObjectStore('work');req.result.createObjectStore('files')}
  db=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
- let last=[];try{last=JSON.parse(localStorage.getItem('desk-last-81'))||[]}catch{}
+ let last=[];try{last=JSON.parse(localStorage.getItem('desk-last-82'))||[]}catch{}
  a=await tx(w=>w.get(last[0]||''),'readonly')
  if(!a){a=sample();await tx(w=>w.put(a,a.id))}
  await digits.decode();go(tabs.includes(last[1])?last[1]:'Overview')

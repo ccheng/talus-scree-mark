@@ -35,7 +35,8 @@ def pdf(kind, key, damaged=False, blank=False, size=3):
 
 def source(**args):
     return dict(name='form.pdf',mimeType='application/pdf',buffer=base64.b64decode(pdf('mixed',**args)))
-with sync_playwright() as pw:
+if __name__=="__main__":
+  with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--no-sandbox'])
     p=b.new_page()
     p.set_default_timeout(15000)
