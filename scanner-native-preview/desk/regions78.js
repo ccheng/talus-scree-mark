@@ -200,7 +200,7 @@ async function identify(image,g,blocks,ocr){
  const bubbleName=bubbles.join(' ').trim(),writtenName=writing.join(' ').trim()
  return {name:bubbleName||writtenName,bubbleName,writtenName,nameImage:c.toDataURL()}
 }
-function inspect(image,blocks,signal){
+export function inspect(image,blocks,signal){
  const el=(tag,msg='')=>{const e=document.createElement(tag);e.textContent=msg;return e}
  const box=el('dialog'),cv=el('canvas'),ctx=cv.getContext('2d'),err=el('p')
  box.style.cssText='width:min(92vw,850px);max-height:90dvh;overflow:auto'
@@ -320,6 +320,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    progress('Reading regions · '+page+' / '+pages.length)
    const image=await renderPage(page),g=toGrayImage(image),record={registration:s.regions.registration}
    records.set(page,record)
+   if(strategy?.observe)await strategy.observe(g,s.regions)
    const {items,reading}=await process(image,g,s.regions,answers,writer,signal,record)
    const names=await identify(image,g,s.regions,ocr)
    results.push({page,...names,reading,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})

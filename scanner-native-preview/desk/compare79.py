@@ -54,7 +54,8 @@ run="""async ([v,k,s,include=false])=>{
  const timer=setInterval(()=>{for(const b of document.querySelectorAll('dialog[open] button'))
    if(['Use these regions','Skip remaining'].includes(b.innerText))b.click()},100)
  try{
-  const batch=v===80?await (await import('./unified80.js')).unifiedBatch(...args,records,async()=>''):
+  const batch=v===81?await (await import('./profile81.js')).scanBatch({v81:true},...args,records,async()=>''):
+   v===80?await (await import('./unified80.js')).unifiedBatch(...args,records,async()=>''):
    v===76?await (await import('./batch76.js')).collectiveBatch(...args,createScannerDiagnostics('cd7bd71671cdd47afe878712'),records):
    v===77?await (await import('./printed77.js')).printedBatch(...args,records):
    await (await import('./regions78.js')).regionalBatch(...args,records,async()=>'')
@@ -74,11 +75,11 @@ with sync_playwright() as pw:
     failures=[]
     for kind in ('empty','printed','mixed'):
         key,stack=pdf(kind,True),pdf(kind,False)
-        for v in (76,77,78,80):
+        for v in (76,77,78,80,81):
             rows=p.evaluate(run,[v,key,stack])
             if isinstance(rows,str):
                 print(kind,v,rows,flush=True)
-                if v in (78,80) or (kind,v) in [('empty',76),('printed',77)]:failures.append((kind,v))
+                if v in (78,80,81) or (kind,v) in [('empty',76),('printed',77)]:failures.append((kind,v))
                 continue
             assert len(rows)==4
             if rows[3] is not None: failures.append((kind,v,'wrong layout'))
@@ -92,13 +93,14 @@ with sync_playwright() as pw:
                     if score==int(n==0 or i==12):correct+=1
                     else:errors+=1
             print(kind,v,'exact',exact,'correct',correct,'wrong',errors,'held/pending',39-correct-errors,'wrong form held',rows[3] is None,flush=True)
-            if errors or ((v in (78,80) or (kind,v) in [('empty',76),('printed',77)]) and (exact,correct)!=(39,39)):
+            if errors or ((v in (78,80,81) or (kind,v) in [('empty',76),('printed',77)]) and (exact,correct)!=(39,39)):
                 failures.append((kind,v))
     key,stack=pdf('mixed',True,True),pdf('mixed',False,True)
-    for include in (False,True):
-        rows=p.evaluate(run,[80,key,stack,include])
+    for version in (80,81):
+      for include in (False,True):
+        rows=p.evaluate(run,[version,key,stack,include])
         assert isinstance(rows,list) and rows[3] is None,rows
         assert rows[4]==(rows[0] if include else None) and rows[0] is not None
-        print('damaged key + page, inspection',include,'PASS')
+        print(version,'damaged key + page, inspection',include,'PASS')
     browser.close()
     assert not failures,failures

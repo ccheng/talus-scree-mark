@@ -48,7 +48,7 @@ export function verifiedSites(g,points,pool){
  return added
 }
 
-export async function prepare(g,count,render,progress,signal){
+export async function prepare(g,count,render,progress,signal,acceptSample){
  const model={revision:80,samples:0}
  if(count<3)return {...model,blocks:discover(g)}
  const samples=[],limit=Math.min(17,count)
@@ -60,6 +60,7 @@ export async function prepare(g,count,render,progress,signal){
   model.dims??=dims
   if(dims!==model.dims)continue
   const gray=toGrayImage(image)
+  if(acceptSample&&!await acceptSample(gray))continue
   if(!samples.length){
    const first=await contextualPage(gray,signal,{textRejected:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0})
    model.hints=first.text.filter(t=>t.ocr).map(({x,y,radius})=>({x,y,radius,ocr:true}))

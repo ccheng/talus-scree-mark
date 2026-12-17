@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk</title>
+<title>Scree Mark · Assessment desk · V81</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -71,14 +71,14 @@ function render(){
  const n=pending().length
  $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V80 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
- if(!temporary)try{localStorage.setItem('desk-last',JSON.stringify([a.id,tab]))}catch{}
+ if(!temporary)try{localStorage.setItem('desk-last-81',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
  if(tab==='Review'&&n)draw(...pending()[pos%n])
 }
 function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+(x.archive?'Archived · ':'')+versions(x).length+' versions · '+versions(x).reduce((n,v)=>n+v.rows.length,0)+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
 function overview(){
  const all=a.qs.length*a.rows.length,n=pending().length,done=a.rows.reduce((s,r)=>s+r.cells.filter(c=>c.score!==null).length,0)
- return sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
+ return profileStatus()+sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
 }
 function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
@@ -194,7 +194,7 @@ async function fresh(){a=sample();await save();select(a)}
 const versions=(x=a)=>[x,...(x.others||[])]
 const label=v=>v.version||'A'
 const ready=v=>v.qs.length&&(v.sample||v.next===v.parts)
-const countFiles=v=>v.sample?0:v.mapping?2:v.parts*2
+const countFiles=v=>v.sample?0:v.standalone?1:v.mapping?2:v.parts*2
 const allFiles=id=>tx((w,f)=>f.get(id),'readonly')
 async function getFiles(id){return (await allFiles(id)||[]).slice(a.offset||0)}
 function pack(v){
@@ -325,7 +325,7 @@ async function movePaper(i,k){
  const files=await allFiles(a.id)
  const next={name:old.name,check:old.check,refs,cells:[],nameRead:old.nameRead}
  await models()
- const {additionalPage}=await import('./unified80.js')
+ const {additionalPage}=await import('./profile81.js')
  const previews=[]
  for(let [p,[index,n]] of refs.entries()){
  const pdf=await pdfOpen(files[index])
@@ -385,23 +385,20 @@ function uploadOne(i,part){
  if(pdf.count!==(part<0?doc.parts:1))throw Error('Incorrect page count.')
  const row=i<0?{name,check:false,cells:[]}:structuredClone(doc.rows[i])
  await models()
- const {additionalPage}=await import('./unified80.js')
- let previews=[],evidence=[]
+ const {additionalPage}=await import('./profile81.js')
+ let previews=[],evidence=[],samples=[]
  for(let n=1;n<=pdf.count;n++){
  const p=part<0?n-1:part,im=await pdf.render(n)
  const pairs=doc.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
  const result=await additionalPage(im,doc.profiles[p],Object.fromEntries(pairs.map(([q])=>[q.id,q.key])))
  evidence.push(result.evidence)
- for(const [q,j] of pairs){
- const c=result.items.find(t=>t.id===q.id)
- if(!c)throw Error('Question mismatch')
- row.cells[j]={score:c.pending?null:Number(c.points),value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined)}
- }
+ putCells81(row,pairs,result)
+ if(i<0&&result.sample)samples[p]=result.sample
  const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
  previews.push(cv)
  }
  if(doc!==a||!$('#modal').open)return
- staged={doc,bytes,row,i,part}
+ staged={doc,bytes,row,i,part,samples}
  const summary=r=>r?r.cells.reduce((s,c)=>s+(c.score||0),0)+' awarded · '+r.cells.filter(c=>c.score===null).length+' pending':'New submission'
  modal(name+' · Version '+label(doc),'<p>Existing · '+summary(doc.rows[i])+'</p><p>Proposed · '+summary(row)+'</p><p>Print comparison · '+esc(evidence.join(', '))+'</p><div id="proof"></div><label><input type="checkbox" id="verified"> I checked the student, page order and version against the key.</label>'+button(i<0?'Add submission':'Accept replacement','commitOne()','primary'))
  $('#proof').append(...previews)
@@ -415,6 +412,10 @@ async function commitOne(){
  busy=true
  try{
  const files=await allFiles(a.id),x=structuredClone(a)
+ if(i<0&&x.v81){
+ const {refine}=await import('./profile81.js')
+ staged.samples.forEach((o,p)=>refine(x.profiles[p],o))
+ }
  if(i>=0){
  const old=x.rows[i]
  row.previous={cells:old.cells,refs:old.refs||{},nameRead:old.nameRead}
@@ -570,8 +571,108 @@ function applyMatches(){
  log('Confirmed '+chosen.length+' roster matches');closeModal();change()
 }
 
+function putCells81(row,pairs,result){
+ for(const [q,j] of pairs){
+ const c=result.items.find(t=>t.id===q.id)
+ if(!c)throw Error('Question mismatch')
+ row.cells[j]={score:c.pending?null:Number(c.points),value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined)}
+ }
+}
+function profileForm(){
+ modal('Prepare a profile','<p>Use a complete key PDF, a blank form, or both. No student papers required. Each file must use the same page order.</p><label>Assessment name<input id="profileTitle"></label><label>Key PDF<input type="file" id="key81" accept=".pdf"></label><label>Blank PDF<input type="file" id="blank81" accept=".pdf"></label>'+button('Inspect layout','prepare81()','primary'))
+}
+async function prepare81(attached){
+ if(busy)return
+ const doc=a,title=attached?a.title:$('#profileTitle').value.trim()
+ const key=attached||$('#key81').files[0],blank=!attached&&$('#blank81').files[0]
+ if(!title||!key&&!blank)return alert('Enter a title and select a key or blank.')
+ busy=true
+ const ctl=new AbortController(),m=$('#modal')
+ let kp,bp
+ try{
+ modal('Preparing profile','<p id="status">Checking source pages…</p>')
+ m.onclose=()=>ctl.abort()
+ await models()
+ const {createProfile}=await import('./profile81.js')
+ const kb=key&&await key.arrayBuffer(),bb=attached?(await allFiles(doc.id))[doc.offset||0]:blank&&await blank.arrayBuffer()
+ if(kb)kp=await pdfOpen(kb)
+ if(bb)bp=await pdfOpen(bb)
+ const parts=(kp||bp).count
+ if(parts>8||kp&&bp&&kp.count!==bp.count)throw Error('Use matching files of up to eight pages.')
+ const x=attached?structuredClone(doc):{title,id:uid(),parts,paired:true,log:[],rows:[],qs:[],profiles:[],next:0,unified:true,v81:true,standalone:true}
+ for(let p=0;p<parts;p++){
+ ctl.signal.throwIfAborted()
+ $('#status').textContent='Page '+(p+1)+' of '+parts
+ const {profile,questions}=await createProfile(await kp?.render(p+1),await bp?.render(p+1),attached?doc.profiles[p]:null,ctl.signal)
+ x.profiles[p]=profile
+ for(const q of questions)x.qs.push({...q,part:p,module:'Part '+(p+1),level:'All',outcome:q.type==='WR'?q.id:'All',display:q.type+(1+x.qs.filter(t=>t.type===q.type).length)})
+ }
+ ctl.signal.throwIfAborted()
+ x.date=Date.now();x.next=kb?parts:0;x.blankOnly=!kb
+ x.log.push({date:x.date,text:kb?'Key confirmed':'Blank template prepared'})
+ const files=attached?await allFiles(doc.id):[kb||bb,...(kb&&bb?[bb]:[])]
+ if(attached){x.keyIndex=files.length;files.push(kb)}
+ x.fileCount=files.length
+ await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
+ select(x)
+ }catch(e){if(!ctl.signal.aborted)alert(e.message)}finally{busy=false;m.onclose=null;closeModal();await kp?.close();await bp?.close()}
+}
+function profileStatus(){
+ if(!a.v81||!a.profiles)return ''
+ const status=a.profiles.map((p,i)=>'Page '+(i+1)+' · '+p.evidence.length+' distinct student scans sampled · '+p.synthetic.filter(t=>t.stable).length+' of '+p.synthetic.length+' stability checks passed').join('<br>')
+ return '<div class="card"><h2>V81 · '+(a.blankOnly?'Blank template':'Recognition profile')+'</h2><p>'+status+'</p><p>Stability checks use altered copies of the source. They never count as student scans. Inspect any unstable layout carefully.</p>'+(a.blankOnly?button('Attach key',"filePick('.pdf',prepare81)",'primary'):ready(a)?button('Add submission','uploadOne(-1,-1)')+' '+button('Append class stack','append81()','primary'):'')+'</div>'
+}
+function append81(){
+ filePick('.pdf',async file=>{
+ if(busy)return
+ const doc=a,ctl=new AbortController(),m=$('#modal')
+ let pdf
+ busy=true
+ try{
+ modal('Checking stack','<p id="status"></p>')
+ m.onclose=()=>ctl.abort()
+ const bytes=await file.arrayBuffer()
+ pdf=await pdfOpen(bytes)
+ if(pdf.count%doc.parts)throw Error('Incomplete student groups. Use consecutive papers.')
+ await models()
+ const {additionalPage,refine}=await import('./profile81.js')
+ const x=structuredClone(doc),files=await allFiles(doc.id),count=pdf.count/doc.parts
+ for(let i=0;i<count;i++){
+ const row={name:'Student '+(x.rows.length+1),refs:{},check:true,cells:[]}
+ for(let p=0;p<x.parts;p++){
+ ctl.signal.throwIfAborted()
+ const n=i*x.parts+p+1
+ $('#status').textContent='Page '+n+' of '+pdf.count
+ const im=await pdf.render(n),pairs=doc.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
+ const result=await additionalPage(im,doc.profiles[p],Object.fromEntries(pairs.map(([q])=>[q.id,q.key])))
+ if(!result.sample)throw Error('Page '+n+' needs individual inspection. Add this paper separately.')
+ putCells81(row,pairs,result)
+ refine(x.profiles[p],result.sample)
+ row.refs[p]=[files.length,n]
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ const thumb=document.createElement('canvas');thumb.width=460;thumb.height=460*im.height/im.width;thumb.getContext('2d').drawImage(cv,0,0,460,thumb.height)
+ const label=document.createElement('p');label.textContent=row.name+' · Page '+(p+1)+' · '+result.evidence
+ m.append(label,thumb)
+ }
+ x.rows.push(row)
+ }
+ ctl.signal.throwIfAborted()
+ $('#status').textContent='Inspect all '+count+' papers in consecutive order. Identical layouts can have different keys.'
+ m.insertAdjacentHTML('beforeend','<label><input type="checkbox" id="approve81"> I verified every version, paper and page order against this key.</label><button id="accept81" class="primary">Append papers</button>')
+ await new Promise((resolve,reject)=>{
+ ctl.signal.addEventListener('abort',reject,{once:true})
+ $('#accept81').onclick=()=>{if($('#approve81').checked)resolve()}
+ })
+ if(doc!==a||ctl.signal.aborted)return
+ files.push(bytes);x.fileCount=files.length;x.date=Date.now()
+ x.log.push({date:x.date,text:'Appended '+count+' papers'})
+ await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
+ select(x,'Papers')
+ }catch(e){if(!ctl.signal.aborted)alert('No papers appended. '+e.message)}finally{busy=false;m.onclose=null;closeModal();await pdf?.close()}
+ })
+}
 function createDesk(ver=''){adding=ver
- modal(adding?'Add version '+adding:'New assessment','<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="unified" onchange="if(this.checked)document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ modal(adding?'Add version '+adding:'New assessment',(adding?'':button('Prepare profile without students','profileForm()'))+'<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="v81" onchange="if(this.checked)for(const id of [&quot;unified&quot;,&quot;regions&quot;,&quot;printed&quot;])document.getElementById(id).checked=false"> Universal initialization · V81</label><label><input type="checkbox" id="unified"  onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
  parts(1);if(adding){$('#title').value=a.title;$('#title').disabled=true}
 }
 function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('')}
@@ -582,14 +683,14 @@ async function newDesk(){
  if(busy)return
  busy=true
  try{
- const minimum=$('#unified').checked||$('#regions').checked||$('#printed').checked?1:3;let data=[],n,mode=$('#mode').value,k=+$('#count').value,combined=mode!=='separate'
+ const minimum=$('#v81').checked||$('#unified').checked||$('#regions').checked||$('#printed').checked?1:3;let data=[],n,mode=$('#mode').value,k=+$('#count').value,combined=mode!=='separate'
  for(let [i,file] of files.entries()){
  let bytes=await file.arrayBuffer(),pdf=await pdfOpen(bytes),count=pdf.count;await pdf.close()
  if(combined){if(i===0&&count!==k)throw Error("Key page count differs from pages per student.");if(i===1){if(count%k||count<minimum*k)throw Error("Incomplete student groups. Check for missing or extra pages.");n=count/k}}else if(i%2===0?count!==1:count<minimum||n&&count!==n)throw Error('Expected one-page keys and equal stack sizes. Standard mode needs three students.')
  if(!combined&&i%2)n=count
  data.push(bytes)
  }
- let x={id:uid(),title,unified:$('#unified').checked,regions:$('#regions').checked,printed:$('#printed').checked,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
+ let x={id:uid(),title,v81:$('#v81').checked,unified:$('#v81').checked||$('#unified').checked,regions:$('#regions').checked,printed:$('#printed').checked,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
  if(adding){
  const old=await allFiles(a.id)||[]
  x={...x,id:a.id,version:adding,offset:old.length,others:versions().map(pack),roster:a.roster,archive:a.archive}
@@ -600,7 +701,7 @@ async function newDesk(){
  closeModal();select(x);if(combined)pairing()
  }catch(e){alert(e.message)}finally{busy=false}
 }
-function sources(){if(a.sample)return ''
+function sources(){if(a.sample||a.blankOnly)return ''
  return '<div class="card"><h2>Source PDFs</h2>'+(a.mapping&&!a.next?button(a.paired?'Inspect pairing':'Pair pages','pairing()','primary'):'')+range(a.parts).map(p=>button('Key '+(p+1),'view('+p+',0)')).join(' ')+(a.mapping&&!a.paired?'<p>Confirm the paper order before marking.</p>':a.next<a.parts?'<p>Saved inputs · '+a.next+' of '+a.parts+' stacks marked</p>'+button('Mark stack '+(a.next+1),'scan()','primary'):'<p>All stacks processed. Open Papers for student scans.</p>')+'</div>'
 }
 async function view(part,n){
@@ -613,7 +714,7 @@ async function view(part,n){
  return
  }
  modal(n?a.rows[n-1].name:'Answer key','<canvas id="page"></canvas>');let cv=$('#page')
- const [index,page]=n?fileRef(n-1,part):[(a.offset||0)+(a.mapping?0:2*part),a.mapping?part+1:1];const pdf=await pdfOpen((await allFiles(id))[index])
+ const [index,page]=n?fileRef(n-1,part):a.standalone?[a.keyIndex??(a.offset||0),part+1]:[(a.offset||0)+(a.mapping?0:2*part),a.mapping?part+1:1];const pdf=await pdfOpen((await allFiles(id))[index])
  try{let im=await pdf.render(page);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
 }
 function crop(block){
@@ -689,7 +790,7 @@ async function scan(){
  const m=$('#modal');m.onclose=()=>ctl.abort()
  try{
  await models()
- const [{scanBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all([import('./unified80.js'),import('../v73/src/scanner-key-review.js'),import('../v73/src/scanner-diagnostics-d9jk2.js')])
+ const [{scanBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all([import('./profile81.js'),import('../v73/src/scanner-key-review.js'),import('../v73/src/scanner-diagnostics-d9jk2.js')])
  const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
  let {results,answers,maxima=[]}=await scanBatch(a,file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,records,nameOCR,createScannerDiagnostics('cd7bd71671cdd47afe878712'))
  ctl.signal.throwIfAborted()
@@ -744,10 +845,10 @@ async function init(){
  navigator.serviceWorker?.register('./sw.js').catch(()=>note('Offline mode unavailable'))
  new MutationObserver(()=>{for(const c of document.querySelectorAll('.recovered-key-figure figcaption'))if(c.textContent==='[object Object]')c.textContent='Aligned student sheet'}).observe(document.body,{childList:true})
 
- let req=indexedDB.open('scree-assessment-desk',1)
+ let req=indexedDB.open('scree-assessment-desk-81',1)
  req.onupgradeneeded=()=>{req.result.createObjectStore('work');req.result.createObjectStore('files')}
  db=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
- let last=[];try{last=JSON.parse(localStorage.getItem('desk-last'))||[]}catch{}
+ let last=[];try{last=JSON.parse(localStorage.getItem('desk-last-81'))||[]}catch{}
  a=await tx(w=>w.get(last[0]||''),'readonly')
  if(!a){a=sample();await tx(w=>w.put(a,a.id))}
  await digits.decode();go(tabs.includes(last[1])?last[1]:'Overview')
