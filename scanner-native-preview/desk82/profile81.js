@@ -1,10 +1,11 @@
+import {any} from './nr-order.js'
 import {openSource} from './photo82.js'
 import {prepare,locate,additionalPage as legacy,scanBatch as baseline} from './unified80.js'
 import {align,discover,inspect,layout,read,extra,regionalBatch} from './regions78.js?v=81'
 import {makeTemplate} from './batch76.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
 import {recurring,printWindows} from '../v73/src/scanner-collective.js'
-import {confirmRecoveredKey} from '../v73/src/scanner-key-review.js'
+import {confirmRecoveredKey} from './key82.js'
 
 const dims=g=>g.width+'x'+g.height
 const sites=b=>b.flatMap(t=>t.rows.flat().map(({x,y,radius})=>({x,y,radius})))
@@ -105,7 +106,7 @@ export async function createProfile(key,blank,prior,signal){
   details.lastElementChild.remove()
  }
  const answers=await pending
- const questions=template.items.map(t=>({id:t.id,type:t.kind.toUpperCase(),key:t.kind==='nr'?answers[t.id].padEnd(4):answers[t.id]}))
+ const questions=template.items.map(t=>({id:t.id,anyOrder:any(answers,t.id),type:t.kind.toUpperCase(),key:t.kind==='nr'?answers[t.id].padEnd(4):answers[t.id]}))
  if(l.wr.length&&!confirm('Confirm teacher score maxima '+l.wr.map(r=>r.length-2).join(', ')))throw Error('Cancelled')
  l.wr.forEach((r,i)=>questions.push({id:'WR'+(i+1),type:'WR',key:'',max:r.length-2}))
  return {profile:p,questions}
