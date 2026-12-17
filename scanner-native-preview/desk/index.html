@@ -69,7 +69,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V78 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V80 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -325,7 +325,7 @@ async function movePaper(i,k){
  const files=await allFiles(a.id)
  const next={name:old.name,check:old.check,refs,cells:[],nameRead:old.nameRead}
  await models()
- const additionalPage=async(im,profile,key)=>profile.revision===78?(await import('./regions78.js')).extra(im,profile,key):profile.revision===77?(await import('./printed77.js')).extra(im,profile,key):(await import('./batch76.js')).additionalPage(im,profile,key)
+ const {additionalPage}=await import('./unified80.js')
  const previews=[]
  for(let [p,[index,n]] of refs.entries()){
  const pdf=await pdfOpen(files[index])
@@ -385,7 +385,7 @@ function uploadOne(i,part){
  if(pdf.count!==(part<0?doc.parts:1))throw Error('Incorrect page count.')
  const row=i<0?{name,check:false,cells:[]}:structuredClone(doc.rows[i])
  await models()
- const additionalPage=async(im,profile,key)=>profile.revision===78?(await import('./regions78.js')).extra(im,profile,key):profile.revision===77?(await import('./printed77.js')).extra(im,profile,key):(await import('./batch76.js')).additionalPage(im,profile,key)
+ const {additionalPage}=await import('./unified80.js')
  let previews=[],evidence=[]
  for(let n=1;n<=pdf.count;n++){
  const p=part<0?n-1:part,im=await pdf.render(n)
@@ -571,7 +571,7 @@ function applyMatches(){
 }
 
 function createDesk(ver=''){adding=ver
- modal(adding?'Add version '+adding:'New assessment','<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ modal(adding?'Add version '+adding:'New assessment','<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="unified" onchange="if(this.checked)document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
  parts(1);if(adding){$('#title').value=a.title;$('#title').disabled=true}
 }
 function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('')}
@@ -582,14 +582,14 @@ async function newDesk(){
  if(busy)return
  busy=true
  try{
- const minimum=$('#regions').checked||$('#printed').checked?1:3;let data=[],n,mode=$('#mode').value,k=+$('#count').value,combined=mode!=='separate'
+ const minimum=$('#unified').checked||$('#regions').checked||$('#printed').checked?1:3;let data=[],n,mode=$('#mode').value,k=+$('#count').value,combined=mode!=='separate'
  for(let [i,file] of files.entries()){
  let bytes=await file.arrayBuffer(),pdf=await pdfOpen(bytes),count=pdf.count;await pdf.close()
  if(combined){if(i===0&&count!==k)throw Error("Key page count differs from pages per student.");if(i===1){if(count%k||count<minimum*k)throw Error("Incomplete student groups. Check for missing or extra pages.");n=count/k}}else if(i%2===0?count!==1:count<minimum||n&&count!==n)throw Error('Expected one-page keys and equal stack sizes. Standard mode needs three students.')
  if(!combined&&i%2)n=count
  data.push(bytes)
  }
- let x={id:uid(),title,regions:$('#regions').checked,printed:$('#printed').checked,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
+ let x={id:uid(),title,unified:$('#unified').checked,regions:$('#regions').checked,printed:$('#printed').checked,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
  if(adding){
  const old=await allFiles(a.id)||[]
  x={...x,id:a.id,version:adding,offset:old.length,others:versions().map(pack),roster:a.roster,archive:a.archive}
@@ -689,9 +689,9 @@ async function scan(){
  const m=$('#modal');m.onclose=()=>ctl.abort()
  try{
  await models()
- const [{collectiveBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all(['scanner-collective-batch','scanner-key-review','scanner-diagnostics-d9jk2'].map(x=>x==='scanner-collective-batch'?import('./batch76.js'):import('../v73/src/'+x+'.js')))
+ const [{scanBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all([import('./unified80.js'),import('../v73/src/scanner-key-review.js'),import('../v73/src/scanner-diagnostics-d9jk2.js')])
  const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
- let {results,answers,maxima=[]}=a.regions?await (await import("./regions78.js")).regionalBatch(file(0),file(1),ctl.signal,t=>$("#status").textContent=t,confirmRecoveredKey,records,nameOCR):a.printed?await (await import("./printed77.js")).printedBatch(file(0),file(1),ctl.signal,t=>$("#status").textContent=t,confirmRecoveredKey,records):await collectiveBatch(file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,createScannerDiagnostics('cd7bd71671cdd47afe878712'),records)
+ let {results,answers,maxima=[]}=await scanBatch(a,file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,records,nameOCR,createScannerDiagnostics('cd7bd71671cdd47afe878712'))
  ctl.signal.throwIfAborted()
  let qs=Object.entries(answers).map(([id,key])=>({id,key,type:id.startsWith('NR')?'NR':'MC',module:'Part '+(p+1),level:'All',outcome:'All',part:p}))
  if(a.printed&&!confirm('Check page '+(p+1)+' against the original. Found '+qs.filter(q=>q.type==='MC').length+' multiple choice, '+qs.filter(q=>q.type==='NR').length+' numerical and '+maxima.length+' teacher score rows. Cancel if any are missing or unexpected.'))return
@@ -699,7 +699,7 @@ async function scan(){
  if(!confirm('Teacher scores in column order. Check maximum marks '+maxima.join(', ')+'. The separate half mark adds 0.5. Continue?'))return
  maxima.forEach((max,i)=>qs.push({id:'WR'+(i+1),max,key:'',type:'WR',module:'Part '+(p+1),level:'All',outcome:'WR'+(i+1),part:p}))
  }
- if(a.printed||a.regions)for(const type of ['MC','NR','WR']){
+ if(a.unified||a.printed||a.regions)for(const type of ['MC','NR','WR']){
  let number=a.qs.filter(q=>q.type===type).length
  for(const q of qs.filter(q=>q.type===type))q.display=type+(++number)
  }
