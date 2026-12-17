@@ -1,3 +1,4 @@
+import * as mcRules from './mc82.js'
 // Keep the scoring rule separate from the response and from the enumerable key IDs.
 const rules=Symbol('anyOrder')
 export const digits=s=>typeof s==='string'&&s.length<=4&&/^[0-9]{1,4} *$/.test(s)
@@ -7,7 +8,7 @@ export function tagged(answers,ids){
  return answers
 }
 export function saved(qs){
- return tagged(Object.fromEntries(qs.map(q=>[q.id,q.key])),qs.filter(q=>q.type==='NR'&&q.anyOrder).map(q=>q.id))
+ return mcRules.attach(tagged(Object.fromEntries(qs.map(q=>[q.id,q.key])),qs.filter(q=>q.type==='NR'&&q.anyOrder).map(q=>q.id)),Object.fromEntries(qs.filter(q=>q.type==="MC").map(q=>[q.id,q])))
 }
 export function match(key,value,unordered){
  if(!unordered)return key===value

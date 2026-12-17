@@ -1,3 +1,4 @@
+import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
 import {circles,sample,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js'
@@ -158,7 +159,7 @@ export function read(g,l,student=true){
  const mc=l.mc.map((r,i)=>{
   if(l.methods[i]==='empty')return base.mc[j++]
   const k=pick(g,r)
-  return k===-2?{reason:'Check marks'}:{value:k<0?' ':'ABCDE'[k],method:'printed'}
+  return k===-2?{reason:'Check marks',printed:true,scores:r.map(p=>sample(g,p,'nr'))}:{value:k<0?' ':'ABCDE'[k],method:'printed'}
  })
  return {mc,nr:base.nr}
 }
@@ -299,7 +300,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
   signal.throwIfAborted()
  await inspect(keyImage,blocks,signal)
  const l=layout(blocks),template=makeTemplate(l),kr=read(kg,l,false)
- const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,kind:template.items[i].kind,rawText:q.value,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank',review:!!q.reason}))
+ const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,kind:template.items[i].kind,multi:mcRules.multi(q),rawText:q.value,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank',review:!!q.reason}))
   const sheets=[],results=[]
   for(let page=1;page<=pages.length;page++){
    progress('Registering regions · '+page+' / '+pages.length)
@@ -315,7 +316,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
   if(!verification?.batchConfirmed)throw Error('Confirm the key and stack first.')
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?verification.answers[t.id].trimEnd().padEnd(4):verification.answers[t.id]]))
-  tagged(answers,verification.anyOrder)
+  mcRules.attach(tagged(answers,verification.anyOrder),verification.settings)
   const approved=sheets.filter(s=>approvedPage({...s,reading:true},verification))
   for(let page=1;page<=pages.length;page++){
    const s=approved.find(t=>t.page===page)

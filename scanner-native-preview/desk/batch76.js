@@ -1,3 +1,4 @@
+import * as mcRules from './mc82.js'
 import {tagged,any,match} from './nr-order.js'
 import {review73} from './review82.js';
 import {approvedPage} from '../v73/src/scanner-review-v71.js';
@@ -20,7 +21,7 @@ function observations(template,reading){
  const values=[...reading.mc,...reading.nr];
  return template.items.map(({id,kind},j)=>{
   const q=values[j],blank=q.value?.trim()==='';
-  return {id,kind,status:q.reason?'ambiguous':blank?'blank':'single',
+  return {id,kind,multi:mcRules.multi(q),status:q.reason?'ambiguous':blank?'blank':'single',
    rawText:blank?null:q.value??null,review:!!q.reason,reasons:q.reason?[q.reason]:[]};
  });
 }
@@ -52,6 +53,21 @@ export function provisional(template,answers,reading,identity){
    grade.score+=1-i.points
    if(i.pending)grade.pending--
    Object.assign(i,{pending:false,status:'correct',points:1,reason:'any order'})
+  }
+  if(items[j].kind==='mc'){
+   const {mcMode='single'}=mcRules.settings(answers,i.id)
+   const multi=items[j].multi
+   if(multi){
+    original[j]=multi;i.effective=multi;methods[j]='multiple';i.mcClear=true
+   }
+   if(mcMode!=='single'&&(multi||!items[j].review)){
+    const points=mcRules.score(answers[i.id],multi||original[j]||' ',mcMode,template.items[j].choices)
+    if(points!==null){
+     grade.score+=points-i.points
+     if(i.pending)grade.pending--
+     Object.assign(i,{points,pending:false,status:points?'correct':'incorrect',reason:mcRules.modes[mcMode]})
+    }
+   }
   }
   i.raw=original[j];i.method=methods[j];
   i.recovered=methods[j]==='adaptive-spatial'||!!reading.mc[j]?.recovered||methods[j]==='handwriting';
@@ -168,7 +184,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   counts.included=good.filter(p=>p.identity).length;
   records.profile={revision:76,dims,hints:hints.map(({x,y,radius,ocr})=>({x,y,radius,ocr:!!ocr})),layout,peers:good.filter(x=>x.identity).slice(0,17).map(x=>x.windows.map(w=>Array.from(w)))};
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
-  tagged(answers,confirmation.anyOrder)
+  mcRules.attach(tagged(answers,confirmation.anyOrder),confirmation.settings)
   counts.phase="grading";
   const results=pages.map(p=>p.error?p:{page:p.page,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
   for(const p of results)for(const [j,q] of (p.reading?.nr??[]).entries()){
