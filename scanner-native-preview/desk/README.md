@@ -45,3 +45,13 @@ The new batch76.js adapter stores versioned layout, filter hints, dimensions and
 1. One key plus one student without a prior profile. Compare the previous markTwoPdfs and optional blank/profile paths with a teacher-confirmed key/student layout. Synthetic copies may serve as perturbation checks only. Never count copies toward independent peer evidence, identity or held-out qualification.
 2. Reconnect camera and JPEG/PNG capture, including perspective correction and saved profile review. See frozen capture-panel and legacy classroom flow. Test glare, partial edges, skew and retakes on device.
 3. Qualify physical late papers, rescans, version switches, duplicate identities and iOS storage pressure before production. Include fallback profile creation from older saved sources.
+
+## V78 automatic regions preview
+
+Select Automatic regions for matching-layout key and student PDFs. Standard recurring V76 and printed V77 remain available. Automatic mode discovers each key page independently. It uses local pitch, bubble runs, two middle decimal sites over ten rows, repeated interior ink and separate half-score sites. It supports 4–5 MC options, 26/27-position alphabet rows (optional leading space), four-slot NR and teacher scores. Numbering follows detected columns and rows. It does not OCR printed question IDs. The desk retains its eight-page setup limit and the underlying circle detector rejects over 1,800 candidates per page.
+
+Compare the key overlay to the entire original before accepting. Check both MC methods, exclude unused rows explicitly, and check side and rotation for vertical names. OCR uses an estimated strip next to the alphabet. Both name readings need teacher verification. Cancel if a required region is missing. A short layout requires individual inspection. Registration uses a held-out affine fit for larger layouts and checks every matched site. Failed layouts stay held. Same geometry cannot establish test version. Verify the version yourself.
+
+This is experimental. Every page must yield matching blocks. There is no cross-page reconstruction of missing rows here. Ink-based classification does not identify the actual letters. Keep using Standard for established recurring scans, particularly when the key and student geometry differ.
+
+Run node --test printed77.test.mjs regions78.test.mjs in this folder. Run smoke78.py with the same server and browser environment as smoke.py for an independently generated mixed two-page key and interleaved stack, excluded rows, one incorrect response, name rotation, offline reload and replacement. No private assessment material is needed.
