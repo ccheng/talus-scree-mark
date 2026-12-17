@@ -73,7 +73,7 @@ function matches(a,b){
  }
  return true
 }
-function pick(g,row){
+export function pick(g,row){
  const scores=row.map(p=>sample(g,p,'nr'))
  if(scores.some(s=>s===null||s>.28&&s<.56))return -2
  const hits=scores.flatMap((s,i)=>s>=.56?[i]:[])
@@ -102,11 +102,11 @@ function patch(g,x,y,w,h){
  }
  ctx.putImageData(im,0,0);return c.toDataURL()
 }
-function assess(g,l,answers){
- const reading=read(g,l),t=makeTemplate(l),items=provisional(t,answers,reading,true).items,d=l.pitch
+export function assess(g,l,answers,reading=read(g,l)){
+ const t=makeTemplate(l),items=provisional(t,answers,reading,true).items,d=l.pitch
  for(let [i,r] of l.nr.entries()){
-  const q=items[l.mc.length+i]
-  q.image=patch(g,r[0].x-1.65*d,r[0].y-2.65*d,4.3*d,2.12*d)
+  const q=items[l.mc.length+i],step=r.step||d
+  q.image=patch(g,r[0].x-1.65*step,r[0].y-2.65*step,4.3*step,2.12*step)
   q.unresolved=!!reading.nr[i].reason
  }
  for(let [i,r] of l.wr.entries()){
