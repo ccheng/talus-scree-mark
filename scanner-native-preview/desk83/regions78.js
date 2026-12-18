@@ -317,7 +317,7 @@ export async function extra(image,profile,answers,strategy,ocr){
  const evidence=blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
  if(comparison==='inspect')throw Error('Check the printed version.')
  const signal=new AbortController().signal,writer=writingReader(signal)
- try{return {...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
+ try{return {layout:layout(blocks),...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
  finally{writer.close()}
 }
 export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){
@@ -365,7 +365,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
   const approved=sheets.filter(s=>approvedPage({...s,reading:true},verification))
   for(let page=1;page<=pages.length;page++){
    const s=approved.find(t=>t.page===page)
-   if(!s){results.push({page});continue}
+   if(!s){results.push({page,holdReason:records.get(page)?.failure||(!sheets.some(t=>t.page===page)?'Registration failed':verification.excluded.has(page)?'Excluded during page verification':'Page needs individual verification')});continue}
    progress('Reading regions · '+page+' / '+pages.length)
    const image=await renderPage(page),g=toGrayImage(image),record={registration:s.regions.registration}
    records.set(page,record)

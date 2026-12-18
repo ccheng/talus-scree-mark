@@ -19,6 +19,10 @@ export function recheck(c,q){
  if(!c)return
  if(c.before)recheck(c.before,q)
  if(c.held||c.method==='Teacher override')return
+ if(c.method==='Teacher transcription'&&Object.hasOwn(c,'originalBubble')){
+  c.score=decision(q,c.edit,c.confirmedBubble).score
+  return
+ }
  const bubble=!c.unresolved&&match(q.key,c.value,q.anyOrder)
  const writing=['Teacher transcription','teacher handwriting','handwriting'].includes(c.method)&&match(q.key,c.edit,q.anyOrder)
  if(bubble||writing){
@@ -28,4 +32,15 @@ export function recheck(c,q){
   if(!c.unresolved&&['Teacher transcription','teacher handwriting'].includes(c.method))c.score=0
   else{c.score=null;c.method='review'}
  }
+}
+
+// A single verified match suffices. An ordinary zero needs two complete readings.
+export function decision(q,writing,bubbles){
+ const parse=s=>s?s.replaceAll('_',' ').padEnd(4):undefined
+ const hand=parse(writing),bubble=parse(bubbles)
+ if(!hand&&!bubble)return {error:'Enter a reading or choose Both blank.',score:null}
+ for(const word of [hand,bubble])if(word&&(!/^[0-9 ][0-9. ][0-9. ][0-9 ]$/.test(word)||word.split('.').length>2))
+  return {error:'Use four slots with at most one decimal in a middle slot.',score:null}
+ const correct=[hand,bubble].some(word=>word&&match(q.key,word,q.anyOrder))
+ return {hand,bubble,score:correct?1:hand&&bubble?0:null}
 }

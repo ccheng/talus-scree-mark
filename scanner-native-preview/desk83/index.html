@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83 · Review</title>
+<title>Scree Mark · Assessment desk · V83.5 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -17,6 +17,16 @@ dialog{border:1px solid #ccd4dd;border-radius:14px;padding:22px;width:min(610px,
 @media(max-width:570px){nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:4px 0}nav button{font-size:clamp(8px,2.45vw,12px);padding:6px 0;justify-content:flex-start;letter-spacing:-.25px}nav button span{white-space:nowrap}nav svg{width:17px}.entry{width:125px}header strong{max-width:54%}header{gap:5px}header .pill{font-size:10px}header button{font-size:11px}}
 .photo82{width:min(740px,98vw);padding:14px}.photo82 [hidden]{display:none!important}.photo82 canvas,.photo82 video{display:block;width:auto;max-width:100%;height:auto;max-height:52vh;margin:8px auto;touch-action:none}.photo82 canvas{cursor:crosshair}.photo82 input{max-width:100%}.photo82 p{margin:8px 0}.photo82 #quality82{color:#914900;font-weight:600}
 .nrProof{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1fr);gap:8px;margin:12px 0}.nrProof canvas{display:block;width:100%;margin:10px 0}.nrProof img{max-width:100%;max-height:220px}.nrProof small{display:block}.choice83{min-width:44px;min-height:44px}
+
+main,article,.split>*,.card,.grid{min-width:0;max-width:100%}
+.grid,.proofScroll{overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+table.matrix{width:max-content;min-width:100%;border-collapse:separate}
+.matrix th:first-child,.matrix td:first-child{max-width:min(34vw,175px);white-space:normal;overflow-wrap:anywhere}
+.matrix td:first-child button{min-width:0;white-space:normal;padding:5px 2px}
+.matrix td:not(:first-child) button{min-width:70px}
+.hold{padding:10px 0;border-top:1px solid #ddd}.hold small{margin:5px 0}
+.proofScroll{max-height:46vh;margin:10px 0}.proofScroll canvas{min-width:680px;width:100%;max-width:none}
+details{margin:10px 0}summary{cursor:pointer;color:var(--accent);padding:5px 0}
 </style>
 <body><nav></nav><main></main><dialog id="modal"></dialog><div id="notice" role="status"></div>
 <script>
@@ -61,7 +71,7 @@ async function go(t){
 }
 function select(x,t='Overview'){a=x;failed=false;go(t)}
 const pending=()=>a.rows.flatMap((r,i)=>r.cells.flatMap((c,j)=>!a.qs[j].disabled&&c.score===null&&!c.held?[[i,j]]:[]))
-const held=()=>a.rows.filter(r=>r.cells.some(c=>c.held)).length
+const held=()=>new Set(holds().map(h=>h.i)).size
 const flag=t=>'<span class="pill warn">'+esc(t)+'</span>'
 const button=(t,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+esc(t)+'</button>'
 const goto=t=>button(t,"go('"+t+"')")
@@ -70,24 +80,24 @@ function groups(){let g=new Map();a.qs.forEach((q,j)=>{if(!q.disabled&&(!filter|
 const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
- const n=pending().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83 development<br>Local browser storage</small></footer>'
+ const n=pending().length+holds().length
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.5 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
- if(tab==='Review'&&n)draw(...pending()[pos%n])
+ if(tab==='Review'&&pending().length)draw(...pending()[pos%pending().length])
 }
 function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+(x.archive?'Archived · ':'')+versions(x).length+' versions · '+versions(x).reduce((n,v)=>n+v.rows.length,0)+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
 function overview(){
  const all=a.qs.filter(q=>!q.disabled).length*a.rows.length,n=pending().length,done=a.rows.reduce((s,r)=>s+r.cells.filter((c,j)=>!a.qs[j].disabled&&c.score!==null).length,0)
  const breakdown=['MC','NR','WR'].map(t=>t+' '+pending().filter(([,j])=>a.qs[j].type===t).length).join(' · ')
- return diagnosticPanel()+profileStatus()+sources()+(n?'<p>Awaiting review · '+breakdown+'</p>':'')+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
+ return a.rows.map((r,i)=>Object.entries(r.retryErrors||{}).map(([p,reason])=>'<div class="card">Paper '+(i+1)+' · Page '+(+p+1)+' · Previous results retained. '+esc(reason)+'</div>').join('')).join('')+workload()+diagnosticPanel()+profileStatus()+sources()+(n?'<p>Awaiting review · '+breakdown+'</p>':'')+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
 }
 function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
 function change(){save();render()}
 
-function reviewData(c){return {blankWR:c?.blankWR,bubbleImage:c?.bubbleImage,suggestions:c?.suggestions,verifiedHand:c?.verifiedHand}}
+function reviewData(c){return {sampleProof:c?.sampleProof,trace:c?.trace,blankWR:c?.blankWR,bubbleImage:c?.bubbleImage,suggestions:c?.suggestions,verifiedHand:c?.verifiedHand}}
 function reviewHeader(i,q){
  const r=a.rows[i],page=a.sample?'':' · '+(r.refs?.[q.part]?'Scan ':'PDF ')+fileRef(i,q.part)[1]
  return esc(r.name)+page+' · '+esc(qname(q))
@@ -107,19 +117,70 @@ function evidenceView(c,q){
  const suggestions=(c.suggestions||[]).filter(w=>/^[0-9. ]{4}$/.test(w))
  return '<div class="nrProof"><div><small>Handwriting</small><canvas id="ink" width="440" height="115"></canvas><small>Suggestions</small>'+suggestions.map((w,k)=>button(w.replaceAll(' ','_'),'chooseWord(this)')).join('')+'</div><div><small>Bubbles · '+esc((c.value||'—').replaceAll(' ','_'))+(c.unresolved?' · unclear':'')+'</small><img id="grid83" alt="Bubble grid unavailable" '+(c.bubbleImage?'src="'+esc(c.bubbleImage)+'"':'hidden')+'></div></div>'
 }
-function chooseWord(b){$('#answer').value=b.textContent}
-function responseControls(q,c,code,s){
- if(q.type==='NR')return '<label>Handwriting <input class="entry" id="answer" autocomplete="off" maxlength="4" value="'+esc(s==='multiple'?'':s?.replaceAll(' ','_')||'')+'"></label>'+button('Confirm','decide('+code+')','primary')+button('Blank','blank83('+code+')')+'<small>Use _ for a blank. If bubbles are unclear, check both readings here and use Award 1 or Give 0.</small>'
- const multi=q.mcMode&&q.mcMode!=='single'
- return '<input type="hidden" id="answer" value="">'+[...mcOptions(q)].map(k=>button(k,'chooseMC(this,'+code+')','choice83')).join('')+(multi?button('Confirm','decide('+code+')','primary'):button('Multiple','multiple83('+code+')'))+button('Blank','blank83('+code+')')
+function diagnostics(c){
+ const d=c.trace
+ if(!d||!Array.isArray(d.rows)||d.rows.some(s=>!Array.isArray(s?.values)))return c.score===null&&!c.manualEntry&&!a.sample?'<small>No measurements saved for this reading.</small>':''
+ const numbers=xs=>xs.map((x,k)=>esc(d.kind==='MC'?'ABCDE'[k]:k===10?'.':k)+' '+(Number.isFinite(x)?x.toFixed(2):'—')).join(' · ')
+ return '<details><summary>Why this reading?</summary><p>'+esc(d.reason)+' · '+esc(d.reader)+'</p><small>Ink fraction from 0 to 1. Initial empty / filled cutoffs '+esc(d.cutoffs)+'. Intermediate readings require further checks.</small>'+
+ (c.sampleProof?'<img style="display:block;max-width:100%;max-height:320px" alt="Sampled bubble interiors" src="'+esc(c.sampleProof)+'">':'')+d.rows.map((s,k)=>'<p>'+(d.kind==='NR'?'Slot '+(k+1)+' · ':'')+esc(s.reason||'')+' '+esc(s.veto||'')+'<br>'+numbers(s.values)+'</p>').join('')+'</details>'
 }
-function chooseMC(b,i,j,queue){
+function chooseWord(b){$('#answer').value=b.textContent;$('#answer').dispatchEvent(new Event('input'))}
+function responseControls(q,c,code,s){
+ const preview='<strong id="proposed" role="status"></strong>'
+ if(q.type==='NR'){
+  const bubble=c.bubbleDraft??c.confirmedBubble??(!c.unresolved&&c.value?.length===4?c.value:'')
+  const entry=(id,label,value)=>'<label>'+label+'<br><input class="entry" id="'+id+'" autocomplete="off" maxlength="4" oninput="previewMark('+code+')" value="'+esc((value||'').replaceAll(' ','_'))+'"></label>'
+  return entry('answer','Handwriting',s==='multiple'?'':s)+entry('bubbleAnswer','Bubbles',bubble)+
+   '<small>Use _ for each blank slot. Either complete reading can earn credit. To give zero, verify both or override.</small>'+
+   button('Both match handwriting','sameRead('+code+')')+button('Both blank','bothBlank('+code+')')+preview+
+   button('Confirm readings','confirmNR('+code+')','primary')+'<small id="nextDecision" role="status"></small>'
+ }
+ const multi=q.mcMode&&q.mcMode!=='single'
+ return '<input type="hidden" id="answer" value="">'+[...mcOptions(q)].map(k=>button(k,'chooseMC(this,'+code+')','choice83')).join('')+
+ (!multi?button('Multiple','selectMC(&quot;multiple&quot;,'+code+')'):'')+
+ button('Blank','selectMC(&quot;_&quot;,'+code+')')+preview+button('Confirm response','confirmMC('+code+')','primary')
+}
+function selectMC(value,i,j){
+ document.querySelectorAll('.choice83').forEach(b=>b.classList.toggle('primary',value.includes(b.textContent)))
+ $('#answer').value=value;previewMark(i,j)
+}
+function chooseMC(b,i,j){
  const q=a.qs[j]
- if(!q.mcMode||q.mcMode==='single'){$('#answer').value=b.textContent;decide(i,j,queue);return}
+ if(!q.mcMode||q.mcMode==='single')return selectMC(b.textContent,i,j)
  b.classList.toggle('primary')
  $('#answer').value=[...b.parentNode.querySelectorAll('.choice83.primary')].map(t=>t.textContent).join('')
+ previewMark(i,j)
 }
-function blank83(i,j,queue){$('#answer').value=a.qs[j].type==='NR'?'____':'_';decide(i,j,queue)}
+function confirmMC(i,j,queue){
+ if($('#answer').value==='multiple')return multiple83(i,j,queue)
+ decide(i,j,queue)
+}
+function sameRead(i,j){$('#bubbleAnswer').value=$('#answer').value;previewMark(i,j)}
+function bothBlank(i,j){$('#answer').value='____';sameRead(i,j)}
+function nrFields(q){return nrOrder.decision(q,$('#answer').value,$('#bubbleAnswer').value)}
+function previewMark(i,j){
+ const q=a.qs[j],v=$('#answer').value
+ const points=q.type==='NR'?nrFields(q).score:v==='multiple'?0:!v?null:mcRules.score(q.key,v==='_'?' ':v,q.mcMode,mcOptions(q))
+ $('#proposed').textContent=points==null?'Check response':(q.type==='MC'?(v==='_'?'Blank':v)+' → ':'')+points+' / 1'
+ if($('#nextDecision'))$('#nextDecision').textContent=''
+}
+function confirmNR(i,j){
+ const c=a.rows[i].cells[j],q=a.qs[j],d=nrFields(q)
+ if(c.held)return
+ if(d.error){$('#nextDecision').textContent=d.error;return}
+ if(d.score===null){
+  c.draft=d.hand;c.bubbleDraft=d.bubble;save()
+  $('#nextDecision').textContent='Saved. Verify the missing reading or use Override mark.'
+  $(d.hand?'#bubbleAnswer':'#answer').focus();return
+ }
+ c.before={...c}
+ c.originalBubble??=c.value
+ c.confirmedBubble=d.bubble;c.value=d.bubble??'';c.unresolved=!d.bubble
+ c.edit=d.hand;c.score=d.score;c.method='Teacher transcription'
+ delete c.draft;delete c.bubbleDraft
+ log(a.rows[i].name+' · '+qname(q)+' · Verified readings → '+d.score,i,j)
+ closeModal();change()
+}
 function multiple83(i,j,queue){
  const c=a.rows[i].cells[j]
  if(c.held||a.qs[j].type!=='MC')return
@@ -145,18 +206,20 @@ async function recoverCrop(i,j,cv,ctx){
 
 function review(){
  const list=pending()
- if(!list.length)return '<div class="card"><h2>Review queue clear</h2>'+(held()?flag(held()+' papers still held'):'')+' '+goto('Results')+'</div>'
+ if(!list.length)return workload()||'<div class="card"><h2>Review queue clear</h2>'+goto('Results')+'</div>'
  pos%=list.length
  const [i,j]=list[pos]
- return detail(i,j,true)
+ const rows=[...new Set(list.map(([i])=>i))]
+ const jump=rows.length>1?'<label>Review paper <select onchange="pos=Number(this.value);render()">'+rows.map(row=>'<option value="'+list.findIndex(([n])=>n===row)+'" '+(row===i?'selected':'')+'>'+esc(a.rows[row].name)+' · '+list.filter(([n])=>n===row).length+' left</option>').join('')+'</select></label>':''
+ return '<div class="bar">'+jump+(holds().length?button('Held pages ('+holds().length+')','showHeld()'):'')+'</div>'+detail(i,j,true)+workload()
 }
 function detail(i,j,queue){
  const r=a.rows[i],q=a.qs[j],c=r.cells[j],s=c.draft??c.edit??c.suggestion??(a.sample?c.value:'')
  if(q.type==='WR')return '<div class="card"><h2>'+reviewHeader(i,q)+'</h2><div class="paper"><canvas id="ink" width="440" height="115"></canvas></div>'+button('View page','view('+q.part+','+(i+1)+')')+(c.held?flag('Held'):'<label>Score out of '+esc(q.max)+' <input id="points" type="number" step="0.5" min="0" value="'+esc(c.score??'')+'"></label>'+button('Confirm score','setPoints('+i+','+j+')','primary')+button('Written response rows','wrRows()')+(queue?button('Skip','pos++;render()'):'')+(c.before?button('Undo','undo('+i+','+j+')'):''))+'</div>'
  const code=i+','+j+','+queue
- return '<div class="card"><div class="row"><b>'+reviewHeader(i,q)+'</b><span class="push">'+(queue?flag(pending().length+' left'):esc(c.method))+'</span></div><small>'+esc([q.module,q.outcome,q.level,q.type].join(' / '))+'</small>'+evidenceView(c,q)+'<p>Key <b>'+esc(q.key.replaceAll(' ','_'))+(q.anyOrder?' · any order':q.mcMode?' · '+esc(mcRules.modes[q.mcMode]):'')+'</b>　 Recorded <b>'+esc((c.value||'—').replaceAll(' ','_'))+'</b>　 Mark <b>'+(c.score??'—')+'</b></p>'+
+ return '<div class="card"><div class="row"><b>'+reviewHeader(i,q)+'</b><span class="push">'+(queue?flag(pending().length+' left'):esc(c.method))+'</span></div><small>'+esc([q.module,q.outcome,q.level,q.type].join(' / '))+'</small>'+evidenceView(c,q)+diagnostics(c)+'<p>Key <b>'+esc(q.key.replaceAll(' ','_'))+(q.anyOrder?' · any order':q.mcMode?' · '+esc(mcRules.modes[q.mcMode]):'')+'</b>　 Recorded <b>'+esc((c.value||'—').replaceAll(' ','_'))+'</b>　 Mark <b>'+(c.score??'—')+'</b></p>'+
  (!a.sample?button('View original page','view('+q.part+','+(i+1)+')'):'')+
- (c.held?flag('Held · grading blocked'):'<div class="row">'+responseControls(q,c,code,s)+(queue?button('Skip','pos++;render()'):'')+'</div><div class="row">'+button('Award 1','decide('+code+',1)')+button('Give 0','decide('+code+',0)')+(c.before?button('Undo decision','undo('+i+','+j+')'):'')+'</div>')+historyRows(a.log.filter(l=>l.i===i&&l.j===j))+'</div>'
+ (c.held?flag('Held · grading blocked'):'<div class="row">'+responseControls(q,c,code,s)+(queue?button('Skip','pos++;render()'):'')+'</div><details><summary>Override mark</summary><p>Set the score directly without confirming the selected response.</p>'+button('Award 1','decide('+code+',1)')+button('Give 0','decide('+code+',0)')+'</details><div>'+(c.before?button('Undo decision','undo('+i+','+j+')'):'')+'</div>')+historyRows(a.log.filter(l=>l.i===i&&l.j===j))+'</div>'
 }
 function setPoints(i,j){
  const c=a.rows[i].cells[j],n=$('#points').valueAsNumber
@@ -164,8 +227,26 @@ function setPoints(i,j){
  c.before={...c};c.score=n;c.edit=String(n);c.method='Teacher correction';log(a.rows[i].name+' · '+qname(a.qs[j])+' → '+n,i,j);closeModal();change()
 }
 function editAnswer(){$('#answer').focus();$('#answer').select()}
+async function showManualSource(i,p,cv){
+ const doc=a,[index,page]=fileRef(i,p)
+ let pdf
+ try{
+  pdf=await pdfOpen((await allFiles(doc.id))[index])
+  const im=await pdf.render(page)
+  if(cv.isConnected&&a===doc)drawSites(im,null,cv,false)
+ }catch{if(cv.isConnected)cv.replaceWith('Original page unavailable. Check the paper copy or replace this page.')}
+ finally{await pdf?.close()}
+}
 function draw(i,j){
  const cv=$('#ink'),ctx=cv.getContext('2d'),c=a.rows[i].cells[j],q=a.qs[j]
+ if(q.type==='NR'&&$('#proposed'))previewMark(i,j)
+ if(c.manualEntry&&!a.sample){
+  const target=cv.closest('.nrProof,.paper')
+  target.className='proofScroll'
+  target.replaceChildren(cv)
+  showManualSource(i,q.part,cv)
+  return
+ }
  ctx.clearRect(0,0,440,115)
  if(!a.sample){
  if(!c.held&&(q.type==='NR'&&!c.bubbleImage||q.type==='MC'&&!c.image))recoverCrop(i,j,cv,ctx)
@@ -186,18 +267,15 @@ function decide(i,j,queue,override){
  if(override===undefined&&!$('#answer').value.length)return alert('Enter a response or use underscores to confirm blanks.')
  if(override===undefined&&!(q.type==='NR'?/^[0-9 ][0-9. ][0-9. ][0-9 ]$/.test(v)&&v.split('.').length<3:mcRules.score(q.key,v,q.mcMode,mcOptions(q))!==null))return alert('Check the response format.')
  if(override!==undefined&&!confirm('Override this mark with '+override+'?'))return
- if(override===undefined&&q.type==='NR'&&!nrOrder.match(q.key,v,q.anyOrder)&&(c.value==='multiple'||c.unresolved)){
-  c.draft=v;save();$('#draft83')?.remove();$('#answer').insertAdjacentHTML('afterend','<small id="draft83" role="status">Transcription saved. Decide the mark using both images above.</small>');return
- }
  c.before={...c}
- if(q.type==='NR'&&override!==undefined&&$('#answer').value&&/^[0-9 ][0-9. ][0-9. ][0-9 ]$/.test(v))c.edit=v
- delete c.draft
- if(override===undefined){c.edit=v;c.score=q.type==='MC'?mcRules.score(q.key,v,q.mcMode,mcOptions(q)):Number(nrOrder.match(q.key,v,q.anyOrder)||(q.type==='NR'&&!c.unresolved&&nrOrder.match(q.key,c.value,q.anyOrder)));c.method='Teacher transcription'}
+ if(override!==undefined&&q.type==='NR'){c.draft=$('#answer').value;c.bubbleDraft=$('#bubbleAnswer').value}
+ if(override===undefined)delete c.draft
+ if(override===undefined){c.edit=v;c.score=mcRules.score(q.key,v,q.mcMode,mcOptions(q));c.method='Teacher transcription'}
  else{c.score=override;c.method='Teacher override'}
  log(a.rows[i].name+' · '+qname(q)+' · '+c.method+' → '+c.score,i,j);closeModal();change()
 }
 function undo(i,j){const r=a.rows[i];if(!r.cells[j].before)return;r.cells[j]=r.cells[j].before;log(r.name+' · '+qname(a.qs[j])+' undone',i,j);closeModal();change()}
-function inspect(i,j){modal('Response audit',detail(i,j,false));draw(i,j)}
+function inspect(i,j){if(a.rows[i].cells[j].held)return resolvePage(i,a.qs[j].part);modal('Response audit',detail(i,j,false));draw(i,j)}
 function changeOrder(j,enabled){
  const q=a.qs[j]
  if(q.type!=='NR'||!nrOrder.digits(q.key))return render()
@@ -277,10 +355,12 @@ function matrix(audit){
  const mods=[...new Set(a.qs.filter(q=>!q.disabled).map(q=>q.module))]
  return '<div class="bar"><select aria-label="Module" onchange="filter=this.value;render()"><option value="">All modules</option>'+mods.map(m=>'<option '+(filter===m?'selected':'')+' value="'+esc(m)+'">'+esc(m)+'</option>').join('')+'</select>'+(audit?'': '<select aria-label="Score format" onchange="format=this.value;render()">'+['Fraction','Raw','Percent'].map(f=>'<option '+(f===format?'selected':'')+'>'+f+'</option>').join('')+'</select>')+button('Export CSV','csv('+audit+')','push primary')+'</div><p class="sub">'+(audit?'Key shown under each question. Select a response to inspect it.':'Select a mark to see contributing responses. Copy uses the selected format.')+' Pending marks stay empty in exports.</p><div class="grid"><table class="matrix"><thead><tr><th>Student</th>'+cols.map((g,k)=>{let q=a.qs[g[0]];return '<th>'+(audit?esc(qname(q))+'<br>'+esc(q.key.replaceAll(' ','_')):esc(q.module+' · '+q.outcome)+'<br>'+esc(q.level+' · '+q.type)+' / '+possible(g)+'<br>'+button('Copy','copyCol('+k+')','flat good'))+'</th>'}).join('')+'</tr></thead><tbody>'+a.rows.map((r,i)=>'<tr><td>'+button(r.name,'student('+i+')','flat')+'</td>'+cols.map((g,k)=>{
  let j=g[0],c=r.cells[j],t=audit?((c.edit??c.value)||'—').replaceAll(' ','_')+(c.score===null?' ?':a.qs[j].type==='WR'?' pts':c.score?' ✓':' ×'):score(r,g)
- return '<td>'+button(t||'—',audit?'inspect('+i+','+j+')':'groupDetail('+i+','+k+')',!t||audit&&c.score===null?'warn':audit&&!c.score?'flat bad':'flat good')+'</td>'
+ const blocked=g.find(j=>r.cells[j].held)
+ if(blocked!==undefined)return '<td>'+button('Held','resolvePage('+i+','+a.qs[blocked].part+')','warn')+'</td>'
+ return '<td>'+button(t||'Pending',audit?'inspect('+i+','+j+')':'groupDetail('+i+','+k+')',!t||audit&&c.score===null?'warn':audit&&!c.score?'flat bad':'flat good')+'</td>'
  }).join('')+'</tr>').join('')+'</tbody></table></div>'
 }
-function groupDetail(i,k){let g=groups()[k],r=a.rows[i];modal(r.name,'<p>'+esc(heading(g))+'</p>'+g.map(j=>'<div class="item">'+esc(qname(a.qs[j]))+'<span class="push">'+button((r.cells[j].score??'—')+' / '+(a.qs[j].max||1)+'  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
+function groupDetail(i,k){let g=groups()[k],r=a.rows[i];const outstanding=g.filter(j=>r.cells[j].score===null);if(outstanding.length===1)return inspect(i,outstanding[0]);modal(r.name,'<p>'+esc(heading(g))+'</p>'+g.map(j=>'<div class="item">'+esc(qname(a.qs[j]))+'<span class="push">'+button((r.cells[j].score??'—')+' / '+(a.qs[j].max||1)+'  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
 async function copyCol(k){let g=groups()[k],v=a.rows.map(r=>score(r,g));if(v.includes(''))return alert('Finish this column before copying.');try{await navigator.clipboard.writeText(v.join('\n'));note('Copied '+v.length+' marks')}catch{modal('Copy marks','<textarea id="copy">'+esc(v.join('\n'))+'</textarea>');$('#copy').select()}}
 function download(data,name,type){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([data],{type}));el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),30000)}
 function csv(audit){
@@ -384,7 +464,7 @@ function combined(audit=false){
  const dupe=rows.some(x=>x.duplicate)
  return '<div class="bar">'+button('Active version','localOnly()')+button(audit?'Combined results':'Aligned responses','showAll('+!audit+')')+(audit?'':'<select onchange="format=this.value;render()">'+['Fraction','Raw','Percent'].map(f=>'<option '+(f===format?'selected':'')+'>'+f+'</option>').join('')+'</select>')+button('Export all versions','exportAll('+audit+')','primary')+'</div>'+
  (dupe?flag('Duplicate names · check identity before export'):'')+
- '<p class="sub">'+rows.length+' submissions · '+cols.length+' columns. '+(audit?'Response / key in printed order. Shared Talus slots align across versions.':'Matching reporting groups share columns. Missing or pending marks stay blank.')+'</p><div class="grid"><table class="matrix"><thead><tr><th>Student</th><th>Version</th>'+cols.map(([id,h],k)=>'<th>'+esc(h)+(audit?'':'<br>'+button('Copy','copyAll('+k+')','flat'))+'</th>').join('')+'</tr></thead><tbody>'+rows.map((x,n)=>'<tr><td>'+button(x.r.name,'openAll('+n+',-1,'+audit+')','flat')+(x.duplicate||x.r.check?flag('Check'):'')+'</td><td>'+esc(label(x.v))+'</td>'+cols.map(([id],k)=>'<td>'+(x.map.has(id)?button(allValue(x,id,audit)||'—','openAll('+n+','+k+','+audit+')','flat'):'·')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ '<p class="sub">'+rows.length+' submissions · '+cols.length+' columns. '+(audit?'Response / key in printed order. Shared Talus slots align across versions.':'Matching reporting groups share columns. Missing or pending marks stay blank.')+'</p><div class="grid"><table class="matrix"><thead><tr><th>Student</th><th>Version</th>'+cols.map(([id,h],k)=>'<th>'+esc(h)+(audit?'':'<br>'+button('Copy','copyAll('+k+')','flat'))+'</th>').join('')+'</tr></thead><tbody>'+rows.map((x,n)=>'<tr><td>'+button(x.r.name,'openAll('+n+',-1,'+audit+')','flat')+(x.duplicate||x.r.check?flag('Check'):'')+'</td><td>'+esc(label(x.v))+'</td>'+cols.map(([id],k)=>'<td>'+(x.map.has(id)?button(x.map.get(id).some(j=>x.r.cells[j].held)?'Held':allValue(x,id,audit)||'Pending','openAll('+n+','+k+','+audit+')','flat'):'·')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 let scope='all'
 function showAll(audit){scope=audit?'audit':'all';filter='';render()}
@@ -392,7 +472,7 @@ function localOnly(){scope='local';render()}
 function openAll(n,k,audit){
  let {cols,rows}=combinedData(audit),x=rows[n],g=k<0?[]:x.map.get(cols[k][0])
  activate(x.k);save();render()
- if(k<0)student(x.i);else if(audit)inspect(x.i,g[0]);else groupDetail(x.i,groups().findIndex(t=>t.includes(g[0])))
+ if(g.some(j=>x.r.cells[j].held))return resolvePage(x.i,a.qs[g.find(j=>x.r.cells[j].held)].part);if(k<0)student(x.i);else if(audit)inspect(x.i,g[0]);else groupDetail(x.i,groups().findIndex(t=>t.includes(g[0])))
 }
 async function copyAll(k){
  const {rows,cols}=combinedData(),values=rows.map(x=>allValue(x,cols[k][0],false))
@@ -521,7 +601,7 @@ async function commitOne(){
  row.previous={cells:old.cells,refs:old.refs||{},nameRead:old.nameRead}
  }
  row.refs??={}
- for(let p=0;p<x.parts;p++)if(part<0||part===p)row.refs[p]=[files.length,part<0?p+1:1]
+ for(let p=0;p<x.parts;p++)if(part<0||part===p){row.refs[p]=[files.length,part<0?p+1:1];if(row.retryErrors)delete row.retryErrors[p]}
  if(part<=0)delete row.nameRead
  x.rows[i<0?x.rows.length:i]=row
  x.log.push({date:Date.now(),text:(i<0?'Added ':part<0?'Replaced paper · ':'Replaced page '+(part+1)+' · ')+row.name})
@@ -558,6 +638,7 @@ function restore(){filePick('.scree',async f=>{
  if(!Array.isArray(v.rows)||!Array.isArray(v.qs)||!Number.isInteger(v.parts)||v.parts<1||v.parts>20||v.qs.some(q=>!Number.isInteger(q.part)||q.part<0||q.part>=v.parts))throw Error('Invalid version')
  if((v.offset||0)+countFiles(v)>files.length)throw Error('Incomplete source')
  for(const r of [...v.rows,...(v.bin||[])]){
+ if(r.cells.some(c=>c.sampleProof&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.sampleProof)))throw Error('Invalid sampling image')
  if(r.cells.some(c=>c.bubbleImage&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.bubbleImage)))throw Error('Invalid grid')
  if(r.check&&r.nameRead?.bubbles!==undefined&&r.nameRead.writing!==undefined){
   const t=r.nameRead
@@ -846,10 +927,91 @@ function reprocessControls(){
  if(!available)return a.next?'<p class="sub">No saved recognition profile. Reprocessing is unavailable for this older assessment.</p>':''
  return '<div class="row">'+button('Reprocess assessment','reprocess()')+range(a.parts).filter(p=>a.rows.length&&p<a.next&&a.profiles?.[p]).map(p=>button('Reprocess stack '+(p+1),'reprocess('+p+')')).join('')+'</div><small>Reread saved papers using the current reader. Confirmed keys, teacher decisions and source files are retained.</small>'
 }
-function approveReprocess(im,v,i,p,signal){
- const m=$('#modal')
- modal('Verify held or uncertain page','<p>Version '+esc(label(v))+' · Paper '+(i+1)+' · Page '+(p+1)+'. Check the layout, identity and key before including this reread. Otherwise the previous result is retained.</p><canvas id="proof83"></canvas>'+button('Keep previous result','')+button('Accept reread','','primary'))
- const cv=$('#proof83');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+function holds(v=a){
+ return v.rows.flatMap((r,i)=>[...new Set(r.cells.flatMap((c,j)=>c.held&&!v.qs[j].disabled?[v.qs[j].part]:[]))].map(p=>({i,p,r,reason:r.cells.find((c,j)=>c.held&&v.qs[j].part===p&&c.holdReason)?.holdReason||'Earlier scan did not save a reason. Retry to check registration.'})))
+}
+function showHeld(){document.querySelector('.hold')?.scrollIntoView({block:'center'})}
+function workload(){
+ const list=holds(),n=pending().length
+ const other=versions().slice(1).map((v,k)=>{
+  const h=holds(v).length,t=v.rows.reduce((s,r)=>s+r.cells.filter((c,j)=>!v.qs[j].disabled&&!c.held&&c.score===null).length,0)
+  return h||t||v.next<v.parts?button('Version '+label(v)+' · '+h+' held pages · '+t+' responses'+(v.next<v.parts?' · unfinished stacks':''),'switchTo('+(k+1)+')'):''
+ }).join('')
+ if(!list.length&&!other&&!(a.next<a.parts))return ''
+ return '<section class="card"><h2>Marking incomplete</h2><p>'+held()+' held papers · '+list.length+' held pages · '+n+' responses to review</p>'+
+ (a.next<a.parts?'<p>Finish scanning in Overview.</p>':'')+
+ list.map(({i,p,r,reason})=>'<div class="hold"><b>'+esc(r.name)+' · Page '+(p+1)+'</b><small>'+esc(reason)+'</small>'+button('Resolve page','resolvePage('+i+','+p+')','primary')+'</div>').join('')+other+'</section>'
+}
+function resolvePage(i,p){
+ const entry=holds().find(h=>h.i===i&&h.p===p)
+ if(!entry)return
+ const {r,reason}=entry
+ modal(r.name+' · Page '+(p+1),'<p>'+esc(reason)+'</p><p>Check the student, version and page order against the key before marking.</p>'+
+ button('View original page','view('+p+','+(i+1)+')')+button('View key','view('+p+',0)')+
+ (a.profiles?.[p]?button('Retry this page','reprocess('+p+','+i+')','primary'):'')+
+ (ready(a)&&a.profiles?.[p]?button('Replace page','uploadOne('+i+','+p+')'):'')+
+ (ready(a)&&a.others?.length?button('Change version','moveMenu('+i+')'):'')+
+ '<p>Manual entry sends only the held responses to Review. No automatic marks will be accepted.</p>'+button('Enter responses manually','manualPage('+i+','+p+')'))
+}
+async function manualPage(i,p){
+ if(busy||!confirm('I checked this paper against version '+label(a)+' and page '+(p+1)+'. Send its held responses to manual review?'))return
+ const doc=a,x=structuredClone(doc),r=x.rows[i]
+ let first=-1
+ r.cells.forEach((c,j)=>{
+  if(x.qs[j].part!==p||!c.held||x.qs[j].disabled)return
+  if(first<0)first=j
+  r.cells[j]={score:null,method:'Manual entry',manualEntry:true,value:'',unresolved:true,priorHold:c.holdReason}
+ })
+ if(first<0)return
+ if(r.retryErrors)delete r.retryErrors[p]
+ x.date=Date.now();x.log.push({date:x.date,text:'Paper '+(i+1)+' · Page '+(p+1)+' sent to manual review'})
+ busy=true
+ try{
+  await commitReread(doc,x)
+  closeModal();tab='Review';pos=Math.max(0,pending().findIndex(([row,j])=>row===i&&j===first));render();window.scrollTo(0,0)
+ }catch{alert('Could not save. Reopen the assessment before trying again.')}
+ finally{busy=false}
+}
+async function commitReread(doc,x){
+ await tx(w=>{
+  const req=w.get(doc.id)
+  req.onsuccess=()=>{
+   if(doc!==a||JSON.stringify(req.result)!==JSON.stringify(doc)){w.transaction.abort();return}
+   w.put(x,x.id)
+  }
+ })
+ a=x
+}
+function proposedPage(v,i,p,result){
+ const row=v.rows[i]
+ return v.qs.flatMap((q,j)=>{
+  if(q.part!==p||q.disabled)return []
+  const c=row.cells[j],t=result.items.find(item=>item.id===q.id)
+  const keep=workflow83.protectedCell(c,q)
+  const show=(response,score)=>esc(response?.replaceAll(' ','_')||'—')+' · '+(score==null?'Review':esc(score)+' pts')
+  return ['<tr><td>'+esc(q.display||q.id)+'<small>'+esc(q.type==='WR'?'Max '+q.max:'Key '+q.key.replaceAll(' ','_'))+'</small></td><td>'+(c.held?'Held':show(c.edit??c.value,c.score))+'</td><td>'+(keep?'Keep decision':show(t?.effective??t?.raw,t?.pending?null:t?.points))+'</td></tr>']
+ }).join('')
+}
+function drawSites(im,layout,cv,on){
+ cv.width=im.width;cv.height=im.height
+ const ctx=cv.getContext('2d');ctx.putImageData(im.pixels,0,0)
+ if(!on||!layout)return
+ for(const type of ['mc','nr','wr'])for(const [i,row] of (layout[type]||[]).entries()){
+  if(!row.length)continue
+  for(const pt of row){
+   ctx.strokeStyle=pt.projected?'#e96300':'#008787';ctx.lineWidth=2
+   ctx.beginPath();ctx.arc(pt.x,pt.y,pt.radius||9,0,Math.PI*2);ctx.stroke()
+  }
+  ctx.fillStyle='#005050';ctx.font='bold 15px sans-serif'
+  ctx.fillText(type.toUpperCase()+(i+1),Math.max(0,row[0].x-63),row[0].y)
+ }
+}
+function approveReprocess(im,v,i,p,signal,result){
+ const m=$('#modal'),h=holds(v).find(t=>t.p===p&&t.i===i)
+ modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason||result.evidence)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p><label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div><div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ const overlay=$('#overlay83')
+ overlay.onchange=()=>drawSites(im,result.layout,$('#proof83'),overlay.checked)
+ overlay.onchange();m.scrollTop=0
  return new Promise((resolve,reject)=>{
   const abort=()=>reject(Error('Cancelled'))
   signal.addEventListener('abort',abort,{once:true})
@@ -858,14 +1020,14 @@ function approveReprocess(im,v,i,p,signal){
   m.querySelector('.primary').onclick=()=>finish(true)
  })
 }
-async function reprocess(part){
+async function reprocess(part,only){
  if(busy||writing||temporary)return note('Wait for local storage to finish saving.')
  const doc=a,m=$('#modal'),ctl=new AbortController()
  const {plan,sourceRef,mergePage}=await import('./reprocess83.js')
  if(doc!==a||busy||writing)return
  const targets=plan(doc,part),vs=versions(doc)
  if(!targets.length)return alert('No saved marked stacks are available.')
- const total=targets.reduce((n,{k})=>n+vs[k].rows.length,0)
+ const total=only!==undefined?1:targets.reduce((n,{k})=>n+vs[k].rows.length,0)
  if(!total)return alert('No saved student pages.')
  if(!confirm('Reread '+total+' saved pages'+(part===undefined?' across all marked versions':' in this stack')+'? Unmarked stacks are unchanged. Teacher decisions, names and source files are retained.'))return
  busy=true
@@ -881,6 +1043,7 @@ async function reprocess(part){
  for(const {k,p} of targets){
   const v=drafts[k],qs=v.qs.filter(q=>q.part===p),answers=nrOrder.saved(qs)
   for(const [i,r] of v.rows.entries()){
+   if(only!==undefined&&i!==only)continue
    ctl.signal.throwIfAborted();progress()
    let pdf
    try{
@@ -891,31 +1054,29 @@ async function reprocess(part){
     const result=await additionalPage(im,v.profiles[p],answers,nameOCR)
     ctl.signal.throwIfAborted()
     const held=v.qs.some((q,j)=>q.part===p&&r.cells[j].held)
-    if((held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal)){skipped++;continue}
+    if((held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal,result)){skipped++;continue}
     ctl.signal.throwIfAborted()
     mergePage(v,r,p,result,(c,q,g)=>({score:c.pending?null:Number(c.points),...reviewData(c),mcClear:c.mcClear,value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(g.audit?.[Number(q.id.slice(2))-1]):undefined)}),i)
+    if(r.retryErrors)delete r.retryErrors[p]
     updated++
-   }catch(e){ctl.signal.throwIfAborted();failedPages++}
+   }catch(e){ctl.signal.throwIfAborted();failedPages++
+    const reason=/^(Different |Page dimensions|This sheet|Check the printed|Printed regions|Region moved|Incomplete numerical|No answer regions|Missing source|Saved question layout|Layout mismatch|Insufficient registration|Short layout|Unverified bubble)/.test(e.message)?e.message:'Could not register or read this page. Check the source and version.'
+    r.cells.forEach((c,j)=>{if(c.held&&v.qs[j].part===p)c.holdReason=reason})
+    ;(r.retryErrors??={})[p]=reason
+}
    finally{await pdf?.close();completed++}
   }
  }
  ctl.signal.throwIfAborted()
  if(a!==doc)throw Error('Assessment changed. Nothing saved.')
- if(!updated){alert('No pages updated. '+failedPages+' could not be reread; '+skipped+' kept unchanged.');return}
+ if(!updated&&!failedPages){alert('No pages updated. '+failedPages+' could not be reread; '+skipped+' kept unchanged.');return}
  // Commit only the assessment record; source files are never replaced or uploaded.
  const summary=updated+' reread · '+failedPages+' could not be reread · '+skipped+' kept unchanged'
  x.date=Date.now();x.log.push({date:x.date,text:'Reprocessed · '+summary})
  modal('Saving reread','<p>Saving the updated assessment locally…</p>')
  m.querySelector('button').disabled=true
  m.oncancel=e=>e.preventDefault()
- await tx(w=>{
-  const req=w.get(doc.id)
-  req.onsuccess=()=>{
-   if(JSON.stringify(req.result)!==JSON.stringify(doc)){w.transaction.abort();return}
-   w.put(x,x.id)
-  }
- })
- a=x
+ await commitReread(doc,x)
  // Old attempt diagnostics no longer describe the current review queue.
  for(const v of drafts)try{sessionStorage.removeItem('desk83-report-'+doc.id+'-'+(v.offset||0))}catch{}
  lastReport=null
@@ -1033,7 +1194,7 @@ function diagnosticPanel(){
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
- const report={build:'83-r2',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ const report={build:'83-r5',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
  rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
@@ -1062,7 +1223,7 @@ async function scan(){
  let result=results.find(x=>x.page===i+1),g=result?.grade;if((result?.name||result?.nameImage)&&r.check){if(!r.nameRead||result.name&&!result.name.includes('?')){r.name=result.name&&!result.name.includes('?')?result.name:'Paper '+((r.original??i)+1);r.nameRead={text:result.name,fused:true,image:result.nameImage,writing:result.writtenName,glyphs:result.nameGlyphs,bubbles:result.bubbleName}}}
  for(let q of qs){
  let c=g?.items.find(x=>x.id===q.id),held=!c||g.status!=='provisional',b=q.type==='NR'?records.get(i+1)?.writing?.[Number(q.id.slice(2))-1]:null
- r.cells.push({held,score:held||c.pending?null:Number(c.points),...reviewData(c),mcClear:c?.mcClear,method:held?'Held':c.method,value:c?.raw||'',edit:c?.effective!==c?.raw?c?.effective:undefined,unresolved:c?.unresolved??!!c?.pending,image:c?.image||crop(b)})
+ r.cells.push({held,holdReason:held?(result?.holdReason||result?.error||records.get(i+1)?.failure||'Registration or version verification incomplete'):undefined,score:held||c.pending?null:Number(c.points),...reviewData(c),mcClear:c?.mcClear,method:held?'Held':c.method,value:c?.raw||'',edit:c?.effective!==c?.raw?c?.effective:undefined,unresolved:c?.unresolved??!!c?.pending,image:c?.image||crop(b)})
  }
  })
  updated.profiles??=[];updated.profiles[p]=records.profile;updated.qs.push(...qs);updated.next++;a=updated;await save();report.status='Processed'
@@ -1104,10 +1265,16 @@ function talus(){filePick('.json',async file=>{
 let nrOrder,mcRules
 let workflow83
 async function init(){
- workflow83=await import('./evidence83.js')
+ workflow83={...await import('./evidence83.js'),...await import('./reprocess83.js')}
  mcRules=await import('./mc82.js')
  nrOrder=await import('./nr-order.js')
  navigator.serviceWorker?.register('./sw.js').catch(()=>note('Offline mode unavailable'))
+ if(!nrOrder.decision&&navigator.serviceWorker?.controller){
+  const refresh=()=>location.reload()
+  navigator.serviceWorker.addEventListener('controllerchange',refresh,{once:true})
+  $('main').textContent='Updating the offline reader. Stay online and reload if this message remains.'
+  return
+ }
  new MutationObserver(()=>{for(const c of document.querySelectorAll('.recovered-key-figure figcaption'))if(c.textContent==='[object Object]')c.textContent='Aligned student sheet'}).observe(document.body,{childList:true})
 
  let req=indexedDB.open('scree-assessment-desk-83',1)
