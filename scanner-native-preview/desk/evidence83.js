@@ -38,7 +38,23 @@ export function evidence(g,row,nr){
 export function collect(g,l,reading){
  if(typeof document==='undefined')return
  for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
-  if(k==='nr'||reading[k][i].reason)reading[k][i].evidence=evidence(g,row,k==='nr')
+  const result=reading[k][i]
+  if(k!=='nr'&&!result.reason)return
+  const proof=result.evidence=evidence(g,row,k==='nr')
+  if(!result.reason)return
+  const step=row.step||Math.abs(row[1].x-row[0].x)
+  const x=Math.round(Math.min(...row.map(p=>p.x))-.6*step),y=Math.round(Math.min(...row.map(p=>p.y))-.6*step)
+  const cv=document.createElement('canvas')
+  cv.width=Math.round(Math.max(...row.map(p=>p.x))-x+.6*step)
+  cv.height=Math.round(Math.max(...row.map(p=>p.y))-y+.6*step)
+  const ctx=cv.getContext('2d'),im=ctx.createImageData(cv.width,cv.height)
+  for(let i=0;i<cv.width*cv.height;i++){
+   const X=x+i%cv.width,Y=y+Math.floor(i/cv.width)
+   im.data.fill(X<0||X>=g.width?255:g.values[Y*g.width+X]??255,4*i,4*i+3);im.data[4*i+3]=255
+  }
+  ctx.putImageData(im,0,0);ctx.strokeStyle='#00a99a';ctx.lineWidth=1.4
+  for(const p of row){ctx.beginPath();ctx.arc(Math.round(p.x)-x,Math.round(p.y)-y,p.radius*((k==='nr'||result.printed) ? .76 : .62),0,2*Math.PI);ctx.stroke()}
+  proof.sampleProof=cv.toDataURL()
  })
 }
 export function unused(rows,id){

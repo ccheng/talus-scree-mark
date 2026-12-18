@@ -85,14 +85,14 @@ export function pick(g,row){
 function read(g,l){
  const mc=l.mc.map(row=>{let i=pick(g,row);return i===-2?{reason:'Check marks',printed:true,scores:row.map(p=>sample(g,p,'nr'))}:{value:i<0?' ':'ABCD'[i],method:'printed'}})
  const nr=l.nr.map(row=>{
-  let v=''
+  let v='',slots=[]
   for(let j=0;j<4;j++){
    const col=row.slice(2).filter((p,k)=>k%4===j)
    if(j===1||j===2)col.push(row[j-1])
-   const i=pick(g,col)
+   const i=pick(g,col);slots.push({fractions:col.map(p=>sample(g,p,'nr')),reason:i===-2?'Check marks':undefined})
    v+=i===-2?'?':i===-1?' ':i===10?'.':String(i)
   }
-  return v.includes('?')||!/^ *[0-9]+(?:\.[0-9]+)? *$/.test(v)?{reason:'Check numerical response'}:{value:v}
+  return v.includes('?')||!/^ *[0-9]+(?:\.[0-9]+)? *$/.test(v)?{reason:'Check numerical response',printed:true,slots}:{value:v,printed:true,slots}
  })
  return {mc,nr}
 }
@@ -110,7 +110,7 @@ export function assess(g,l,answers,reading=read(g,l)){
 export function extra(image,profile,answers){
  const g=toGrayImage(image),l=discover(g)
  if(!matches(profile.layout,l))throw Error('Different printed layout')
- return {...assess(g,l,answers),audit:[],evidence:'Check printed version'}
+ return {layout:l,...assess(g,l,answers),audit:[],evidence:'Check printed version'}
 }
 export async function printedBatch(key,stack,signal,progress,confirm,records){
  const pdf=await openPdf(stack,signal)
@@ -135,7 +135,7 @@ export async function printedBatch(key,stack,signal,progress,confirm,records){
  const results=[]
  for(let page=1;page<=pages.length;page++){
   const s=sheets.find(x=>x.page===page)
-  if(!s||!approvedPage({...s,reading:true},confirmation)){results.push({page});continue}
+  if(!s||!approvedPage({...s,reading:true},confirmation)){results.push({page,holdReason:s?"Page excluded or awaiting verification":"Printed layout did not match the key"});continue}
   const g=toGrayImage(await renderPage(page)),l=discover(g)
   const {items,name,nameImage}=assess(g,l,answers)
   results.push({page,name,nameImage,grade:{status:'provisional',items}})

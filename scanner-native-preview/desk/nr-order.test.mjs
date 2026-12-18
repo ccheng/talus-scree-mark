@@ -34,3 +34,31 @@ test('recheck preserves overrides, holds and ambiguous readings',()=>{
   const c={score:0,value:'3112',...extra};recheck(c,q);assert.equal(c.score,0)
  }
 })
+import {decision} from './nr-order.js'
+test('dual NR confirmation handles distinct sources, blanks and incomplete decisions',()=>{
+ const key={key:'5217'}
+ assert.equal(decision(key,'5216','5216').score,0)
+ assert.equal(decision(key,'5216','').score,null)
+ assert.equal(decision(key,'5216','5217').score,1)
+ assert.equal(decision(key,'5217','').score,1)
+ assert.equal(decision(key,'','5217').score,1)
+ assert.equal(decision(key,'5216','3217').score,0)
+ assert.equal(decision(key,'____','____').score,0)
+ assert.ok(decision(key,'.123','5217').error)
+ assert.equal(decision(q,'3112','').score,1)
+})
+test('resolved leading zero is legal for any-order digits only',()=>{
+ const data={value:undefined,reason:'format',slots:[...'0123'].map(value=>({value}))}
+ const single=makeTemplate({mc:[],nr:[{}]})
+ const run=(anyOrder,entry=data)=>provisional(single,saved([{...q,key:'1230',anyOrder}]),{mc:[],nr:[entry]},true).items[0]
+ assert.equal(run(true).points,1)
+ assert.equal(run(false).pending,true)
+ assert.equal(run(true,{...data,slots:[{reason:'multiple'},...data.slots.slice(1)]}).pending,true)
+})
+test('a sole confirmed source returns to review when an any-order match stops matching',()=>{
+ const c={method:'Teacher transcription',originalBubble:'',confirmedBubble:'3112',score:1}
+ recheck(c,{...q,anyOrder:false})
+ assert.equal(c.score,null)
+ recheck(c,q)
+ assert.equal(c.score,1)
+})

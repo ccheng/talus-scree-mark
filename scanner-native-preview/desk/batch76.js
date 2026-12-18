@@ -26,6 +26,15 @@ function observations(template,reading){
  });
 }
 export function provisional(template,answers,reading,identity){
+ // The numeric parser rejects leading zeros, but a confirmed unordered digit
+ // question is a multiset. Recover only fully resolved slots that match its key.
+ const nr=reading.nr.map((q,k)=>{
+  const id='NR'+(k+1)
+  if(q.reason!=='format'||!any(answers,id)||q.slots?.length!==4||q.slots.some(s=>s.reason||!/^\d$/.test(s.value)))return q
+  const word=q.slots.map(s=>s.value).join('')
+  return match(answers[id],word,true)?{...q,value:word,reason:undefined}:q
+ })
+ reading={...reading,nr}
  const items=observations(template,reading);
  const original=items.map(i=>i.rawText);
  const methods=[];
@@ -73,6 +82,13 @@ export function provisional(template,answers,reading,identity){
   }
   const source=reading.mc[j]??reading.nr[j-reading.mc.length]
   if(i.pending||items[j].kind==='nr')Object.assign(i,source.evidence)
+  if(i.pending){
+   const nr=items[j].kind==='nr',printed=source.printed||source.method==='printed'
+   i.trace={kind:nr?'NR':'MC',reader:nr?'Numerical bubbles':printed?'Printed choices':'Empty choices',
+    reason:source.reason||(nr?'Check handwriting independently':i.reason||'Check marks'),
+    cutoffs:printed?'0.28 / 0.56':nr?'0.43 / 0.55':'0.13 / 0.52',
+    rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[]})):[{values:source.scores||[]}]}
+  }
   if(items[j].kind==='nr'){
    const h=source.hand,s=h?.sequences
    i.unresolved=!!source.reason||source.value?.length!==4
@@ -201,7 +217,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
   mcRules.attach(tagged(answers,confirmation.anyOrder),confirmation.settings)
   counts.phase="grading";
-  const results=pages.map(p=>p.error?p:{page:p.page,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
+  const results=pages.map(p=>p.error?p:{page:p.page,holdReason:!p.identity?(confirmation.excluded.has(p.page)?'Excluded during page verification':'Page requires version verification'):undefined,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
   for(const p of results)for(const [j,q] of (p.reading?.nr??[]).entries()){
    const s=q.hand?.sequences;
    if(!s?.shadow)continue;
@@ -280,5 +296,5 @@ export async function additionalPage(image,profile,answers){
  }catch{for(const q of reading.nr)q.hand={status:'unavailable'}}
  finally{writer.close()}
  collect(g,pose.layout,reading)
- return {items:provisional(template,answers,reading,true).items,audit,evidence}
+ return {layout:pose.layout,items:provisional(template,answers,reading,true).items,audit,evidence}
 }

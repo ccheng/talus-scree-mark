@@ -14,7 +14,7 @@ export function sourceRef(v,r,i,p){
  return [(v.offset||0)+(v.mapping?1:2*p+1),page]
 }
 export function protectedCell(c,q){
- return !c.held&&(q.disabled||/^teacher (transcription|override|correction|handwriting)$/i.test(c.method||'')||c.draft!==undefined)
+ return !c.held&&(q.disabled||c.manualEntry||/^teacher (transcription|override|correction|handwriting)$/i.test(c.method||'')||c.draft!==undefined||c.bubbleDraft!==undefined)
 }
 export function mergePage(v,r,p,result,makeCell,i=0){
  const pairs=v.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
