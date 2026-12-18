@@ -34,7 +34,10 @@ with sync_playwright() as pw:
     p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
     p.locator('.recovered-key-agree input').check();click('Confirm key and mark')
     p.wait_for_function('a.next===1 && !busy')
-    assert p.evaluate("a.rows.length===4 && held()===1 && a.rows[3].cells[0].held && a.profiles[0].evidence.length===3")
+    assert p.evaluate("a.rows.length===4 && !held() && !a.rows[3].cells[0].held && a.profiles[0].evidence.length===3")
+    # The first run should handle this page automatically. Simulate a saved legacy hold for retry.
+    assert p.evaluate("a.rows[3].cells[0].score===1")
+    p.evaluate("async()=>{a.rows[3].cells[0]={held:true,score:null,method:'Held'};await save();render()}")
     before=p.evaluate("JSON.stringify(a.rows.slice(0,3))")
     p.context.set_offline(True);p.reload()
     p.locator('nav button').nth(4).click()
@@ -42,7 +45,7 @@ with sync_playwright() as pw:
     import json
     report=json.loads(diag.value.path().read_text())['pages'][0]
     print(report.get('recovery'),report.get('method'))
-    assert report['method']=='template' and report['inspectionRequired']
+    assert report['method']=='template' and not report.get('inspectionRequired')
     click('Close');click('Retry held pages');click('Keep previous result')
     p.wait_for_function('!busy && held()===1')
     click('Retry held pages');click('Accept reread')

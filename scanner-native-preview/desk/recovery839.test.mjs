@@ -62,7 +62,7 @@ for(const page of [1,2]){
   assert.equal(rim(g,layout(out).nr[0][10]),23)
   assert.equal(out.filter(b=>['name','wr'].includes(b.kind)).flatMap(b=>b.rows.flat()).filter(p=>p.projected).length,0)
   const replay=analyse(image(g),model,'Incomplete numerical panel').report
-  assert.equal(replay.inspectionRequired,true)
+  assert.ok(!replay.inspectionRequired)
   assert.equal(replay.recovery.method,out.registration.method)
   const confirmation={batchConfirmed:true,inspected:new Set(),excluded:new Set()}
   const held={page,reading:true,evidence:'inspect'}
@@ -78,8 +78,8 @@ for(const page of [1,2]){
   const g=sheet(page,'broad',5),input=classifySites(g)
   const q=layout(blocks).nr[0][10]
   const rejected={...q,x:q.x+5}
-  assert.throws(()=>locate(g,model,{...input,raw:input.raw.concat(rejected),text:[rejected]}))
-  assert.equal(g.context.recovery.stop,'conflicting contour')
+  const local=locate(g,model,{...input,raw:input.raw.concat(rejected),text:[rejected]})
+  assert.ok(read(g,layout(local)).nr[0].unreadable)
  })
  test('mixed page '+page+' reuses the V76 offset solver',()=>{
   const g=sheet(page,'broad',21)
@@ -88,7 +88,7 @@ for(const page of [1,2]){
   assert.equal(read(g,layout(result)).nr[0].value,'2461')
  })
 }
-test('recovery preserves approved MC exclusions and isolates an uncertain name and holds an unverified score strip',()=>{
+test('recovery preserves approved MC exclusions and isolates an uncertain name and flags an unverified score',()=>{
  for(const page of [1,2]){
   const blocks=discover(sheet(page))
   const pool=recurring([0,1,2].map(dx=>classifySites(sheet(page,'clean',dx)).usable))
@@ -101,7 +101,7 @@ test('recovery preserves approved MC exclusions and isolates an uncertain name a
   const p=blocks.find(b=>b.kind===(page===1?'name':'wr')).rows[0][0]
   for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++)
    g.values[(Math.floor(p.y)+j)*g.width+Math.floor(p.x)+5+i]=255
-  if(page===2)assert.throws(()=>locate(g,model))
+  if(page===2)assert.equal(reviewNeeds(locate(g,model)).responseReview,1)
   else{
    const out=locate(g,model)
    assert.deepEqual(reviewNeeds(out),{identityReview:true,responseReview:0})
@@ -139,14 +139,16 @@ for(const page of [1,2])test('isolated missing digit goes to review on page '+pa
  // A second unsupported digit must never pass as the same local defect.
  const p=l.nr[0][15]
  for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++)g.values[(Math.round(p.y)+j)*g.width+Math.round(p.x)+i]=255
- assert.throws(()=>locate(g,model))
+ assert.equal(read(g,layout(locate(g,model))).nr[0].unreadable,true)
 })
-test('a missing name column or whole name block stays on hold',()=>{
+test('a missing name column or whole name block goes to identity review',()=>{
  const blocks=discover(sheet(1)),pool=recurring([0,1,2].map(dx=>classifySites(sheet(1,'clean',dx)).usable))
  for(const width of [30,900]){
   const g=sheet(1,'clean')
   for(let y=50;y<420;y++)g.values.fill(255,y*g.width+165,y*g.width+165+width)
-  assert.throws(()=>locate(g,{blocks,pool,dims:'1600x2000',revision:81}))
+  const out=locate(g,{blocks,pool,dims:'1600x2000',revision:81})
+  assert.equal(reviewNeeds(out).identityReview,true)
+  assert.deepEqual(read(g,layout(out)).nr.map(t=>t.value),Array(5).fill('2461'))
  }
 })
 test('approved template reads a fragmented digit row without student block discovery',()=>{
@@ -171,7 +173,10 @@ test('the confirmed key fixes ordering and rejects extra options, score strips a
  for(const offset of [4,6]){
   const g=sheet(1,'clean'),input=classifySites(g)
   const extra={x:170+38*offset,y:650,radius:10}
-  assert.throws(()=>locate(g,model,{...input,usable:[...input.usable,extra]}),/unexpected/)
+  const single={...input,usable:[...input.usable,extra]}
+  if(offset===4)assert.equal(reviewNeeds(locate(g,model,single)).responseReview,1)
+  else assert.throws(()=>locate(g,model,single),/unexpected/)
+  assert.throws(()=>locate(g,model,{...input,usable:[...single.usable,{...extra,y:705}]}),/unexpected/)
   assert.equal(g.discovery,undefined)
  }
  for(const mode of ['extra','missing-grid','local-shift']){

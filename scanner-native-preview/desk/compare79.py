@@ -45,7 +45,7 @@ run="""async ([v,k,s,include=false])=>{
   }
   if(batchReview.total===5){
    const held=batchReview.sheets.find(s=>s.page===5)
-   if(!held?.recoveredPose||held.evidence!=='inspect')throw Error('Expected recovery hold '+JSON.stringify(batchReview.sheets.map(s=>[s.page,s.evidence])))
+   if(!held?.recoveredPose||held.evidence==='inspect')throw Error('Expected automatic template registration '+JSON.stringify(batchReview.sheets.map(s=>[s.page,s.evidence])))
   }
   return {answers,batchConfirmed:true,excluded:new Set(),inspected:new Set(include?[5]:[])}
  }
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
       for include in (False,True):
         rows=p.evaluate(run,[version,key,stack,include])
         assert isinstance(rows,list) and rows[3] is None,rows
-        assert rows[4]==(rows[0] if include else None) and rows[0] is not None
+        assert rows[4]==rows[0] and rows[0] is not None
         print(version,'damaged key + page, inspection',include,'PASS')
     browser.close()
     assert not failures,failures

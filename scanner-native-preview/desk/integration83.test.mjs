@@ -57,7 +57,8 @@ test('a recurring pool cannot put a rejected text contour back as a projected bu
  const pool=raw.map(t=>({...t,votes:5}))
  assert.equal(verifiedSites(g,usable,pool).length,1)
  assert.equal(verifiedSites(g,usable,pool,raw).length,0)
- assert.throws(()=>locate(g,{...model,hints:[{...hints[0],y:326}],pool,dims:'1530x1800'}))
+ const out=locate(g,{...model,hints:[{...hints[0],y:326}],pool,dims:'1530x1800'})
+ assert.equal(layout(out).mc[0][0].unreadable,true)
 })
 test('unrecognized profiles cannot claim successful layout replay',()=>{
  const report=analyse(image(sheet()),{...model,revision:99},'Different region count').report

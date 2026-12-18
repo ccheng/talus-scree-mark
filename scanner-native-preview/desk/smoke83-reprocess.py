@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     p.context.set_offline(True)
     p.reload()
     p.wait_for_selector('button:has-text("Reprocess assessment")')
-    click('Reprocess assessment')
+    click('Update saved marking')
     p.wait_for_function("!busy && a.log.filter(l=>l.text.startsWith('Reprocessed')).length===2",timeout=120000)
     assert p.evaluate("a.rows.length===1&&a.rows[0].cells.length===a.qs.length&&pending().length===0")
     assert p.evaluate("JSON.stringify(a.qs)")==before

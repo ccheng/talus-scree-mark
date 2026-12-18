@@ -78,7 +78,8 @@ export async function prepare(g,count,render,progress,signal,acceptSample){
 function reference(g,model,trace){
  const dims=g.width+'x'+g.height,blocks=model.blocks
  const rows=blocks.flatMap(b=>b.rows),count=rows.flat().length
- if(rows.length<3||rows.length>128||count<9)return
+ const answerRows=blocks.filter(b=>b.kind!=='name').flatMap(b=>b.rows)
+ if(answerRows.length<3||answerRows.length>128||answerRows.flat().length<9)return
  const reshape=sites=>{
   let i=0
   return blocks.map(b=>({...b,rows:b.rows.map(row=>row.map(()=>sites[i++]))}))
@@ -133,7 +134,8 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  }
  const usable=outerSites(input.usable)
  g.context.recovery=trace
- const rows=paired.flatMap(b=>b.rows)
+ // Names cannot establish or veto answer registration.
+ const rows=paired.filter(b=>b.kind!=='name').flatMap(b=>b.rows)
  trace.referenceSites=rows.flat().length
  const fail=reason=>{trace.stop=reason;throw Error('Layout mismatch. '+reason)}
  // The frozen fitter accepts at most 256 pairs. Spread its budget over
@@ -154,58 +156,58 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  trace.anchors=pose.anchors
  trace.method=direct?'template':'template offset'
  const [dx,dy]=pose.seed||[0,0],used=new Set()
- let unsupported=0,projected=0
+ let projected=0
  const out=paired.map(b=>{
-  const measured=b.rows.map((row,i)=>{
-   const mapped=row.map(p=>{
-    const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius,projected:true}
-    const near=t=>Math.hypot(t.x-q.x,t.y-q.y)
-    const hit=usable.find(t=>near(t)<.45*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius)
-    if(hit){
-     if(used.has(hit))fail('ambiguous site')
-     used.add(hit)
-     return hit
-    }
-    projected++
-    if(b.kind==='name')trace.identityReview=true
-    else{
-     if(!['nr','mc'].includes(b.kind))fail('score strip unconfirmed')
-     if(raw.some(t=>near(t)<1.5*p.radius))fail('conflicting contour')
-     if(rim(g,q)<18){
-      if(++unsupported>1)fail('multiple unsupported answer sites')
-      q.unreadable=true
-     }
-    }
-    return q
-   })
-   if(mapped.filter(p=>!p.projected).length<.6*row.length){
-    trace.weakRow={kind:b.kind,row:i+1,expected:row.length,observed:mapped.filter(p=>!p.projected).length}
-    fail('insufficient row support')
-   }
-   return mapped
-  })
-  if(b.kind==='name'&&measured[0].some((_,k)=>measured.every(row=>row[k].projected)))fail('missing name column')
-  if(b.kind==='mc'&&b.detected&&b.detected!=='unknown'){
-   const observed=style(g,measured)
-   if(observed!=='unknown'&&observed!==b.detected)throw Error('Different bubble print')
+  const measured=b.rows.map(row=>row.map(p=>{
+   // The template owns every aperture. Contours are landmarks only.
+   const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius}
+   const near=t=>Math.hypot(t.x-q.x,t.y-q.y)
+   const hit=usable.find(t=>near(t)<.45*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius)
+   if(hit)used.add(hit)
+   else{q.projected=true;projected++}
+   if(b.kind==='name')return q
+   if(q.x<q.radius||q.y<q.radius||q.x+q.radius>=g.width||q.y+q.radius>=g.height)fail('cropped answer area')
+   // Use the reader's existing reliability floor locally, never infer
+   // a blank or a mark from a missing or text-contaminated position.
+   if(rim(g,q)<18||(input.text||[]).some(t=>near(t)<1.5*p.radius))q.unreadable=true
+   return q
+  }))
+  if(b.kind!=='name'){
+   const sites=measured.flat()
+   if(sites.filter(p=>!p.unreadable).length<.6*sites.length)fail('insufficient answer block support')
   }
   return {...b,rows:measured}
  })
  trace.projected=projected
- if(used.size<.87*trace.referenceSites)fail('insufficient measured sites')
- // Validate positive evidence of additional rows or options. A fragmented
- // run cannot reorder or erase any question in the confirmed template.
+ // Check print at form scale. A single drifting block must not change
+ // the confirmed reader, and cannot on its own invalidate a mixed page.
+ const mc=out.filter(b=>b.kind==='mc'&&b.method!=='ignore')
+ const styles=['empty','printed'].map(kind=>({
+  kind,rows:mc.filter(b=>b.detected===kind).flatMap(b=>b.rows)
+ })).filter(t=>t.rows.length)
+ const changed=styles.filter(t=>style(g,t.rows)===(t.kind==='printed'?'empty':'printed'))
+ if(changed.length&&changed.length===styles.length)throw Error('Different bubble print')
+ for(const t of changed)for(const row of t.rows)for(const q of row)q.unreadable=true
+ // Require repeated evidence for an extra column. A single surplus
+ // contour is not a second layout. A detached score strip stays distinct.
  const surplus=usable.filter(p=>!used.has(p))
  if(runs(surplus).some(r=>r.length>=4))fail('unexpected row')
- for(const b of out)for(const row of b.rows){
-  if(b.kind==='mc'&&scoreTail(row,surplus,used))fail('unexpected score strip')
-  const step=row[1].x-row[0].x
-  for(const [end,sign] of [[row[0],-1],[row.at(-1),1]]){
-   if(surplus.some(p=>Math.abs(p.radius-end.radius)<.26*end.radius&&
-    Math.hypot(p.x-end.x-sign*step,p.y-end.y)<.14*step))fail('unexpected option')
+ for(const b of out.filter(b=>['mc','nr'].includes(b.kind))){
+  const extra=[0,0]
+  for(const row of b.rows){
+   if(b.kind==='mc'&&scoreTail(row,surplus,used))fail('unexpected score strip')
+   const step=row[1].x-row[0].x
+   for(const [side,end] of [row[0],row.at(-1)].entries()){
+    if(surplus.some(p=>Math.abs(p.radius-end.radius)<.26*end.radius&&
+     Math.hypot(p.x-end.x-(side?step:-step),p.y-end.y)<.14*step)){
+     if(++extra[side]>=2)fail('unexpected option column')
+     for(const q of row)q.unreadable=true
+    }
+   }
   }
  }
  out.recovered=!!projected||!direct
+ out.template=true
  out.registration={method:trace.method,anchors:pose.anchors,held:pose.held,projected}
  return out
 }
