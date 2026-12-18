@@ -2,6 +2,7 @@
 // Dispatch to frozen baselines only for explicitly selected older workflows.
 import {verifiedSites,discover,align,registerStudent,style,regionalBatch,extra} from './regions78.js?v=80'
 import {recurring,register,numberedLayout,rim} from '../v73/src/scanner-collective.js'
+import {applyAffine} from '../v73/src/scanner-grid-fit.js'
 import {recover} from '../v73/src/scanner-probes-v71.js'
 import {contextualPage,classifySites,reconcile} from '../v73/src/scanner-context-v62.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
@@ -71,6 +72,80 @@ export async function prepare(g,count,render,progress,signal,acceptSample){
  return model
 }
 
+// Keep V76's registration and offset solvers. Adapt physical rows only after
+// ordinary discovery fails. Only repeated student observations may supply sites.
+function recurringRegions(g,model,{usable,raw},trace){
+ const fail=reason=>{trace.stop=reason;return null}
+ // Saved V81 evidence contains only already approved, non-recovered sites.
+ // Prefer it to raw pooled contours when there are enough distinct observations.
+ const samples=new Map()
+ for(const e of model.evidence||[])if(e.id&&e.size===model.dims&&Array.isArray(e.points))samples.set(e.id,e.points)
+ const approved=recurring([...samples.values()])
+ const bank=approved.length?approved:model.pool.filter(p=>p.votes>=3)
+ trace.source=approved.length?'approved observations':'recurring observations'
+ trace.recurringSites=bank.length
+ if(!bank.length)return fail('no repeated student sites')
+ const initial=g.discovery
+ try{
+  // Identify the recurring layout once for this fallback. A donor's ink
+  // cannot establish the current page's print style.
+  const collected=discover(g,bank)
+  for(const b of collected)if(b.kind==='mc')b.detected='unknown'
+  const paired=align(model.blocks,collected)
+  const rows=paired.flatMap(b=>b.rows)
+  // The frozen fitter accepts at most 256 pairs. Spread its budget over
+  // physical rows, then check every site including unsampled positions.
+  if(rows.length>128)return fail('too many anchor rows')
+  // With two anchors a single missing bubble would fail the offset solver's
+  // per-row support check. Give response rows a third anchor first.
+  const budget=rows.map(()=>2)
+  let remaining=256-2*rows.length
+  for(const i of rows.keys())if(remaining&&[4,5].includes(rows[i].length)){budget[i]++;remaining--}
+  for(let depth=3;remaining&&depth<=27;depth++)for(const i of rows.keys()){
+   if(remaining&&rows[i].length>=depth&&budget[i]<depth){budget[i]++;remaining--}
+  }
+  const anchors=rows.map((row,k)=>row.length<=budget[k]?row:Array.from({length:budget[k]},(_,i)=>row[Math.round(i*(row.length-1)/(budget[k]-1))]))
+  const physical={mc:anchors,nr:[]}
+  const direct=register(physical,usable)
+  const pose=direct||recover(physical,usable)
+  if(!pose)return fail('student registration failed')
+  trace.anchors=pose.anchors
+  trace.method=direct?'regional recurring':'regional offset'
+  const [dx,dy]=pose.seed||[0,0],added=[],used=new Set()
+  for(const b of paired)for(const row of b.rows){
+   let observed=0
+   for(const p of row){
+    const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius,projected:true}
+    const near=t=>Math.hypot(t.x-q.x,t.y-q.y)
+    const hit=usable.find(t=>near(t)<.45*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius)
+    if(hit){
+     if(used.has(hit))return fail('ambiguous site')
+     used.add(hit);observed++;continue
+    }
+    if(!['nr','mc'].includes(b.kind))return fail('name or score strip unconfirmed')
+    if(raw.some(t=>near(t)<1.5*p.radius))return fail('conflicting contour')
+    if(rim(g,q)<18)return fail('insufficient local ring support')
+    added.push(q)
+   }
+   if(observed<.6*row.length)return fail('insufficient row support')
+  }
+  trace.projected=added.length
+  if(!added.length)return fail('no missing sites to restore')
+  if(used.size<.87*(used.size+added.length))return fail('insufficient measured sites')
+  // Retain unexpected lanes, option-count checks, print checks, exclusions
+  // and the complete all-site residual test. Never synthesize name/WR sites.
+  const out=align(model.blocks,discover(g,[...usable,...added]))
+  const actual=new Set(out.flatMap(b=>b.rows.flat()))
+  if(added.some(p=>!actual.has(p))||[...used].some(p=>!actual.has(p)))return fail('inconsistent site assignment')
+  out.recovered=true
+  out.registration={method:trace.method,anchors:pose.anchors,held:pose.held,projected:added.length}
+  return out
+ }catch(e){
+  if(e.message==='Different bubble print')throw e
+  return fail(trace.method?'repaired layout mismatch':'student layout not paired')
+ }finally{g.discovery=initial}
+}
+
 export function locate(g,model,input=classifySites(g,model.hints)){
  const {raw,usable:points,text}=input
  g.context={candidates:raw.length,textRejected:text.length}
@@ -83,8 +158,13 @@ export function locate(g,model,input=classifySites(g,model.hints)){
   if(e.message==='Different bubble print')throw e
   failure=e
  }
- if(!model.pool||model.dims!==g.width+'x'+g.height)throw failure
+ const trace=g.context.recovery={}
+ if(!model.pool?.length||model.dims!==g.width+'x'+g.height){
+  trace.stop=model.pool?.length?'different raster size':'no saved student pool'
+  throw failure
+ }
  const additions=verifiedSites(g,points,model.pool,raw)
+ trace.pooledAdditions=additions.length
  if(additions.length){
   try{
    const repaired=align(model.blocks,discover(g,[...points,...additions]))
@@ -96,12 +176,15 @@ export function locate(g,model,input=classifySites(g,model.hints)){
    }
   }catch(e){if(e.message==='Different bubble print')throw e}
  }
- if(!model.student)throw failure
- // Never infer a name or scoring strip from a projected MC or NR position.
- if(model.blocks.some(b=>!['mc','nr'].includes(b.kind)))throw failure
- const direct=register(model.student,points)
- const pose=direct||recover(model.student,points)
- if(!pose)throw failure
+ const student=model.student
+ const classic=student&&model.blocks.every(b=>b.kind==='mc'||b.kind==='nr')
+ const direct=classic&&register(student,points)
+ const pose=direct||(classic&&recover(student,points))
+ if(!pose){
+  const restored=recurringRegions(g,model,input,trace)
+  if(restored)return restored
+  throw failure
+ }
  const out=replaceSites(model.blocks,pose.layout)
  let projected=0
  for(const block of out){

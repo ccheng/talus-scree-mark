@@ -1,0 +1,115 @@
+// Synthetic mixed-page recovery controls. No student inputs.
+import assert from 'node:assert/strict'
+import {discover,layout,read} from './regions78.js'
+import {locate} from './unified80.js'
+import {classifySites} from '../v73/src/scanner-context-v62.js'
+import {register,recurring,rim} from '../v73/src/scanner-collective.js'
+import test from 'node:test'
+import {analyse} from './held83.js'
+import {approvedPage} from '../v73/src/scanner-review-v71.js'
+
+function sheet(page,mode='key',shift=0){
+ const width=1600,height=2000,values=new Uint8Array(width*height).fill(255)
+ const ink=(x,y)=>values[y*width+x+shift]=0
+ function ring(x,y,fill=false){
+  for(let i=-11;i<=11;i++)for(let j=-11;j<=11;j++){
+   const d=Math.hypot(i,j)
+   if(Math.abs(d-10)<1.1||fill&&d<=10)ink(x+i,y+j)
+  }
+ }
+ if(page===1){
+  for(let i=0;i<10;i++)for(let j=0;j<27;j++)ring(180+30*j,100+30*i)
+  for(let b=0;b<5;b++)for(let i=0;i<(b===4?4:5);i++)for(let j=0;j<4;j++)
+   ring(170+280*b+j*38,650+55*i,j===(i+(mode==='key'?0:1))%4)
+ }else for(let i=0;i<5;i++){
+  for(let j=0;j<5;j++)ring(170+30*j,1050+80*i)
+  ring(350,1050+80*i)
+ }
+ for(let b=0;b<(page===1?5:1);b++)for(let i=-1;i<10;i++)for(let j=0;j<4;j++){
+  if(i<0&&(j===0||j===3))continue
+  const target=b===0&&i===2&&j===0
+  const x=170+280*b+j*38+(mode==='local-shift'&&b===0?38:0),y=(page===1?1160:230)+i*38
+  if(target&&mode==='absent'||mode==='missing-grid'&&b===0)continue
+  ring(x,y,i===(mode==='key'?[8,3,5,7]:[2,4,6,1])[j])
+  if(target&&mode==='stroke')for(let k=0;k<24;k++)ink(x-k,y)
+  if(target&&mode==='broad')for(let k=0;k<22;k++)for(let u=-11;u<=11;u++)ink(x-k,y+u)
+ }
+ if(mode==='extra')for(let i=0;i<4;i++)for(let j=0;j<4;j++)ring(850+j*38,1710+i*55)
+ return {width,height,values}
+}
+function image(g){
+ const pixels=new Uint8ClampedArray(g.values.length*4).fill(255)
+ g.values.forEach((v,i)=>{if(!v)pixels.fill(0,4*i,4*i+3)})
+ return {pixels,width:g.width,height:g.height}
+}
+for(const page of [1,2]){
+ const blocks=discover(sheet(page)),l=layout(blocks)
+ const pool=recurring([0,1,2].map(dx=>classifySites(sheet(page,'clean',dx)).usable))
+ const model={blocks,pool,dims:'1600x2000',revision:81}
+ test('mixed page '+page+' restores a broad fill from student observations only',()=>{
+  const g=sheet(page,'broad',5),input=classifySites(g)
+  assert.throws(()=>discover(g,input.usable),/Incomplete numerical/)
+  assert.throws(()=>locate(g,{...model,pool:[]}))
+  assert.throws(()=>locate(g,{...model,pool:pool.map(p=>({...p,votes:2}))}))
+  const out=locate(g,model),r=read(g,layout(out))
+  assert.equal(out.registration.method,'regional recurring')
+  assert.ok(out.registration.anchors<=256)
+  assert.equal(out.registration.projected,1)
+  assert.equal(out.recovered,true)
+  assert.equal(r.mc.map(t=>t.value).join(''),page===1?'BCDABBCDABBCDABBCDABBCDA':'')
+  assert.deepEqual(r.nr.map(t=>t.value),Array(page===1?5:1).fill('2461'))
+  assert.equal(rim(g,layout(out).nr[0][10]),23)
+  assert.equal(out.filter(b=>['name','wr'].includes(b.kind)).flatMap(b=>b.rows.flat()).filter(p=>p.projected).length,0)
+  const replay=analyse(image(g),model,'Incomplete numerical panel').report
+  assert.equal(replay.inspectionRequired,true)
+  assert.equal(replay.recovery.method,out.registration.method)
+  const confirmation={batchConfirmed:true,inspected:new Set(),excluded:new Set()}
+  const held={page,reading:true,evidence:'inspect'}
+  assert.equal(approvedPage(held,confirmation),false)
+  confirmation.inspected.add(page)
+  assert.equal(approvedPage(held,confirmation),true)
+  confirmation.excluded.add(page)
+  assert.equal(approvedPage(held,confirmation),false)
+ })
+ test('mixed page '+page+' preserves direct registration and holds contradictory forms',()=>{
+  assert.equal(locate(sheet(page,'clean',5),model).registration.method,'regional')
+  for(const mode of ['absent','missing-grid','extra','local-shift'])assert.throws(()=>locate(sheet(page,mode,5),model),undefined,mode)
+  const g=sheet(page,'broad',5),input=classifySites(g)
+  const q=layout(blocks).nr[0][10]
+  const rejected={...q,x:q.x+5}
+  assert.throws(()=>locate(g,model,{...input,raw:input.raw.concat(rejected),text:[rejected]}))
+  assert.equal(g.context.recovery.stop,'conflicting contour')
+ })
+ test('mixed page '+page+' reuses the V76 offset solver',()=>{
+  const g=sheet(page,'broad',21)
+  const result=locate(g,model)
+  assert.equal(result.registration.method,'regional offset')
+  assert.equal(read(g,layout(result)).nr[0].value,'2461')
+ })
+}
+test('recovery preserves approved MC exclusions and never fills a missing name or score site',()=>{
+ for(const page of [1,2]){
+  const blocks=discover(sheet(page))
+  const pool=recurring([0,1,2].map(dx=>classifySites(sheet(page,'clean',dx)).usable))
+  const model={blocks,pool,dims:'1600x2000',revision:81}
+  const g=sheet(page,'broad',5)
+  if(page===1){
+   blocks.find(b=>b.kind==='mc').skip=[0]
+   assert.equal(layout(locate(g,model)).mc.length,23)
+  }
+  const p=blocks.find(b=>b.kind===(page===1?'name':'wr')).rows[0][0]
+  for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++)
+   g.values[(Math.floor(p.y)+j)*g.width+Math.floor(p.x)+5+i]=255
+  assert.throws(()=>locate(g,model))
+ }
+})
+test('a damaged multiple-choice position cannot change the MC reader or item order',()=>{
+ const blocks=discover(sheet(1))
+ const pool=recurring([0,1,2].map(dx=>classifySites(sheet(1,'clean',dx)).usable))
+ const g=sheet(1,'clean',5)
+ for(let i=0;i<22;i++)for(let j=-11;j<=11;j++)g.values[(650+j)*g.width+213-i]=0
+ const out=locate(g,{blocks,pool,dims:'1600x2000',revision:81})
+ assert.equal(out.recovered,true)
+ assert.deepEqual(layout(out).methods,layout(blocks).methods)
+ assert.equal(read(g,layout(out)).mc.map(t=>t.value).join(''),'BCDABBCDABBCDABBCDABBCDA')
+})
