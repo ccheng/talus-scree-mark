@@ -115,45 +115,57 @@ export function discover(g,points=circles(g)){
  diagnostic.blocks=describe(blocks)
  return columns.flatMap(c=>c.sort((a,b)=>a.rows[0][0].y-b.rows[0][0].y))
 }
-// A heavy pencil mark can join the ring to an outside stroke. Use the
-// student's decimal pair and surrounding rings to test a missing site.
-// Never change key discovery, infer a blank, or bypass whole-page alignment.
-function filledSites(g,ref,points){
+// Estimate translation from neighbouring rings, then validate the target
+// against its own pixels. Never copy a response or glyph from another page.
+export function verifiedSites(g,points,pool,raw=points){
+ const median=a=>a.sort((x,y)=>x-y)[a.length>>1]
+ const pairs=[],missing=[]
+ for(const p of pool){
+  const q=points.find(q=>Math.hypot(q.x-p.x,q.y-p.y)<p.radius*.96&&Math.abs(q.radius-p.radius)<.25*p.radius)
+  if(q)pairs.push({p,x:q.x-p.x,y:q.y-p.y})
+  else missing.push(p)
+ }
+ const added=[]
+ if(pairs.length<.85*pool.length)return added
+ for(const p of missing){
+  const near=pairs.filter(a=>Math.hypot(p.x-a.p.x,p.y-a.p.y)<12*p.radius)
+  if(near.length<5)continue
+  const dx=median(near.map(a=>a.x)),dy=median(near.map(a=>a.y))
+  if(near.filter(a=>Math.hypot(a.x-dx,a.y-dy)<.25*p.radius).length<.8*near.length)continue
+  const q={x:p.x+dx,y:p.y+dy,radius:p.radius,projected:true,votes:p.votes}
+  if(rim(g,q)>=24&&!raw.some(t=>Math.hypot(t.x-q.x,t.y-q.y)<p.radius*1.5))added.push(q)
+ }
+ return added
+}
+
+// A saved NR grid can serve as a local reference only when its two
+// decimal positions anchor a unique grid. Reuse the pooled site verifier.
+// Require strong interior ink as well as ring support for this single-page case.
+function filledSites(g,ref,points,raw){
  const additions=[]
  for(const b of ref){
   if(b.kind!=='nr'||b.rows.length!==11||b.rows[0].length!==2)continue
-  const [left,right]=b.rows[0],step=pitch(b.rows[1])
-  const sites=b.rows.flat(),near=points.filter(p=>Math.abs(p.x-left.x)<4*step&&
-   p.y>left.y-5*left.radius&&p.y<b.rows[10][0].y+5*left.radius&&Math.abs(p.radius-left.radius)<.24*left.radius)
-  const options=[]
-  for(const dot of near){
-   if(distance(dot,left)>4*left.radius)continue
-   const dx=dot.x-left.x,dy=dot.y-left.y
-   const match=p=>at(near,p.x+dx,p.y+dy,.20*step)
-   if(!match(right)||match({...left,x:left.x-step})||match({...right,x:right.x+step}))continue
-   const found=sites.map(match),seen=found.filter(Boolean)
+  const [left,right]=b.rows[0],step=pitch(b.rows[1]),options=[]
+  for(const dot of points){
+   if(distance(dot,left)>4*left.radius||Math.abs(dot.radius-left.radius)>.24*left.radius)continue
+   const translate=p=>({...p,x:p.x+dot.x-left.x,y:p.y+dot.y-left.y})
+   const matches=p=>at(points,p.x,p.y,.20*step)
+   const end=translate(right)
+   if(!matches(end)||matches({...dot,x:dot.x-step})||matches({...end,x:end.x+step}))continue
+   const grid=b.rows.flat().map(translate),seen=grid.map(matches).filter(Boolean)
    if(seen.length<38||new Set(seen).size!==seen.length)continue
-   const missing=[]
-   for(const [i,p] of sites.entries()){
-    if(found[i])continue
-    const neighbours=sites.flatMap((q,j)=>found[j]&&distance(p,q)<2.6*step?[{q,t:found[j]}]:[])
-    if(neighbours.length<4)break
-    const shift=k=>median(neighbours.map(({q,t})=>t[k]-q[k]))
-    const t={x:p.x+shift('x'),y:p.y+shift('y'),radius:median(neighbours.map(n=>n.t.radius)),projected:true}
-    if(rim(g,t)<24||!(sample(g,t,'nr')>=.55))break
-    missing.push(t)
-   }
-   if(missing.length+seen.length===42)options.push(missing)
+   const missing=verifiedSites(g,points,grid,raw)
+   if(missing.length+seen.length===42&&missing.every(t=>sample(g,t,'nr')>=.55))options.push(missing)
   }
   if(options.length===1)additions.push(...options[0])
  }
  return additions
 }
-export function registerStudent(g,ref,points=circles(g)){
+export function registerStudent(g,ref,points=circles(g),raw=points){
  try{return align(ref,discover(g,points))}
  catch(original){
   if(original.message==='Different bubble print')throw original
-  const extra=filledSites(g,ref,points)
+  const extra=filledSites(g,ref,points,raw)
   if(!extra.length)throw original
   const initial=g.discovery
   try{
@@ -179,7 +191,14 @@ export function align(ref,observed){
   const p=b.rows[0][0]
   const other=[...available].filter(o=>o.kind===b.kind&&o.rows.length===b.rows.length)
    .sort((a,c)=>distance(p,a.rows[0][0])-distance(p,c.rows[0][0]))[0]
-  if(!other||distance(p,other.rows[0][0])>4*p.radius)throw Error('Region moved or missing')
+  if(!other||distance(p,other.rows[0][0])>4*p.radius){
+   const err=Error('Region moved or missing')
+   const sameKind=[...available].filter(t=>t.kind===b.kind).sort((a,c)=>distance(p,a.rows[0][0])-distance(p,c.rows[0][0]))[0]
+   const q=(other||sameKind)?.rows[0][0]
+   err.region={index:i+1,expectedRows:b.rows.length,observedRows:(other||sameKind)?.rows.length??0,
+    origin:[p.x,p.y],nearest:q?[q.x,q.y]:null,limit:Math.round(4*p.radius)}
+   throw err
+  }
   if(b.detected&&b.detected!=='unknown'&&other.detected!=='unknown'&&other.detected!==b.detected)throw Error('Different bubble print')
   available.delete(other)
   b.rows.forEach((r,j)=>{
@@ -366,11 +385,15 @@ async function process(image,g,blocks,answers,writer,signal,record){
  const {items}=assess(g,l,answers,reading)
  return {items,reading,audit}
 }
+// Rereads and diagnostics must apply the same saved print comparison.
+export function pageEvidence(g,blocks,profile){
+ const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers||[])
+ if(comparison==='inspect')throw Error('Check the printed version.')
+ return blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
+}
 export async function extra(image,profile,answers,strategy,ocr){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
- const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers)
- const evidence=blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
- if(comparison==='inspect')throw Error('Check the printed version.')
+ const evidence=pageEvidence(g,blocks,profile)
  const signal=new AbortController().signal,writer=writingReader(signal)
  try{return {layout:layout(blocks),...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
  finally{writer.close()}
@@ -388,7 +411,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
   const report=records.report
   if(report)report.key={width:kg.width,height:kg.height}
   let model
-  try{model=strategy?await strategy.prepare(kg,pages.length,renderPage,progress,signal):{revision:78,blocks:discover(kg)}}finally{if(report)report.key.discovery=kg.discovery}
+  try{model=strategy?await strategy.prepare(kg,pages.length,renderPage,progress,signal):{revision:78,blocks:discover(kg)}}finally{if(report){report.key.discovery=kg.discovery;report.key.context=kg.context}}
   if(report)Object.assign(report.key,{regions:describe(model.blocks),samples:model.samples,pool:model.pool?.length,restored:model.restoredKey})
   const {blocks}=model
   signal.throwIfAborted()
@@ -407,7 +430,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
     entry.registration=regions.registration?.method||'aligned'
     sheets.push({page,regions,recoveredPose:!!regions.recovered,windows:printWindows(g,layout(regions))})
    }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message});entry.failure=/^(Incomplete numerical panel|Different |No answer regions|Region moved|Short layout|Layout mismatch|Insufficient registration|Unsupported projected|Unverified bubble)/.test(e.message)?e.message:'Registration error'}
-   finally{entry.discovery=g.discovery}
+   finally{entry.discovery=g.discovery;if(g.context)entry.context=g.context}
   }
   if(report)report.registered=sheets.length
   if(!sheets.length)throw Error('0 of '+pages.length+' papers registered. Download diagnostics on Overview for the page breakdown.')

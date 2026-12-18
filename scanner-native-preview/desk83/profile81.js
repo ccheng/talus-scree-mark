@@ -1,7 +1,7 @@
 import * as mcRules from './mc82.js'
 import {any} from './nr-order.js'
 import {openSource} from './photo82.js'
-import {prepare,locate,additionalPage as legacy,scanBatch as baseline} from './unified80.js'
+import {contextSites,textHints,prepare,locate,additionalPage as legacy,scanBatch as baseline} from './unified80.js'
 import {align,discover,inspect,layout,read,extra,regionalBatch} from './regions78.js?v=81'
 import {makeTemplate} from './batch76.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
@@ -83,13 +83,15 @@ export async function scanBatch(a,key,stack,signal,progress,confirm,records,ocr,
 }
 export async function createProfile(key,blank,prior,signal){
  const image=key||blank,g=toGrayImage(image)
- const blocks=prior?align(prior.blocks,discover(g)):discover(g)
+ const input=await contextSites(g,signal),found=discover(g,input.usable)
+ const blocks=prior?align(prior.blocks,found):found
  if(!prior)await inspect(image,blocks,signal)
- const l=layout(blocks),p=initialize(g,{blocks},key?(blank?'key + blank':'key'):'blank')
+ const l=layout(blocks),p=initialize(g,{blocks,hints:textHints(input)},key?(blank?'key + blank':'key'):'blank')
  if(prior)p.history.unshift(...prior.history)
  if(!key)return {profile:p,questions:[]}
  if(blank){
-  const bg=toGrayImage(blank),ref=align(blocks,discover(bg))
+  const bg=toGrayImage(blank),sitesInBlank=await contextSites(bg,signal),ref=align(blocks,discover(bg,sitesInBlank.usable))
+  p.hints=textHints(sitesInBlank)
   p.blankSize=dims(bg)
   p.blankSites=sites(ref)
   if(!ref.short){p.dims=p.blankSize;p.pool=p.basePool=p.blankSites}
