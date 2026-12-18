@@ -73,6 +73,7 @@ export async function prepare(g,count,render,progress,signal,acceptSample){
 
 export function locate(g,model,input=classifySites(g,model.hints)){
  const {raw,usable:points,text}=input
+ g.context={candidates:raw.length,textRejected:text.length}
  let failure
  try{
   const direct=registerStudent(g,model.blocks,points,raw)

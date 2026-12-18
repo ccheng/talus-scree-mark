@@ -191,7 +191,14 @@ export function align(ref,observed){
   const p=b.rows[0][0]
   const other=[...available].filter(o=>o.kind===b.kind&&o.rows.length===b.rows.length)
    .sort((a,c)=>distance(p,a.rows[0][0])-distance(p,c.rows[0][0]))[0]
-  if(!other||distance(p,other.rows[0][0])>4*p.radius)throw Error('Region moved or missing')
+  if(!other||distance(p,other.rows[0][0])>4*p.radius){
+   const err=Error('Region moved or missing')
+   const sameKind=[...available].filter(t=>t.kind===b.kind).sort((a,c)=>distance(p,a.rows[0][0])-distance(p,c.rows[0][0]))[0]
+   const q=(other||sameKind)?.rows[0][0]
+   err.region={index:i+1,expectedRows:b.rows.length,observedRows:(other||sameKind)?.rows.length??0,
+    origin:[p.x,p.y],nearest:q?[q.x,q.y]:null,limit:Math.round(4*p.radius)}
+   throw err
+  }
   if(b.detected&&b.detected!=='unknown'&&other.detected!=='unknown'&&other.detected!==b.detected)throw Error('Different bubble print')
   available.delete(other)
   b.rows.forEach((r,j)=>{
@@ -378,11 +385,15 @@ async function process(image,g,blocks,answers,writer,signal,record){
  const {items}=assess(g,l,answers,reading)
  return {items,reading,audit}
 }
+// Rereads and diagnostics must apply the same saved print comparison.
+export function pageEvidence(g,blocks,profile){
+ const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers||[])
+ if(comparison==='inspect')throw Error('Check the printed version.')
+ return blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
+}
 export async function extra(image,profile,answers,strategy,ocr){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
- const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers)
- const evidence=blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
- if(comparison==='inspect')throw Error('Check the printed version.')
+ const evidence=pageEvidence(g,blocks,profile)
  const signal=new AbortController().signal,writer=writingReader(signal)
  try{return {layout:layout(blocks),...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
  finally{writer.close()}
@@ -419,7 +430,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
     entry.registration=regions.registration?.method||'aligned'
     sheets.push({page,regions,recoveredPose:!!regions.recovered,windows:printWindows(g,layout(regions))})
    }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message});entry.failure=/^(Incomplete numerical panel|Different |No answer regions|Region moved|Short layout|Layout mismatch|Insufficient registration|Unsupported projected|Unverified bubble)/.test(e.message)?e.message:'Registration error'}
-   finally{entry.discovery=g.discovery}
+   finally{entry.discovery=g.discovery;if(g.context)entry.context=g.context}
   }
   if(report)report.registered=sheets.length
   if(!sheets.length)throw Error('0 of '+pages.length+' papers registered. Download diagnostics on Overview for the page breakdown.')

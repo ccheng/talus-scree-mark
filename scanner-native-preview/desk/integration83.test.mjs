@@ -63,3 +63,29 @@ test('unrecognized profiles cannot claim successful layout replay',()=>{
  const report=analyse(image(sheet()),{...model,revision:99},'Different region count').report
  assert.equal(report.status,'No regional profile')
 })
+import {summary} from './held83.js'
+import {pageEvidence} from './regions78.js'
+test('print conflicts block both the replay and the actual page check',()=>{
+ const g=sheet()
+ const peer=Array.from({length:8},()=>Array.from({length:336},(_,i)=>Number(i<40)))
+ const p={...model,peers:[peer,peer]}
+ assert.throws(()=>pageEvidence(g,locate(g,p),p),/printed version/)
+ const {report}=analyse(image(g),p,'Check the printed version')
+ assert.equal(report.status,'Check the printed version')
+ assert.match(summary(report),/printed content differs/)
+})
+test('excluded papers retain the reason even if registration now succeeds',()=>{
+ const {report}=analyse(image(sheet()),model,'Excluded during page verification')
+ assert.match(summary(report),/remains on hold/)
+ assert.equal(report.status,'Layout registered during replay')
+ assert.equal(analyse(image(sheet()),{...model,source:'blank'},'').report.status,'Attach and confirm a key')
+})
+test('equal counts with a displaced block report measured distance, no labels or answers',()=>{
+ const p=structuredClone(model)
+ for(const t of p.blocks[0].rows.flat())t.x+=100
+ p.blocks[0].name='private'
+ const {report}=analyse(image(sheet()),p,'Region moved or missing')
+ assert.equal(report.status,'Region moved or missing')
+ assert.match(summary(report),/100 pixels/)
+ assert.ok(!JSON.stringify(report).includes('private'))
+})
