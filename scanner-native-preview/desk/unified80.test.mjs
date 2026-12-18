@@ -26,7 +26,7 @@ test('distinct student coordinate system and offset recovery retain exact gradin
  const model=profile()
  for(const r of model.student.mc)for(const p of r)p.x+=70
  const out=locate(page(90),model)
- assert.equal(out.registration.method,'offset')
+ assert.equal(out.registration.method,'template offset')
  assert.equal(out.recovered,true)
  assert.equal(read(page(90),layout(out)).mc.map(q=>q.value).join(''),'ABCDABCD')
 })

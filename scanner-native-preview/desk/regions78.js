@@ -15,7 +15,7 @@ const pitch=r=>r[1].x-r[0].x
 const median=a=>a.sort((a,b)=>a-b)[a.length>>1]
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const at=(points,x,y,t)=>points.find(p=>Math.abs(p.x-x)<t&&Math.abs(p.y-y)<t)
-function runs(points){
+export function runs(points){
  const rows=[],used=new Set()
  for(const a of points.sort((a,b)=>a.x-b.x)){
   if(used.has(a))continue
@@ -46,11 +46,21 @@ export function style(g,rows){
 export function describe(blocks){
  return blocks.map(b=>({kind:b.kind,rows:b.rows.length,columns:b.rows[0].length,reader:b.method,x:Math.round(b.rows[0][0].x),y:Math.round(b.rows[0][0].y)}))
 }
-export function discover(g,points=circles(g)){
- // A letter or digit can have a closed contour inside the actual bubble.
- // Keep the outer ring before choosing neighbours or testing score strips.
+// Shared by initial discovery and template registration. Keep the outer
+// ring when a printed character creates an interior contour.
+export function outerSites(points){
+ return points.filter(p=>!points.some(q=>q.radius>p.radius*1.25&&distance(p,q)<q.radius*.45))
+}
+export function scoreTail(r,points,occupied){
+ const d=pitch(r),p=r[0]
+ if(r.length<=7)for(let i=r.length+1;i<=9;i++){
+  const q=at(points,p.x+d*i,r.at(-1).y,.17*d)
+  if(q&&!occupied.has(q)&&Math.abs(q.radius-p.radius)<.24*p.radius)return q
+ }
+}
+export function discover(g,points=circles(g),geometryOnly=false){
  const candidates=points.length
- points=points.filter(p=>!points.some(q=>q.radius>p.radius*1.25&&distance(p,q)<q.radius*.45))
+ points=outerSites(points)
  const rows=runs(points).sort((a,b)=>a[0].y-b[0].y)
  const diagnostic=g.discovery={candidates,nestedRemoved:candidates-points.length,runs:rows.reduce((m,r)=>{m[r.length]=(m[r.length]||0)+1;return m},{})}
  const taken=new Set(),blocks=[]
@@ -80,11 +90,7 @@ export function discover(g,points=circles(g)){
  for(const r of rows){
   if(taken.has(r))continue
   const d=pitch(r),p=r[0]
-  let half
-  if(r.length<=7)for(let i=r.length+1;i<=9;i++){
-   const q=at(points,p.x+d*i,r.at(-1).y,.17*d)
-   if(q&&!occupied.has(q)&&Math.abs(q.radius-p.radius)<.24*p.radius){half=q;break}
-  }
+  const half=scoreTail(r,points,occupied)
   if(half){blocks.push({kind:'wr',rows:[[...r,half]]});occupied.add(half);continue}
   if(![4,5,26,27].includes(r.length))continue
   let lane=lanes.find(l=>l[0].length===r.length&&Math.abs(l.at(-1)[0].x-p.x)<.24*d&&
@@ -100,7 +106,7 @@ export function discover(g,points=circles(g)){
   const d=pitch(lane[0])
   // A damaged numerical panel must not silently become ten MC questions.
   const dense=lane.length>=7&&lane[0].length===4&&median(lane.slice(1).map((r,i)=>r[0].y-lane[i][0].y))<=1.06*d
-  const method=lane.length<2||dense?'unknown':style(g,lane)
+  const method=geometryOnly||lane.length<2||dense?'unknown':style(g,lane)
   blocks.push({kind:'mc',rows:lane,method,detected:method})
  }
  if(!blocks.some(b=>['mc','nr'].includes(b.kind)))throw Error('No answer regions found.')
@@ -407,15 +413,24 @@ export function pageEvidence(g,blocks,profile){
   const repeat=w=>Array(4).fill(w)
   const matched=windows.filter((w,i)=>verifyPrint(repeat(w),peers.map(p=>repeat(p[i])))).length
   g.printComparison={rows:windows.length,matched,peers:peers.length}
+  // Only the interactive reread can request a proposal for a partial
+  // print match. Structural conflicts never reach the print check.
+  if(matched&&blocks.registration?.method.startsWith('template'))g.versionReview=true
   throw Error('Check the printed version.')
  }
  return blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
 }
-export async function extra(image,profile,answers,strategy,ocr){
+export async function extra(image,profile,answers,strategy,ocr,preview=false){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
- const evidence=pageEvidence(g,blocks,profile)
+ let evidence,versionReview
+ try{evidence=pageEvidence(g,blocks,profile)}
+ catch(e){
+  if(!preview||!g.versionReview)throw e
+  versionReview=g.printComparison
+  evidence='Check the printed version against the saved key.'
+ }
  const signal=new AbortController().signal,writer=writingReader(signal)
- try{return {layout:layout(blocks),...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
+ try{return {layout:layout(blocks),versionReview,...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
  finally{writer.close()}
 }
 export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){

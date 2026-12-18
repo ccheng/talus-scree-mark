@@ -42,7 +42,7 @@ with sync_playwright() as pw:
     import json
     report=json.loads(diag.value.path().read_text())['pages'][0]
     print(report.get('recovery'),report.get('method'))
-    assert report['method']=='regional recurring' and report['inspectionRequired']
+    assert report['method']=='template' and report['inspectionRequired']
     click('Close');click('Retry held pages');click('Keep previous result')
     p.wait_for_function('!busy && held()===1')
     click('Retry held pages');click('Accept reread')

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.10 · Review</title>
+<title>Scree Mark · Assessment desk · V83.11 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -81,7 +81,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.10 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.11 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -983,7 +983,7 @@ async function inspectHolds(i,p){
  const m=$('#modal')
  modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
  const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
- const report={build:'83.10',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ const report={build:'83.11',check:'Read-only layout replay, without grading or handwriting',pages:[]}
  try{
   const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
   async function source([index,n]){
@@ -1020,7 +1020,7 @@ async function inspectHolds(i,p){
   }
   if(!active())return
   status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
-  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-10.json','application/json')
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-11.json','application/json')
   const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
   b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
   if(all)saveReport()
@@ -1098,9 +1098,22 @@ function drawSites(im,layout,cv,on){
   ctx.fillText(type.toUpperCase()+(i+1),Math.max(0,row[0].x-63),row[0].y)
  }
 }
-function approveReprocess(im,v,i,p,signal,result){
+async function approveReprocess(im,v,i,p,signal,result,files){
+ const review=result.versionReview
+ let key
+ if(review){
+  const [index,page]=keyRef(v,p),pdf=await pdfOpen(files[index])
+  try{key=await pdf.render(page)}finally{await pdf.close()}
+  signal.throwIfAborted()
+ }
  const m=$('#modal'),h=holds(v).find(t=>t.p===p&&t.i===i)
- modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason==='Excluded during page verification'?'Previously excluded. Accepting this page will include it in marking.':result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p>'+recoveryNotice(result)+'<label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div><div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason==='Excluded during page verification'?'Previously excluded. Accepting this page will include it in marking.':result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p>'+recoveryNotice(result)+'<label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div>'+(review?'<p>Print beside '+review.matched+' of '+review.rows+' rows matched the reference scans. Compare the student page above with the saved key below. If unsure, keep the previous result.</p><div class="proofScroll"><canvas id="keyProof83"></canvas></div><label><input type="checkbox" id="version83"> I checked the version and question order against this key.</label>':'')+'<div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ const version=$('#version83'),accept=m.querySelector('.primary')
+ if(review){
+  drawSites(key,null,$('#keyProof83'),false)
+  accept.disabled=true
+  version.onchange=()=>{accept.disabled=!version.checked}
+ }
  const overlay=$('#overlay83')
  overlay.onchange=()=>drawSites(im,result.layout,$('#proof83'),overlay.checked)
  overlay.onchange();m.scrollTop=0
@@ -1110,7 +1123,7 @@ function approveReprocess(im,v,i,p,signal,result){
   signal.addEventListener('abort',abort,{once:true})
   const finish=value=>{signal.removeEventListener('abort',abort);resolve(value)}
   m.querySelectorAll('button')[1].onclick=()=>finish(false)
-  m.querySelector('.primary').onclick=()=>finish(true)
+  accept.onclick=()=>{if(!review||version.checked)finish(true)}
  })
 }
 async function reprocess(part,only,heldOnly=false){
@@ -1146,10 +1159,10 @@ async function reprocess(part,only,heldOnly=false){
     if(!files?.[index])throw Error('Missing source')
     pdf=await pdfOpen(files[index])
     const im=await pdf.render(page)
-    const result=await additionalPage(im,v.profiles[p],answers,nameOCR)
+    const result=await additionalPage(im,v.profiles[p],answers,nameOCR,true)
     ctl.signal.throwIfAborted()
     const held=v.qs.some((q,j)=>q.part===p&&r.cells[j].held)
-    if((held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal,result)){skipped++;continue}
+    if((result.versionReview||held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal,result,files)){skipped++;continue}
     ctl.signal.throwIfAborted()
     mergePage(v,r,p,result,(c,q,g)=>({score:c.pending?null:Number(c.points),...reviewData(c),mcClear:c.mcClear,value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(g.audit?.[Number(q.id.slice(2))-1]):undefined)}),i)
     if(r.retryErrors)delete r.retryErrors[p]
@@ -1290,7 +1303,7 @@ function diagnosticPanel(){
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
- const report={build:'83-r10',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ const report={build:'83-r11',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
  rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
@@ -1365,7 +1378,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=8310',location.href).href
+ const url=new URL('./sw.js?release=8311',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller

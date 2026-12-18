@@ -29,7 +29,7 @@ function sheet(page,mode='key',shift=0){
  for(let b=0;b<(page===1?5:1);b++)for(let i=-1;i<10;i++)for(let j=0;j<4;j++){
   if(i<0&&(j===0||j===3))continue
   const target=b===0&&i===2&&j===0
-  const x=170+280*b+j*38+(mode==='local-shift'&&b===0?38:0),y=(page===1?1160:230)+i*38
+  const x=170+280*b+j*38+(mode==='local-shift'&&b===0?38:0),y=(page===1?1160:230)+i*38+(mode==='fragmented'&&b===0&&i===2&&j<2?(j?-3:3):0)
   if(target&&mode==='absent'||mode==='missing-grid'&&b===0)continue
   ring(x,y,i===(mode==='key'?[8,3,5,7]:[2,4,6,1])[j])
   if(target&&mode==='stroke')for(let k=0;k<24;k++)ink(x-k,y)
@@ -53,7 +53,7 @@ for(const page of [1,2]){
   assert.throws(()=>locate(g,{...model,pool:[]}))
   assert.throws(()=>locate(g,{...model,pool:pool.map(p=>({...p,votes:2}))}))
   const out=locate(g,model),r=read(g,layout(out))
-  assert.equal(out.registration.method,'regional recurring')
+  assert.equal(out.registration.method,'template')
   assert.ok(out.registration.anchors<=256)
   assert.equal(out.registration.projected,1)
   assert.equal(out.recovered,true)
@@ -73,7 +73,7 @@ for(const page of [1,2]){
   assert.equal(approvedPage(held,confirmation),false)
  })
  test('mixed page '+page+' preserves direct registration and holds contradictory forms',()=>{
-  assert.equal(locate(sheet(page,'clean',5),model).registration.method,'regional')
+  assert.equal(locate(sheet(page,'clean',5),model).registration.method,'template')
   for(const mode of ['missing-grid','extra','local-shift'])assert.throws(()=>locate(sheet(page,mode,5),model),undefined,mode)
   const g=sheet(page,'broad',5),input=classifySites(g)
   const q=layout(blocks).nr[0][10]
@@ -84,7 +84,7 @@ for(const page of [1,2]){
  test('mixed page '+page+' reuses the V76 offset solver',()=>{
   const g=sheet(page,'broad',21)
   const result=locate(g,model)
-  assert.equal(result.registration.method,'regional offset')
+  assert.equal(result.registration.method,'template offset')
   assert.equal(read(g,layout(result)).nr[0].value,'2461')
  })
 }
@@ -148,4 +148,40 @@ test('a missing name column or whole name block stays on hold',()=>{
   for(let y=50;y<420;y++)g.values.fill(255,y*g.width+165,y*g.width+165+width)
   assert.throws(()=>locate(g,{blocks,pool,dims:'1600x2000',revision:81}))
  }
+})
+test('approved template reads a fragmented digit row without student block discovery',()=>{
+ const blocks=discover(sheet(1)),dims='1600x2000'
+ const evidence=[0,1,2].map(dx=>({id:'id'+dx,size:dims,points:discover(sheet(1,'clean',dx)).flatMap(b=>b.rows.flat())}))
+ const model={blocks,dims,evidence,revision:81}
+ const before=structuredClone(model)
+ assert.throws(()=>discover(sheet(1,'fragmented',5)),/Incomplete numerical/)
+ const g=sheet(1,'fragmented',5),out=locate(g,model)
+ assert.equal(g.discovery,undefined)
+ assert.equal(g.context.recovery.source,'approved observations')
+ assert.equal(out.registration.projected,0)
+ assert.deepEqual(read(g,layout(out)).nr.map(q=>q.value),Array(5).fill('2461'))
+ const replay=analyse(image(g),model,'Incomplete numerical panel').report
+ assert.equal(replay.method,'template')
+ assert.equal(replay.discoveryFailure,undefined)
+ assert.equal(replay.panel,undefined)
+ assert.deepEqual(model,before)
+})
+test('the confirmed key fixes ordering and rejects extra options, score strips and rows',()=>{
+ const model={revision:81,blocks:discover(sheet(1)),keySize:'1600x2000'}
+ for(const offset of [4,6]){
+  const g=sheet(1,'clean'),input=classifySites(g)
+  const extra={x:170+38*offset,y:650,radius:10}
+  assert.throws(()=>locate(g,model,{...input,usable:[...input.usable,extra]}),/unexpected/)
+  assert.equal(g.discovery,undefined)
+ }
+ for(const mode of ['extra','missing-grid','local-shift']){
+  const g=sheet(1,mode)
+  assert.throws(()=>locate(g,model))
+  assert.equal(g.discovery,undefined)
+ }
+ const g=sheet(1,'clean'),input=classifySites(g)
+ const interiors=input.usable.map(p=>({...p,radius:p.radius/2}))
+ const out=locate(g,model,{...input,usable:[...interiors,...input.usable]})
+ assert.equal(out.registration.projected,0)
+ assert.equal(g.context.recovery.source,'confirmed key')
 })
