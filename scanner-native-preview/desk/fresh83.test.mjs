@@ -57,3 +57,27 @@ test('several undetected filled bubbles still read current ink at registered pos
  assert.equal(reviewNeeds(out).responseReview,0)
  assert.deepEqual(blocks,before)
 })
+
+import {diagnostics} from './fresh83.js'
+test('held results split scorable, pending and unread with a separate partial-match estimate',()=>{
+ const pages=Array.from({length:15},(_,i)=>({k:0,i,p:0,status:'confirmation',stage:'print',registered:true,template:true,measured:true,count:29,pending:['NR2'],print:{outcome:'inspect',matched:14,rows:24,peers:14}}))
+ for(let i=0;i<15;i++)pages.push({k:0,i,p:1,status:i===14?'blocked':'automatic',registered:i!==14,count:1,pending:i<7?[]:['NR6'],compared:0,differences:[]})
+ const t=summary(pages)
+ assert.deepEqual([t.pages,t.automatic,t.confirmation,t.blocked,t.marked,t.pending,t.withheld],[30,14,15,1,7,7,436])
+ assert.deepEqual([t.heldReadable,t.heldUncertain,t.unread],[420,15,1])
+ assert.equal(t.readable+t.uncertain+t.unread,450)
+ const d=diagnostics(pages,true)
+ assert.deepEqual(d.byPosition.map(g=>g.printFlags),[15,0])
+ assert.equal(d.singleVersionScenario.additionalScorable,420)
+ assert.equal(diagnostics(pages,false).singleVersionScenario,undefined)
+})
+test('no text or student evidence in export and no zero-match waiver',()=>{
+ const secret='PRIVATE_VALUE'
+ const r={i:0,k:0,p:0,version:secret,identity:secret,reason:'Layout mismatch. '+secret,ref:[2,18],stage:'print',status:'blocked',registered:true,template:true,measured:true,count:2,pending:[secret],differences:[{teacher:secret}],print:{matched:0,rows:4,outcome:'inspect',peers:2,windows:[secret],unmatched:[1,2,3,4]}}
+ const d=diagnostics([r],true)
+ assert.ok(!JSON.stringify(d).includes(secret))
+ assert.equal(d.singleVersionScenario,undefined)
+ assert.equal(d.pages[0].scorable,1)
+ assert.equal(d.pages[0].needsReview,1)
+ assert.equal(d.pages[0].unread,0)
+})

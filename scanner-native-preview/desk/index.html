@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.12 · Review</title>
+<title>Scree Mark · Assessment desk · V83.13 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -27,6 +27,11 @@ table.matrix{width:max-content;min-width:100%;border-collapse:separate}
 .hold{padding:10px 0;border-top:1px solid #ddd}.hold small{margin:5px 0}
 .proofScroll{max-height:46vh;margin:10px 0}.proofScroll canvas{min-width:680px;width:100%;max-width:none}
 details{margin:10px 0}summary{cursor:pointer;color:var(--accent);padding:5px 0}
+.fresh13{clear:both;overflow-wrap:anywhere}
+.fresh13 small{display:block;margin:6px 0}
+.run13{table-layout:fixed;white-space:normal}
+.run13 :is(th,td){position:static;padding:8px 4px;max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.run13 :is(th,td):not(:first-child){width:22%;text-align:right}
 </style>
 <body><nav></nav><main></main><dialog id="modal"></dialog><div id="notice" role="status"></div>
 <script>
@@ -81,7 +86,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.12 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.13 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -961,16 +966,31 @@ function reportKey12(){return 'desk-benchmark-83-'+a.id}
 function readTotals(){
  try{const value=JSON.parse(localStorage.getItem(reportKey12()));return Array.isArray(value)&&value[0]?.totals?value:[]}catch{return []}
 }
+function saveFreshDiagnostics(){
+ if(freshReport?.doc===a)download(JSON.stringify(freshReport.diagnostics,null,2),'fresh-layouts-v83-13.json','application/json')
+}
 function showFresh(){
  if(freshReport?.doc!==a)return
- const {pages,history}=freshReport
- const labels={pages:'Pages tested',automatic:'Pages accepted automatically',confirmation:'Pages to confirm',blocked:'Pages blocked',marked:'Responses marked automatically',pending:'Responses to review',withheld:'Responses on held pages',names:'Name grids to check',compared:'Teacher marks compared',disagreements:'Different marks'}
- const rows=Object.entries(labels).map(([k,name])=>'<tr><td>'+name+'</td>'+history.map(h=>'<td>'+esc(h.totals[k])+'</td>').join('')+'</tr>').join('')
+ const {pages,history,diagnostics:d,totals:t}=freshReport
+ const table=(title,labels)=>'<h3>'+title+'</h3><table class="run13"><thead><tr><th>Measure</th>'+history.map((h,i)=>'<th>'+(i?'Prior':'Now')+'<br>'+esc(h.build)+'</th>').join('')+'</tr></thead><tbody>'+
+ Object.entries(labels).map(([k,label])=>'<tr><td>'+label+'</td>'+history.map(h=>'<td>'+esc(h.totals[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ const groups=d.byPosition.map(g=>'<p><b>Version '+esc(pages.find(p=>p.k+1===g.version).version)+' · Page '+g.position+'</b><br>'+g.registered+' of '+g.pages+' registered · '+g.automatic+' accepted · '+g.confirmation+' to confirm · '+g.blocked+' blocked<br>'+g.printFlags+' print warnings · '+g.readable+' scorable · '+g.uncertain+' uncertain · '+g.unread+' unread</p>').join('')
+ const s=d.singleVersionScenario
+ const scenario=s?'<details><summary>What if the whole stack is one verified version?</summary><p>If you independently verified every paper, treating partial print matches as warnings would free '+s.additionalPages+' more pages. That would add '+s.additionalScorable+' scorable responses and '+s.additionalReview+' requiring review. This estimate changes no grades or automatic counts.</p></details>':''
  const issues=pages.map((p,i)=>{
-  const notes=[p.reason,p.identityReview?'Check name':'',p.pending.length?'Review '+p.pending.join(', '):'',...p.differences.map(d=>d.id+' · automatic '+d.automatic+' / teacher '+d.teacher)].filter(Boolean)
+  const print=p.print?.outcome==='inspect'?p.print.matched+' of '+p.print.rows+' question-number areas matched the other scans. Rows without a majority match include '+p.print.unmatched.join(', ')+'.':''
+  const notes=[p.reason,print,p.identityReview?'Check name':'',p.pending.length?'Review '+p.pending.join(', '):'',...p.differences.map(d=>d.id+' · automatic '+d.automatic+' / teacher '+d.teacher)].filter(Boolean)
   return notes.length?'<div class="card"><b>'+esc(p.version)+' · Paper '+(p.i+1)+' · Page '+(p.p+1)+'</b><p>'+esc(notes.join(' · '))+'</p>'+(p.ref?button('View scan','freshScan('+i+')'):'')+'</div>':''
  }).join('')
- modal('Fresh run · results','<p>Saved marking is unchanged. Counts describe each run before manual review. Different marks are comparisons, not confirmed errors.</p><div class="grid"><table><thead><tr><th>Measure</th>'+history.map((h,i)=>'<th>'+(i?'Previous':'Now')+' · '+esc(h.build)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div><p>After reload, the next run compares against these totals. Previous runs may use different settings or papers.</p><h3>Items to check</h3>'+(issues||'None'))
+ modal('Fresh run · results','<div class="fresh13"><p>Saved marking is unchanged. The reader could score <b>'+t.readable+' of '+(t.readable+t.uncertain+t.unread)+'</b> responses before page checks. '+t.marked+' passed all checks.</p>'+
+ '<p><b>Of '+t.withheld+' withheld responses</b><br>'+t.heldReadable+' scorable · '+t.heldUncertain+' uncertain · '+t.unread+' unread</p>'+
+ button('Download fresh diagnostics','saveFreshDiagnostics()','primary')+'<small>Layout checks and counts only. No names, images, answers or grades.</small>'+
+ '<h3>By page position</h3>'+groups+scenario+
+ table('Page checks',{pages:'Pages tested',registered:'Registered',automatic:'Accepted automatically',confirmation:'To confirm',blocked:'Blocked',printFlags:'Print warnings',names:'Name grids to check'})+
+ '<p>Print checks compare areas beside the choices. They cannot identify the version label.</p>'+
+ table('Reader output on all pages',{readable:'Scorable',uncertain:'Needs review',unread:'Unread'})+
+ table('After page checks',{marked:'Marked automatically',pending:'Responses to review',withheld:'Withheld',compared:'Teacher marks compared',disagreements:'Different marks'})+
+ '<p>Scorable means the reader proposed a mark. Accuracy still requires independent checking. Prior runs may use different settings. A dash means unavailable.</p><h3>Items to check</h3>'+(issues||'None')+'</div>')
  $('#modal').scrollTop=0
 }
 async function freshScan(i){
@@ -993,7 +1013,7 @@ async function freshRun(){
   const [{benchmark},files]=await Promise.all([import('./fresh83.js'),allFiles(doc.id),models()])
   const result=await benchmark(doc,files,pdfOpen,ctl.signal,(stage,n,total)=>{$('#freshProgress').textContent=stage+' page '+n+' of '+total})
   if(!m.open||doc!==a)return
-  const history=[{build:'83.12',totals:result.totals},...readTotals().slice(0,1)]
+  const history=[{build:'83.13',totals:result.totals},...readTotals().slice(0,1)]
   try{localStorage.setItem(reportKey12(),JSON.stringify(history))}catch{}
   freshReport={doc,...result,history}
   render();showFresh()
@@ -1029,7 +1049,7 @@ async function inspectHolds(i,p){
  const m=$('#modal')
  modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
  const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
- const report={build:'83.12',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ const report={build:'83.13',check:'Read-only layout replay, without grading or handwriting',pages:[]}
  try{
   const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
   async function source([index,n]){
@@ -1066,7 +1086,7 @@ async function inspectHolds(i,p){
   }
   if(!active())return
   status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
-  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-12.json','application/json')
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-13.json','application/json')
   const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
   b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
   if(all)saveReport()
@@ -1347,7 +1367,7 @@ function diagnosticPanel(){
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
- const report={build:'83-r12',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ const report={build:'83-r13',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
  rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
@@ -1422,7 +1442,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=8312',location.href).href
+ const url=new URL('./sw.js?release=8313',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller
