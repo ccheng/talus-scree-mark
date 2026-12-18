@@ -311,13 +311,13 @@ async function process(image,g,blocks,answers,writer,signal,record){
  const {items}=assess(g,l,answers,reading)
  return {items,reading,audit}
 }
-export async function extra(image,profile,answers,strategy){
+export async function extra(image,profile,answers,strategy,ocr){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):align(profile.blocks,discover(g))
  const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers)
  const evidence=blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
  if(comparison==='inspect')throw Error('Check the printed version.')
  const signal=new AbortController().signal,writer=writingReader(signal)
- try{return {...await process(image,g,blocks,answers,writer,signal,{}),evidence}}
+ try{return {...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
  finally{writer.close()}
 }
 export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){

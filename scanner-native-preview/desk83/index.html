@@ -47,7 +47,7 @@ function modal(title,body){const m=$('#modal');m.innerHTML='<button class="push"
 function closeModal(){$('#modal').close()}
 function tx(fn,mode='readwrite'){return new Promise((ok,no)=>{const t=db.transaction(['work','files'],mode);let r=fn(t.objectStore('work'),t.objectStore('files'));t.oncomplete=()=>ok(r?.result);t.onabort=()=>no(t.error||Error('Storage failed'))})}
 let writing=0
-window.addEventListener('beforeunload',e=>{if(writing){e.preventDefault();e.returnValue=''}})
+window.addEventListener('beforeunload',e=>{if(writing||busy){e.preventDefault();e.returnValue=''}})
 function save(){
  if(temporary)return Promise.resolve()
  a.date=Date.now()
@@ -838,7 +838,90 @@ async function newDesk(){
  }catch(e){alert(e.message)}finally{busy=false}
 }
 function sources(){if(a.sample||a.blankOnly)return ''
- return '<div class="card"><h2>Source PDFs</h2>'+(a.mapping&&!a.next?button(a.paired?'Inspect pairing':'Pair pages','pairing()','primary'):'')+range(a.parts).map(p=>button('Key '+(p+1),'view('+p+',0)')).join(' ')+(a.mapping&&!a.paired?'<p>Confirm the paper order before marking.</p>':a.next<a.parts?'<p>Saved inputs · '+a.next+' of '+a.parts+' stacks marked</p>'+button('Mark stack '+(a.next+1),'scan()','primary'):'<p>All stacks processed. Open Papers for student scans.</p>')+'</div>'
+ return '<div class="card"><h2>Source PDFs</h2>'+(a.mapping&&!a.next?button(a.paired?'Inspect pairing':'Pair pages','pairing()','primary'):'')+range(a.parts).map(p=>button('Key '+(p+1),'view('+p+',0)')).join(' ')+(a.mapping&&!a.paired?'<p>Confirm the paper order before marking.</p>':a.next<a.parts?'<p>Saved inputs · '+a.next+' of '+a.parts+' stacks marked</p>'+button('Mark stack '+(a.next+1),'scan()','primary'):'<p>All stacks processed. Open Papers for student scans.</p>')+reprocessControls()+'</div>'
+}
+function reprocessControls(){
+ if(!a.rows.length&&!a.others?.some(v=>v.rows.length))return ''
+ const available=versions().some(v=>v.rows.length&&v.profiles?.some((t,p)=>t&&p<v.next))
+ if(!available)return a.next?'<p class="sub">No saved recognition profile. Reprocessing is unavailable for this older assessment.</p>':''
+ return '<div class="row">'+button('Reprocess assessment','reprocess()')+range(a.parts).filter(p=>a.rows.length&&p<a.next&&a.profiles?.[p]).map(p=>button('Reprocess stack '+(p+1),'reprocess('+p+')')).join('')+'</div><small>Reread saved papers using the current reader. Confirmed keys, teacher decisions and source files are retained.</small>'
+}
+function approveReprocess(im,v,i,p,signal){
+ const m=$('#modal')
+ modal('Verify held or uncertain page','<p>Version '+esc(label(v))+' · Paper '+(i+1)+' · Page '+(p+1)+'. Check the layout, identity and key before including this reread. Otherwise the previous result is retained.</p><canvas id="proof83"></canvas>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ const cv=$('#proof83');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ return new Promise((resolve,reject)=>{
+  const abort=()=>reject(Error('Cancelled'))
+  signal.addEventListener('abort',abort,{once:true})
+  const finish=value=>{signal.removeEventListener('abort',abort);resolve(value)}
+  m.querySelectorAll('button')[1].onclick=()=>finish(false)
+  m.querySelector('.primary').onclick=()=>finish(true)
+ })
+}
+async function reprocess(part){
+ if(busy||writing||temporary)return note('Wait for local storage to finish saving.')
+ const doc=a,m=$('#modal'),ctl=new AbortController()
+ const {plan,sourceRef,mergePage}=await import('./reprocess83.js')
+ if(doc!==a||busy||writing)return
+ const targets=plan(doc,part),vs=versions(doc)
+ if(!targets.length)return alert('No saved marked stacks are available.')
+ const total=targets.reduce((n,{k})=>n+vs[k].rows.length,0)
+ if(!total)return alert('No saved student pages.')
+ if(!confirm('Reread '+total+' saved pages'+(part===undefined?' across all marked versions':' in this stack')+'? Unmarked stacks are unchanged. Teacher decisions, names and source files are retained.'))return
+ busy=true
+ let completed=0,updated=0,skipped=0,failedPages=0
+ const x=structuredClone(doc),drafts=versions(x)
+ const progress=()=>modal('Reprocessing saved papers','<p id="status">Reading page '+(completed+1)+' of '+total+' locally…</p><p>Close to cancel without saving any changes.</p>')
+ m.onclose=()=>ctl.abort()
+ try{
+ progress()
+ await models()
+ const files=await allFiles(doc.id)
+ const {additionalPage}=await import('./profile81.js')
+ for(const {k,p} of targets){
+  const v=drafts[k],qs=v.qs.filter(q=>q.part===p),answers=nrOrder.saved(qs)
+  for(const [i,r] of v.rows.entries()){
+   ctl.signal.throwIfAborted();progress()
+   let pdf
+   try{
+    const [index,page]=sourceRef(v,r,i,p)
+    if(!files?.[index])throw Error('Missing source')
+    pdf=await pdfOpen(files[index])
+    const im=await pdf.render(page)
+    const result=await additionalPage(im,v.profiles[p],answers,nameOCR)
+    ctl.signal.throwIfAborted()
+    const held=v.qs.some((q,j)=>q.part===p&&r.cells[j].held)
+    if((held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal)){skipped++;continue}
+    ctl.signal.throwIfAborted()
+    mergePage(v,r,p,result,(c,q,g)=>({score:c.pending?null:Number(c.points),...reviewData(c),mcClear:c.mcClear,value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(g.audit?.[Number(q.id.slice(2))-1]):undefined)}),i)
+    updated++
+   }catch(e){ctl.signal.throwIfAborted();failedPages++}
+   finally{await pdf?.close();completed++}
+  }
+ }
+ ctl.signal.throwIfAborted()
+ if(a!==doc)throw Error('Assessment changed. Nothing saved.')
+ if(!updated){alert('No pages updated. '+failedPages+' could not be reread; '+skipped+' kept unchanged.');return}
+ // Commit only the assessment record; source files are never replaced or uploaded.
+ const summary=updated+' reread · '+failedPages+' could not be reread · '+skipped+' kept unchanged'
+ x.date=Date.now();x.log.push({date:x.date,text:'Reprocessed · '+summary})
+ modal('Saving reread','<p>Saving the updated assessment locally…</p>')
+ m.querySelector('button').disabled=true
+ m.oncancel=e=>e.preventDefault()
+ await tx(w=>{
+  const req=w.get(doc.id)
+  req.onsuccess=()=>{
+   if(JSON.stringify(req.result)!==JSON.stringify(doc)){w.transaction.abort();return}
+   w.put(x,x.id)
+  }
+ })
+ a=x
+ // Old attempt diagnostics no longer describe the current review queue.
+ for(const v of drafts)try{sessionStorage.removeItem('desk83-report-'+doc.id+'-'+(v.offset||0))}catch{}
+ lastReport=null
+ alert('Reprocessing complete. '+summary+'. Prior results retained on pages not updated.')
+ }catch(e){if(!ctl.signal.aborted)alert('Reprocessing stopped. Original results retained. '+e.message)}
+ finally{busy=false;m.onclose=null;m.oncancel=null;closeModal();render()}
 }
 async function view(part,n){
  const id=a.id
@@ -950,7 +1033,7 @@ function diagnosticPanel(){
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
- const report={build:'83-r1',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ const report={build:'83-r2',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
  rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
