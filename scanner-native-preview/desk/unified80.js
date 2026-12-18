@@ -136,10 +136,10 @@ const strategy={prepare,locate}
 export function unifiedBatch(key,stack,signal,progress,confirm,records,ocr){
  return regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy)
 }
-export async function additionalPage(image,profile,answers){
+export async function additionalPage(image,profile,answers,ocr){
  switch(profile.revision){
-  case 80:return extra(image,profile,answers,strategy)
-  case 78:return extra(image,profile,answers)
+  case 80:return extra(image,profile,answers,strategy,ocr)
+  case 78:return extra(image,profile,answers,undefined,ocr)
   case 77:return (await import('./printed77.js')).extra(image,profile,answers)
   case 76:return (await import('./batch76.js')).additionalPage(image,profile,answers)
   default:throw Error('Unsupported saved scanner profile.')
