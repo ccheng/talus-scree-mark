@@ -82,3 +82,37 @@ test('held diagnostics identify a broken digit row and distinguish a region-coun
  assert.equal(mismatch.expected.wr,0)
  assert.equal(mismatch.detected.wr,1)
 })
+import {registerStudent} from './regions78.js'
+import {circles} from '../v73/src/scanner-collective.js'
+test('recover strong filled sites only with local ring support and a matching page',()=>{
+ const ref=discover(form()),g=form(6)
+ const points=circles(g)
+ const omit=(x,y)=>points.filter(p=>Math.hypot(p.x-x-6,p.y-y)>5)
+ for(const [x,y] of [[880,660],[988,600],[952,780]]){
+  const raw=omit(x,y)
+  assert.throws(()=>align(ref,discover(g,raw)))
+  const result=registerStudent(g,ref,raw)
+  assert.equal(result.registration.projected,1)
+  assert.equal(result.recovered,true)
+  assert.equal(result.flatMap(b=>b.rows.flat()).filter(p=>p.projected).length,1)
+  assert.throws(()=>registerStudent(g,ref.slice(1),raw))
+ }
+ assert.throws(()=>registerStudent(g,ref,omit(880,720)))
+ assert.throws(()=>registerStudent(form(0,true),ref))
+ assert.equal(registerStudent(g,ref).recovered,undefined)
+})
+import {locate} from './unified80.js'
+test('pencil strokes joined to two filled rings survive complete raster discovery without a student pool',()=>{
+ const blocks=discover(form()),g=form(4)
+ for(const y of [660,1190])for(let x=863;x<=884;x++)g.values[y*g.width+x]=0
+ assert.throws(()=>discover(g),/Incomplete numerical/)
+ const result=locate(g,{blocks})
+ assert.equal(result.registration.projected,2)
+ assert.equal(result.recovered,true)
+ assert.deepEqual(read(g,layout(result)).nr.map(q=>q.value),['3.71','3.71'])
+ const pixels=new Uint8ClampedArray(g.values.length*4).fill(255)
+ g.values.forEach((v,i)=>{if(!v)pixels.fill(0,i*4,i*4+3)})
+ const replay=analyse({...g,pixels},{blocks,revision:81},'Incomplete numerical panel')
+ assert.equal(replay.report.recoveredSites,2)
+ assert.equal(replay.points.filter(p=>p.projected).length,2)
+})

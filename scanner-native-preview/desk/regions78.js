@@ -1,7 +1,7 @@
 import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
-import {circles,sample,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js'
+import {circles,rim,sample,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js'
 import {fitGridAffine} from '../v73/src/scanner-grid-fit.js'
 import {pick,assess} from './printed77.js'
 import {makeTemplate} from './batch76.js'
@@ -114,6 +114,61 @@ export function discover(g,points=circles(g)){
  }
  diagnostic.blocks=describe(blocks)
  return columns.flatMap(c=>c.sort((a,b)=>a.rows[0][0].y-b.rows[0][0].y))
+}
+// A heavy pencil mark can join the ring to an outside stroke. Use the
+// student's decimal pair and surrounding rings to test a missing site.
+// Never change key discovery, infer a blank, or bypass whole-page alignment.
+function filledSites(g,ref,points){
+ const additions=[]
+ for(const b of ref){
+  if(b.kind!=='nr'||b.rows.length!==11||b.rows[0].length!==2)continue
+  const [left,right]=b.rows[0],step=pitch(b.rows[1])
+  const sites=b.rows.flat(),near=points.filter(p=>Math.abs(p.x-left.x)<4*step&&
+   p.y>left.y-5*left.radius&&p.y<b.rows[10][0].y+5*left.radius&&Math.abs(p.radius-left.radius)<.24*left.radius)
+  const options=[]
+  for(const dot of near){
+   if(distance(dot,left)>4*left.radius)continue
+   const dx=dot.x-left.x,dy=dot.y-left.y
+   const match=p=>at(near,p.x+dx,p.y+dy,.20*step)
+   if(!match(right)||match({...left,x:left.x-step})||match({...right,x:right.x+step}))continue
+   const found=sites.map(match),seen=found.filter(Boolean)
+   if(seen.length<38||new Set(seen).size!==seen.length)continue
+   const missing=[]
+   for(const [i,p] of sites.entries()){
+    if(found[i])continue
+    const neighbours=sites.flatMap((q,j)=>found[j]&&distance(p,q)<2.6*step?[{q,t:found[j]}]:[])
+    if(neighbours.length<4)break
+    const shift=k=>median(neighbours.map(({q,t})=>t[k]-q[k]))
+    const t={x:p.x+shift('x'),y:p.y+shift('y'),radius:median(neighbours.map(n=>n.t.radius)),projected:true}
+    if(rim(g,t)<24||!(sample(g,t,'nr')>=.55))break
+    missing.push(t)
+   }
+   if(missing.length+seen.length===42)options.push(missing)
+  }
+  if(options.length===1)additions.push(...options[0])
+ }
+ return additions
+}
+export function registerStudent(g,ref,points=circles(g)){
+ try{return align(ref,discover(g,points))}
+ catch(original){
+  if(original.message==='Different bubble print')throw original
+  const extra=filledSites(g,ref,points)
+  if(!extra.length)throw original
+  const initial=g.discovery
+  try{
+   const out=align(ref,discover(g,[...points,...extra]))
+   const projected=out.filter(b=>b.kind==='nr').flatMap(b=>b.rows.flat()).filter(p=>p.projected).length
+   if(projected!==extra.length)throw original
+   out.recovered=true
+   out.registration={method:'verified NR grid',projected}
+   return out
+  }catch(e){
+   g.discovery=initial
+   if(e.message==='Different bubble print')throw e
+   throw original
+  }
+ }
 }
 export function align(ref,observed){
  // Match by position rather than by index. Fit distributed anchors, then
@@ -312,7 +367,7 @@ async function process(image,g,blocks,answers,writer,signal,record){
  return {items,reading,audit}
 }
 export async function extra(image,profile,answers,strategy,ocr){
- const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):align(profile.blocks,discover(g))
+ const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
  const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers)
  const evidence=blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
  if(comparison==='inspect')throw Error('Check the printed version.')
@@ -348,7 +403,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    const g=toGrayImage(await renderPage(page))
    Object.assign(entry,{width:g.width,height:g.height})
    try{
-    const regions=strategy?strategy.locate(g,model):align(blocks,discover(g))
+    const regions=strategy?strategy.locate(g,model):registerStudent(g,blocks)
     entry.registration=regions.registration?.method||'aligned'
     sheets.push({page,regions,recoveredPose:!!regions.recovered,windows:printWindows(g,layout(regions))})
    }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message});entry.failure=/^(Incomplete numerical panel|Different |No answer regions|Region moved|Short layout|Layout mismatch|Insufficient registration|Unsupported projected|Unverified bubble)/.test(e.message)?e.message:'Registration error'}

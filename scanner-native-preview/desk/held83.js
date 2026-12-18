@@ -1,5 +1,5 @@
 // Read-only geometry replay. Never serialize source pixels, marks, text or identity.
-import {discover,align} from './regions78.js'
+import {discover,registerStudent} from './regions78.js'
 import {locate} from './unified80.js'
 import {circles} from '../v73/src/scanner-collective.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
@@ -26,18 +26,24 @@ export function analyse(im,profile,reason){
   report.panel={firstUnlinkedDigit:panel.completeRows,rowsLinked:panel.completeRows,origin:[panel.x,panel.y],pitch:[panel.dx,panel.dy],nearbyRuns:panel.nearby}
  }
  try{
-  const registered=profile.revision===78?align(ref,blocks||[]):locate(g,profile)
+  const registered=profile.revision===78?registerStudent(g,ref,points):locate(g,profile)
+  blocks=registered
+  if(registered.registration?.method==='verified NR grid'){
+   report.recoveredSites=registered.registration.projected
+   report.detected=counts(registered)
+  }
   report.status='Layout registered during replay'
   report.method=registered.registration?.method||'aligned'
  }catch(e){report.status=profile.revision===78&&report.discoveryFailure||code(e)}
- return {report,points:blocks?blocks.flatMap(b=>b.rows.flat()):points}
+ const local=panel?points.filter(p=>p.x>=panel.x-.5*panel.dx&&p.x<=panel.x+3.5*panel.dx&&p.y>=panel.y-1.5*panel.dy&&p.y<=panel.y+9.5*panel.dy):points
+ return {report,points:blocks?blocks.flatMap(b=>b.rows.flat()):local}
 }
 export function overlay(canvas,im,points,panel,show){
  canvas.width=im.width;canvas.height=im.height
  const ctx=canvas.getContext('2d');ctx.putImageData(im.pixels,0,0)
  if(!show)return
  ctx.strokeStyle='#008781';ctx.lineWidth=2
- for(const t of points){ctx.beginPath();ctx.arc(t.x,t.y,t.radius||8,0,Math.PI*2);ctx.stroke()}
+ for(const t of points){ctx.strokeStyle=t.projected?"#d74214":"#008781";ctx.beginPath();ctx.arc(t.x,t.y,t.radius||8,0,Math.PI*2);ctx.stroke()}
  if(panel){
   const [x,y]=panel.origin,[dx,dy]=panel.pitch
   ctx.strokeStyle='#d74214';ctx.lineWidth=4
@@ -47,6 +53,6 @@ export function overlay(canvas,im,points,panel,show){
 export function summary(r){
  const list=c=>categories.map(k=>k.toUpperCase()+' '+c[k]).join(' · ')
  return [r.expected?'Saved key blocks: '+list(r.expected):'',r.detected?'Detected blocks: '+list(r.detected):'Discovery stopped before a complete block count was available.',
- r.panel?'Linked '+r.panel.rowsLinked+' of 10 digit rows. The orange box marks the first row the detector could not link (digit '+r.panel.firstUnlinkedDigit+').':'',
+ r.recoveredSites?'Recovered '+r.recoveredSites+' filled position(s) from the surrounding grid. Retry this page to check the orange rings before accepting.':r.panel?'Linked '+r.panel.rowsLinked+' of 10 digit rows. The orange box marks the first row the detector could not link (digit '+r.panel.firstUnlinkedDigit+').':'',
  'Registration check: '+r.status+'.'].filter(Boolean).join('\n')
 }

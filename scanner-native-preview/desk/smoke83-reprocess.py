@@ -65,7 +65,9 @@ with sync_playwright() as pw:
     report=json.loads(diag.value.path().read_text())
     assert report['pages'][0]['expected']==report['pages'][0]['detected']
     assert 'Synthetic confirmed' not in str(report) and '3.71' not in str(report)
-    click('Close');click('Resolve page');click('Compare detected layout')
+    click('Close');click('Retry held pages');click('Keep previous result');p.wait_for_function('!busy')
+    assert p.evaluate('a.rows[0].cells[1].held')
+    click('Resolve page');click('Compare detected layout')
     p.wait_for_selector('#student83')
     assert p.evaluate("document.querySelector('#key83').width>500")
     click('Back to resolution');click('Retry this page')

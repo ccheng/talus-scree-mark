@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.6 · Review</title>
+<title>Scree Mark · Assessment desk · V83.7 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -81,7 +81,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.6 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.7 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -940,7 +940,7 @@ function workload(){
  if(!list.length&&!other&&!(a.next<a.parts))return ''
  return '<section class="card"><h2>Marking incomplete</h2><p>'+held()+' held papers · '+list.length+' held pages · '+n+' responses to review</p>'+
  (a.next<a.parts?'<p>Finish scanning in Overview.</p>':'')+
- (list.length?button('Download held-page diagnostics','inspectHolds()'):'')+
+ (list.length?button('Retry held pages','reprocess(undefined,undefined,true)','primary')+button('Download held-page diagnostics','inspectHolds()'):'')+
  list.map(({i,p,r,reason})=>'<div class="hold"><b>'+esc(r.name)+' · Page '+(p+1)+'</b><small>'+esc(reason)+'</small>'+button('Resolve page','resolvePage('+i+','+p+')','primary')+'</div>').join('')+other+'</section>'
 }
 function keyRef(v,p){return v.standalone?[v.keyIndex??(v.offset||0),p+1]:[(v.offset||0)+(v.mapping?0:2*p),v.mapping?p+1:1]}
@@ -950,7 +950,7 @@ async function inspectHolds(i,p){
  const m=$('#modal')
  modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
  const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
- const report={build:'83.6',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ const report={build:'83.7',check:'Read-only layout replay, without grading or handwriting',pages:[]}
  try{
   const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
   async function source([index,n]){
@@ -969,7 +969,7 @@ async function inspectHolds(i,p){
    if(!all&&active()){
     const original=await source(key).catch(()=>null)
     if(!active())return
-    status.insertAdjacentHTML('afterend','<p style="white-space:pre-line">'+esc(summary(entry))+'</p><label><input id="rings83" type="checkbox" checked> Show circles</label><p>Student source · File '+entry.sourceFile+' · PDF page '+entry.sourcePage+' · '+(entry.detected?'Detected regions':'Raw circle candidates')+'</p><div class="proofScroll"><canvas id="student83"></canvas></div><p>Saved key · File '+entry.keyFile+' · PDF page '+entry.keyPage+'</p><div class="proofScroll"><canvas id="key83"></canvas></div>'+button('Back to resolution','resolvePage('+i+','+p+')'))
+    status.insertAdjacentHTML('afterend','<p style="white-space:pre-line">'+esc(summary(entry))+'</p><label><input id="rings83" type="checkbox" checked> Show circles</label><p>Student source · File '+entry.sourceFile+' · PDF page '+entry.sourcePage+' · '+(entry.detected?'Registered or detected regions':entry.panel?'Candidates in the affected grid':'Raw circle candidates')+'</p><div class="proofScroll"><canvas id="student83"></canvas></div><p>Saved key · File '+entry.keyFile+' · PDF page '+entry.keyPage+'</p><div class="proofScroll"><canvas id="key83"></canvas></div>'+button('Back to resolution','resolvePage('+i+','+p+')'))
     const toggle=$('#rings83')
     toggle.onchange=()=>{
      overlay($('#student83'),im,data.points,entry.panel,toggle.checked)
@@ -977,11 +977,15 @@ async function inspectHolds(i,p){
      else $('#key83').parentNode.textContent='Key preview unavailable.'
     }
     toggle.onchange()
+    const panel=entry.panel
+    const focus=data.points.find(t=>t.projected)||(panel&&{x:panel.origin[0]+1.5*panel.pitch[0],y:panel.origin[1]+panel.pitch[1]*panel.firstUnlinkedDigit})
+    centreSite($('#student83'),focus)
+    centreSite($('#key83'),focus)
    }
   }
   if(!active())return
   status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
-  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-6.json','application/json')
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-7.json','application/json')
   const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
   b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
   if(all)saveReport()
@@ -1039,6 +1043,12 @@ function proposedPage(v,i,p,result){
   return ['<tr><td>'+esc(q.display||q.id)+'<small>'+esc(q.type==='WR'?'Max '+q.max:'Key '+q.key.replaceAll(' ','_'))+'</small></td><td>'+(c.held?'Held':show(c.edit??c.value,c.score))+'</td><td>'+(keep?'Keep decision':show(t?.effective??t?.raw,t?.pending?null:t?.points))+'</td></tr>']
  }).join('')
 }
+function centreSite(cv,pt){
+ if(!pt)return
+ const box=cv.parentNode
+ box.scrollLeft=pt.x*cv.clientWidth/cv.width-box.clientWidth/2
+ box.scrollTop=pt.y*cv.clientHeight/cv.height-box.clientHeight/2
+}
 function drawSites(im,layout,cv,on){
  cv.width=im.width;cv.height=im.height
  const ctx=cv.getContext('2d');ctx.putImageData(im.pixels,0,0)
@@ -1055,10 +1065,11 @@ function drawSites(im,layout,cv,on){
 }
 function approveReprocess(im,v,i,p,signal,result){
  const m=$('#modal'),h=holds(v).find(t=>t.p===p&&t.i===i)
- modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason||result.evidence)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p><label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div><div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p><label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div><div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
  const overlay=$('#overlay83')
  overlay.onchange=()=>drawSites(im,result.layout,$('#proof83'),overlay.checked)
  overlay.onchange();m.scrollTop=0
+ centreSite($('#proof83'),result.layout?.nr?.flat().find(t=>t.projected))
  return new Promise((resolve,reject)=>{
   const abort=()=>reject(Error('Cancelled'))
   signal.addEventListener('abort',abort,{once:true})
@@ -1067,16 +1078,18 @@ function approveReprocess(im,v,i,p,signal,result){
   m.querySelector('.primary').onclick=()=>finish(true)
  })
 }
-async function reprocess(part,only){
+async function reprocess(part,only,heldOnly=false){
  if(busy||writing||temporary)return note('Wait for local storage to finish saving.')
  const doc=a,m=$('#modal'),ctl=new AbortController()
  const {plan,sourceRef,mergePage}=await import('./reprocess83.js')
  if(doc!==a||busy||writing)return
+ const heldSet=heldOnly?new Set(holds(doc).map(({i,p})=>p+'-'+i)):null
+ const include=(k,p,i)=>heldOnly?k===0&&heldSet.has(p+'-'+i):only===undefined||i===only
  const targets=plan(doc,part),vs=versions(doc)
  if(!targets.length)return alert('No saved marked stacks are available.')
- const total=only!==undefined?1:targets.reduce((n,{k})=>n+vs[k].rows.length,0)
+ const total=targets.reduce((n,{k,p})=>n+vs[k].rows.filter((_,i)=>include(k,p,i)).length,0)
  if(!total)return alert('No saved student pages.')
- if(!confirm('Reread '+total+' saved pages'+(part===undefined?' across all marked versions':' in this stack')+'? Unmarked stacks are unchanged. Teacher decisions, names and source files are retained.'))return
+ if(!confirm('Reread '+total+(total===1?' saved page':' saved pages')+(heldOnly?' on hold in this version':part===undefined?' across all marked versions':' in this stack')+'? Unmarked stacks are unchanged. Teacher decisions, names and source files are retained.'))return
  busy=true
  let completed=0,updated=0,skipped=0,failedPages=0
  const x=structuredClone(doc),drafts=versions(x)
@@ -1090,7 +1103,7 @@ async function reprocess(part,only){
  for(const {k,p} of targets){
   const v=drafts[k],qs=v.qs.filter(q=>q.part===p),answers=nrOrder.saved(qs)
   for(const [i,r] of v.rows.entries()){
-   if(only!==undefined&&i!==only)continue
+   if(!include(k,p,i))continue
    ctl.signal.throwIfAborted();progress()
    let pdf
    try{
@@ -1242,7 +1255,7 @@ function diagnosticPanel(){
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
- const report={build:'83-r5',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ const report={build:'83-r7',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
  rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
