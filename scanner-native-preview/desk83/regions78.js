@@ -280,7 +280,7 @@ function rotated(image,b){
 export function reviewNeeds(blocks){
  const l=layout(blocks)
  return {identityReview:blocks.some(b=>b.kind==='name'&&b.rows.flat().some(p=>p.projected)),
-  responseReview:[...l.mc,...l.nr].filter(row=>row.some(p=>p.unreadable)).length}
+  responseReview:[...l.mc,...l.nr,...l.wr].filter(row=>row.some(p=>p.unreadable)).length}
 }
 async function identify(image,g,blocks,ocr){
  const {identityReview}=reviewNeeds(blocks)
@@ -401,6 +401,9 @@ async function process(image,g,blocks,answers,writer,signal,record){
   h.forEach((v,i)=>{if(!reading.nr[i].unreadable)reading.nr[i].hand=v})
  }catch{signal.throwIfAborted()}
  const {items}=assess(g,l,answers,reading)
+ l.wr.forEach((row,i)=>{
+  if(row.some(p=>p.unreadable))Object.assign(items[l.mc.length+l.nr.length+i],{points:0,pending:true,unresolved:true,raw:'',blankWR:false,method:'Manual review'})
+ })
  return {items,reading,audit,...reviewNeeds(blocks)}
 }
 // Rereads and diagnostics must apply the same saved print comparison.
@@ -418,7 +421,7 @@ export function pageEvidence(g,blocks,profile){
   if(matched&&blocks.registration?.method.startsWith('template'))g.versionReview=true
   throw Error('Check the printed version.')
  }
- return blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
+ return blocks.recovered&&!blocks.template?'Check recovered geometry':blocks.short?'Check short layout':comparison
 }
 export async function extra(image,profile,answers,strategy,ocr,preview=false){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
@@ -469,7 +472,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
   }
   if(report)report.registered=sheets.length
   if(!sheets.length)throw Error('0 of '+pages.length+' papers registered. Download diagnostics on Overview for the page breakdown.')
-  for(const s of sheets)s.evidence=s.regions.short||s.regions.recovered?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
+  for(const s of sheets)s.evidence=s.regions.short||s.regions.recovered&&!s.regions.template?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
   const verification=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',
    batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
   if(!verification?.batchConfirmed)throw Error('Confirm the key and stack first.')
