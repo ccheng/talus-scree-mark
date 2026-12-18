@@ -79,7 +79,7 @@ function render(){
 function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+(x.archive?'Archived · ':'')+versions(x).length+' versions · '+versions(x).reduce((n,v)=>n+v.rows.length,0)+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
 function overview(){
  const all=a.qs.length*a.rows.length,n=pending().length,done=a.rows.reduce((s,r)=>s+r.cells.filter(c=>c.score!==null).length,0)
- return profileStatus()+sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
+ return diagnosticPanel()+profileStatus()+sources()+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
 }
 function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
@@ -850,15 +850,39 @@ async function nameOCR(input){
  if(!engine)engine=import('../v73/src/ocr/tiny-engine.js').then(async e=>{await e.loadTiny({scanner:true,releaseId:'cd7bd71671cdd47afe878712',recognitionOnly:true});return e})
  return (await (await engine).readTiny({...input,mode:'rec'}))[0]?.string||''
 }
+let lastReport
+function reportKey(){return 'desk82-report-'+a.id+'-'+(a.offset||0)}
+function scanReport(){
+ if(lastReport?.id===reportKey())return lastReport.report
+ try{return JSON.parse(sessionStorage.getItem(reportKey()))}catch{return null}
+}
+function rememberReport(report){
+ lastReport={id:reportKey(),report}
+ try{sessionStorage.setItem(lastReport.id,JSON.stringify(report))}catch{}
+}
+function exportScanReport(){
+ const report=scanReport()
+ if(report)download(JSON.stringify(report,null,2),'scree-diagnostics-v82.json','application/json')
+}
+function diagnosticPanel(){
+ const r=scanReport()
+ if(!r)return ''
+ const counts={}
+ for(const p of r.pages)if(p.failure)counts[p.failure]=(counts[p.failure]||0)+1
+ return '<div class="card"><b>Stack '+r.stack+' · '+esc(r.status)+'</b> '+(r.registered===undefined?'':r.registered+' of '+r.total+' registered')+' '+button('Download diagnostics','exportScanReport()')+'<p>'+Object.entries(counts).map(([msg,n])=>n+' × '+esc(msg)).join('<br>')+'</p><small>Latest attempt in this tab. Layout and page checks only. No names, answers or images.</small></div>'
+}
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
+ const report={build:'82-layout1',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
  try{
  await models()
  const [{scanBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all([import('./profile81.js'),import('./key82.js'),import('../v73/src/scanner-diagnostics-d9jk2.js')])
  const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
+ records.report=report
  let {results,answers,maxima=[]}=await scanBatch(a,file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,records,nameOCR,createScannerDiagnostics('cd7bd71671cdd47afe878712'))
  ctl.signal.throwIfAborted()
  let qs=Object.entries(answers).map(([id,key])=>({id,key,...mcRules.settings(answers,id),anyOrder:nrOrder.any(answers,id),type:id.startsWith('NR')?'NR':'MC',module:'Part '+(p+1),level:'All',outcome:'All',part:p}))
@@ -880,8 +904,13 @@ async function scan(){
  r.cells.push({held,score:held||c.pending?null:Number(c.points),mcClear:c?.mcClear,method:held?'Held':c.method,value:c?.raw||'',edit:c?.effective!==c?.raw?c?.effective:undefined,unresolved:c?.unresolved??!!c?.pending,image:c?.image||crop(b)})
  }
  })
- updated.profiles??=[];updated.profiles[p]=records.profile;updated.qs.push(...qs);updated.next++;a=updated;await save();render()
- }catch(e){if(!ctl.signal.aborted)alert(e.message);console.error(e)}finally{busy=false;m.onclose=null;closeModal()}
+ updated.profiles??=[];updated.profiles[p]=records.profile;updated.qs.push(...qs);updated.next++;a=updated;await save();report.status='Processed';render()
+ }catch(e){
+ report.status=ctl.signal.aborted||e.message.includes('cancelled')?'Cancelled':'Stopped'
+ report.error=/^(Incomplete numerical panel|No answer regions|No registered papers|0 of |Region review cancelled)/.test(e.message)?e.message:'Scan interrupted'
+ if(!ctl.signal.aborted)alert(e.message)
+ console.error(e)
+ }finally{if(report.status==='Scanning')report.status='Stopped';rememberReport(report);busy=false;m.onclose=null;closeModal();render()}
 }
 function talus(){filePick('.json',async file=>{
  const src=JSON.parse(await file.text()),versions=src.lastGeneration?.manifests
