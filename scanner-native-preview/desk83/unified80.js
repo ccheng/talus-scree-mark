@@ -1,6 +1,6 @@
 // One region contract for the key, recurring student geometry and later papers.
 // Dispatch to frozen baselines only for explicitly selected older workflows.
-import {discover,align,style,regionalBatch,extra} from './regions78.js?v=80'
+import {discover,align,registerStudent,style,regionalBatch,extra} from './regions78.js?v=80'
 import {recurring,register,numberedLayout,rim} from '../v73/src/scanner-collective.js'
 import {recover} from '../v73/src/scanner-probes-v71.js'
 import {contextualPage,classifySites,reconcile} from '../v73/src/scanner-context-v62.js'
@@ -88,8 +88,8 @@ export async function prepare(g,count,render,progress,signal,acceptSample){
 export function locate(g,model){
  let failure
  try{
-  const direct=align(model.blocks,discover(g))
-  direct.registration={method:direct.short?'short':'regional'}
+  const direct=registerStudent(g,model.blocks)
+  direct.registration??={method:direct.short?'short':'regional'}
   return direct
  }catch(e){
   if(e.message==='Different bubble print')throw e
