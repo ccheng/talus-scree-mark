@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.5 · Review</title>
+<title>Scree Mark · Assessment desk · V83.6 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -81,7 +81,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.5 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.6 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -940,13 +940,60 @@ function workload(){
  if(!list.length&&!other&&!(a.next<a.parts))return ''
  return '<section class="card"><h2>Marking incomplete</h2><p>'+held()+' held papers · '+list.length+' held pages · '+n+' responses to review</p>'+
  (a.next<a.parts?'<p>Finish scanning in Overview.</p>':'')+
+ (list.length?button('Download held-page diagnostics','inspectHolds()'):'')+
  list.map(({i,p,r,reason})=>'<div class="hold"><b>'+esc(r.name)+' · Page '+(p+1)+'</b><small>'+esc(reason)+'</small>'+button('Resolve page','resolvePage('+i+','+p+')','primary')+'</div>').join('')+other+'</section>'
 }
+function keyRef(v,p){return v.standalone?[v.keyIndex??(v.offset||0),p+1]:[(v.offset||0)+(v.mapping?0:2*p),v.mapping?p+1:1]}
+async function inspectHolds(i,p){
+ if(busy)return
+ const doc=a,all=i===undefined,list=holds().filter(h=>all||h.i===i&&h.p===p)
+ const m=$('#modal')
+ modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
+ const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
+ const report={build:'83.6',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ try{
+  const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
+  async function source([index,n]){
+   const pdf=await pdfOpen(files[index])
+   try{return await pdf.render(n)}finally{await pdf.close()}
+  }
+  for(const h of list){
+   if(!active())return
+   status.textContent='Checking page '+(report.pages.length+1)+' of '+list.length+'…'
+   const ref=fileRef(h.i,h.p),key=keyRef(doc,h.p),profile=doc.profiles?.[h.p]
+   const entry={paper:h.i+1,position:h.p+1,sourceFile:ref[0]+1,sourcePage:ref[1],keyFile:key[0]+1,keyPage:key[1]}
+   report.pages.push(entry)
+   let im,data
+   try{im=await source(ref);data=analyse(im,profile,h.reason);Object.assign(entry,data.report)}
+   catch{entry.status='Page could not be analysed';continue}
+   if(!all&&active()){
+    const original=await source(key).catch(()=>null)
+    if(!active())return
+    status.insertAdjacentHTML('afterend','<p style="white-space:pre-line">'+esc(summary(entry))+'</p><label><input id="rings83" type="checkbox" checked> Show circles</label><p>Student source · File '+entry.sourceFile+' · PDF page '+entry.sourcePage+' · '+(entry.detected?'Detected regions':'Raw circle candidates')+'</p><div class="proofScroll"><canvas id="student83"></canvas></div><p>Saved key · File '+entry.keyFile+' · PDF page '+entry.keyPage+'</p><div class="proofScroll"><canvas id="key83"></canvas></div>'+button('Back to resolution','resolvePage('+i+','+p+')'))
+    const toggle=$('#rings83')
+    toggle.onchange=()=>{
+     overlay($('#student83'),im,data.points,entry.panel,toggle.checked)
+     if(original)overlay($('#key83'),original,profile?.blocks?.flatMap(b=>b.rows.flat())||[],null,toggle.checked)
+     else $('#key83').parentNode.textContent='Key preview unavailable.'
+    }
+    toggle.onchange()
+   }
+  }
+  if(!active())return
+  status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-6.json','application/json')
+  const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
+  b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
+  if(all)saveReport()
+  m.scrollTop=0
+ }catch{if(active())status.textContent='Unable to load the diagnostic reader. Refresh online and try again.'}
+}
+
 function resolvePage(i,p){
  const entry=holds().find(h=>h.i===i&&h.p===p)
  if(!entry)return
  const {r,reason}=entry
- modal(r.name+' · Page '+(p+1),'<p>'+esc(reason)+'</p><p>Check the student, version and page order against the key before marking.</p>'+
+ modal(r.name+' · Page '+(p+1),'<p>'+esc(reason)+'</p><p>'+esc(workflow83.explain(reason)===reason?'':workflow83.explain(reason))+'</p>'+button('Compare detected layout','inspectHolds('+i+','+p+')','primary')+'<p>Check the student, version and page order against the key before marking.</p>'+
  button('View original page','view('+p+','+(i+1)+')')+button('View key','view('+p+',0)')+
  (a.profiles?.[p]?button('Retry this page','reprocess('+p+','+i+')','primary'):'')+
  (ready(a)&&a.profiles?.[p]?button('Replace page','uploadOne('+i+','+p+')'):'')+
@@ -1077,9 +1124,8 @@ async function reprocess(part,only){
  m.querySelector('button').disabled=true
  m.oncancel=e=>e.preventDefault()
  await commitReread(doc,x)
- // Old attempt diagnostics no longer describe the current review queue.
- for(const v of drafts)try{sessionStorage.removeItem('desk83-report-'+doc.id+'-'+(v.offset||0))}catch{}
- lastReport=null
+ // Retain the initial scan report. Held pages have a separate current replay.
+
  alert('Reprocessing complete. '+summary+'. Prior results retained on pages not updated.')
  }catch(e){if(!ctl.signal.aborted)alert('Reprocessing stopped. Original results retained. '+e.message)}
  finally{busy=false;m.onclose=null;m.oncancel=null;closeModal();render()}
@@ -1093,8 +1139,10 @@ async function view(part,n){
  }
  return
  }
- modal(n?a.rows[n-1].name:'Answer key','<canvas id="page"></canvas>');let cv=$('#page')
- const [index,page]=n?fileRef(n-1,part):a.standalone?[a.keyIndex??(a.offset||0),part+1]:[(a.offset||0)+(a.mapping?0:2*part),a.mapping?part+1:1];const pdf=await pdfOpen((await allFiles(id))[index])
+
+ const [index,page]=n?fileRef(n-1,part):keyRef(a,part)
+ modal((n?a.rows[n-1].name:'Answer key')+' · Page '+(part+1),'<p>Source file '+(index+1)+' · PDF page '+page+'</p><canvas id="page"></canvas>')
+ const cv=$('#page'),pdf=await pdfOpen((await allFiles(id))[index])
  try{let im=await pdf.render(page);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
 }
 function crop(block){
@@ -1189,7 +1237,7 @@ function diagnosticPanel(){
  if(!r)return ''
  const counts={}
  for(const p of r.pages)if(p.failure)counts[p.failure]=(counts[p.failure]||0)+1
- return '<div class="card"><b>Stack '+r.stack+' · '+esc(r.status)+'</b> '+(r.registered===undefined?'':r.registered+' of '+r.total+' registered')+' '+button('Download diagnostics','exportScanReport()')+'<p>'+Object.entries(counts).map(([msg,n])=>n+' × '+esc(msg)).join('<br>')+'</p><small>Latest attempt in this tab. Layout, page checks and review counts. No names, answers or images.</small></div>'
+ return '<div class="card"><b>Stack '+r.stack+' · '+esc(r.status)+'</b> '+(r.registered===undefined?'':r.registered+' of '+r.total+' registered')+' '+button('Download diagnostics','exportScanReport()')+'<p>'+Object.entries(counts).map(([msg,n])=>n+' × '+esc(msg)).join('<br>')+'</p><small>Initial stack scan in this tab. For current holds use held-page diagnostics. Layout, page checks and review counts. No names, answers or images.</small></div>'
 }
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
@@ -1265,7 +1313,7 @@ function talus(){filePick('.json',async file=>{
 let nrOrder,mcRules
 let workflow83
 async function init(){
- workflow83={...await import('./evidence83.js'),...await import('./reprocess83.js')}
+ workflow83={...await import('./evidence83.js'),...await import('./reprocess83.js'),...await import('./holdText.js')}
  mcRules=await import('./mc82.js')
  nrOrder=await import('./nr-order.js')
  navigator.serviceWorker?.register('./sw.js').catch(()=>note('Offline mode unavailable'))
