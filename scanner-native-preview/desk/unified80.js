@@ -1,6 +1,6 @@
 // One region contract for the key, recurring student geometry and later papers.
 // Dispatch to frozen baselines only for explicitly selected older workflows.
-import {discover,align,registerStudent,style,regionalBatch,extra} from './regions78.js?v=80'
+import {verifiedSites,discover,align,registerStudent,style,regionalBatch,extra} from './regions78.js?v=80'
 import {recurring,register,numberedLayout,rim} from '../v73/src/scanner-collective.js'
 import {recover} from '../v73/src/scanner-probes-v71.js'
 import {contextualPage,classifySites,reconcile} from '../v73/src/scanner-context-v62.js'
@@ -25,53 +25,39 @@ function replaceSites(blocks,l){
 const same=(a,b)=>a.length===b.length&&a.every((row,i)=>row.length===b[i].length&&
  row.every((p,j)=>Math.hypot(p.x-b[i][j].x,p.y-b[i][j].y)<p.radius*.65))
 
-// Estimate translation from neighbouring rings, then validate the target
-// against its own pixels. Never copy a response or glyph from another page.
-export function verifiedSites(g,points,pool){
- const median=a=>a.sort((x,y)=>x-y)[a.length>>1]
- const pairs=[],missing=[]
- for(const p of pool){
-  const q=points.find(q=>Math.hypot(q.x-p.x,q.y-p.y)<p.radius*.96&&Math.abs(q.radius-p.radius)<.25*p.radius)
-  if(q)pairs.push({p,x:q.x-p.x,y:q.y-p.y})
-  else missing.push(p)
- }
- const added=[]
- if(pairs.length<.85*pool.length)return added
- for(const p of missing){
-  const near=pairs.filter(a=>Math.hypot(p.x-a.p.x,p.y-a.p.y)<12*p.radius)
-  if(near.length<5)continue
-  const dx=median(near.map(a=>a.x)),dy=median(near.map(a=>a.y))
-  if(near.filter(a=>Math.hypot(a.x-dx,a.y-dy)<.25*p.radius).length<.8*near.length)continue
-  const q={x:p.x+dx,y:p.y+dy,radius:p.radius,projected:true,votes:p.votes}
-  if(rim(g,q)>=24&&!points.some(t=>Math.hypot(t.x-q.x,t.y-q.y)<p.radius*1.5))added.push(q)
- }
- return added
+export {verifiedSites}
+export async function contextSites(g,signal){
+ const counts={textRejected:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0}
+ const input=await contextualPage(g,signal,counts)
+ signal.throwIfAborted()
+ g.context={...counts,textRejected:input.text.length}
+ return input
 }
-
+export const textHints=input=>input.text.filter(t=>t.ocr).map(({x,y,radius})=>({x,y,radius,ocr:true}))
 export async function prepare(g,count,render,progress,signal,acceptSample){
  const model={revision:80,samples:0}
- if(count<3)return {...model,blocks:discover(g)}
- const samples=[],limit=Math.min(17,count)
+
+ const samples=[],limit=count<3?Math.min(1,count):Math.min(17,count)
  for(let i=0;i<limit;i++){
   signal.throwIfAborted()
   progress('Checking recurring geometry · '+(i+1)+' / '+limit)
-  const image=await render(1+Math.round(i*(count-1)/(limit-1)))
+  const image=await render(limit===1?1:1+Math.round(i*(count-1)/(limit-1)))
   const dims=image.width+'x'+image.height
   model.dims??=dims
   if(dims!==model.dims)continue
   const gray=toGrayImage(image)
   if(acceptSample&&!await acceptSample(gray))continue
   if(!samples.length){
-   const first=await contextualPage(gray,signal,{textRejected:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0})
-   model.hints=first.text.filter(t=>t.ocr).map(({x,y,radius})=>({x,y,radius,ocr:true}))
+   const first=await contextSites(gray,signal)
+   model.hints=textHints(first)
    samples.push(first.usable)
   }else samples.push(classifySites(gray,model.hints).usable)
  }
  model.samples=samples.length
  const pool=recurring(samples)
- const input=await contextualPage(g,signal,{textRejected:0,ocrChecked:0,ocrRejected:0,ocrUnavailable:0})
- const additions=model.dims===g.width+'x'+g.height?verifiedSites(g,input.raw,pool):[]
- const blocks=model.blocks=discover(g,[...input.raw,...additions])
+ const input=await contextSites(g,signal)
+ const additions=model.dims===g.width+'x'+g.height?verifiedSites(g,input.usable,pool,input.raw):[]
+ const blocks=model.blocks=discover(g,[...input.usable,...additions])
  model.restoredKey=blocks.flatMap(b=>b.rows.flat()).filter(p=>p.projected).length
  if(!pool.length)return model
  model.pool=pool
@@ -85,10 +71,11 @@ export async function prepare(g,count,render,progress,signal,acceptSample){
  return model
 }
 
-export function locate(g,model){
+export function locate(g,model,input=classifySites(g,model.hints)){
+ const {raw,usable:points,text}=input
  let failure
  try{
-  const direct=registerStudent(g,model.blocks)
+  const direct=registerStudent(g,model.blocks,points,raw)
   direct.registration??={method:direct.short?'short':'regional'}
   return direct
  }catch(e){
@@ -96,11 +83,10 @@ export function locate(g,model){
   failure=e
  }
  if(!model.pool||model.dims!==g.width+'x'+g.height)throw failure
- const {raw,usable:points}=classifySites(g,model.hints)
- const additions=verifiedSites(g,raw,model.pool)
+ const additions=verifiedSites(g,points,model.pool,raw)
  if(additions.length){
   try{
-   const repaired=align(model.blocks,discover(g,[...raw,...additions]))
+   const repaired=align(model.blocks,discover(g,[...points,...additions]))
    const projected=repaired.flatMap(b=>b.rows.flat()).filter(p=>p.projected).length
    if(projected){
     repaired.recovered=true
@@ -124,7 +110,7 @@ export function locate(g,model){
   }
   for(const row of block.rows)for(const p of row){
    if(!p.projected)continue
-   if(rim(g,p)<18)throw Error('Unsupported projected position')
+   if(text.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<p.radius*1.5)||rim(g,p)<18)throw Error('Unsupported projected position')
    projected++
   }
  }

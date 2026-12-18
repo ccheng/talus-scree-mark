@@ -1,6 +1,7 @@
 // Read-only geometry replay. Never serialize source pixels, marks, text or identity.
 import {discover,registerStudent} from './regions78.js'
 import {locate} from './unified80.js'
+import {classifySites} from '../v73/src/scanner-context-v62.js'
 import {circles} from '../v73/src/scanner-collective.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
 
@@ -11,9 +12,11 @@ function code(e){
  return ['Incomplete numerical panel','Different region count','Region moved or missing','Different bubble print','Different option count','Short layout mismatch','Insufficient registration support','Layout mismatch','No answer regions','Unsupported projected position','Unverified bubble print','Check the printed version','Excluded during page verification'].find(x=>msg.startsWith(x))||'Unclassified hold'
 }
 export function analyse(im,profile,reason){
- const g=toGrayImage(im),points=circles(g),ref=profile?.blocks
- const report={savedReason:code({message:reason}),width:g.width,height:g.height,candidates:points.length}
- if(!ref)return {report:{...report,status:'No regional profile'},points:[]}
+ const g=toGrayImage(im),ref=profile?.blocks
+ const input=[80,81].includes(profile?.revision)?classifySites(g,profile.hints):null
+ const points=input?.usable??circles(g)
+ const report={savedReason:code({message:reason}),width:g.width,height:g.height,candidates:input?.raw.length??points.length,textRejected:input?.text.length??0}
+ if(!ref||(!input&&profile.revision!==78))return {report:{...report,status:'No regional profile'},points:[]}
  report.expected=counts(ref)
  let blocks
  try{blocks=discover(g,points);report.detected=counts(blocks)}
@@ -26,8 +29,9 @@ export function analyse(im,profile,reason){
   report.panel={firstUnlinkedDigit:panel.completeRows,rowsLinked:panel.completeRows,origin:[panel.x,panel.y],pitch:[panel.dx,panel.dy],nearbyRuns:panel.nearby}
  }
  try{
-  const registered=profile.revision===78?registerStudent(g,ref,points):locate(g,profile)
+  const registered=profile.revision===78?registerStudent(g,ref,points):locate(g,profile,input)
   blocks=registered
+  report.detected=counts(registered)
   if(registered.registration?.method==='verified NR grid'){
    report.recoveredSites=registered.registration.projected
    report.detected=counts(registered)
@@ -52,7 +56,7 @@ export function overlay(canvas,im,points,panel,show){
 }
 export function summary(r){
  const list=c=>categories.map(k=>k.toUpperCase()+' '+c[k]).join(' · ')
- return [r.expected?'Saved key blocks: '+list(r.expected):'',r.detected?'Detected blocks: '+list(r.detected):'Discovery stopped before a complete block count was available.',
+ return [r.textRejected?'Excluded '+r.textRejected+' text-like candidates before layout discovery.':'',r.expected?'Saved key blocks: '+list(r.expected):'',r.detected?'Detected blocks: '+list(r.detected):'Discovery stopped before a complete block count was available.',
  r.recoveredSites?'Recovered '+r.recoveredSites+' filled position(s) from the surrounding grid. Retry this page to check the orange rings before accepting.':r.panel?'Linked '+r.panel.rowsLinked+' of 10 digit rows. The orange box marks the first row the detector could not link (digit '+r.panel.firstUnlinkedDigit+').':'',
  'Registration check: '+r.status+'.'].filter(Boolean).join('\n')
 }
