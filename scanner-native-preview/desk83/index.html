@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.9 · Review</title>
+<title>Scree Mark · Assessment desk · V83.10 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -81,7 +81,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.9 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.10 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -217,7 +217,7 @@ function detail(i,j,queue){
  const r=a.rows[i],q=a.qs[j],c=r.cells[j],s=c.draft??c.edit??c.suggestion??(a.sample?c.value:'')
  if(q.type==='WR')return '<div class="card"><h2>'+reviewHeader(i,q)+'</h2><div class="paper"><canvas id="ink" width="440" height="115"></canvas></div>'+button('View page','view('+q.part+','+(i+1)+')')+(c.held?flag('Held'):'<label>Score out of '+esc(q.max)+' <input id="points" type="number" step="0.5" min="0" value="'+esc(c.score??'')+'"></label>'+button('Confirm score','setPoints('+i+','+j+')','primary')+button('Written response rows','wrRows()')+(queue?button('Skip','pos++;render()'):'')+(c.before?button('Undo','undo('+i+','+j+')'):''))+'</div>'
  const code=i+','+j+','+queue
- return '<div class="card"><div class="row"><b>'+reviewHeader(i,q)+'</b><span class="push">'+(queue?flag(pending().length+' left'):esc(c.method))+'</span></div><small>'+esc([q.module,q.outcome,q.level,q.type].join(' / '))+'</small>'+evidenceView(c,q)+diagnostics(c)+'<p>Key <b>'+esc(q.key.replaceAll(' ','_'))+(q.anyOrder?' · any order':q.mcMode?' · '+esc(mcRules.modes[q.mcMode]):'')+'</b>　 Recorded <b>'+esc((c.value||'—').replaceAll(' ','_'))+'</b>　 Mark <b>'+(c.score??'—')+'</b></p>'+
+ return '<div class="card"><div class="row"><b>'+reviewHeader(i,q)+'</b><span class="push">'+(queue?flag(pending().length+' left'):esc(c.method))+'</span></div><small>'+esc([q.module,q.outcome,q.level,q.type].join(' / '))+'</small>'+(c.trace?.reason==='Unverified bubble position'&&c.score===null?'<p>One bubble position could not be verified. Read the original and enter the response.</p>':'')+evidenceView(c,q)+diagnostics(c)+'<p>Key <b>'+esc(q.key.replaceAll(' ','_'))+(q.anyOrder?' · any order':q.mcMode?' · '+esc(mcRules.modes[q.mcMode]):'')+'</b>　 Recorded <b>'+esc((c.value||'—').replaceAll(' ','_'))+'</b>　 Mark <b>'+(c.score??'—')+'</b></p>'+
  (!a.sample?button('View original page','view('+q.part+','+(i+1)+')'):'')+
  (c.held?flag('Held · grading blocked'):'<div class="row">'+responseControls(q,c,code,s)+(queue?button('Skip','pos++;render()'):'')+'</div><details><summary>Override mark</summary><p>Set the score directly without confirming the selected response.</p>'+button('Award 1','decide('+code+',1)')+button('Give 0','decide('+code+',0)')+'</details><div>'+(c.before?button('Undo decision','undo('+i+','+j+')'):'')+'</div>')+historyRows(a.log.filter(l=>l.i===i&&l.j===j))+'</div>'
 }
@@ -494,11 +494,15 @@ function fileRef(i,p){
 function moveMenu(i){
  modal('Recheck '+a.rows[i].name+' under another key','<p>Choose the correct version. This will reread all pages against its saved layout. Prior corrections stay with the original paper.</p>'+a.others.map((v,k)=>ready(v)&&v.parts===a.parts&&v.profiles?.length===v.parts?button('Version '+label(v),'movePaper('+i+','+k+')'):'').join('')+'<small>Requires the same page count and a saved destination profile.</small>')
 }
+function recoveryNotice(result){
+ return (result.identityReview?'<p>Name grid uncertain. Use Check name in Papers. Confirmed names stay unchanged.</p>':'')+
+ (result.responseReview?'<p>One answer has an unverified bubble position. Check it in Review unless already decided.</p>':'')
+}
 function pageProof(im,result,p,v,files){
  const section=document.createElement('section'),moving=!!files
  const projected=['mc','nr','wr'].flatMap(k=>result.layout?.[k]?.flat()||[]).filter(t=>t.projected)
  const note=projected.length?'Check the orange rings against the paper.':result.evidence==='consistent'?'Printed regions match.':result.evidence==='inconclusive'?'Print comparison could not establish the version.':result.evidence||'Check the version.'
- section.innerHTML='<h3>Page '+(p+1)+' · Version '+esc(label(v))+'</h3><p>'+esc(note)+'</p><div class="proofScroll"><canvas></canvas></div>'+
+ section.innerHTML='<h3>Page '+(p+1)+' · Version '+esc(label(v))+'</h3><p>'+esc(note)+'</p>'+recoveryNotice(result)+'<div class="proofScroll"><canvas></canvas></div>'+
  (moving?'<details><summary>View destination key · Page '+(p+1)+'</summary></details><label><input class="moveCheck" type="checkbox"> I checked page '+(p+1)+' against version '+esc(label(v))+' and verified the student and bubble positions.</label>':'')
  drawSites(im,result.layout,section.querySelector('canvas'),moving||projected.length)
  if(moving){
@@ -979,7 +983,7 @@ async function inspectHolds(i,p){
  const m=$('#modal')
  modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
  const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
- const report={build:'83.9',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ const report={build:'83.10',check:'Read-only layout replay, without grading or handwriting',pages:[]}
  try{
   const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
   async function source([index,n]){
@@ -1016,7 +1020,7 @@ async function inspectHolds(i,p){
   }
   if(!active())return
   status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
-  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-9.json','application/json')
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-10.json','application/json')
   const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
   b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
   if(all)saveReport()
@@ -1096,7 +1100,7 @@ function drawSites(im,layout,cv,on){
 }
 function approveReprocess(im,v,i,p,signal,result){
  const m=$('#modal'),h=holds(v).find(t=>t.p===p&&t.i===i)
- modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason==='Excluded during page verification'?'Previously excluded. Accepting this page will include it in marking.':result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p><label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div><div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason==='Excluded during page verification'?'Previously excluded. Accepting this page will include it in marking.':result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p>'+recoveryNotice(result)+'<label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div><div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
  const overlay=$('#overlay83')
  overlay.onchange=()=>drawSites(im,result.layout,$('#proof83'),overlay.checked)
  overlay.onchange();m.scrollTop=0
@@ -1286,7 +1290,7 @@ function diagnosticPanel(){
 async function scan(){
  if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
  busy=true;let p=a.next,ctl=new AbortController()
- const report={build:'83-r9',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ const report={build:'83-r10',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
  rememberReport(report)
  modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
  const m=$('#modal');m.onclose=()=>ctl.abort()
@@ -1361,7 +1365,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=839',location.href).href
+ const url=new URL('./sw.js?release=8310',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller

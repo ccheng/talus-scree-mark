@@ -1,7 +1,7 @@
 import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
-import {circles,rim,sample,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js'
+import {circles,rim,sample,measure,printWindows,peerEvidence,verifyPrint} from '../v73/src/scanner-collective.js'
 import {fitGridAffine} from '../v73/src/scanner-grid-fit.js'
 import {pick,assess} from './printed77.js'
 import {makeTemplate} from './batch76.js'
@@ -247,7 +247,12 @@ export function read(g,l,student=true){
   const k=pick(g,r)
   return k===-2?{reason:'Check marks',printed:true,scores:r.map(p=>sample(g,p,'nr'))}:{value:k<0?' ':'ABCDE'[k],method:'printed'}
  })
- return {mc,nr:base.nr}
+ // Shield provisional grading, including multi-select and handwriting credit.
+ const reading={mc,nr:base.nr}
+ for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
+  if(row.some(p=>p.unreadable))reading[k][i]={reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
+ })
+ return reading
 }
 
 function nameBox(b){
@@ -266,9 +271,16 @@ function rotated(image,b){
  ctx.drawImage(src,0,0)
  return dest
 }
+export function reviewNeeds(blocks){
+ const l=layout(blocks)
+ return {identityReview:blocks.some(b=>b.kind==='name'&&b.rows.flat().some(p=>p.projected)),
+  responseReview:[...l.mc,...l.nr].filter(row=>row.some(p=>p.unreadable)).length}
+}
 async function identify(image,g,blocks,ocr){
+ const {identityReview}=reviewNeeds(blocks)
  const bubbles=[],writing=[],crops=[],merged=[],nameGlyphs=[]
  for(const b of blocks.filter(b=>b.kind==='name')){
+  if(identityReview){crops.push(rotated(image,b));continue}
   const strengths=[]
   const text=b.rows.map(r=>{
    const k=pick(g,r),offset=r.length-26
@@ -380,15 +392,23 @@ async function process(image,g,blocks,answers,writer,signal,record){
  const l=layout(blocks),reading=read(g,l),audit=record.writing=[]
  if(l.nr.length)try{
   const h=await writer.read(g,image.pdfPage,l,makeTemplate(l),{},audit)
-  h.forEach((v,i)=>reading.nr[i].hand=v)
+  h.forEach((v,i)=>{if(!reading.nr[i].unreadable)reading.nr[i].hand=v})
  }catch{signal.throwIfAborted()}
  const {items}=assess(g,l,answers,reading)
- return {items,reading,audit}
+ return {items,reading,audit,...reviewNeeds(blocks)}
 }
 // Rereads and diagnostics must apply the same saved print comparison.
 export function pageEvidence(g,blocks,profile){
- const comparison=peerEvidence(printWindows(g,layout(blocks)),profile.peers||[])
- if(comparison==='inspect')throw Error('Check the printed version.')
+ const windows=printWindows(g,layout(blocks)),peers=profile.peers||[]
+ const comparison=peerEvidence(windows,peers)
+ if(comparison==='inspect'){
+  // Ask the same verifier for one row at a time. Its minimum is four
+  // windows. This diagnostic never participates in the acceptance decision.
+  const repeat=w=>Array(4).fill(w)
+  const matched=windows.filter((w,i)=>verifyPrint(repeat(w),peers.map(p=>repeat(p[i])))).length
+  g.printComparison={rows:windows.length,matched,peers:peers.length}
+  throw Error('Check the printed version.')
+ }
  return blocks.recovered?'Check recovered geometry':blocks.short?'Check short layout':comparison
 }
 export async function extra(image,profile,answers,strategy,ocr){
@@ -448,9 +468,9 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    const image=await renderPage(page),g=toGrayImage(image),record={registration:s.regions.registration}
    records.set(page,record)
    if(strategy?.observe)await strategy.observe(g,s.regions)
-   const {items,reading}=await process(image,g,s.regions,answers,writer,signal,record)
+   const {items,reading,identityReview,responseReview}=await process(image,g,s.regions,answers,writer,signal,record)
    const names=await identify(image,g,s.regions,ocr)
-   results.push({page,...names,reading,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})
+   results.push({page,...names,reading,identityReview,responseReview,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})
   }
 
   records.profile={...model,peers:approved.slice(0,17).map(s=>s.windows.map(w=>Array.from(w)))}

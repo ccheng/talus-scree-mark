@@ -1,5 +1,5 @@
 // Read-only geometry replay. Never serialize source pixels, marks, text or identity.
-import {discover,registerStudent,pageEvidence} from './regions78.js'
+import {discover,registerStudent,pageEvidence,reviewNeeds} from './regions78.js'
 import {locate} from './unified80.js'
 import {classifySites} from '../v73/src/scanner-context-v62.js'
 import {circles} from '../v73/src/scanner-collective.js'
@@ -37,12 +37,14 @@ export function analyse(im,profile,reason){
   if(registered.recovered||registered.short)report.inspectionRequired=true
   if(registered.registration?.projected)report.recoveredSites=registered.registration.projected
   if(report.panel){report.initialPanel=report.panel;delete report.panel}
+  Object.assign(report,reviewNeeds(registered))
   report.printCheck=pageEvidence(g,registered,profile)
   report.status='Layout registered during replay'
  }catch(e){
   report.status=code(e)
   if(e.region)report.region=e.region
  }
+ if(g.printComparison)report.printComparison=g.printComparison
  if(g.context?.recovery)report.recovery=g.context.recovery
  const local=panel?points.filter(p=>p.x>=panel.x-.5*panel.dx&&p.x<=panel.x+3.5*panel.dx&&p.y>=panel.y-1.5*panel.dy&&p.y<=panel.y+9.5*panel.dy):points
  return {report,points:blocks?blocks.flatMap(b=>b.rows.flat()):local}
@@ -74,7 +76,9 @@ export function summary(r){
  delta||(!r.detected&&r.expected?'Saved key blocks · '+list(r.expected):''),
  region?'Key block '+region.index+'. '+detail:'',
  r.recoveredSites?'Orange rings show '+r.recoveredSites+' recovered position'+(r.recoveredSites===1?'':'s')+'. Check each against the paper.':r.panel?'Linked '+r.panel.rowsLinked+' of 10 digit rows. The orange box marks the first row the detector could not link (digit '+r.panel.firstUnlinkedDigit+').':'',
- r.status==='Check the printed version'?'The layout fits, but the printed content differs from other papers. Check the version before marking.':'',
+ r.printComparison?'The print beside '+r.printComparison.matched+' of '+r.printComparison.rows+' multiple-choice rows matched a majority of '+r.printComparison.peers+' reference scans. This check cannot read the version label. Compare question numbers and version with the key before marking.':'',
+ registered&&r.identityReview?'The name grid is uncertain. Check the name separately. Confirmed names stay unchanged.':'',
+ registered&&r.responseReview?'One response needs manual review. No mark will be assigned automatically for that question.':'',
  registered?'The layout now fits. Retry this page and check the paper and version before accepting. No grades have changed.':'Registration check · '+r.status
  ].filter(Boolean).join('\n')
 }
