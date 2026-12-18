@@ -43,8 +43,16 @@ export function style(g,rows){
  const ratio=scores.filter(x=>x>.039).length/scores.length
  return ratio>.68?'printed':ratio<.25?'empty':'unknown'
 }
+export function describe(blocks){
+ return blocks.map(b=>({kind:b.kind,rows:b.rows.length,columns:b.rows[0].length,reader:b.method,x:Math.round(b.rows[0][0].x),y:Math.round(b.rows[0][0].y)}))
+}
 export function discover(g,points=circles(g)){
+ // A letter or digit can have a closed contour inside the actual bubble.
+ // Keep the outer ring before choosing neighbours or testing score strips.
+ const candidates=points.length
+ points=points.filter(p=>!points.some(q=>q.radius>p.radius*1.25&&distance(p,q)<q.radius*.45))
  const rows=runs(points).sort((a,b)=>a[0].y-b[0].y)
+ const diagnostic=g.discovery={candidates,nestedRemoved:candidates-points.length,runs:rows.reduce((m,r)=>{m[r.length]=(m[r.length]||0)+1;return m},{})}
  const taken=new Set(),blocks=[]
  for(const first of rows){
   if(taken.has(first)||first.length!==4)continue
@@ -60,7 +68,10 @@ export function discover(g,points=circles(g)){
    if(!r)break
    grid.push(r);dy=(r[0].y-y)/i
   }
-  if(grid.length!==10)throw Error('Incomplete numerical panel. Inspect the key or use standard scanning.')
+  if(grid.length!==10){
+   diagnostic.incompleteNR={x,y,dx:d,dy,completeRows:grid.length,nearby:rows.filter(r=>Math.abs(r[0].x-x)<2*d&&r[0].y>=y-dy&&r[0].y<y+10*dy).map(r=>[r[0].x,r[0].y,r.length])}
+   throw Error('Incomplete numerical panel. Inspect the key or use standard scanning.')
+  }
   grid.forEach(r=>taken.add(r))
   blocks.push({kind:'nr',rows:[[dots[1],dots[2]],...grid]})
  }
@@ -101,6 +112,7 @@ export function discover(g,points=circles(g)){
   if(!c)columns.push(c=[])
   c.push(b)
  }
+ diagnostic.blocks=describe(blocks)
  return columns.flatMap(c=>c.sort((a,b)=>a.rows[0][0].y-b.rows[0][0].y))
 }
 export function align(ref,observed){
@@ -202,12 +214,17 @@ async function identify(image,g,blocks,ocr){
  const bubbleName=bubbles.join(' ').trim(),writtenName=writing.join(' ').trim()
  return {name:bubbleName||writtenName,bubbleName,writtenName,nameImage:c.toDataURL()}
 }
-export function inspect(image,blocks,signal){
+export function inspect(image,blocks,signal,report){
  const el=(tag,msg='')=>{const e=document.createElement(tag);e.textContent=msg;return e}
  const box=el('dialog'),cv=el('canvas'),ctx=cv.getContext('2d'),err=el('p')
  box.style.cssText='width:min(92vw,850px);max-height:90dvh;overflow:auto'
  cv.width=image.width;cv.height=image.height;cv.style.width='100%'
- box.append(el('h2','Check detected regions'),el('p','Compare all rows with the key. Check column order, missing rows and any extra blocks. Cancel if incomplete. Name boxes are outlined in blue. Orange rings mark recovered key sites. Check each against the original.'),cv)
+ const totals=['mc','nr','wr'].map(k=>blocks.filter(b=>b.kind===k).reduce((n,b)=>n+(k==='nr'?1:b.rows.length),0)+' '+k.toUpperCase()).join(' · ')
+ const exportButton=el('button','Download diagnostics')
+ exportButton.onclick=()=>{const link=el('a','');link.href=URL.createObjectURL(new Blob([JSON.stringify(report||{build:'82-layout1',key:{regions:describe(blocks)}},null,2)],{type:'application/json'}));link.download='scree-diagnostics-v82.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
+ box.append(el('h2','Check detected regions'),el('strong',totals),el('br'))
+ box.append(exportButton)
+ box.append(el('p','Compare all rows with the key. Check column order, missing rows and any extra blocks. Cancel if incomplete. Name boxes are outlined in blue. Orange rings mark recovered key sites. Check each against the original.'),cv)
  const draw=()=>{
   ctx.putImageData(image.pixels,0,0)
   const n={mc:0,nr:0,wr:0,name:0}
@@ -295,22 +312,32 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
   const pages=stack.sheetNumbers||Array.from({length:pdf.count},(_,i)=>i+1)
   const renderPage=n=>pdf.render(pages[n-1])
   const kg=toGrayImage(keyImage)
-  const model=strategy?await strategy.prepare(kg,pages.length,renderPage,progress,signal):{revision:78,blocks:discover(kg)}
+  const report=records.report
+  if(report)report.key={width:kg.width,height:kg.height}
+  let model
+  try{model=strategy?await strategy.prepare(kg,pages.length,renderPage,progress,signal):{revision:78,blocks:discover(kg)}}finally{if(report)report.key.discovery=kg.discovery}
+  if(report)Object.assign(report.key,{regions:describe(model.blocks),samples:model.samples,pool:model.pool?.length,restored:model.restoredKey})
   const {blocks}=model
   signal.throwIfAborted()
- await inspect(keyImage,blocks,signal)
+ await inspect(keyImage,blocks,signal,report)
  const l=layout(blocks),template=makeTemplate(l),kr=read(kg,l,false)
  const observations=[...kr.mc,...kr.nr].map((q,i)=>({id:template.items[i].id,kind:template.items[i].kind,multi:mcRules.multi(q),rawText:q.value,status:q.reason?'ambiguous':q.value?.trim()?'single':'blank',review:!!q.reason}))
   const sheets=[],results=[]
   for(let page=1;page<=pages.length;page++){
    progress('Registering regions · '+page+' / '+pages.length)
+   const entry={page,sourcePage:pages[page-1]}
+   report?.pages.push(entry)
    const g=toGrayImage(await renderPage(page))
+   Object.assign(entry,{width:g.width,height:g.height})
    try{
     const regions=strategy?strategy.locate(g,model):align(blocks,discover(g))
+    entry.registration=regions.registration?.method||'aligned'
     sheets.push({page,regions,recoveredPose:!!regions.recovered,windows:printWindows(g,layout(regions))})
-   }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message})}
+   }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message});entry.failure=/^(Incomplete numerical panel|Different |No answer regions|Region moved|Short layout|Layout mismatch|Insufficient registration|Unsupported projected|Unverified bubble)/.test(e.message)?e.message:'Registration error'}
+   finally{entry.discovery=g.discovery}
   }
-  if(!sheets.length)throw Error('No registered papers. '+records.get(1)?.failure)
+  if(report)report.registered=sheets.length
+  if(!sheets.length)throw Error('0 of '+pages.length+' papers registered. Download diagnostics on Overview for the page breakdown.')
   for(const s of sheets)s.evidence=s.regions.short||s.regions.recovered?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
   const verification=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',
    batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)

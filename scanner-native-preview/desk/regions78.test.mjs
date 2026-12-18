@@ -54,3 +54,14 @@ test('short blocks use constrained translation with an inspection hold',()=>{
  const other=structuredClone(mc);other.rows[1][0].x+=6
  assert.throws(()=>align([mc],[other]))
 })
+test('concentric letter contours cannot split MC rows or create half-mark strips',()=>{
+ const points=[],g=form()
+ for(let col=0;col<5;col++)for(let row=0;row<(col===4?4:5);row++)for(let j=0;j<4;j++){
+  const x=160+285*col+40*j,y=800+54*row
+  points.push({x,y,radius:13})
+  if(j!==row%4)points.push({x:x-.5,y,radius:6})
+ }
+ const blocks=discover(g,points)
+ assert.deepEqual(blocks.map(b=>[b.kind,b.rows.length]),[5,5,5,5,4].map(n=>['mc',n]))
+ assert.equal(g.discovery.nestedRemoved,72)
+})
