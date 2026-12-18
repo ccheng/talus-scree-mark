@@ -1,6 +1,7 @@
 // Synthetic mixed-page recovery controls. No student inputs.
 import assert from 'node:assert/strict'
-import {discover,layout,read} from './regions78.js'
+import {makeTemplate,provisional} from './batch76.js'
+import {discover,layout,read,reviewNeeds} from './regions78.js'
 import {locate} from './unified80.js'
 import {classifySites} from '../v73/src/scanner-context-v62.js'
 import {register,recurring,rim} from '../v73/src/scanner-collective.js'
@@ -73,7 +74,7 @@ for(const page of [1,2]){
  })
  test('mixed page '+page+' preserves direct registration and holds contradictory forms',()=>{
   assert.equal(locate(sheet(page,'clean',5),model).registration.method,'regional')
-  for(const mode of ['absent','missing-grid','extra','local-shift'])assert.throws(()=>locate(sheet(page,mode,5),model),undefined,mode)
+  for(const mode of ['missing-grid','extra','local-shift'])assert.throws(()=>locate(sheet(page,mode,5),model),undefined,mode)
   const g=sheet(page,'broad',5),input=classifySites(g)
   const q=layout(blocks).nr[0][10]
   const rejected={...q,x:q.x+5}
@@ -87,7 +88,7 @@ for(const page of [1,2]){
   assert.equal(read(g,layout(result)).nr[0].value,'2461')
  })
 }
-test('recovery preserves approved MC exclusions and never fills a missing name or score site',()=>{
+test('recovery preserves approved MC exclusions and isolates an uncertain name and holds an unverified score strip',()=>{
  for(const page of [1,2]){
   const blocks=discover(sheet(page))
   const pool=recurring([0,1,2].map(dx=>classifySites(sheet(page,'clean',dx)).usable))
@@ -100,7 +101,13 @@ test('recovery preserves approved MC exclusions and never fills a missing name o
   const p=blocks.find(b=>b.kind===(page===1?'name':'wr')).rows[0][0]
   for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++)
    g.values[(Math.floor(p.y)+j)*g.width+Math.floor(p.x)+5+i]=255
-  assert.throws(()=>locate(g,model))
+  if(page===2)assert.throws(()=>locate(g,model))
+  else{
+   const out=locate(g,model)
+   assert.deepEqual(reviewNeeds(out),{identityReview:true,responseReview:0})
+   assert.equal(read(g,layout(out)).nr[0].value,'2461')
+   assert.ok(out.recovered)
+  }
  }
 })
 test('a damaged multiple-choice position cannot change the MC reader or item order',()=>{
@@ -112,4 +119,33 @@ test('a damaged multiple-choice position cannot change the MC reader or item ord
  assert.equal(out.recovered,true)
  assert.deepEqual(layout(out).methods,layout(blocks).methods)
  assert.equal(read(g,layout(out)).mc.map(t=>t.value).join(''),'BCDABBCDABBCDABBCDABBCDA')
+})
+for(const page of [1,2])test('isolated missing digit goes to review on page '+page,()=>{
+ const blocks=discover(sheet(page))
+ const pool=recurring([0,1,2].map(dx=>classifySites(sheet(page,'clean',dx)).usable))
+ const g=sheet(page,'absent',5),model={blocks,pool,dims:'1600x2000',revision:81}
+ const out=locate(g,model),l=layout(out),r=read(g,l)
+ assert.equal(out.recovered,true)
+ assert.deepEqual(reviewNeeds(out),{identityReview:false,responseReview:1})
+ assert.equal(r.nr[0].value,undefined)
+ const answers=Object.fromEntries([...l.mc.map((_,i)=>['MC'+(i+1),'A']),...l.nr.map((_,i)=>['NR'+(i+1),'2461'])])
+ const {items}=provisional(makeTemplate(l),answers,r,true)
+ const first=items.find(t=>t.id==='NR1')
+ assert.equal(first.pending,true)
+ assert.equal(first.points,0)
+ assert.equal(first.unresolved,true)
+ assert.ok(items.filter(t=>/^NR/.test(t.id)&&t!==first).every(t=>t.points===1))
+ assert.equal(analyse(image(g),model,'Incomplete numerical panel').report.responseReview,1)
+ // A second unsupported digit must never pass as the same local defect.
+ const p=l.nr[0][15]
+ for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++)g.values[(Math.round(p.y)+j)*g.width+Math.round(p.x)+i]=255
+ assert.throws(()=>locate(g,model))
+})
+test('a missing name column or whole name block stays on hold',()=>{
+ const blocks=discover(sheet(1)),pool=recurring([0,1,2].map(dx=>classifySites(sheet(1,'clean',dx)).usable))
+ for(const width of [30,900]){
+  const g=sheet(1,'clean')
+  for(let y=50;y<420;y++)g.values.fill(255,y*g.width+165,y*g.width+165+width)
+  assert.throws(()=>locate(g,{blocks,pool,dims:'1600x2000',revision:81}))
+ }
 })

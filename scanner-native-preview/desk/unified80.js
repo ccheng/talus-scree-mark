@@ -112,6 +112,8 @@ function recurringRegions(g,model,{usable,raw},trace){
   trace.anchors=pose.anchors
   trace.method=direct?'regional recurring':'regional offset'
   const [dx,dy]=pose.seed||[0,0],added=[],used=new Set()
+  let unsupported=0
+  const restored=new Map()
   for(const b of paired)for(const row of b.rows){
    let observed=0
    for(const p of row){
@@ -122,9 +124,18 @@ function recurringRegions(g,model,{usable,raw},trace){
      if(used.has(hit))return fail('ambiguous site')
      used.add(hit);observed++;continue
     }
-    if(!['nr','mc'].includes(b.kind))return fail('name or score strip unconfirmed')
-    if(raw.some(t=>near(t)<1.5*p.radius))return fail('conflicting contour')
-    if(rim(g,q)<18)return fail('insufficient local ring support')
+    if(b.kind==='name'){
+     // Geometry only. Never decode a name from a repaired name block.
+     trace.identityReview=true
+    }else{
+     if(!['nr','mc'].includes(b.kind))return fail('score strip unconfirmed')
+     if(raw.some(t=>near(t)<1.5*p.radius))return fail('conflicting contour')
+     if(rim(g,q)<18){
+      if(++unsupported>1)return fail('multiple unsupported answer sites')
+      q.unreadable=true
+     }
+    }
+    restored.set(p,q)
     added.push(q)
    }
    if(observed<.6*row.length)return fail('insufficient row support')
@@ -133,10 +144,17 @@ function recurringRegions(g,model,{usable,raw},trace){
   if(!added.length)return fail('no missing sites to restore')
   if(used.size<.87*(used.size+added.length))return fail('insufficient measured sites')
   // Retain unexpected lanes, option-count checks, print checks, exclusions
-  // and the complete all-site residual test. Never synthesize name/WR sites.
+  // and the complete all-site residual test. Unmeasured sites must stay in their original role.
   const out=align(model.blocks,discover(g,[...usable,...added]))
   const actual=new Set(out.flatMap(b=>b.rows.flat()))
   if(added.some(p=>!actual.has(p))||[...used].some(p=>!actual.has(p)))return fail('inconsistent site assignment')
+  for(const [i,b] of paired.entries()){
+   for(const [j,row] of b.rows.entries())for(const [k,p] of row.entries()){
+    if(restored.has(p)&&out[i].rows[j][k]!==restored.get(p))return fail('inconsistent site assignment')
+   }
+   // A missing alphabet column can indicate a different name-grid format.
+   if(b.kind==='name'&&b.rows[0].some((_,k)=>b.rows.every(row=>restored.has(row[k]))))return fail('missing name column')
+  }
   out.recovered=true
   out.registration={method:trace.method,anchors:pose.anchors,held:pose.held,projected:added.length}
   return out
@@ -194,7 +212,13 @@ export function locate(g,model,input=classifySites(g,model.hints)){
   }
   for(const row of block.rows)for(const p of row){
    if(!p.projected)continue
-   if(text.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<p.radius*1.5)||rim(g,p)<18)throw Error('Unsupported projected position')
+   if(text.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<p.radius*1.5))throw Error('Unsupported projected position')
+   if(rim(g,p)<18){
+    // Require the same complete physical layout checks as mixed pages.
+    const restored=recurringRegions(g,model,input,trace)
+    if(restored)return restored
+    throw Error('Unsupported projected position')
+   }
    projected++
   }
  }

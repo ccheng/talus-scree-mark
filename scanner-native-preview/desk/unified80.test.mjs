@@ -1,3 +1,5 @@
+import {provisional,makeTemplate} from './batch76.js'
+import {attach} from './mc82.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {locate,verifiedSites,additionalPage} from './unified80.js'
@@ -31,7 +33,18 @@ test('distinct student coordinate system and offset recovery retain exact gradin
 test('a physically absent ring cannot borrow a mark or a blank from the bank',()=>{
  const g=page(0,true),model=profile()
  assert.deepEqual(verifiedSites(g,circles(g),model.pool),[])
- assert.throws(()=>locate(g,model))
+ const out=locate(g,model)
+ assert.ok(out.recovered)
+ const {mc}=read(g,layout(out))
+ assert.equal(mc[1].unreadable,true)
+ assert.equal(mc[1].value,undefined)
+ assert.equal(mc.filter(q=>q.unreadable).length,1)
+ const template=makeTemplate(layout(out))
+ const keys=attach(Object.fromEntries(template.items.map(t=>[t.id,t.id==='MC2'?'AB':'A'])),{MC2:{mcMode:'any'}})
+ const grade=provisional(template,keys,{mc,nr:[]},true)
+ assert.equal(grade.pending,1)
+ assert.equal(grade.items[1].pending,true)
+ assert.equal(grade.items[1].points,0)
 })
 test('contradictory interior print cannot fall back to geometric agreement',()=>{
  assert.throws(()=>locate(page(0,false,true),profile()),/print/)

@@ -72,7 +72,9 @@ test('print conflicts block both the replay and the actual page check',()=>{
  assert.throws(()=>pageEvidence(g,locate(g,p),p),/printed version/)
  const {report}=analyse(image(g),p,'Check the printed version')
  assert.equal(report.status,'Check the printed version')
- assert.match(summary(report),/printed content differs/)
+ assert.deepEqual(report.printComparison,{rows:8,matched:0,peers:2})
+ assert.match(summary(report),/0 of 8 multiple-choice rows/)
+ assert.doesNotMatch(JSON.stringify(report),/windows|pixels|answers|glyphs|nameImage/)
 })
 test('excluded papers retain the reason even if registration now succeeds',()=>{
  const {report}=analyse(image(sheet()),model,'Excluded during page verification')
