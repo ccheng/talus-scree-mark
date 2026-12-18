@@ -407,14 +407,21 @@ async function process(image,g,blocks,answers,writer,signal,record){
  return {items,reading,audit,...reviewNeeds(blocks)}
 }
 // Rereads and diagnostics must apply the same saved print comparison.
-export function pageEvidence(g,blocks,profile){
+export function pageEvidence(g,blocks,profile,audit){
  const windows=printWindows(g,layout(blocks)),peers=profile.peers||[]
  const comparison=peerEvidence(windows,peers)
+ if(audit)Object.assign(audit,{outcome:comparison,rows:windows.length,peers:peers.length})
  if(comparison==='inspect'){
   // Ask the same verifier for one row at a time. Its minimum is four
   // windows. This diagnostic never participates in the acceptance decision.
   const repeat=w=>Array(4).fill(w)
-  const matched=windows.filter((w,i)=>verifyPrint(repeat(w),peers.map(p=>repeat(p[i])))).length
+  const unmatched=[]
+  const matched=windows.filter((w,i)=>{
+   const match=verifyPrint(repeat(w),peers.map(p=>repeat(p[i])))
+   if(!match)unmatched.push(i+1)
+   return match
+  }).length
+  if(audit)Object.assign(audit,{matched,unmatched})
   g.printComparison={rows:windows.length,matched,peers:peers.length}
   // Only the interactive reread can request a proposal for a partial
   // print match. Structural conflicts never reach the print check.
@@ -423,12 +430,15 @@ export function pageEvidence(g,blocks,profile){
  }
  return blocks.recovered&&!blocks.template?'Check recovered geometry':blocks.short?'Check short layout':comparison
 }
-export async function extra(image,profile,answers,strategy,ocr,preview=false){
+export async function extra(image,profile,answers,strategy,ocr,preview=false,audit){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
  let evidence,versionReview
- try{evidence=pageEvidence(g,blocks,profile)}
+ try{evidence=pageEvidence(g,blocks,profile,audit)}
  catch(e){
-  if(!preview||!g.versionReview)throw e
+  // Only the read-only benchmark measures behind a print hold. Never
+  // grant permission to commit these provisional readings.
+  if(!(audit&&g.printComparison)&&(!preview||!g.versionReview))throw e
+  if(audit)audit.partial=!!g.versionReview
   versionReview=g.printComparison
   evidence='Check the printed version against the saved key.'
  }
