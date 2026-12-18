@@ -43,6 +43,7 @@ export function analyse(im,profile,reason){
   report.status=code(e)
   if(e.region)report.region=e.region
  }
+ if(g.context?.recovery)report.recovery=g.context.recovery
  const local=panel?points.filter(p=>p.x>=panel.x-.5*panel.dx&&p.x<=panel.x+3.5*panel.dx&&p.y>=panel.y-1.5*panel.dy&&p.y<=panel.y+9.5*panel.dy):points
  return {report,points:blocks?blocks.flatMap(b=>b.rows.flat()):local}
 }
@@ -68,6 +69,7 @@ export function summary(r){
   region?'The nearest matching block starts '+Math.round(Math.hypot(region.origin[0]-region.nearest[0],region.origin[1]-region.nearest[1]))+' pixels away. The limit is '+region.limit+' pixels.':''
  return [
  r.savedReason==='Excluded during page verification'?'You excluded this page during verification. It remains on hold until you accept a reread or enter responses manually.':'',
+ r.recovery?.stop?'Recovery stopped · '+r.recovery.stop+'.':'',
  r.textRejected?'Excluded '+r.textRejected+' text-like candidates before layout discovery.':'',
  delta||(!r.detected&&r.expected?'Saved key blocks · '+list(r.expected):''),
  region?'Key block '+region.index+'. '+detail:'',
