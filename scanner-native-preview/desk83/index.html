@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
+<title>Scree Mark · Assessment desk · V83 · Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
+button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:26px;letter-spacing:-.8px;line-height:1.25}h2{font-size:18px;letter-spacing:-.3px}h3{font-size:15px}small,.sub,figcaption{color:#596d7d;font-size:13px}small{display:block}b,strong{font-weight:620}
+nav{background:#e8edf1;border-right:1px solid var(--edge);position:fixed;inset:0 auto 0 0;width:216px;padding:20px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:650;letter-spacing:-.55px;margin:0 6px 22px}.brand svg{width:34px;height:34px}
+nav button,.flat{background:none;border-color:transparent;box-shadow:none;text-align:left}nav button{display:flex;gap:11px;align-items:center;width:100%;padding:9px}nav svg{width:19px;stroke:#47627a;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav .on,.on{background:#cce5e1;color:#095b58}nav .on svg{stroke:currentColor}.label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:#647484;margin:18px 9px 5px}
+footer{margin-top:auto;padding:20px 8px 0}main{margin-left:216px}header,.bar,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{padding:12px 3%;background:#fff;border-bottom:1px solid var(--edge);min-height:58px}header strong{overflow-wrap:anywhere}.push{margin-left:auto}article{max-width:1420px;margin:auto;padding:26px 3%}.bar{margin-bottom:18px}.row{margin:10px 0}.card,.grid{border-radius:11px;border:1px solid var(--edge);background:white;box-shadow:0 2px 4px #17334806;min-width:0}.card{padding:20px;margin:0 0 16px}.grid{overflow:auto;max-height:69vh}.split{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}.pill{display:inline-block;font-size:12px;font-weight:600;color:#17655c;background:#def2e9;border-radius:6px;padding:3px 8px;white-space:nowrap}.warn{background:#fceacb;color:#8c5204}.bad{color:#a53a32}.good{color:#086c67}
+table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left}th,td{padding:10px 13px;border-bottom:1px solid #e5eaee}th{font-size:12px;font-weight:600;color:#43596b;background:#f0f4f7;position:sticky;top:0;z-index:2}td{background:white}tr:hover td{background:#f5fafb}td:first-child,th:first-child{position:sticky;left:0;z-index:1;border-right:1px solid #e1e7eb;max-width:180px;overflow:hidden;text-overflow:ellipsis}th:first-child{z-index:3}td button,th button{padding:4px 6px}.matrix td{text-align:center;padding:6px}.matrix td:first-child{text-align:left}.matrix td button{min-width:56px}.matrix th{text-align:center}
+progress{accent-color:var(--accent);width:100%;height:10px;margin:12px 0}.big{font-size:34px;letter-spacing:-1.3px;font-weight:620}.paper{padding:18px 4px;background:#f7f7f5;border:1px solid var(--edge);border-radius:8px;text-align:center;margin:14px 0}canvas{max-width:100%;height:auto}.paper canvas{background:white;box-shadow:0 2px 6px #22334419}.entry{font:23px monospace;letter-spacing:6px;width:150px;text-align:center}
+dialog{border:1px solid #ccd4dd;border-radius:14px;padding:22px;width:min(610px,96vw);color:inherit;max-height:92dvh;overflow:auto;box-shadow:0 15px 70px #10223330}dialog::backdrop{background:#182b4055}dialog label{display:block;margin:10px 0}dialog input:not([type=checkbox]){width:100%}dialog button{margin:3px}.recovered-key-dialog{width:min(780px,96vw)}.recovered-key-figure{margin:8px}.recovered-key-row,.recovered-key-agree{display:flex;align-items:center;gap:8px;margin:7px}.recovered-key-row input{max-width:120px}#notice{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;background:#203548;color:white;border-radius:8px;z-index:6}#notice:empty{display:none}a{color:var(--accent)}.item{border-top:1px solid #e4e8eb;padding:11px 0;display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}.item>div{min-width:0}.muted{color:#627489}
+@media(max-width:960px){.split{grid-template-columns:1fr;gap:0}}
+@media(max-width:760px){nav{position:static;width:100%;flex-direction:row;overflow:auto;padding:7px;border-bottom:1px solid var(--edge)}nav button{width:auto;flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}.brand,footer,.label{display:none}main{margin:0}article{padding:16px 12px}header{padding:9px 12px;font-size:12px}header button{padding:5px 7px}.card{padding:14px}h1{font-size:23px}.bar{margin-bottom:12px}td:first-child,th:first-child{max-width:120px}td,th{padding:8px}button{min-height:36px}.grid{max-height:62dvh}.matrix td button{min-width:44px}#notice{width:85%}}
+@media(max-width:570px){nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:4px 0}nav button{font-size:clamp(8px,2.45vw,12px);padding:6px 0;justify-content:flex-start;letter-spacing:-.25px}nav button span{white-space:nowrap}nav svg{width:17px}.entry{width:125px}header strong{max-width:54%}header{gap:5px}header .pill{font-size:10px}header button{font-size:11px}}
+.photo82{width:min(740px,98vw);padding:14px}.photo82 [hidden]{display:none!important}.photo82 canvas,.photo82 video{display:block;width:auto;max-width:100%;height:auto;max-height:52vh;margin:8px auto;touch-action:none}.photo82 canvas{cursor:crosshair}.photo82 input{max-width:100%}.photo82 p{margin:8px 0}.photo82 #quality82{color:#914900;font-weight:600}
+.nrProof{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1fr);gap:8px;margin:12px 0}.nrProof canvas{display:block;width:100%;margin:10px 0}.nrProof img{max-width:100%;max-height:220px}.nrProof small{display:block}.choice83{min-width:44px;min-height:44px}
+</style>
+<body><nav></nav><main></main><dialog id="modal"></dialog><div id="notice" role="status"></div>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),range=n=>Array.from({length:n},(_,i)=>i),uid=()=>crypto.randomUUID()
+const digits=new Image(); digits.src="data:image/png;base64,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"
+const names=['Avery Brooks','Jules Chen','Noor Davis','Sam Elliott','Mia Flores','Liam Gray','Eden Howard','Kai Ito','Riley Jones','Ellis Kim','Ari Lee','Robin Martin','Tess Nguyen','Max Patel','Sasha Roy','Casey Singh']
+const axes=['module','outcome','level'],fields=['Module','Outcome','Level']
+function sample(){
+ const qs=[],rows=names.map((name,i)=>({name,check:i===2,cells:[]}))
+ for(let part=0;part<2;part++)for(let i=0;i<6;i++)for(let k=0;k<3;k++){
+ const nr=k===2,id=nr?'NR'+(i+1):'MC'+(2*i+k+1),key=nr?['3971','2.22','832 ','6214','410 ','1629'][i]:'ABCD'[(i+k+part)%4]
+ qs.push({id,key,part,module:part?'OOP1':'DS1',outcome:'O'+(1+Math.floor(i/2)),level:i%2?'EX':'PR',type:nr?'NR':'MC'})
+ rows.forEach(({cells},j)=>{
+ const pending=nr&&((!part&&((j===1&&i===0)||(j===5&&i===1)))||(part&&j===9&&i===4))
+ const wrong=(j*13+qs.length*7)%17<4
+ const val=pending?(j===1?key:j===5?'2.82':'416 '):wrong?(nr?('9'+key.slice(1)):'ABCD'[('ABCD'.indexOf(key)+1)%4]):key
+ cells.push({value:pending&&j===1?'multiple':val,ink:val,suggestion:pending&&j===9?'410 ':val,score:pending?null:Number(val===key),method:pending?'Review':'Bubbles'})
+ })
+ }
+ return {id:uid(),title:'CS 20 · Module assessment',sample:true,qs,rows,parts:2,log:[],date:Date.now()}
+}
+let temporary=false,db,a,tab='Overview',lib=[],busy=false,filter='',format='Fraction',pos=0,search='',timer,failed=false
+const tabs=['Library','Overview','Setup','Papers','Review','Results','Responses']
+const icons=['M4 4v16M9 4v16M14 5l5 14','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 7h6m4 0h8M3 17h11m4 0h3M9 4v6m9 4v6','M5 3h10l4 4v14H5zM9 11h6m-6 5h6','M4 12l5 5L20 6','M3 4h18v16H3zM3 10h18M9 4v16M15 4v16','M4 5h16M4 12h10M4 19h8M17 17l2 2 4-5']
+function note(t){$('#notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',3500)}
+function modal(title,body){const m=$('#modal');m.innerHTML='<button class="push" style="float:right" onclick="closeModal()">Close</button><h2>'+esc(title)+'</h2>'+body;if(!m.open)m.showModal()}
+function closeModal(){$('#modal').close()}
+function tx(fn,mode='readwrite'){return new Promise((ok,no)=>{const t=db.transaction(['work','files'],mode);let r=fn(t.objectStore('work'),t.objectStore('files'));t.oncomplete=()=>ok(r?.result);t.onabort=()=>no(t.error||Error('Storage failed'))})}
+let writing=0
+window.addEventListener('beforeunload',e=>{if(writing){e.preventDefault();e.returnValue=''}})
+function save(){
+ if(temporary)return Promise.resolve()
+ a.date=Date.now()
+ const id=a.id
+ writing++;return tx(w=>w.put(a,id)).finally(()=>writing--).then(()=>{if(!writing&&$('#saved')&&a.id===id&&!failed)$('#saved').textContent='✓ Saved here'}).catch(e=>{failed=true;if($('#saved'))$('#saved').textContent='Save failed';alert('Storage failed. Download a backup before leaving. '+e);throw e})
+}
+async function go(t){
+ scope='all';tab=t;filter='';search='';pos=0
+ if(t==='Library')lib=temporary?[a]:await tx(w=>w.getAll(),'readonly')
+ render();window.scrollTo(0,0)
+}
+function select(x,t='Overview'){a=x;failed=false;go(t)}
+const pending=()=>a.rows.flatMap((r,i)=>r.cells.flatMap((c,j)=>!a.qs[j].disabled&&c.score===null&&!c.held?[[i,j]]:[]))
+const held=()=>a.rows.filter(r=>r.cells.some(c=>c.held)).length
+const flag=t=>'<span class="pill warn">'+esc(t)+'</span>'
+const button=(t,action,cls='')=>'<button class="'+cls+'" onclick="'+action+'">'+esc(t)+'</button>'
+const goto=t=>button(t,"go('"+t+"')")
+const group=q=>JSON.stringify([...axes.map(f=>q[f]),q.type])
+function groups(){let g=new Map();a.qs.forEach((q,j)=>{if(!q.disabled&&(!filter||q.module===filter)){let k=group(q);if(!g.has(k))g.set(k,[]);g.get(k).push(j)}});return [...g.values()]}
+const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
+function render(){
+ const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
+ const n=pending().length
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83 development<br>Local browser storage</small></footer>'
+ $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
+ if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
+ if($('.grid'))$('.grid').scrollTo(...xy)
+ if(tab==='Review'&&n)draw(...pending()[pos%n])
+}
+function library(){if(temporary)return '<div class="card">Browser storage unavailable. This temporary sample resets when you leave. Back up any changes. PDF imports require storage.</div>'+button('Reset sample','fresh()');return '<div class="row">'+button('New assessment','createDesk()','primary')+button('New sample','fresh()')+button('Restore backup','restore()')+'</div><div class="card">'+lib.sort((x,y)=>y.date-x.date).map((x,i)=>'<div class="item"><div>'+button(x.title,'select(lib['+i+'])','flat')+'<small>'+(x.archive?'Archived · ':'')+versions(x).length+' versions · '+versions(x).reduce((n,v)=>n+v.rows.length,0)+' papers · '+new Date(x.date).toLocaleString()+'</small></div><div class="push">'+button('Duplicate','duplicate('+i+')')+button('Delete','removeDesk('+i+')','flat bad')+'</div></div>').join('')+'</div><p class="sub">Saved in this browser on this device. Clearing site data can erase your work. Back up before switching devices.</p>'}
+function overview(){
+ const all=a.qs.filter(q=>!q.disabled).length*a.rows.length,n=pending().length,done=a.rows.reduce((s,r)=>s+r.cells.filter((c,j)=>!a.qs[j].disabled&&c.score!==null).length,0)
+ const breakdown=['MC','NR','WR'].map(t=>t+' '+pending().filter(([,j])=>a.qs[j].type===t).length).join(' · ')
+ return diagnosticPanel()+profileStatus()+sources()+(n?'<p>Awaiting review · '+breakdown+'</p>':'')+'<div class="split"><div><div class="card"><h2>Marking progress</h2><span class="big">'+done+' <span class="muted">/ '+all+'</span></span> decisions<progress value="'+done+'" max="'+(all||1)+'"></progress><div class="row">'+(n?flag(n+' to review'):'')+(held()?flag(held()+' held papers'):'')+'<span class="push"></span>'+(n?button('Review next →',"go('Review')",'primary'):button('Open results',"go('Results')",'primary'))+'</div></div><div class="card"><h2>Reporting structure</h2>'+[...new Set(a.qs.map(q=>q.module))].map(m=>'<div class="item"><b>'+esc(m)+'</b><span class="push">'+groups().filter(g=>a.qs[g[0]].module===m).length+' marks</span></div>').join('')+'<div class="row">'+groups().length+' columns per student <span class="push">'+goto('Setup')+'</span></div></div></div><div><div class="card"><h2>Student papers</h2><p>'+a.rows.length+' submissions · '+a.parts+' pages each</p><p>'+a.rows.filter(r=>r.check).length+' names to check</p>'+goto('Papers')+' '+goto('Responses')+'</div><div class="card"><h2>Recent decisions</h2>'+historyRows(a.log)+'</div></div></div>'+(a.sample?'<p class="sub">Fictional class · Synthetic bubble sheets with public MNIST handwriting. Try the three reviews, then inspect the results.</p>':'')
+}
+function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="item">'+esc(l.text)+'<small class="push">'+new Date(l.date).toLocaleTimeString()+'</small></div>').join('')||'<p class="sub">Teacher corrections will appear here.</p>'}
+function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
+function change(){save();render()}
+
+function reviewData(c){return {blankWR:c?.blankWR,bubbleImage:c?.bubbleImage,suggestions:c?.suggestions,verifiedHand:c?.verifiedHand}}
+function reviewHeader(i,q){
+ const r=a.rows[i],page=a.sample?'':' · '+(r.refs?.[q.part]?'Scan ':'PDF ')+fileRef(i,q.part)[1]
+ return esc(r.name)+page+' · '+esc(qname(q))
+}
+function wrRows(){
+ modal('Written response rows','<p>Include only the rows used for this version. Excluded scores are saved and can be restored.</p>'+button('Exclude all WR','toggleWR(false)')+button('Include all WR','toggleWR(true)')+a.qs.map((q,j)=>q.type==='WR'?'<label><input type="checkbox" class="wrInclude" value="'+j+'" '+(q.disabled?'':'checked')+'> '+esc(qname(q))+' · out of '+esc(q.max)+' · '+a.rows.filter(r=>r.cells[j].score!==null).length+' scored</label>':'').join('')+button('Apply rows','saveWR()','primary'))
+}
+function toggleWR(on){document.querySelectorAll('.wrInclude').forEach(e=>e.checked=on)}
+function saveWR(){
+ const changes=[...document.querySelectorAll('.wrInclude')].filter(e=>e.checked===!!a.qs[e.value].disabled)
+ for(const e of changes)a.qs[e.value].disabled=!e.checked
+ if(changes.length)log(changes.map(e=>qname(a.qs[e.value])+(e.checked?' included':' excluded')).join(', '))
+ pos=0;closeModal();change()
+}
+function evidenceView(c,q){
+ if(q.type==='MC')return '<div class="paper"><canvas id="ink" width="440" height="115"></canvas></div>'
+ const suggestions=(c.suggestions||[]).filter(w=>/^[0-9. ]{4}$/.test(w))
+ return '<div class="nrProof"><div><small>Handwriting</small><canvas id="ink" width="440" height="115"></canvas><small>Suggestions</small>'+suggestions.map((w,k)=>button(w.replaceAll(' ','_'),'chooseWord(this)')).join('')+'</div><div><small>Bubbles · '+esc((c.value||'—').replaceAll(' ','_'))+(c.unresolved?' · unclear':'')+'</small><img id="grid83" alt="Bubble grid unavailable" '+(c.bubbleImage?'src="'+esc(c.bubbleImage)+'"':'hidden')+'></div></div>'
+}
+function chooseWord(b){$('#answer').value=b.textContent}
+function responseControls(q,c,code,s){
+ if(q.type==='NR')return '<label>Handwriting <input class="entry" id="answer" autocomplete="off" maxlength="4" value="'+esc(s==='multiple'?'':s?.replaceAll(' ','_')||'')+'"></label>'+button('Confirm','decide('+code+')','primary')+button('Blank','blank83('+code+')')+'<small>Use _ for a blank. If bubbles are unclear, check both readings here and use Award 1 or Give 0.</small>'
+ const multi=q.mcMode&&q.mcMode!=='single'
+ return '<input type="hidden" id="answer" value="">'+[...mcOptions(q)].map(k=>button(k,'chooseMC(this,'+code+')','choice83')).join('')+(multi?button('Confirm','decide('+code+')','primary'):button('Multiple','multiple83('+code+')'))+button('Blank','blank83('+code+')')
+}
+function chooseMC(b,i,j,queue){
+ const q=a.qs[j]
+ if(!q.mcMode||q.mcMode==='single'){$('#answer').value=b.textContent;decide(i,j,queue);return}
+ b.classList.toggle('primary')
+ $('#answer').value=[...b.parentNode.querySelectorAll('.choice83.primary')].map(t=>t.textContent).join('')
+}
+function blank83(i,j,queue){$('#answer').value=a.qs[j].type==='NR'?'____':'_';decide(i,j,queue)}
+function multiple83(i,j,queue){
+ const c=a.rows[i].cells[j]
+ if(c.held||a.qs[j].type!=='MC')return
+ c.before={...c};c.edit='multiple';c.score=0;c.method='Teacher transcription'
+ log(a.rows[i].name+' · '+qname(a.qs[j])+' · Multiple → 0',i,j);closeModal();change()
+}
+async function recoverCrop(i,j,cv,ctx){
+ const doc=a,q=doc.qs[j],profile=doc.profiles?.[q.part]
+ if(!profile?.blocks)return
+ const [index,n]=fileRef(i,q.part)
+ let pdf
+ try{
+  const [{locate},{layout},{toGrayImage}]=await Promise.all([import('./unified80.js'),import('./regions78.js'),import('../v73/src/omr-image.js')])
+  pdf=await pdfOpen((await allFiles(doc.id))[index])
+  const g=toGrayImage(await pdf.render(n)),l=layout(locate(g,profile)),nr=q.type==='NR'
+  const row=(nr?l.nr:l.mc)[Number(q.id.slice(2))-1]
+  const data=workflow83.evidence(g,row,nr)
+  if(!cv.isConnected||doc!==a)return
+  if(nr){const grid=cv.closest('.nrProof').querySelector('img');grid.src=data.bubbleImage;grid.hidden=false}
+  if(!doc.rows[i].cells[j].image){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,440,115);img.src=data.image}
+ }catch{}finally{await pdf?.close()}
+}
+
+function review(){
+ const list=pending()
+ if(!list.length)return '<div class="card"><h2>Review queue clear</h2>'+(held()?flag(held()+' papers still held'):'')+' '+goto('Results')+'</div>'
+ pos%=list.length
+ const [i,j]=list[pos]
+ return detail(i,j,true)
+}
+function detail(i,j,queue){
+ const r=a.rows[i],q=a.qs[j],c=r.cells[j],s=c.draft??c.edit??c.suggestion??(a.sample?c.value:'')
+ if(q.type==='WR')return '<div class="card"><h2>'+reviewHeader(i,q)+'</h2><div class="paper"><canvas id="ink" width="440" height="115"></canvas></div>'+button('View page','view('+q.part+','+(i+1)+')')+(c.held?flag('Held'):'<label>Score out of '+esc(q.max)+' <input id="points" type="number" step="0.5" min="0" value="'+esc(c.score??'')+'"></label>'+button('Confirm score','setPoints('+i+','+j+')','primary')+button('Written response rows','wrRows()')+(queue?button('Skip','pos++;render()'):'')+(c.before?button('Undo','undo('+i+','+j+')'):''))+'</div>'
+ const code=i+','+j+','+queue
+ return '<div class="card"><div class="row"><b>'+reviewHeader(i,q)+'</b><span class="push">'+(queue?flag(pending().length+' left'):esc(c.method))+'</span></div><small>'+esc([q.module,q.outcome,q.level,q.type].join(' / '))+'</small>'+evidenceView(c,q)+'<p>Key <b>'+esc(q.key.replaceAll(' ','_'))+(q.anyOrder?' · any order':q.mcMode?' · '+esc(mcRules.modes[q.mcMode]):'')+'</b>　 Recorded <b>'+esc((c.value||'—').replaceAll(' ','_'))+'</b>　 Mark <b>'+(c.score??'—')+'</b></p>'+
+ (!a.sample?button('View original page','view('+q.part+','+(i+1)+')'):'')+
+ (c.held?flag('Held · grading blocked'):'<div class="row">'+responseControls(q,c,code,s)+(queue?button('Skip','pos++;render()'):'')+'</div><div class="row">'+button('Award 1','decide('+code+',1)')+button('Give 0','decide('+code+',0)')+(c.before?button('Undo decision','undo('+i+','+j+')'):'')+'</div>')+historyRows(a.log.filter(l=>l.i===i&&l.j===j))+'</div>'
+}
+function setPoints(i,j){
+ const c=a.rows[i].cells[j],n=$('#points').valueAsNumber
+ if(c.held||!Number.isInteger(2*n)||n<0||n>a.qs[j].max)return alert('Check score range and half marks.')
+ c.before={...c};c.score=n;c.edit=String(n);c.method='Teacher correction';log(a.rows[i].name+' · '+qname(a.qs[j])+' → '+n,i,j);closeModal();change()
+}
+function editAnswer(){$('#answer').focus();$('#answer').select()}
+function draw(i,j){
+ const cv=$('#ink'),ctx=cv.getContext('2d'),c=a.rows[i].cells[j],q=a.qs[j]
+ ctx.clearRect(0,0,440,115)
+ if(!a.sample){
+ if(!c.held&&(q.type==='NR'&&!c.bubbleImage||q.type==='MC'&&!c.image))recoverCrop(i,j,cv,ctx)
+ if(c.image){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,440,115);img.src=c.image}
+ else{ctx.font='16px sans-serif';ctx.fillText('Open the original page to verify this response.',52,62)}
+ return}
+ if(q.type==='MC'){for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(93+k*84,58,18,0,7);ctx.stroke();if(c.ink==='ABCD'[k])ctx.fill()}}
+ else for(let k=0;k<4;k++){
+ const x=60+80*k,d=c.ink[k];ctx.strokeRect(x,6,80,103)
+ if(d==='.')ctx.fillRect(x+36,85,7,7)
+ else if(d!==' ')ctx.drawImage(digits,Number(d)*28,((i+j+k)%4)*28,28,28,x+2,12,76,90)
+ }
+}
+function decide(i,j,queue,override){
+ const c=a.rows[i].cells[j],q=a.qs[j],v=$('#answer').value.toUpperCase().replaceAll('_',' ').padEnd(q.type==='NR'?4:1)
+ if(c.held)return
+
+ if(override===undefined&&!$('#answer').value.length)return alert('Enter a response or use underscores to confirm blanks.')
+ if(override===undefined&&!(q.type==='NR'?/^[0-9 ][0-9. ][0-9. ][0-9 ]$/.test(v)&&v.split('.').length<3:mcRules.score(q.key,v,q.mcMode,mcOptions(q))!==null))return alert('Check the response format.')
+ if(override!==undefined&&!confirm('Override this mark with '+override+'?'))return
+ if(override===undefined&&q.type==='NR'&&!nrOrder.match(q.key,v,q.anyOrder)&&(c.value==='multiple'||c.unresolved)){
+  c.draft=v;save();$('#draft83')?.remove();$('#answer').insertAdjacentHTML('afterend','<small id="draft83" role="status">Transcription saved. Decide the mark using both images above.</small>');return
+ }
+ c.before={...c}
+ if(q.type==='NR'&&override!==undefined&&$('#answer').value&&/^[0-9 ][0-9. ][0-9. ][0-9 ]$/.test(v))c.edit=v
+ delete c.draft
+ if(override===undefined){c.edit=v;c.score=q.type==='MC'?mcRules.score(q.key,v,q.mcMode,mcOptions(q)):Number(nrOrder.match(q.key,v,q.anyOrder)||(q.type==='NR'&&!c.unresolved&&nrOrder.match(q.key,c.value,q.anyOrder)));c.method='Teacher transcription'}
+ else{c.score=override;c.method='Teacher override'}
+ log(a.rows[i].name+' · '+qname(q)+' · '+c.method+' → '+c.score,i,j);closeModal();change()
+}
+function undo(i,j){const r=a.rows[i];if(!r.cells[j].before)return;r.cells[j]=r.cells[j].before;log(r.name+' · '+qname(a.qs[j])+' undone',i,j);closeModal();change()}
+function inspect(i,j){modal('Response audit',detail(i,j,false));draw(i,j)}
+function changeOrder(j,enabled){
+ const q=a.qs[j]
+ if(q.type!=='NR'||!nrOrder.digits(q.key))return render()
+ if(a.rows.length&&!confirm('Recheck '+qname(q)+' for all papers in this version? Manual overrides and held responses are preserved.'))return render()
+ q.anyOrder=enabled
+ for(const r of [...a.rows,...(a.bin||[])]){
+  nrOrder.recheck(r.cells[j],q)
+  nrOrder.recheck(r.previous?.cells[j],q)
+ }
+ log(qname(q)+(enabled?' · any order':' · exact order'))
+ change()
+}
+function mcOptions(q){
+ if(q.options)return q.options
+ const p=a.profiles?.[q.part],i=Number(q.id.slice(2))-1
+ const rows=p?.blocks?.filter(b=>b.kind==='mc'&&b.method!=='ignore').flatMap(b=>b.rows.filter((_,j)=>!b.skip?.includes(j)))||p?.layout?.mc
+ return 'ABCDE'.slice(0,rows?.[i]?.length||(q.key.includes('E')?5:4))
+}
+function editMC(j){
+ const q=a.qs[j],options=mcOptions(q)
+ modal(qname(q)+' · Marking rule','<label>Key letters ('+esc(options)+')<input id="mcKey" maxlength="5" value="'+esc(q.key)+'"></label><div id="mcRule"></div><p>With AC as the key, All requires both marks. Any accepts A, C or AC. Extra choices earn zero.</p><p>Saving rechecks this question for all papers in this version. Manual overrides and held papers stay unchanged.</p>'+button('Save and recheck','saveMC('+j+')','primary'))
+ $('#mcRule').append(mcRules.selector(q.id,q.mcMode))
+}
+function saveMC(j){
+ const q=a.qs[j],options=mcOptions(q),key=$('#mcKey').value.trim().toUpperCase(),mcMode=$('#mcRule select').value
+ if(!mcRules.validKey(key,mcMode,options))return alert('Use one letter for Single or at least two distinct letters for All or Any. Available choices are '+options+'.')
+ Object.assign(q,{key,mcMode,options})
+ for(const r of [...a.rows,...(a.bin||[])]){
+  mcRules.regrade(r.cells[j],q)
+  mcRules.regrade(r.previous?.cells[j],q)
+ }
+ log(qname(q)+' · '+mcRules.modes[mcMode]+' · '+key)
+ closeModal();change()
+}
+function setup(){
+ return '<div class="bar">'+button('Rename','renameDesk()')+(a.qs.some(q=>q.type==='WR')?button('Written response rows','wrRows()'):'')+button('Assign questions','assign()','primary')+button('Import Talus version','talus()')+'</div><p class="sub">Select any questions, including nonconsecutive ones. Each module, outcome, level and response type produces one mark.</p><div class="grid"><table><thead><tr><th><input type="checkbox" aria-label="Select all" onchange="document.querySelectorAll(\'.pick\').forEach(c=>c.checked=this.checked)"> Question</th><th>Key</th><th>Module</th><th>Outcome</th><th>Level</th><th>Type</th></tr></thead><tbody>'+a.qs.map((q,j)=>'<tr><td><label><input class="pick" type="checkbox" value="'+j+'"> '+esc(qname(q))+(q.disabled?' · excluded':'')+'</label></td>'+'<td>'+esc(q.key.replaceAll(' ','_'))+(q.type==='MC'?button(mcRules.modes[q.mcMode||'single'],'editMC('+j+')','flat'):q.type==='NR'&&nrOrder.digits(q.key)?'<label><input type="checkbox" onchange="changeOrder('+j+',this.checked)" '+(q.anyOrder?'checked':'')+'> Any order</label>':'')+'</td>'+[...axes.map(f=>q[f]),q.type].map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function renameDesk(){let t=prompt('Assessment name',a.title);if(t?.trim()){a.title=t.trim();change()}}
+let picks=[]
+function assign(){
+ picks=[...document.querySelectorAll('.pick:checked')].map(x=>+x.value)
+ if(!picks.length)return note('Select questions first')
+ modal('Assign '+picks.length+' questions',axes.map((f,i)=>'<label>'+fields[i]+'<input id="'+f+'" value="'+esc(a.qs[picks[0]][f])+'"></label>').join('')+button('Apply','applyGroup()','primary'))
+}
+function applyGroup(){let values=axes.map(f=>$('#'+f).value.trim());if(values.some(v=>!v))return;for(let j of picks)axes.forEach((f,k)=>a.qs[j][f]=values[k]);closeModal();change()}
+function papers(){
+ return (a.bin?.length?button('Restore removed paper','bringBack()'):'')+(!a.sample&&ready(a)?button('Add submission','uploadOne(-1,-1)','primary'):'')+ '<div class="row">'+(a.mapping&&!a.next?button('Pair pages','pairing()'):'')+(!a.sample?button('Read names','nameRegion()'):'')+button('Match roster','roster()')+button('Find student','findName()')+(search?button('Clear','search=\'\';render()'):'')+'</div><div class="grid"><table><thead><tr><th>Student</th><th>Pages</th><th>Status</th><th>Identity</th></tr></thead><tbody>'+a.rows.map((r,i)=>{
+ if(!r.name.toLowerCase().includes(search))return ''
+ const n=r.cells.filter((c,j)=>!a.qs[j].disabled&&c.score===null).length
+ return '<tr><td>'+button(r.name,'student('+i+')','flat')+'</td><td>'+range(a.parts).map(p=>button(a.sample?String(i*a.parts+p+1):r.refs?.[p]?'Scan '+(p+1):a.mapping?'PDF '+fileRef(i,p)[1]:'Stack '+(p+1)+' · '+fileRef(i,p)[1],'view('+p+','+(i+1)+')')).join(' ')+'</td><td>'+(r.cells.some(c=>c.held)?flag('Held'):a.next<a.parts?flag('In progress'):n?flag(n+' pending'):'✓ Complete')+'</td><td>'+button(r.check?'Check name':'Edit name','confirmName('+i+')',r.check?'warn':'')+'</td></tr>'
+ }).join('')+'</tbody></table></div>'
+}
+function findName(){search=(prompt('Find a student')||'').toLowerCase();render()}
+
+function student(i){let r=a.rows[i];modal(r.name,controls(i)+a.qs.map((q,j)=>q.disabled?'':'<div class="item">'+esc(qname(q))+' · '+esc(r.cells[j].edit??r.cells[j].value)+'<span class="push">'+button((r.cells[j].score??'—')+' / '+(a.qs[j].max||1)+'  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
+function roster(){
+ modal('Match roster','<p>Paste one name per line. Match against name scans or confirmed names in any order. Use paper order only for a pre-sorted list.</p><textarea id="names" rows="9" style="width:100%">'+esc((a.roster||[]).join('\n'))+'</textarea>'+button('Suggest matches','smartRoster()','primary')+button('Use paper order','previewNames()'))
+}
+let rosterNames
+function previewNames(){
+ rosterNames=$('#names').value.trim().split(/\r?\n/).map(s=>s.trim())
+ if(rosterNames.length!==a.rows.length||rosterNames.some(s=>!s))return alert('Expected '+a.rows.length+' names.')
+ modal('Confirm paper order',rosterNames.map((s,i)=>'<p>'+(i+1)+' · '+esc(a.rows[i].name)+' → '+esc(s)+'</p>').join('')+button('Confirm all names','applyNames()','primary'))
+}
+function applyNames(){a.rows.forEach((r,i)=>{r.name=rosterNames[i];r.check=false});closeModal();change()}
+function possible(g,v=a){return g.reduce((s,j)=>s+(v.qs[j].max||1),0)}
+function score(r,g,version=a){
+ let v=g.map(j=>r.cells[j].score)
+ if(v.includes(null))return ''
+ let n=v.reduce((s,x)=>s+x,0)
+ return format==='Raw'?n:format==='Percent'?Math.round(100*n/possible(g,version))+'%':n+'/'+possible(g,version)
+}
+const heading=g=>{let q=a.qs[g[0]];return [q.module,q.outcome,q.level,q.type].join(' · ')}
+function matrix(audit){
+ if(a.next<a.parts)return '<div class="card">Finish all stacks before exporting. '+goto('Overview')+'</div>'
+ let cols=audit?a.qs.map((q,j)=>[j]).filter(([j])=>!a.qs[j].disabled&&(!filter||a.qs[j].module===filter)):groups()
+ const mods=[...new Set(a.qs.filter(q=>!q.disabled).map(q=>q.module))]
+ return '<div class="bar"><select aria-label="Module" onchange="filter=this.value;render()"><option value="">All modules</option>'+mods.map(m=>'<option '+(filter===m?'selected':'')+' value="'+esc(m)+'">'+esc(m)+'</option>').join('')+'</select>'+(audit?'': '<select aria-label="Score format" onchange="format=this.value;render()">'+['Fraction','Raw','Percent'].map(f=>'<option '+(f===format?'selected':'')+'>'+f+'</option>').join('')+'</select>')+button('Export CSV','csv('+audit+')','push primary')+'</div><p class="sub">'+(audit?'Key shown under each question. Select a response to inspect it.':'Select a mark to see contributing responses. Copy uses the selected format.')+' Pending marks stay empty in exports.</p><div class="grid"><table class="matrix"><thead><tr><th>Student</th>'+cols.map((g,k)=>{let q=a.qs[g[0]];return '<th>'+(audit?esc(qname(q))+'<br>'+esc(q.key.replaceAll(' ','_')):esc(q.module+' · '+q.outcome)+'<br>'+esc(q.level+' · '+q.type)+' / '+possible(g)+'<br>'+button('Copy','copyCol('+k+')','flat good'))+'</th>'}).join('')+'</tr></thead><tbody>'+a.rows.map((r,i)=>'<tr><td>'+button(r.name,'student('+i+')','flat')+'</td>'+cols.map((g,k)=>{
+ let j=g[0],c=r.cells[j],t=audit?((c.edit??c.value)||'—').replaceAll(' ','_')+(c.score===null?' ?':a.qs[j].type==='WR'?' pts':c.score?' ✓':' ×'):score(r,g)
+ return '<td>'+button(t||'—',audit?'inspect('+i+','+j+')':'groupDetail('+i+','+k+')',!t||audit&&c.score===null?'warn':audit&&!c.score?'flat bad':'flat good')+'</td>'
+ }).join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function groupDetail(i,k){let g=groups()[k],r=a.rows[i];modal(r.name,'<p>'+esc(heading(g))+'</p>'+g.map(j=>'<div class="item">'+esc(qname(a.qs[j]))+'<span class="push">'+button((r.cells[j].score??'—')+' / '+(a.qs[j].max||1)+'  ›','inspect('+i+','+j+')')+'</span></div>').join(''))}
+async function copyCol(k){let g=groups()[k],v=a.rows.map(r=>score(r,g));if(v.includes(''))return alert('Finish this column before copying.');try{await navigator.clipboard.writeText(v.join('\n'));note('Copied '+v.length+' marks')}catch{modal('Copy marks','<textarea id="copy">'+esc(v.join('\n'))+'</textarea>');$('#copy').select()}}
+function download(data,name,type){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([data],{type}));el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),30000)}
+function csv(audit){
+ let g=groups(),lines=audit?[['Student','Page','Question','Key','Recorded','Correction','Method','Points'],...a.rows.flatMap((r,i)=>a.qs.flatMap((q,j)=>{let c=r.cells[j];return q.disabled||filter&&q.module!==filter?[]:[[r.name,q.part+1,q.display||q.id,q.key+(q.anyOrder?' (any order)':q.mcMode&&q.mcMode!=='single'?' ('+mcRules.modes[q.mcMode]+')':''),c.value,c.edit??'',c.method,c.score??'']]}))]:[['Student',...g.map(heading)],...a.rows.map(r=>[r.name,...g.map(h=>score(r,h))])]
+ download('\uFEFF'+lines.map(line=>line.map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),audit?'responses.csv':'marks.csv','text/csv')
+}
+
+async function fresh(){a=sample();await save();select(a)}
+const versions=(x=a)=>[x,...(x.others||[])]
+const label=v=>v.version||'A'
+const ready=v=>v.qs.length&&(v.sample||v.next===v.parts)
+const countFiles=v=>v.sample?0:v.standalone?1:v.mapping?2:v.parts*2
+const allFiles=id=>tx((w,f)=>f.get(id),'readonly')
+async function getFiles(id){return (await allFiles(id)||[]).slice(a.offset||0)}
+function pack(v){
+ const {others,roster,removed,archive,...rest}=v
+ return {...rest,version:label(v)}
+}
+function activate(k){
+ if(!k)return
+ const v=versions()
+ a={...pack(v[k]),fileCount:a.fileCount,id:a.id,title:a.title,roster:a.roster,archive:a.archive,removed:a.removed,others:v.filter((_,i)=>i!==k).map(pack)}
+}
+function switchTo(k,t='Overview'){activate(k);closeModal();save();go(t)}
+function versionBar(){
+ return '<div class="row"><b>Version</b>'+versions().map((v,i)=>button(label(v),'switchTo('+i+')',i?'':'on')).join('')+button('+ Add version','addVersion()')+button('Manage','manage()','flat')+'</div>'
+}
+function manage(){
+ modal('Assessment versions',versions().map((v,i)=>'<div class="item"><b>'+esc(label(v))+'</b> · '+v.rows.length+' papers · '+v.parts+' pages each '+button('Open','switchTo('+i+')','push')+'</div>').join('')+
+ '<div class="row">'+button('Rename version','renameVersion()')+button('Shared roster','sharedRoster()')+button(a.archive?'Unarchive':'Archive','archiveDesk()')+'</div>'+
+ (a.others?.length&&ready(a)?'<h3>Copy reporting assignments from</h3>'+a.others.map((v,i)=>button(label(v),'copyStructure('+i+')')).join(''):'')+
+ '<p class="sub">Use Setup for a different question order or import the Talus version for each key. Results combines matching module, outcome, level and type.</p>'+button('Storage details','storageInfo()'))
+}
+async function storageInfo(){
+ const size=(await allFiles(a.id)||[]).reduce((n,b)=>n+b.byteLength,0),stats=await navigator.storage?.estimate?.()||{}
+ const mb=x=>(x/1048576).toFixed(1)+' MiB'
+ modal('Local storage','<p>Source PDFs including replacements · '+mb(size)+'</p><p>Browser site usage · '+(stats.quota?mb(stats.usage)+' / '+mb(stats.quota):'Unavailable')+'</p><p>Back up before deleting from Library. Archives retain local files.</p>')
+}
+function archiveDesk(){a.archive=!a.archive;closeModal();save();go('Library')}
+function renameVersion(){
+ const s=prompt('Version label',label(a))?.trim()
+ if(!s||versions().some(v=>label(v).toLowerCase()===s.toLowerCase()))return
+ a.version=s;closeModal();change()
+}
+function sharedRoster(){
+ modal('Shared roster','<p>One name per line in reporting order. In Papers, match each version to this list.</p><textarea id="shared" rows="10" style="width:100%">'+esc((a.roster||[]).join('\n'))+'</textarea>'+button('Save roster','saveRoster()','primary'))
+}
+function saveRoster(){
+ const names=$('#shared').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
+ if(new Set(names.map(norm)).size!==names.length)return alert('Distinguish duplicate names with student IDs.')
+ a.roster=names;closeModal();change()
+}
+function copyStructure(k){
+ const base=a.others[k]
+ if(!ready(base)||base.qs.length!==a.qs.length||a.qs.some((q,j)=>q.type!==base.qs[j].type))return alert('Different question structure. Map questions in Setup.')
+ if(!confirm('Copy by position? Confirm that question order matches. Keys will stay separate.'))return
+ a.qs.forEach((q,j)=>axes.forEach(f=>q[f]=base.qs[j][f]));log('Copied structure from '+label(base));closeModal();change()
+}
+let adding=''
+function addVersion(){
+ let s=prompt('New version label',String.fromCharCode(65+versions().length))?.trim()
+ if(!s)return
+ if(versions().some(v=>label(v).toLowerCase()===s.toLowerCase()))return alert('Version already exists.')
+ if(a.sample){
+ const x=sample();x.rows=x.rows.slice(0,4);x.rows.forEach((r,i)=>{r.name=['Chris Park','Lin Shaw','Kelly King','Nadia Bell'][i];r.check=false})
+ x.qs.forEach((q,j)=>{if(q.type==='MC'){q.key='ABCD'[('ABCD'.indexOf(q.key)+1)%4];x.rows.forEach(r=>{let c=r.cells[j];c.score=Number(c.value===q.key)})}})
+ a.others??=[];a.others.push({...x,version:s});switchTo(a.others.length);return
+ }
+ createDesk(s)
+}
+function combinedData(audit=false){
+ const cols=new Map(),rows=[]
+ versions().forEach((v,k)=>{
+ if(!ready(v))return
+ const map=new Map()
+ v.qs.forEach((q,j)=>{
+ if(q.disabled||filter&&q.module!==filter)return
+ const id=audit?(q.slot||JSON.stringify([label(v),q.part,q.id])):group(q)
+ if(!map.has(id))map.set(id,[])
+ map.get(id).push(j)
+ if(!cols.has(id))cols.set(id,audit?(q.slot?'Aligned · ':'')+label(v)+' '+qname(q):[q.module,q.outcome,q.level,q.type].join(' · '))
+ })
+ v.rows.forEach((r,i)=>rows.push({v,k,i,r,map}))
+ })
+ let order=(a.roster||[]).map(norm)
+ const rank=x=>{let n=order.indexOf(norm(x.r.name));return n<0?Infinity:n}
+ rows.sort((x,y)=>rank(x)-rank(y)||label(x.v).localeCompare(label(y.v)))
+ for(const x of rows)x.duplicate=!x.r.check&&rows.some(y=>y!==x&&!y.r.check&&norm(y.r.name)===norm(x.r.name))
+ return {cols:[...cols],rows}
+}
+function allValue(x,id,audit){
+ let g=x.map.get(id)
+ if(!g)return ''
+ if(!audit)return score(x.r,g,x.v);if(x.v.qs[g[0]].type==='WR')return score(x.r,g,x.v)
+ let c=x.r.cells[g[0]],q=x.v.qs[g[0]]
+ return qname(q)+' · '+(c.edit??c.value??'').replaceAll(' ','_')+' / '+q.key.replaceAll(' ','_')+' '+(c.score===null?'?':c.score?'✓':'×')
+}
+function combined(audit=false){
+ let {cols,rows}=combinedData(audit)
+ if(versions().some(v=>!ready(v)))return '<div class="card">Finish marking all versions for combined results. '+button('Active version','localOnly()')+'</div>'
+ const dupe=rows.some(x=>x.duplicate)
+ return '<div class="bar">'+button('Active version','localOnly()')+button(audit?'Combined results':'Aligned responses','showAll('+!audit+')')+(audit?'':'<select onchange="format=this.value;render()">'+['Fraction','Raw','Percent'].map(f=>'<option '+(f===format?'selected':'')+'>'+f+'</option>').join('')+'</select>')+button('Export all versions','exportAll('+audit+')','primary')+'</div>'+
+ (dupe?flag('Duplicate names · check identity before export'):'')+
+ '<p class="sub">'+rows.length+' submissions · '+cols.length+' columns. '+(audit?'Response / key in printed order. Shared Talus slots align across versions.':'Matching reporting groups share columns. Missing or pending marks stay blank.')+'</p><div class="grid"><table class="matrix"><thead><tr><th>Student</th><th>Version</th>'+cols.map(([id,h],k)=>'<th>'+esc(h)+(audit?'':'<br>'+button('Copy','copyAll('+k+')','flat'))+'</th>').join('')+'</tr></thead><tbody>'+rows.map((x,n)=>'<tr><td>'+button(x.r.name,'openAll('+n+',-1,'+audit+')','flat')+(x.duplicate||x.r.check?flag('Check'):'')+'</td><td>'+esc(label(x.v))+'</td>'+cols.map(([id],k)=>'<td>'+(x.map.has(id)?button(allValue(x,id,audit)||'—','openAll('+n+','+k+','+audit+')','flat'):'·')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+let scope='all'
+function showAll(audit){scope=audit?'audit':'all';filter='';render()}
+function localOnly(){scope='local';render()}
+function openAll(n,k,audit){
+ let {cols,rows}=combinedData(audit),x=rows[n],g=k<0?[]:x.map.get(cols[k][0])
+ activate(x.k);save();render()
+ if(k<0)student(x.i);else if(audit)inspect(x.i,g[0]);else groupDetail(x.i,groups().findIndex(t=>t.includes(g[0])))
+}
+async function copyAll(k){
+ const {rows,cols}=combinedData(),values=rows.map(x=>allValue(x,cols[k][0],false))
+ if(rows.some(x=>x.duplicate)||values.includes(''))return alert('Resolve duplicates and incomplete marks first.')
+ try{await navigator.clipboard.writeText(values.join('\n'));note('Copied '+values.length+' marks')}catch{modal('Copy marks','<textarea>'+esc(values.join('\n'))+'</textarea>')}
+}
+function exportAll(audit){
+ let {rows,cols}=combinedData(audit)
+ if(rows.some(x=>x.duplicate))return alert('Resolve duplicate student names or add IDs first.')
+ const lines=[['Student','Version','Identity',...cols.map(c=>c[1])],...rows.map(x=>[x.r.name,label(x.v),x.r.check?'Check':'Confirmed',...cols.map(([id])=>allValue(x,id,audit))])]
+ download('\uFEFF'+lines.map(row=>row.map(v=>'"'+(/^[\s]*[=+@-]/.test(v)?"'":'')+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n'),audit?'all-responses.csv':'all-results.csv','text/csv')
+}
+function fileRef(i,p){
+ const r=a.rows[i]
+ if(r.refs?.[p])return r.refs[p]
+ const n=r.original??i
+ return [(a.offset||0)+(a.mapping?1:2*p+1),a.mapping?a.mapping[n][p]:n+1]
+}
+function moveMenu(i){
+ modal('Recheck '+a.rows[i].name+' under another key','<p>Choose the correct version. This will reread all pages against its saved layout. Prior corrections stay with the original paper.</p>'+a.others.map((v,k)=>ready(v)&&v.parts===a.parts&&v.profiles?.length===v.parts?button('Version '+label(v),'movePaper('+i+','+k+')'):'').join('')+'<small>Requires the same page count and a saved destination profile.</small>')
+}
+async function movePaper(i,k){
+ if(busy)return
+ busy=true
+ const src=a,dest=a.others[k],old=a.rows[i],refs=range(a.parts).map(p=>fileRef(i,p))
+ modal('Rechecking paper','<p id="moving">Registering with version '+esc(label(dest))+'…</p>')
+ try{
+ const files=await allFiles(a.id)
+ const next={name:old.name,check:old.check,refs,cells:[],nameRead:old.nameRead}
+ await models()
+ const {additionalPage}=await import('./profile81.js')
+ const previews=[]
+ for(let [p,[index,n]] of refs.entries()){
+ const pdf=await pdfOpen(files[index])
+ try{
+ const im=await pdf.render(n),qs=dest.qs.filter(q=>q.part===p)
+ const result=await additionalPage(im,dest.profiles[p],nrOrder.saved(qs))
+ for(let q of qs){
+ const c=result.items.find(t=>t.id===q.id)
+ next.cells.push({score:c.pending?null:Number(c.points),...reviewData(c),mcClear:c.mcClear,value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined)})
+ }
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0);previews.push(cv)
+ }finally{await pdf.close()}
+ }
+ if(src!==a||!$('#moving')||!$('#modal').open)return
+ modal('Move '+old.name+' to '+label(dest)+'?', '<p>'+next.cells.reduce((s,c,j)=>s+(dest.qs[j].disabled?0:c.score||0),0)+' awarded · '+next.cells.filter((c,j)=>!dest.qs[j].disabled&&c.score===null).length+' pending. Confirm the student and destination key. Original retained under removed papers.</p><div id="proof"></div>'+button('Confirm move','', 'primary'))
+ $('#proof').append(...previews)
+ $('#modal .primary').onclick=()=>{
+ if(src!==a||a.rows[i]!==old)return
+ a.rows.forEach((r,j)=>r.original??=j)
+ a.bin??=[];a.bin.push(a.rows.splice(i,1)[0]);dest.rows.push(next)
+ log('Moved '+old.name+' to '+label(dest));dest.log.push({date:Date.now(),text:'Received '+old.name+' from '+label(a)})
+ switchTo(k+1,'Papers')
+ }
+ }catch(e){closeModal();alert(e.message)}finally{busy=false}
+}
+
+function controls(i){
+ if(!ready(a))return ''
+ const r=a.rows[i]
+ return '<div class="row">'+(!a.sample?button('Replace paper','uploadOne('+i+',-1)')+range(a.parts).map(p=>button('Replace page '+(p+1),'uploadOne('+i+','+p+')')).join(''):'')+(a.v81?range(a.parts).map(p=>button('Photograph page '+(p+1),'photoSubmission('+i+','+p+')')).join(''):'')+(!a.sample&&a.others?.length?button('Change version','moveMenu('+i+')'):'')+(r.previous?button('Restore previous','rollback('+i+')'):'')+button('Remove','removeRow('+i+')','bad')+'</div>'
+}
+function removeRow(i){
+ if(!confirm('Remove this submission from active results? Restore it in Papers.'))return
+ a.rows.forEach((r,j)=>r.original??=j)
+ a.bin??=[];a.bin.push(a.rows.splice(i,1)[0]);log('Removed '+a.bin.at(-1).name);closeModal();change()
+}
+function bringBack(){const r=a.bin.pop();a.rows.push(r);log('Restored '+r.name);change()}
+function rollback(i){
+ const r=a.rows[i]
+ if(!r.previous||!confirm('Restore the previous paper and its decisions?'))return
+ Object.assign(r,r.previous);delete r.previous;log('Restored previous scan · '+r.name);closeModal();change()
+}
+let staged
+function uploadOne(i,part,photo){
+ if(a.profiles?.length!==a.parts)return alert('No saved profile for this older scan. Single-paper scanning requires a stack marked in V76.')
+ let name=i<0?prompt('Student name or unique ID')?.trim():a.rows[i].name
+ if(!name)return
+ closeModal()
+ const receive=async file=>{
+ if(busy)return
+ busy=true
+ let pdf
+ const doc=a
+ try{
+ modal('Checking '+name,'<p>Registering against version '+esc(label(a))+'…</p>')
+ const bytes=await file.arrayBuffer();pdf=await pdfOpen(bytes)
+ if(pdf.count!==(part<0?doc.parts:1))throw Error('Incorrect page count.')
+ const row=i<0?{name,check:false,cells:[]}:structuredClone(doc.rows[i])
+ await models()
+ const {additionalPage}=await import('./profile81.js')
+ let previews=[],evidence=[],samples=[]
+ for(let n=1;n<=pdf.count;n++){
+ const p=part<0?n-1:part,im=await pdf.render(n)
+ const pairs=doc.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
+ const result=await additionalPage(im,doc.profiles[p],nrOrder.saved(pairs.map(([q])=>q)))
+ evidence.push(result.evidence)
+ putCells81(row,pairs,result)
+ if(i<0&&result.sample)samples[p]=result.sample
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ previews.push(cv)
+ }
+ if(doc!==a||!$('#modal').open)return
+ staged={doc,bytes,row,i,part,samples}
+ const summary=r=>r?r.cells.reduce((s,c,j)=>s+(doc.qs[j].disabled?0:c.score||0),0)+' awarded · '+r.cells.filter((c,j)=>!doc.qs[j].disabled&&c.score===null).length+' pending':'New submission'
+ modal(name+' · Version '+label(doc),'<p>Existing · '+summary(doc.rows[i])+'</p><p>Proposed · '+summary(row)+'</p><p>Print comparison · '+esc(evidence.join(', '))+'</p><div id="proof"></div><label><input type="checkbox" id="verified"> I checked the student, page order and version against the key.</label>'+button(i<0?'Add submission':'Accept replacement','commitOne()','primary'))
+ $('#proof').append(...previews)
+ }catch(e){closeModal();throw e}finally{busy=false;await pdf?.close()}
+ }
+ if(photo)return receive(photo)
+ filePick(".pdf",receive)
+}
+async function commitOne(){
+ if(!$('#verified').checked||!staged||busy)return
+ const {doc,bytes,row,i,part}=staged
+ if(doc!==a)return
+ busy=true
+ try{
+ const files=await allFiles(a.id),x=structuredClone(a)
+ if(i<0&&x.v81){
+ const {refine}=await import('./profile81.js')
+ staged.samples.forEach((o,p)=>refine(x.profiles[p],o))
+ }
+ if(i>=0){
+ const old=x.rows[i]
+ row.previous={cells:old.cells,refs:old.refs||{},nameRead:old.nameRead}
+ }
+ row.refs??={}
+ for(let p=0;p<x.parts;p++)if(part<0||part===p)row.refs[p]=[files.length,part<0?p+1:1]
+ if(part<=0)delete row.nameRead
+ x.rows[i<0?x.rows.length:i]=row
+ x.log.push({date:Date.now(),text:(i<0?'Added ':part<0?'Replaced paper · ':'Replaced page '+(part+1)+' · ')+row.name})
+ x.date=Date.now();files.push(bytes);x.fileCount=files.length
+ await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
+ a=x;staged=null;closeModal();go('Papers')
+ }catch(e){alert('Could not save. Original retained. '+e.message)}finally{busy=false}
+}
+
+async function duplicate(i){
+ let x=structuredClone(lib[i]),files=await allFiles(x.id);x.id=uid();x.title+=' copy';x.date=Date.now()
+ await tx((w,f)=>{w.put(x,x.id);if(files)f.put(files,x.id)});select(x)
+}
+async function removeDesk(i){
+ let x=lib[i];if(!confirm('Delete '+x.title+' and its saved papers from this browser?'))return
+ await tx((w,f)=>{w.delete(x.id);f.delete(x.id)})
+ if(a.id===x.id){a=lib.find(y=>y.id!==x.id);if(!a){a=sample();await save()}}
+ go('Library')
+}
+function filePick(accept,handle){let f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=async()=>{if(f.files.length)try{await handle(f.files[0])}catch(e){alert(e.message)}};f.click()}
+async function backup(){
+ let files=temporary?[]:await allFiles(a.id)||[],data=JSON.stringify({schema:'scree-desk-1',assessment:a,sizes:files.map(b=>b.byteLength)})
+ download(new Blob([data,'\n',...files]),'assessment.scree','application/octet-stream')
+}
+function validScore(c,q){return c.score===null||Number.isFinite(c.score)&&Number.isInteger(c.score*2)&&c.score>=0&&c.score<=(q.max||1)&&(q.type==='WR'||Number.isInteger(c.score))}
+function restore(){filePick('.scree',async f=>{
+ let b=new Uint8Array(await f.arrayBuffer()),p=b.indexOf(10),x=JSON.parse(new TextDecoder().decode(b.slice(0,p++))),y=x.assessment
+ if(x.schema!=='scree-desk-1'||!Number.isInteger(y.parts)||y.parts<1||y.parts>20||!Array.isArray(y.log)||!Array.isArray(y.qs)||!Array.isArray(y.rows)||y.qs.some(q=>!Number.isInteger(q.part)||q.part<0||q.part>=y.parts||typeof q.key!=='string')||y.rows.some(r=>!Array.isArray(r.cells)||r.cells.length!==y.qs.length||r.cells.some((c,j)=>!validScore(c,y.qs[j])||c.held&&c.score!==null||c.image&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.image))))throw Error('Invalid backup')
+ let files=x.sizes.map(n=>{if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid PDF size');return b.buffer.slice(p,p+=n)})
+ if(p!==b.length||files.length!==(y.fileCount??countFiles(y)))throw Error('Incomplete backup')
+ if(y.mapping&&!validMap(y.mapping,y.mapping.length,y.parts))throw Error('Invalid page groups')
+ if(y.others&&!Array.isArray(y.others))throw Error('Invalid versions')
+ for(const v of versions(y)){
+ if(!Array.isArray(v.rows)||!Array.isArray(v.qs)||!Number.isInteger(v.parts)||v.parts<1||v.parts>20||v.qs.some(q=>!Number.isInteger(q.part)||q.part<0||q.part>=v.parts))throw Error('Invalid version')
+ if((v.offset||0)+countFiles(v)>files.length)throw Error('Incomplete source')
+ for(const r of [...v.rows,...(v.bin||[])]){
+ if(r.cells.some(c=>c.bubbleImage&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.bubbleImage)))throw Error('Invalid grid')
+ if(r.check&&r.nameRead?.bubbles!==undefined&&r.nameRead.writing!==undefined){
+  const t=r.nameRead
+  if(!t.fused){t.text=workflow83.reconcileName(t.bubbles,t.writing);t.fused=true}
+  r.name=t.text&&!t.text.includes('?')?t.text:'Paper '+((r.original??v.rows.indexOf(r))+1)
+ }
+ if(r.cells.length!==v.qs.length||r.cells.some((c,j)=>!validScore(c,v.qs[j])||c.held&&c.score!==null))throw Error('Invalid marks')
+ if(r.nameRead&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.nameRead.image))throw Error('Invalid crop')
+ for(let ref of Object.values(r.refs||{}))if(!Number.isInteger(ref[0])||!files[ref[0]]||!Number.isInteger(ref[1])||ref[1]<1)throw Error('Invalid replacement')
+ }
+ }
+ if(y.rows.some(r=>r.nameRead&&!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.nameRead.image)))throw Error('Invalid image');y.id=uid();y.title+=' restored';y.date=Date.now()
+ await tx((w,s)=>{w.put(y,y.id);s.put(files,y.id)});select(y)
+})}
+function pageMap(mode,n,k){
+ return range(n).map(i=>range(k).map(p=>mode==='consecutive'?i*k+p+1:p*n+i+1))
+}
+function validMap(m,n,k){
+ return Array.isArray(m)&&m.length===n&&m.every(row=>Array.isArray(row)&&row.length===k&&row.every(x=>Number.isInteger(x)&&x>=1&&x<=n*k))&&new Set(m.flat()).size===n*k
+}
+function pagesFile(files,p,i){
+ if(!a.mapping)return new File([files[2*p+i]],'sheet.pdf',{type:'application/pdf'})
+ if(!a.paired||!validMap(a.mapping,a.rows.length,a.parts))throw Error('Verify the pairing first.')
+ return Object.assign(new File([files[i]],'sheet.pdf',{type:'application/pdf'}),{sheetNumbers:i?a.mapping.map(row=>row[p]):[p+1]})
+}
+let draft,thumbs={},suggested=new Set()
+async function pairing(){
+ if(a.next||!a.mapping)return
+ draft=structuredClone(a.mapping);thumbs={};suggested.clear()
+ const doc=a,plan=draft
+ showPlan()
+ const pdf=await pdfOpen((await getFiles(doc.id))[1])
+ try{
+ for(let n=1;n<=pdf.count;n++){
+ if(!$('#plan')||!$('#modal').open||plan!==draft)return
+ const im=await pdf.render(n),cv=document.createElement('canvas'),sm=document.createElement('canvas')
+ cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ sm.width=168;sm.height=Math.round(im.height*168/im.width);sm.getContext('2d').drawImage(cv,0,0,sm.width,sm.height)
+ thumbs[n]=sm.toDataURL('image/jpeg',.72)
+ if($('#thumb'+n))$('#thumb'+n).src=thumbs[n]
+ cv.width=cv.height=0
+ }
+ }finally{await pdf.close()}
+}
+function showPlan(){
+ const top=$('#modal').scrollTop
+ modal('Pair student pages','<p>Each row is one student. Check the source page numbers and thumbnails. Change a number to swap two pages. Use the first page as the identity reference.</p>'+
+ (a.pageReads?button('Suggest by name or ID','alignNames()'):'<p class="sub">For matching by name or ID, close and choose Read names in Papers. Use a field repeated in the same position on each page.</p>')+
+ '<div id="plan">'+draft.map((row,i)=>'<div class="item"><b>'+(i+1)+'</b><div style="display:flex;overflow:auto;gap:8px">'+row.map((n,p)=>'<div style="min-width:113px"><small>Part '+(p+1)+'</small><img alt="PDF '+n+'" width="112" id="thumb'+n+'" '+(thumbs[n]?'src="'+thumbs[n]+'"':'')+'><br>'+esc(a.pageReads?.[n-1]?.text||'')+(suggested.has(n)?flag('Suggested'):'')+'<label>PDF page<input type="number" min="1" max="'+draft.flat().length+'" value="'+n+'" onchange="swapPage('+i+','+p+',+this.value)"></label></div>').join('')+'</div></div>').join('')+'</div>'+button('Confirm paper order','approvePlan()','primary'))
+ $('#modal').scrollTop=top
+}
+function swapPage(i,p,n){
+ for(let row of draft){let k=row.indexOf(n);if(k>=0){row[k]=draft[i][p];draft[i][p]=n;break}}
+ suggested.clear();showPlan()
+}
+function approvePlan(){
+ if(!$('#plan')||busy)return
+ if(!validMap(draft,a.rows.length,a.parts)||a.next)return
+ if(!confirm('I checked each group and its page order. Lock this pairing for marking?'))return
+ if(draft.some((r,i)=>r[0]!==a.mapping[i][0])){
+ const original=a.mapping.map(r=>r[0])
+ if(draft.some(r=>!original.includes(r[0]))&&!confirm('First pages changed. Reset names and check them again?'))return
+ a.rows=draft.map((r,i)=>a.rows[original.indexOf(r[0])]||{name:'Student '+(i+1),cells:[],check:true,nameRead:a.pageReads?.[r[0]-1]})
+ }
+ a.mapping=draft;a.paired=true;log('Confirmed page groups');closeModal();change()
+}
+function norm(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'')}
+function similarity(x,y){
+ if(!x||!y||x.length>100||y.length>100)return 0
+ if(x===y)return 1
+ if(/\d/.test(x+y))return 0
+ let prev=range(y.length+1)
+ for(let i=0;i<x.length;i++){
+ let row=[i+1]
+ for(let j=0;j<y.length;j++)row.push(Math.min(prev[j+1]+1,row[j]+1,prev[j]+Number(x[i]!==y[j])))
+ prev=row
+ }
+ return 1-prev[y.length]/Math.max(x.length,y.length)
+}
+function matchNames(src,dst){
+ function variants(s){let t=s.trim().split(/[\s,]+/);return [norm(s),norm(t.reverse().join(''))]}
+ const targets=dst.map(variants)
+ const scores=src.map(s=>{let v=(Array.isArray(s)?s:[s]).flatMap(variants);return targets.map(w=>Math.max(...v.flatMap(x=>w.map(y=>similarity(x,y)))))})
+ function best(row){
+ const hi=Math.max(...row),k=row.indexOf(hi)
+ return hi>=.8&&row.every((v,i)=>i===k||hi-v>=.12)?k:-1
+ }
+ return scores.map((row,i)=>{let j=best(row);return j>=0&&best(scores.map(r=>r[j]))===i?j:-1})
+}
+function alignNames(){
+ const text=n=>a.pageReads[n-1]?.text||''
+ suggested.clear()
+ for(let p=1;p<a.parts;p++){
+ const ids=draft.map(r=>r[p]),matches=matchNames(draft.map(r=>text(r[0])),ids.map(text))
+ // Only move mutually supported closed cycles. Unmatched papers stay put.
+ matches.forEach((j,i)=>{
+ let k=j
+ for(let t=0;k>=0&&t<matches.length;t++,k=matches[k])if(k===i){draft[i][p]=ids[j];suggested.add(ids[j]);break}
+ })
+ }
+ showPlan()
+}
+function smartRoster(){
+ rosterNames=$('#names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ if(!rosterNames.length||rosterNames.length>500||rosterNames.some(s=>s.length>100))return alert('Paste up to 500 names, one per line.')
+ const reads=a.rows.map(r=>r.check&&r.nameRead?[r.nameRead.text,r.nameRead.bubbles,r.nameRead.writing].filter(t=>typeof t==='string'&&t.trim()):r.check&&!a.sample?'':r.name)
+ const picks=matchNames(reads,rosterNames).map((k,i)=>a.rows[i].check?k:-1)
+ modal('Review roster matches','<p>'+picks.filter(k=>k>=0).length+' suggestions. Check the scans before applying. Unmatched papers keep their current names.</p>'+a.rows.map((r,i)=>'<div class="card"><b>Paper '+(i+1)+' · '+esc(r.name)+'</b>'+(r.nameRead?'<br><img style="max-width:100%;max-height:60px" src="'+esc(r.nameRead.image)+'"><small>'+esc(reads[i])+'</small>':'')+'<select class="match"><option value="-1">Leave unchanged</option>'+rosterNames.map((name,j)=>'<option value="'+j+'" '+(picks[i]===j?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select></div>').join('')+button('Confirm selected names','applyMatches()','primary'))
+}
+function applyMatches(){
+ const ids=[...document.querySelectorAll('.match')].map(e=>+e.value),chosen=ids.filter(i=>i>=0)
+ if(!chosen.length)return alert('Select at least one name.')
+ if(new Set(chosen).size!==chosen.length)return alert('One roster entry is assigned twice.')
+ const names=ids.map((j,i)=>norm(j<0?a.rows[i].name:rosterNames[j]))
+ if(new Set(names).size!==names.length)return alert('Duplicate names. Include a distinguishing ID.')
+ ids.forEach((j,i)=>{if(j>=0)Object.assign(a.rows[i],{name:rosterNames[j],check:false})})
+ log('Confirmed '+chosen.length+' roster matches');closeModal();change()
+}
+
+function putCells81(row,pairs,result){
+ for(const [q,j] of pairs){
+ const c=result.items.find(t=>t.id===q.id)
+ if(!c)throw Error('Question mismatch')
+ row.cells[j]={score:c.pending?null:Number(c.points),...reviewData(c),mcClear:c.mcClear,value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(result.audit[Number(q.id.slice(2))-1]):undefined)}
+ }
+}
+async function photo82(title,handle,sizes=[]){
+ try{
+  const {acquire}=await import('./photo82.js')
+  const file=await acquire(title,sizes)
+  if(file)await handle(file)
+ }catch(e){alert(e.message)}
+}
+function photoButtons(inputs){
+ for(const input of inputs){
+  const b=document.createElement('button'),label=input.closest('label')
+  b.textContent='Camera or images · '+label.textContent.trim().replace(' PDF','')
+  label.after(b)
+  b.onclick=()=>photo82(b.textContent,async file=>{
+   input.value='';input.photo=file
+   const pages=await pdfOpen(await file.arrayBuffer())
+   b.textContent='Change photos · '+pages.count+' pages selected'
+   await pages.close()
+   if(input.classList.contains('pdf')&&!$('#v81').checked)$('#v81').click()
+  })
+  input.onchange=()=>{delete input.photo;b.textContent='Camera or images · '+label.textContent.trim().replace(' PDF','')}
+ }
+}
+function photoSubmission(i,p){
+ const sizes=a.profiles.map(t=>t.keySize)
+ photo82(i<0?'Student submission':'Replacement',file=>uploadOne(i,p,file),p<0?sizes:[sizes[p]])
+}
+function profileForm(){
+ modal('Prepare a profile','<p>Choose PDFs or photograph a key, blank form or both. No student papers required. Each file must use the same page order.</p><label>Assessment name<input id="profileTitle"></label><label>Key PDF<input type="file" id="key81" accept=".pdf"></label><label>Blank PDF<input type="file" id="blank81" accept=".pdf"></label>'+button('Inspect layout','prepare81()','primary'))
+ photoButtons([$('#key81'),$('#blank81')])
+}
+async function prepare81(attached){
+ if(busy)return
+ const doc=a,title=attached?a.title:$('#profileTitle').value.trim()
+ const key=attached||$('#key81').photo||$('#key81').files[0],blank=!attached&&($('#blank81').photo||$('#blank81').files[0])
+ if(!title||!key&&!blank)return alert('Enter a title and select a key or blank.')
+ busy=true
+ const ctl=new AbortController(),m=$('#modal')
+ let kp,bp
+ try{
+ modal('Preparing profile','<p id="status">Checking source pages…</p>')
+ m.onclose=()=>ctl.abort()
+ await models()
+ const {createProfile}=await import('./profile81.js')
+ const kb=key&&await key.arrayBuffer(),bb=attached?(await allFiles(doc.id))[doc.offset||0]:blank&&await blank.arrayBuffer()
+ if(kb)kp=await pdfOpen(kb)
+ if(bb)bp=await pdfOpen(bb)
+ const parts=(kp||bp).count
+ if(parts>8||kp&&bp&&kp.count!==bp.count)throw Error('Use matching files of up to eight pages.')
+ const x=attached?structuredClone(doc):{title,id:uid(),parts,paired:true,log:[],rows:[],qs:[],profiles:[],next:0,unified:true,v81:true,standalone:true}
+ for(let p=0;p<parts;p++){
+ ctl.signal.throwIfAborted()
+ $('#status').textContent='Page '+(p+1)+' of '+parts
+ const {profile,questions}=await createProfile(await kp?.render(p+1),await bp?.render(p+1),attached?doc.profiles[p]:null,ctl.signal)
+ x.profiles[p]=profile
+ for(const q of questions)x.qs.push({...q,part:p,module:'Part '+(p+1),level:'All',outcome:q.type==='WR'?q.id:'All',display:q.type+(1+x.qs.filter(t=>t.type===q.type).length)})
+ }
+ ctl.signal.throwIfAborted()
+ x.date=Date.now();x.next=kb?parts:0;x.blankOnly=!kb
+ x.log.push({date:x.date,text:kb?'Key confirmed':'Blank template prepared'})
+ const files=attached?await allFiles(doc.id):[kb||bb,...(kb&&bb?[bb]:[])]
+ if(attached){x.keyIndex=files.length;files.push(kb)}
+ x.fileCount=files.length
+ await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
+ select(x)
+ }catch(e){if(!ctl.signal.aborted)alert(e.message)}finally{busy=false;m.onclose=null;closeModal();await kp?.close();await bp?.close()}
+}
+function profileStatus(){
+ if(!a.v81||!a.profiles)return ''
+ const status=a.profiles.map((p,i)=>'Page '+(i+1)+' · '+p.evidence.length+' distinct student scans sampled · '+p.synthetic.filter(t=>t.stable).length+' of '+p.synthetic.length+' stability checks passed').join('<br>')
+ return '<div class="card"><h2>V83 · '+(a.blankOnly?'Blank template':'Recognition profile')+'</h2><p>'+status+'</p><p>Stability checks use altered copies of the source. They never count as student scans. Inspect any unstable layout carefully.</p>'+(a.blankOnly?button('Attach key',"filePick('.pdf',prepare81)",'primary')+button('Photograph key',"photo82('Key',prepare81,a.profiles.map(p=>p.keySize))"):ready(a)?button('Add submission','uploadOne(-1,-1)')+' '+button('Append class stack','append81()','primary')+button('Photograph submission','photoSubmission(-1,-1)')+button('Add photo stack',"photo82('Class stack',append81,a.profiles.map(p=>p.keySize))"):'')+'</div>'
+}
+function append81(photo){
+ const receive=async file=>{
+ if(busy)return
+ const doc=a,ctl=new AbortController(),m=$('#modal')
+ let pdf
+ busy=true
+ try{
+ modal('Checking stack','<p id="status"></p>')
+ m.onclose=()=>ctl.abort()
+ const bytes=await file.arrayBuffer()
+ pdf=await pdfOpen(bytes)
+ if(pdf.count%doc.parts)throw Error('Incomplete student groups. Use consecutive papers.')
+ await models()
+ const {additionalPage,refine}=await import('./profile81.js')
+ const x=structuredClone(doc),files=await allFiles(doc.id),count=pdf.count/doc.parts
+ for(let i=0;i<count;i++){
+ const row={name:'Student '+(x.rows.length+1),refs:{},check:true,cells:[]}
+ for(let p=0;p<x.parts;p++){
+ ctl.signal.throwIfAborted()
+ const n=i*x.parts+p+1
+ $('#status').textContent='Page '+n+' of '+pdf.count
+ const im=await pdf.render(n),pairs=doc.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
+ const result=await additionalPage(im,doc.profiles[p],nrOrder.saved(pairs.map(([q])=>q)))
+ if(!result.sample)throw Error('Page '+n+' needs individual inspection. Add this paper separately.')
+ putCells81(row,pairs,result)
+ refine(x.profiles[p],result.sample)
+ row.refs[p]=[files.length,n]
+ const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)
+ const thumb=document.createElement('canvas');thumb.width=460;thumb.height=460*im.height/im.width;thumb.getContext('2d').drawImage(cv,0,0,460,thumb.height)
+ const label=document.createElement('p');label.textContent=row.name+' · Page '+(p+1)+' · '+result.evidence
+ m.append(label,thumb)
+ }
+ x.rows.push(row)
+ }
+ ctl.signal.throwIfAborted()
+ $('#status').textContent='Inspect all '+count+' papers in consecutive order. Identical layouts can have different keys.'
+ m.insertAdjacentHTML('beforeend','<label><input type="checkbox" id="approve81"> I verified every version, paper and page order against this key.</label><button id="accept81" class="primary">Append papers</button>')
+ await new Promise((resolve,reject)=>{
+ ctl.signal.addEventListener('abort',reject,{once:true})
+ $('#accept81').onclick=()=>{if($('#approve81').checked)resolve()}
+ })
+ if(doc!==a||ctl.signal.aborted)return
+ files.push(bytes);x.fileCount=files.length;x.date=Date.now()
+ x.log.push({date:x.date,text:'Appended '+count+' papers'})
+ await tx((w,f)=>{w.put(x,x.id);f.put(files,x.id)})
+ select(x,'Papers')
+ }catch(e){if(!ctl.signal.aborted)alert('No papers appended. '+e.message)}finally{busy=false;m.onclose=null;closeModal();await pdf?.close()}
+ }
+ if(photo)return receive(photo)
+ filePick(".pdf",receive)
+}
+function createDesk(ver=''){adding=ver
+ modal(adding?'Add version '+adding:'New assessment',(adding?'':button('Prepare profile without students','profileForm()'))+'<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="v81" onchange="if(this.checked)for(const id of [&quot;unified&quot;,&quot;regions&quot;,&quot;printed&quot;])document.getElementById(id).checked=false"> Universal initialization · V83</label><label><input type="checkbox" id="unified"  onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ parts(1);if(adding){$('#title').value=a.title;$('#title').disabled=true}
+}
+function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('');photoButtons(document.querySelectorAll('.pdf'))}
+const pdfOpen=async bytes=>(await import('./photo82.js')).openSource(new Blob([bytes],{type:'application/pdf'}),new AbortController().signal)
+async function newDesk(){
+ const title=$('#title').value.trim(),files=[...document.querySelectorAll('.pdf')].map(x=>x.photo||x.files[0])
+ if(files.some(f=>f?.type==='application/x-scree-photo')&&!$('#v81').checked)return alert('Select Universal initialization for photos.')
+ if(!title||files.includes(undefined)||!$('#order').checked)return alert('Enter a title, attach the pages and verify order.')
+ if(busy)return
+ busy=true
+ try{
+ const minimum=$('#v81').checked||$('#unified').checked||$('#regions').checked||$('#printed').checked?1:3;let data=[],n,mode=$('#mode').value,k=+$('#count').value,combined=mode!=='separate'
+ for(let [i,file] of files.entries()){
+ let bytes=await file.arrayBuffer(),pdf=await pdfOpen(bytes),count=pdf.count;await pdf.close()
+ if(combined){if(i===0&&count!==k)throw Error("Key page count differs from pages per student.");if(i===1){if(count%k||count<minimum*k)throw Error("Incomplete student groups. Check for missing or extra pages.");n=count/k}}else if(i%2===0?count!==1:count<minimum||n&&count!==n)throw Error('Expected one-page keys and equal stack sizes. Standard mode needs three students.')
+ if(!combined&&i%2)n=count
+ data.push(bytes)
+ }
+ let x={id:uid(),title,v81:$('#v81').checked,unified:$('#v81').checked||$('#unified').checked,regions:$('#regions').checked,printed:$('#printed').checked,parts:k,mapping:combined?pageMap(mode,n,k):null,paired:!combined,date:Date.now(),qs:[],rows:range(n).map(i=>({name:'Student '+(i+1),check:true,cells:[]})),log:[],next:0}
+ if(adding){
+ const old=await allFiles(a.id)||[]
+ x={...x,id:a.id,version:adding,offset:old.length,others:versions().map(pack),roster:a.roster,archive:a.archive}
+ data=old.concat(data)
+ }
+ x.fileCount=data.length
+ await tx((w,f)=>{w.put(x,x.id);f.put(data,x.id)})
+ closeModal();select(x);if(combined)pairing()
+ }catch(e){alert(e.message)}finally{busy=false}
+}
+function sources(){if(a.sample||a.blankOnly)return ''
+ return '<div class="card"><h2>Source PDFs</h2>'+(a.mapping&&!a.next?button(a.paired?'Inspect pairing':'Pair pages','pairing()','primary'):'')+range(a.parts).map(p=>button('Key '+(p+1),'view('+p+',0)')).join(' ')+(a.mapping&&!a.paired?'<p>Confirm the paper order before marking.</p>':a.next<a.parts?'<p>Saved inputs · '+a.next+' of '+a.parts+' stacks marked</p>'+button('Mark stack '+(a.next+1),'scan()','primary'):'<p>All stacks processed. Open Papers for student scans.</p>')+'</div>'
+}
+async function view(part,n){
+ const id=a.id
+ if(a.sample){
+ let r=a.rows[n-1];modal(r.name+' · Page '+(part+1),'<div id="sheet"></div>')
+ for(let [j,q] of a.qs.entries())if(q.part===part){
+ let div=document.createElement('div');div.className='item';div.innerHTML=button(q.id,'inspect('+(n-1)+','+j+')','flat')+'<canvas style="width:64%" id="ink" width="440" height="115"></canvas>';$('#sheet').append(div);draw(n-1,j);div.querySelector('canvas').id=''
+ }
+ return
+ }
+ modal(n?a.rows[n-1].name:'Answer key','<canvas id="page"></canvas>');let cv=$('#page')
+ const [index,page]=n?fileRef(n-1,part):a.standalone?[a.keyIndex??(a.offset||0),part+1]:[(a.offset||0)+(a.mapping?0:2*part),a.mapping?part+1:1];const pdf=await pdfOpen((await allFiles(id))[index])
+ try{let im=await pdf.render(page);cv.width=im.width;cv.height=im.height;cv.getContext('2d').putImageData(im.pixels,0,0)}finally{await pdf.close()}
+}
+function crop(block){
+ if(block?.originals?.length!==4||block.originals.some(c=>!c?.pixels))return
+ let cv=document.createElement('canvas');cv.width=440;cv.height=115;let ctx=cv.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,440,115)
+ block.originals.forEach(({width:w,height:h,pixels},k)=>{
+ let t=document.createElement('canvas');t.width=w;t.height=h;let g=t.getContext('2d'),im=g.createImageData(w,h)
+ pixels.forEach((v,i)=>im.data.set([v,v,v,255],4*i));g.putImageData(im,0,0);let scale=Math.min(104/w,115/h);ctx.drawImage(t,110*k+(110-w*scale)/2,0,w*scale,h*scale)
+ })
+ return cv.toDataURL()
+}
+async function models(){
+ if(!navigator.serviceWorker)throw Error("Use a secure browser with service workers enabled.")
+ let sw=await navigator.serviceWorker.register('../v73/sw.js',{type:'module'}),worker=sw.installing||sw.waiting||sw.active
+ if(worker.state==='redundant')throw Error('Model installation failed');if(worker.state!=='activated')await new Promise((ok,no)=>{worker.onstatechange=()=>{if(worker.state==='activated')ok();if(worker.state==='redundant')no(Error('V73 model installation failed'))}})
+}
+let origin,selection,engine
+async function nameRegion(){
+ const pdf=await pdfOpen((await getFiles(a.id))[1])
+ try{
+ let img=await pdf.render(1)
+ modal('Select the name area','<p>Tap opposite corners of the name on the first paper. The same area will be read on every page in this stack. Suggestions always need confirmation.</p><canvas id="region"></canvas><p id="msg"></p>'+button('Read names','readNames()','primary'))
+ const cv=$('#region'),ctx=cv.getContext('2d');cv.width=img.width;cv.height=img.height;ctx.putImageData(img.pixels,0,0);origin=selection=null
+ cv.onclick=e=>{
+ let rect=cv.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height
+ ctx.putImageData(img.pixels,0,0);ctx.strokeStyle='#05726d';ctx.lineWidth=5
+ if(!origin){origin=[x,y];selection=null;ctx.strokeRect(x*cv.width-6,y*cv.height-6,12,12);$('#msg').textContent='Tap the opposite corner.';return}
+ selection=[Math.min(x,origin[0]),Math.min(y,origin[1]),Math.abs(origin[0]-x),Math.abs(origin[1]-y)]
+ ctx.strokeRect(...selection.map((n,k)=>n*(k%2?cv.height:cv.width)));origin=null;$('#msg').textContent='Check the selection or tap to redraw.'
+ }
+ }finally{await pdf.close()}
+}
+async function readNames(){
+ if(!selection||busy)return note('Select both corners first')
+ busy=true
+ let pdf,sel=selection,doc=a,msg=$('#msg'),suggestions=[]
+ try{
+ msg.textContent='Preparing reader…'
+ await models()
+ if(!engine)engine=import('../v73/src/ocr/tiny-engine.js').then(async e=>{await e.loadTiny({scanner:true,releaseId:'cd7bd71671cdd47afe878712',recognitionOnly:true});return e})
+ let ocr=await engine
+ pdf=await pdfOpen((await getFiles(doc.id))[1])
+ for(let i=0;i<pdf.count;i++){
+ if(!msg.isConnected||!$('#modal').open)return
+ msg.textContent='Reading paper '+(i+1)+' of '+pdf.count
+ const im=await pdf.render(i+1),[x,y,w,h]=sel.map((n,k)=>Math.floor(n*(k%2?im.height:im.width)))
+ if(w<10||h<10||w*h>600000)throw Error('Select just the name line.')
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;let g=cv.getContext('2d');g.putImageData(im.pixels,-x,-y)
+ const rgba=g.getImageData(0,0,w,h).data,pixels=Uint8Array.from({length:w*h},(_,j)=>rgba[4*j])
+ const text=(await ocr.readTiny({pixels,width:w,height:h,mode:'rec'}))[0]?.string||''
+ suggestions.push({text,image:cv.toDataURL()})
+ }
+ if(a!==doc)return
+ if(doc.mapping)doc.pageReads=suggestions.map(x=>({text:x.text}))
+ doc.rows.forEach((r,i)=>{if(!r.refs?.[0])r.nameRead=suggestions[doc.mapping?doc.mapping[r.original??i][0]-1:r.original??i]});closeModal();change()
+ if(doc.mapping&&!doc.next)pairing()
+ }catch(e){engine=null;alert(e.message)}finally{busy=false;if(pdf)await pdf.close()}
+}
+function glyphDetails(read){
+ if(!read.glyphs?.length)return ''
+ return '<details><summary>Letter scores</summary>'+read.glyphs.map(line=>line.map(g=>g.letter?esc(g.letter)+' '+Number(g.score).toFixed(2):'—').join(' · ')).join('<br>')+'<br><small>TinyOCR scores for individual boxes. A dash means no single letter was returned.</small></details>'
+}
+function confirmName(i){
+ let r=a.rows[i]
+ modal('Paper '+(i+1)+' · Check name',(r.nameRead?'<img style="max-width:100%" alt="Scanned name" src="'+esc(r.nameRead.image)+'"><p>Reader suggestion · '+(r.nameRead.bubbles===undefined?esc(r.nameRead.text||'No read'):'Bubbles '+esc(r.nameRead.bubbles||'—')+' · Writing '+esc(r.nameRead.writing||'—')+' · Combined '+esc(r.nameRead.text||'—')+glyphDetails(r.nameRead))+'</p>':'')+'<label>Name<input id="person" value="'+esc(r.check&&r.nameRead?.text||r.name)+'"></label>'+button('Confirm name','commitName('+i+')','primary'))
+}
+function commitName(i){let name=$('#person').value.trim();if(name){Object.assign(a.rows[i],{name,check:false});closeModal();change()}}
+
+async function nameOCR(input,canvas,count){
+ if(!engine)engine=import('../v73/src/ocr/tiny-engine.js').then(async e=>{await e.loadTiny({scanner:true,releaseId:'cd7bd71671cdd47afe878712',recognitionOnly:true});return e})
+ const reader=await engine
+ const text=(await reader.readTiny({...input,mode:'rec'}))[0]?.string||''
+ const glyphs=await workflow83.nameGlyphs(reader,canvas,count).catch(e=>{console.warn(e);return []})
+ return {text,glyphs}
+}
+let lastReport
+function reportKey(){return 'desk83-report-'+a.id+'-'+(a.offset||0)}
+function scanReport(){
+ if(lastReport?.id===reportKey())return lastReport.report
+ try{return JSON.parse(sessionStorage.getItem(reportKey()))}catch{return null}
+}
+function rememberReport(report){
+ lastReport={id:reportKey(),report}
+ try{sessionStorage.setItem(lastReport.id,JSON.stringify(report))}catch{}
+}
+function exportScanReport(){
+ const report=scanReport()
+ if(report)download(JSON.stringify(report,null,2),'scree-diagnostics-v83.json','application/json')
+}
+function diagnosticPanel(){
+ const r=scanReport()
+ if(!r)return ''
+ const counts={}
+ for(const p of r.pages)if(p.failure)counts[p.failure]=(counts[p.failure]||0)+1
+ return '<div class="card"><b>Stack '+r.stack+' · '+esc(r.status)+'</b> '+(r.registered===undefined?'':r.registered+' of '+r.total+' registered')+' '+button('Download diagnostics','exportScanReport()')+'<p>'+Object.entries(counts).map(([msg,n])=>n+' × '+esc(msg)).join('<br>')+'</p><small>Latest attempt in this tab. Layout, page checks and review counts. No names, answers or images.</small></div>'
+}
+async function scan(){
+ if(busy||a.mapping&&!a.paired||a.next>=a.parts)return
+ busy=true;let p=a.next,ctl=new AbortController()
+ const report={build:'83-r1',stack:p+1,total:a.rows.length,reader:a.unified?'unified':a.regions?'regions':a.printed?'printed':'standard',status:'Scanning',pages:[]}
+ rememberReport(report)
+ modal('Scanning stack '+(p+1),'<p id="status">Preparing local V73 models…</p>')
+ const m=$('#modal');m.onclose=()=>ctl.abort()
+ try{
+ await models()
+ const [{scanBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all([import('./profile81.js'),import('./key82.js'),import('../v73/src/scanner-diagnostics-d9jk2.js')])
+ const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
+ records.report=report
+ let {results,answers,maxima=[]}=await scanBatch(a,file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,records,nameOCR,createScannerDiagnostics('cd7bd71671cdd47afe878712'))
+ ctl.signal.throwIfAborted()
+ let qs=Object.entries(answers).map(([id,key])=>({id,key,...mcRules.settings(answers,id),anyOrder:nrOrder.any(answers,id),type:id.startsWith('NR')?'NR':'MC',module:'Part '+(p+1),level:'All',outcome:'All',part:p}))
+ if(a.printed&&!confirm('Check page '+(p+1)+' against the original. Found '+qs.filter(q=>q.type==='MC').length+' multiple choice, '+qs.filter(q=>q.type==='NR').length+' numerical and '+maxima.length+' teacher score rows. Cancel if any are missing or unexpected.'))return
+ if(maxima.length){
+ if(!confirm('Teacher scores in column order. Check maximum marks '+maxima.join(', ')+'. The separate half mark adds 0.5. Continue?'))return
+ const blank=maxima.map((_,i)=>'WR'+(i+1)).filter(id=>workflow83.unused(results,id))
+ const exclude=blank.length&&confirm('All papers are blank for '+blank.join(', ')+'. Exclude these rows from review and totals? You can restore them in Setup.')
+ maxima.forEach((max,i)=>qs.push({disabled:!!exclude&&blank.includes('WR'+(i+1)),id:'WR'+(i+1),max,key:'',type:'WR',module:'Part '+(p+1),level:'All',outcome:'WR'+(i+1),part:p}))
+ }
+ if(a.unified||a.printed||a.regions)for(const type of ['MC','NR','WR']){
+ let number=a.qs.filter(q=>q.type===type).length
+ for(const q of qs.filter(q=>q.type===type))q.display=type+(++number)
+ }
+ if(results.length!==a.rows.length||!qs.length)throw Error('Incomplete stack.')
+ let updated=structuredClone(a)
+ updated.rows.forEach((r,i)=>{
+ let result=results.find(x=>x.page===i+1),g=result?.grade;if((result?.name||result?.nameImage)&&r.check){if(!r.nameRead||result.name&&!result.name.includes('?')){r.name=result.name&&!result.name.includes('?')?result.name:'Paper '+((r.original??i)+1);r.nameRead={text:result.name,fused:true,image:result.nameImage,writing:result.writtenName,glyphs:result.nameGlyphs,bubbles:result.bubbleName}}}
+ for(let q of qs){
+ let c=g?.items.find(x=>x.id===q.id),held=!c||g.status!=='provisional',b=q.type==='NR'?records.get(i+1)?.writing?.[Number(q.id.slice(2))-1]:null
+ r.cells.push({held,score:held||c.pending?null:Number(c.points),...reviewData(c),mcClear:c?.mcClear,method:held?'Held':c.method,value:c?.raw||'',edit:c?.effective!==c?.raw?c?.effective:undefined,unresolved:c?.unresolved??!!c?.pending,image:c?.image||crop(b)})
+ }
+ })
+ updated.profiles??=[];updated.profiles[p]=records.profile;updated.qs.push(...qs);updated.next++;a=updated;await save();report.status='Processed'
+ report.review=Object.fromEntries(['MC','NR','WR'].map(t=>[t,pending().filter(([,j])=>a.qs[j].type===t&&a.qs[j].part===p).length]))
+ report.excludedWR=qs.filter(q=>q.disabled).length
+ render()
+ }catch(e){
+ report.status=ctl.signal.aborted||e.message.includes('cancelled')?'Cancelled':'Stopped'
+ report.error=/^(Incomplete numerical panel|No answer regions|No registered papers|0 of |Region review cancelled)/.test(e.message)?e.message:'Scan interrupted'
+ if(!ctl.signal.aborted)alert(e.message)
+ console.error(e)
+ }finally{if(report.status==='Scanning')report.status='Stopped';rememberReport(report);busy=false;m.onclose=null;closeModal();render()}
+}
+function talus(){filePick('.json',async file=>{
+ const src=JSON.parse(await file.text()),versions=src.lastGeneration?.manifests
+ if(!versions?.length)throw Error('Choose a generated Talus backup with version manifests.')
+ const label=prompt('Choose version · '+versions.map(v=>v.label).join(', '),versions[0].label)
+ if(label===null)return
+ const version=versions.find(x=>x.label===label),slots=new Map()
+ for(let section of src.sections)for(let item of section.items)for(let s of item.kind==='group'?item.items:[item])slots.set(s.id,{s,section})
+ let entries=[],counts={MC:0,NR:0}
+ for(let e of version.entries){
+ let {s,section}=slots.get(e.slotId),v=s.variants.find(x=>x.id===e.variantId)
+ if(v.type==='writtenResponse'||v.type==='shortAnswer')continue
+ let type=v.type==='numericalResponse'?'NR':'MC'
+ if(v.points!==1||type==='MC'&&v.correctChoiceIds.length!==1)throw Error('Only single-answer, one-point items are supported.')
+ let key=type==='MC'?String.fromCharCode(65+e.choiceOrder.indexOf(v.correctChoiceIds[0])):v.referenceAnswer.replace(/<[^>]*>/g,'').trim().padEnd(4)
+ entries.push({type,key,number:++counts[type],section,slot:e.slotId})
+ }
+ let idx={MC:0,NR:0},qs=structuredClone(a.qs)
+ if(entries.length!==qs.length||!qs.length)throw Error('Assessment length differs.')
+ for(let q of qs){
+ let e=entries.find(x=>x.type===q.type&&x.number===idx[q.type]+1);idx[q.type]++
+ if(!e||e.key!==q.key)throw Error('Key mismatch at '+qname(q)+'. No changes made.')
+ if(src.id&&e.slot)q.slot=JSON.stringify([src.id,e.slot]);q.outcome=e.section.title||'Section';q.level=e.section.proficiency||'All'
+ }
+ if(confirm('All keys agree in MC and NR order. Apply section titles and levels from '+src.title+' version '+label+'?')){a.qs=qs;log('Applied version '+label);change()}
+})}
+let nrOrder,mcRules
+let workflow83
+async function init(){
+ workflow83=await import('./evidence83.js')
+ mcRules=await import('./mc82.js')
+ nrOrder=await import('./nr-order.js')
+ navigator.serviceWorker?.register('./sw.js').catch(()=>note('Offline mode unavailable'))
+ new MutationObserver(()=>{for(const c of document.querySelectorAll('.recovered-key-figure figcaption'))if(c.textContent==='[object Object]')c.textContent='Aligned student sheet'}).observe(document.body,{childList:true})
+
+ let req=indexedDB.open('scree-assessment-desk-83',1)
+ req.onupgradeneeded=()=>{req.result.createObjectStore('work');req.result.createObjectStore('files')}
+ db=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
+ let last=[];try{last=JSON.parse(localStorage.getItem('desk-last-83'))||[]}catch{}
+ a=await tx(w=>w.get(last[0]||''),'readonly')
+ if(!a){a=sample();await tx(w=>w.put(a,a.id))}
+ await digits.decode();go(tabs.includes(last[1])?last[1]:'Overview')
+}
+init().catch(async e=>{console.warn('Local workspace unavailable',e);temporary=true;a=sample();await digits.decode();await go('Overview');note('Browser storage unavailable. Temporary sample only.')})
+</script></body></html>
