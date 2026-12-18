@@ -65,3 +65,20 @@ test('concentric letter contours cannot split MC rows or create half-mark strips
  assert.deepEqual(blocks.map(b=>[b.kind,b.rows.length]),[5,5,5,5,4].map(n=>['mc',n]))
  assert.equal(g.discovery.nestedRemoved,72)
 })
+import {analyse} from './held83.js'
+test('held diagnostics identify a broken digit row and distinguish a region-count mismatch',()=>{
+ const image=g=>{
+  const pixels=new Uint8ClampedArray(g.values.length*4).fill(255)
+  g.values.forEach((v,i)=>{if(!v)pixels.fill(0,i*4,i*4+3)})
+  return {width:g.width,height:g.height,pixels}
+ }
+ const blocks=discover(form())
+ const partial=analyse(image(form(0,true)),{revision:78,blocks},'Incomplete numerical panel').report
+ assert.equal(partial.panel.firstUnlinkedDigit,5)
+ assert.equal(partial.expected.nr,2)
+ assert.equal(partial.detected,undefined)
+ const mismatch=analyse(image(form()),{revision:78,blocks:blocks.slice(1)},'Different region count').report
+ assert.equal(mismatch.status,'Different region count')
+ assert.equal(mismatch.expected.wr,0)
+ assert.equal(mismatch.detected.wr,1)
+})

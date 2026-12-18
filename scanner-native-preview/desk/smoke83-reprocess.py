@@ -60,7 +60,15 @@ with sync_playwright() as pw:
     p.evaluate("""async()=>{a.rows[0].cells[1]={held:true,score:null,method:'Held'};await save();render()}""")
     p.locator('nav button').nth(4).click()
     assert 'Review queue clear' not in p.locator('article').inner_text()
-    click('Resolve page');click('Retry this page')
+    import json
+    with p.expect_download() as diag:click('Download held-page diagnostics')
+    report=json.loads(diag.value.path().read_text())
+    assert report['pages'][0]['expected']==report['pages'][0]['detected']
+    assert 'Synthetic confirmed' not in str(report) and '3.71' not in str(report)
+    click('Close');click('Resolve page');click('Compare detected layout')
+    p.wait_for_selector('#student83')
+    assert p.evaluate("document.querySelector('#key83').width>500")
+    click('Back to resolution');click('Retry this page')
     p.wait_for_selector('#overlay83')
     assert p.locator('#proof83').evaluate('cv=>cv.width>500')
     assert 'Proposed' in p.locator('#modal').inner_text()
