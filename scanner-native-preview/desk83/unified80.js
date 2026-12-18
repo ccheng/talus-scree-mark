@@ -1,6 +1,6 @@
 // One region contract for the key, recurring student geometry and later papers.
 // Dispatch to frozen baselines only for explicitly selected older workflows.
-import {verifiedSites,discover,align,registerStudent,style,regionalBatch,extra} from './regions78.js?v=80'
+import {outerSites,scoreTail,runs,verifiedSites,discover,align,registerStudent,style,regionalBatch,extra} from './regions78.js?v=80'
 import {recurring,register,numberedLayout,rim} from '../v73/src/scanner-collective.js'
 import {applyAffine} from '../v73/src/scanner-grid-fit.js'
 import {recover} from '../v73/src/scanner-probes-v71.js'
@@ -36,7 +36,7 @@ export async function contextSites(g,signal){
 }
 export const textHints=input=>input.text.filter(t=>t.ocr).map(({x,y,radius})=>({x,y,radius,ocr:true}))
 export async function prepare(g,count,render,progress,signal,acceptSample){
- const model={revision:80,samples:0}
+ const model={revision:80,samples:0,keySize:g.width+'x'+g.height}
 
  const samples=[],limit=count<3?Math.min(1,count):Math.min(17,count)
  for(let i=0;i<limit;i++){
@@ -72,167 +72,150 @@ export async function prepare(g,count,render,progress,signal,acceptSample){
  return model
 }
 
-// Keep V76's registration and offset solvers. Adapt physical rows only after
-// ordinary discovery fails. Only repeated student observations may supply sites.
-function recurringRegions(g,model,{usable,raw},trace){
- const fail=reason=>{trace.stop=reason;return null}
- // Saved V81 evidence contains only already approved, non-recovered sites.
- // Prefer it to raw pooled contours when there are enough distinct observations.
- const samples=new Map()
- for(const e of model.evidence||[])if(e.id&&e.size===model.dims&&Array.isArray(e.points))samples.set(e.id,e.points)
- const approved=recurring([...samples.values()])
- const bank=approved.length?approved:model.pool.filter(p=>p.votes>=3)
- trace.source=approved.length?'approved observations':'recurring observations'
- trace.recurringSites=bank.length
- if(!bank.length)return fail('no repeated student sites')
- const initial=g.discovery
- try{
-  // Identify the recurring layout once for this fallback. A donor's ink
-  // cannot establish the current page's print style.
-  const collected=discover(g,bank)
-  for(const b of collected)if(b.kind==='mc')b.detected='unknown'
-  const paired=align(model.blocks,collected)
-  const rows=paired.flatMap(b=>b.rows)
-  // The frozen fitter accepts at most 256 pairs. Spread its budget over
-  // physical rows, then check every site including unsampled positions.
-  if(rows.length>128)return fail('too many anchor rows')
-  // With two anchors a single missing bubble would fail the offset solver's
-  // per-row support check. Give response rows a third anchor first.
-  const budget=rows.map(()=>2)
-  let remaining=256-2*rows.length
-  for(const i of rows.keys())if(remaining&&[4,5].includes(rows[i].length)){budget[i]++;remaining--}
-  for(let depth=3;remaining&&depth<=27;depth++)for(const i of rows.keys()){
-   if(remaining&&rows[i].length>=depth&&budget[i]<depth){budget[i]++;remaining--}
+// Choose the reference before examining the student's response pattern.
+// Use the ordered coordinates already recorded by profile81.observation.
+// No saved observations, answer values or proposed sites are mutated.
+function reference(g,model,trace){
+ const dims=g.width+'x'+g.height,blocks=model.blocks
+ const rows=blocks.flatMap(b=>b.rows),count=rows.flat().length
+ if(rows.length<3||rows.length>128||count<9)return
+ const reshape=sites=>{
+  let i=0
+  return blocks.map(b=>({...b,rows:b.rows.map(row=>row.map(()=>sites[i++]))}))
+ }
+ if(model.dims===dims){
+  const samples=new Map()
+  for(const e of model.evidence||[])if(e.id&&e.size===dims&&e.points?.length===count)samples.set(e.id,e.points)
+  if(samples.size>=3){
+   const pages=[...samples.values()]
+   // The approved samples are in key order, including excluded rows.
+   const median=v=>v.sort((a,b)=>a-b)[v.length>>1]
+   const sites=pages[0].map((_,i)=>Object.fromEntries(['x','y','radius'].map(k=>[k,median(pages.map(p=>p[i][k]))])))
+   trace.source='approved observations'
+   return align(blocks,reshape(sites))
   }
-  const anchors=rows.map((row,k)=>row.length<=budget[k]?row:Array.from({length:budget[k]},(_,i)=>row[Math.round(i*(row.length-1)/(budget[k]-1))]))
-  const physical={mc:anchors,nr:[]}
-  const direct=register(physical,usable)
-  const pose=direct||recover(physical,usable)
-  if(!pose)return fail('student registration failed')
-  trace.anchors=pose.anchors
-  trace.method=direct?'regional recurring':'regional offset'
-  const [dx,dy]=pose.seed||[0,0],added=[],used=new Set()
-  let unsupported=0
-  const restored=new Map()
-  for(const b of paired)for(const row of b.rows){
-   let observed=0
-   for(const p of row){
+  if(model.blankSize===dims&&model.blankSites?.length===count){
+   trace.source='verified blank'
+   return align(blocks,reshape(model.blankSites))
+  }
+  if(model.student&&blocks.every(b=>['mc','nr'].includes(b.kind))){
+   trace.source='paired student layout'
+   return replaceSites(blocks,model.student)
+  }
+  // Before approved observations exist, qualify the recurring geometry
+  // against the key. Discovery here sees only pooled sites, no student ink.
+  const bank=(model.pool||[]).filter(p=>p.votes>=3)
+  if(bank.length){
+   const referenceImage={...g,values:null}
+   try{
+    const paired=align(blocks,discover(referenceImage,bank,true))
+    trace.source='recurring observations'
+    return paired
+   }catch{/* An incomplete pool cannot define the template. */}
+  }
+ }
+ if(model.keySize===dims){
+  trace.source='confirmed key'
+  return blocks
+ }
+}
+
+export function locate(g,model,input=classifySites(g,model.hints)){
+ const {raw}=input
+ g.context={candidates:raw.length,textRejected:input.text.length}
+ const trace={}
+ const paired=reference(g,model,trace)
+ if(!paired){
+  // Legacy or undersized profiles without a qualified coordinate system.
+  const out=registerStudent(g,model.blocks,input.usable,raw)
+  out.registration??={method:out.short?'short':'regional'}
+  return out
+ }
+ const usable=outerSites(input.usable)
+ g.context.recovery=trace
+ const rows=paired.flatMap(b=>b.rows)
+ trace.referenceSites=rows.flat().length
+ const fail=reason=>{trace.stop=reason;throw Error('Layout mismatch. '+reason)}
+ // The frozen fitter accepts at most 256 pairs. Spread its budget over
+ // physical rows, then check every site including unsampled positions.
+ // With two anchors a single missing bubble would fail the offset solver's
+ // per-row support check. Give response rows a third anchor first.
+ const budget=rows.map(()=>2)
+ let remaining=256-2*rows.length
+ for(const i of rows.keys())if(remaining&&[4,5].includes(rows[i].length)){budget[i]++;remaining--}
+ for(let depth=3;remaining&&depth<=27;depth++)for(const i of rows.keys()){
+  if(remaining&&rows[i].length>=depth&&budget[i]<depth){budget[i]++;remaining--}
+ }
+ const anchors=rows.map((row,k)=>row.length<=budget[k]?row:Array.from({length:budget[k]},(_,i)=>row[Math.round(i*(row.length-1)/(budget[k]-1))]))
+ const physical={mc:anchors,nr:[]}
+ const direct=register(physical,usable)
+ const pose=direct||recover(physical,usable)
+ if(!pose)return fail('student registration failed')
+ trace.anchors=pose.anchors
+ trace.method=direct?'template':'template offset'
+ const [dx,dy]=pose.seed||[0,0],used=new Set()
+ let unsupported=0,projected=0
+ const out=paired.map(b=>{
+  const measured=b.rows.map((row,i)=>{
+   const mapped=row.map(p=>{
     const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius,projected:true}
     const near=t=>Math.hypot(t.x-q.x,t.y-q.y)
     const hit=usable.find(t=>near(t)<.45*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius)
     if(hit){
-     if(used.has(hit))return fail('ambiguous site')
-     used.add(hit);observed++;continue
+     if(used.has(hit))fail('ambiguous site')
+     used.add(hit)
+     return hit
     }
-    if(b.kind==='name'){
-     // Geometry only. Never decode a name from a repaired name block.
-     trace.identityReview=true
-    }else{
-     if(!['nr','mc'].includes(b.kind))return fail('score strip unconfirmed')
-     if(raw.some(t=>near(t)<1.5*p.radius))return fail('conflicting contour')
+    projected++
+    if(b.kind==='name')trace.identityReview=true
+    else{
+     if(!['nr','mc'].includes(b.kind))fail('score strip unconfirmed')
+     if(raw.some(t=>near(t)<1.5*p.radius))fail('conflicting contour')
      if(rim(g,q)<18){
-      if(++unsupported>1)return fail('multiple unsupported answer sites')
+      if(++unsupported>1)fail('multiple unsupported answer sites')
       q.unreadable=true
      }
     }
-    restored.set(p,q)
-    added.push(q)
+    return q
+   })
+   if(mapped.filter(p=>!p.projected).length<.6*row.length){
+    trace.weakRow={kind:b.kind,row:i+1,expected:row.length,observed:mapped.filter(p=>!p.projected).length}
+    fail('insufficient row support')
    }
-   if(observed<.6*row.length)return fail('insufficient row support')
+   return mapped
+  })
+  if(b.kind==='name'&&measured[0].some((_,k)=>measured.every(row=>row[k].projected)))fail('missing name column')
+  if(b.kind==='mc'&&b.detected&&b.detected!=='unknown'){
+   const observed=style(g,measured)
+   if(observed!=='unknown'&&observed!==b.detected)throw Error('Different bubble print')
   }
-  trace.projected=added.length
-  if(!added.length)return fail('no missing sites to restore')
-  if(used.size<.87*(used.size+added.length))return fail('insufficient measured sites')
-  // Retain unexpected lanes, option-count checks, print checks, exclusions
-  // and the complete all-site residual test. Unmeasured sites must stay in their original role.
-  const out=align(model.blocks,discover(g,[...usable,...added]))
-  const actual=new Set(out.flatMap(b=>b.rows.flat()))
-  if(added.some(p=>!actual.has(p))||[...used].some(p=>!actual.has(p)))return fail('inconsistent site assignment')
-  for(const [i,b] of paired.entries()){
-   for(const [j,row] of b.rows.entries())for(const [k,p] of row.entries()){
-    if(restored.has(p)&&out[i].rows[j][k]!==restored.get(p))return fail('inconsistent site assignment')
-   }
-   // A missing alphabet column can indicate a different name-grid format.
-   if(b.kind==='name'&&b.rows[0].some((_,k)=>b.rows.every(row=>restored.has(row[k]))))return fail('missing name column')
-  }
-  out.recovered=true
-  out.registration={method:trace.method,anchors:pose.anchors,held:pose.held,projected:added.length}
-  return out
- }catch(e){
-  if(e.message==='Different bubble print')throw e
-  return fail(trace.method?'repaired layout mismatch':'student layout not paired')
- }finally{g.discovery=initial}
-}
-
-export function locate(g,model,input=classifySites(g,model.hints)){
- const {raw,usable:points,text}=input
- g.context={candidates:raw.length,textRejected:text.length}
- let failure
- try{
-  const direct=registerStudent(g,model.blocks,points,raw)
-  direct.registration??={method:direct.short?'short':'regional'}
-  return direct
- }catch(e){
-  if(e.message==='Different bubble print')throw e
-  failure=e
- }
- const trace=g.context.recovery={}
- if(!model.pool?.length||model.dims!==g.width+'x'+g.height){
-  trace.stop=model.pool?.length?'different raster size':'no saved student pool'
-  throw failure
- }
- const additions=verifiedSites(g,points,model.pool,raw)
- trace.pooledAdditions=additions.length
- if(additions.length){
-  try{
-   const repaired=align(model.blocks,discover(g,[...points,...additions]))
-   const projected=repaired.flatMap(b=>b.rows.flat()).filter(p=>p.projected).length
-   if(projected){
-    repaired.recovered=true
-    repaired.registration={method:'verified sites',projected}
-    return repaired
-   }
-  }catch(e){if(e.message==='Different bubble print')throw e}
- }
- const student=model.student
- const classic=student&&model.blocks.every(b=>b.kind==='mc'||b.kind==='nr')
- const direct=classic&&register(student,points)
- const pose=direct||(classic&&recover(student,points))
- if(!pose){
-  const restored=recurringRegions(g,model,input,trace)
-  if(restored)return restored
-  throw failure
- }
- const out=replaceSites(model.blocks,pose.layout)
- let projected=0
- for(const block of out){
-  if(block.kind==='mc'){
-   const observed=style(g,block.rows)
-   if(block.detected!=='unknown'&&observed!==block.detected)throw Error('Unverified bubble print')
-  }
-  for(const row of block.rows)for(const p of row){
-   if(!p.projected)continue
-   if(text.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<p.radius*1.5))throw Error('Unsupported projected position')
-   if(rim(g,p)<18){
-    // Require the same complete physical layout checks as mixed pages.
-    const restored=recurringRegions(g,model,input,trace)
-    if(restored)return restored
-    throw Error('Unsupported projected position')
-   }
-   projected++
+  return {...b,rows:measured}
+ })
+ trace.projected=projected
+ if(used.size<.87*trace.referenceSites)fail('insufficient measured sites')
+ // Validate positive evidence of additional rows or options. A fragmented
+ // run cannot reorder or erase any question in the confirmed template.
+ const surplus=usable.filter(p=>!used.has(p))
+ if(runs(surplus).some(r=>r.length>=4))fail('unexpected row')
+ for(const b of out)for(const row of b.rows){
+  if(b.kind==='mc'&&scoreTail(row,surplus,used))fail('unexpected score strip')
+  const step=row[1].x-row[0].x
+  for(const [end,sign] of [[row[0],-1],[row.at(-1),1]]){
+   if(surplus.some(p=>Math.abs(p.radius-end.radius)<.26*end.radius&&
+    Math.hypot(p.x-end.x-sign*step,p.y-end.y)<.14*step))fail('unexpected option')
   }
  }
- out.recovered=true
- out.registration={method:direct?'recurring':'offset',anchors:pose.anchors,held:pose.held,projected}
+ out.recovered=!!projected||!direct
+ out.registration={method:trace.method,anchors:pose.anchors,held:pose.held,projected}
  return out
 }
 const strategy={prepare,locate}
 export function unifiedBatch(key,stack,signal,progress,confirm,records,ocr){
  return regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy)
 }
-export async function additionalPage(image,profile,answers,ocr){
+export async function additionalPage(image,profile,answers,ocr,preview=false){
  switch(profile.revision){
-  case 80:return extra(image,profile,answers,strategy,ocr)
+  case 80:return extra(image,profile,answers,strategy,ocr,preview)
   case 78:return extra(image,profile,answers,undefined,ocr)
   case 77:return (await import('./printed77.js')).extra(image,profile,answers)
   case 76:return (await import('./batch76.js')).additionalPage(image,profile,answers)

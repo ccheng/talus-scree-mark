@@ -53,12 +53,12 @@ export function refine(p,o){
  }
  p.history.push({at:Date.now(),action:'accepted geometry',samples:p.evidence.length})
 }
-export async function additionalPage(image,p,answers,ocr){
- if(p.revision!==81)return legacy(image,p,answers,ocr)
+export async function additionalPage(image,p,answers,ocr,preview=false){
+ if(p.revision!==81)return legacy(image,p,answers,ocr,preview)
  if(p.source==='blank')throw Error('Attach and confirm a key first.')
  let geometry
- const result=await extra(image,p,answers,{locate(g,m){return geometry=locate(g,m)}},ocr)
- result.sample=await observation(toGrayImage(image),geometry)
+ const result=await extra(image,p,answers,{locate(g,m){return geometry=locate(g,m)}},ocr,preview)
+ if(!result.versionReview)result.sample=await observation(toGrayImage(image),geometry)
  return result
 }
 export async function scanBatch(a,key,stack,signal,progress,confirm,records,ocr,diagnostics){
