@@ -1,6 +1,6 @@
 import * as mcRules from './mc82.js'
 import {tagged,any,match} from './nr-order.js'
-import {review73} from './review82.js';
+import {collect} from './evidence83.js'
 import {approvedPage} from '../v73/src/scanner-review-v71.js';
 import {recover,read as contrastRead} from '../v73/src/scanner-probes-v71.js';
 import {views} from '../v73/src/scanner-sequences-v66.js';
@@ -42,6 +42,8 @@ export function provisional(template,answers,reading,identity){
   if(hand?.status==='verified'&&hand.value?.length===4&&match(key,hand.value,any(answers,i.id))){
    i.rawText=hand.value;i.status='single';i.review=false;i.reasons=['independent handwriting'];
    methods[j]='handwriting';
+  }else if(!i.review&&q.value?.length===4&&hand?.status==='verified'&&hand.value===q.value){
+   methods[j]='verified both'
   }else{
    i.review=true;i.reasons.push('check handwriting');methods[j]='review';
   }
@@ -67,6 +69,18 @@ export function provisional(template,answers,reading,identity){
      if(i.pending)grade.pending--
      Object.assign(i,{points,pending:false,status:points?'correct':'incorrect',reason:mcRules.modes[mcMode]})
     }
+   }
+  }
+  const source=reading.mc[j]??reading.nr[j-reading.mc.length]
+  if(i.pending||items[j].kind==='nr')Object.assign(i,source.evidence)
+  if(items[j].kind==='nr'){
+   const h=source.hand,s=h?.sequences
+   i.unresolved=!!source.reason||source.value?.length!==4
+   i.suggestions=[...new Set([h?.value,s?.v73?.top,...(s?.v73?.strips??[]).map(r=>r.word),s?.v72?.top,s?.character?.top].filter(w=>typeof w==='string'&&/^[0-9. ]{4}$/.test(w)))]
+   if(h?.status==='verified')i.verifiedHand=h.value
+   if(methods[j]==='verified both'&&i.points){
+    grade.score-=i.points
+    Object.assign(i,{points:0,status:'incorrect',reason:'different slot values'})
    }
   }
   i.raw=original[j];i.method=methods[j];
@@ -165,6 +179,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
     counts.mcSingle=(counts.mcSingle??0)+reading.mc.filter(r=>r.value?.trim()).length;
     counts.nrSingle=(counts.nrSingle??0)+reading.nr.filter(r=>r.value?.trim()).length;
     try{reading.contrast=contrastRead(g,pose.layout);}catch{reading.contrast=null;}
+    collect(g,pose.layout,reading)
     pages.push({page,reading,recoveredPose:!original,windows:printWindows(g,pose.layout)});
    }catch(e){signal.throwIfAborted();pages.push({page,error:'Page measurement failed'});}
   }
@@ -213,9 +228,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    }
    if(s.shadow.effect==='potential credit')counts.potentialCredits++;
   }
-  if(typeof document!=='undefined'&&document.createElement){
-   counts.confirmed73=await review73(results,records,template,answers,signal);
-  }
+  counts.confirmed73=0
   counts.writingCredits=results.flatMap(r=>r.grade?.items??[]).filter(i=>['handwriting','teacher handwriting'].includes(i.method)&&i.points===1).length;
   counts.phase="complete";
   return {results,answers,counts};
@@ -266,5 +279,6 @@ export async function additionalPage(image,profile,answers){
   hands.forEach((h,j)=>reading.nr[j].hand=h)
  }catch{for(const q of reading.nr)q.hand={status:'unavailable'}}
  finally{writer.close()}
+ collect(g,pose.layout,reading)
  return {items:provisional(template,answers,reading,true).items,audit,evidence}
 }

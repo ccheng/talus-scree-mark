@@ -9,7 +9,7 @@ import {openPdf} from '../v73/src/pdf-input.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
 import {approvedPage} from '../v73/src/scanner-review-v71.js'
 import {writingReader} from '../v73/src/scanner-collective-writing.js'
-import {review73} from './review82.js'
+import {mergeBoxes} from './evidence83.js'
 
 const pitch=r=>r[1].x-r[0].x
 const median=a=>a.sort((a,b)=>a-b)[a.length>>1]
@@ -94,7 +94,7 @@ export function discover(g,points=circles(g)){
  }
  for(const lane of lanes){
   if(lane[0].length>=26){
-   if(lane.length>=2)blocks.push({kind:'name',rows:lane,side:'left',turn:'ccw'})
+   if(lane.length>=2)blocks.push({kind:'name',rows:lane,side:'left',turn:'cw'})
    continue
   }
   const d=pitch(lane[0])
@@ -193,18 +193,33 @@ function rotated(image,b){
  return dest
 }
 async function identify(image,g,blocks,ocr){
- const bubbles=[],writing=[],crops=[]
+ const bubbles=[],writing=[],crops=[],merged=[],nameGlyphs=[]
  for(const b of blocks.filter(b=>b.kind==='name')){
+  const strengths=[]
   const text=b.rows.map(r=>{
    const k=pick(g,r),offset=r.length-26
-   return k===-2?'?':k<offset?' ':String.fromCharCode(65+k-offset)
-  }).join('').trim()
-  bubbles.push(text)
+   strengths.push('clear')
+   if(k===-2){
+    const hits=r.map((p,i)=>({i,s:sample(g,p,'nr')})).sort((a,b)=>b.s-a.s)
+    if(hits.every(t=>Number.isFinite(t.s))&&hits[0].s>.28&&hits[1].s<=.28&&hits[0].i>=offset){
+     strengths[strengths.length-1]='weak'
+     return String.fromCharCode(65+hits[0].i-offset)
+    }
+    return '?'
+   }
+   return k<offset?' ':String.fromCharCode(65+k-offset)
+  })
+  if(b.turn==='cw'){text.reverse();strengths.reverse()}
+  const raw=text.join('')
+  bubbles.push(raw.trim())
   const c=rotated(image,b),{width,height}=c
   crops.push(c)
   const data=c.getContext('2d').getImageData(0,0,width,height).data
-  try{writing.push(await ocr({width,height,pixels:Uint8Array.from({length:width*height},(_,i)=>data[i*4])}))}
-  catch{writing.push('')}
+  let result
+  try{result=await ocr({width,height,pixels:Uint8Array.from({length:width*height},(_,i)=>data[i*4])},c,text.length)}catch{}
+  writing.push(typeof result==='string'?result:result?.text||'')
+  nameGlyphs.push(result?.glyphs||[])
+  merged.push(mergeBoxes(raw,strengths,writing.at(-1),nameGlyphs.at(-1)))
  }
  if(!crops.length)return {}
  const c=document.createElement('canvas')
@@ -212,7 +227,7 @@ async function identify(image,g,blocks,ocr){
  let y=0
  for(const t of crops){c.getContext('2d').drawImage(t,0,y);y+=t.height}
  const bubbleName=bubbles.join(' ').trim(),writtenName=writing.join(' ').trim()
- return {name:bubbleName||writtenName,bubbleName,writtenName,nameImage:c.toDataURL()}
+ return {name:merged.join(' ').trim(),bubbleName,writtenName,nameGlyphs,nameImage:c.toDataURL()}
 }
 export function inspect(image,blocks,signal,report){
  const el=(tag,msg='')=>{const e=document.createElement(tag);e.textContent=msg;return e}
@@ -255,7 +270,10 @@ export function inspect(image,blocks,signal,report){
   function choice(field,options){
    const sel=el('select');sel.setAttribute('aria-label',field+' '+labels.length)
    for(const [k,v] of Object.entries(options))sel.add(new Option(v,k))
-   sel.value=b[field];sel.onchange=()=>{b[field]=sel.value;draw()};line.append(sel)
+   sel.value=b[field];sel.onchange=()=>{b[field]=sel.value
+    if(field==='turn')b.manualTurn=true
+    if(field==='side'&&!b.manualTurn)sel.nextElementSibling.value=b.turn=b.side==='left'?'cw':'ccw'
+    draw()};line.append(sel)
   }
   if(b.kind==='mc')choice('method',{unknown:'Choose reader…',empty:'Empty bubbles',printed:'Printed letters',ignore:'Exclude block'})
   if(b.kind==='mc'){
@@ -356,7 +374,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    const names=await identify(image,g,s.regions,ocr)
    results.push({page,...names,reading,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})
   }
-  await review73(results,records,template,answers,signal)
+
   records.profile={...model,peers:approved.slice(0,17).map(s=>s.windows.map(w=>Array.from(w)))}
   return {results,answers,maxima:l.wr.map(r=>r.length-2)}
  }finally{writer.close();await pdf.close()}

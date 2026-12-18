@@ -1,3 +1,4 @@
+import {patch,collect} from './evidence83.js'
 import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Printed-symbol grids. All sites are inferred separately on each raster.
@@ -95,26 +96,13 @@ function read(g,l){
  })
  return {mc,nr}
 }
-function patch(g,x,y,w,h){
- const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h)
- const ctx=c.getContext('2d'),im=ctx.createImageData(c.width,c.height)
- for(let i=0;i<c.width*c.height;i++){
-  const v=g.values[(Math.round(y)+Math.floor(i/c.width))*g.width+Math.round(x)+i%c.width]??255
-  im.data.fill(v,i*4,i*4+3);im.data[4*i+3]=255
- }
- ctx.putImageData(im,0,0);return c.toDataURL()
-}
 export function assess(g,l,answers,reading=read(g,l)){
+ collect(g,l,reading)
  const t=makeTemplate(l),items=provisional(t,answers,reading,true).items,d=l.pitch
- for(let [i,r] of l.nr.entries()){
-  const q=items[l.mc.length+i],step=r.step||d
-  q.image=patch(g,r[0].x-1.65*step,r[0].y-2.65*step,4.3*step,2.12*step)
-  q.unresolved=!!reading.nr[i].reason
- }
  for(let [i,r] of l.wr.entries()){
   const max=r.length-2,k=pick(g,r.slice(0,-1)),bonus=pick(g,r.slice(-1))
   const score=k+(bonus===0?.5:0),pending=k<0||bonus===-2||score>max
-  items.push({id:'WR'+(i+1),points:pending?0:score,pending,raw:pending?'':String(score),method:'Teacher score',image:patch(g,r[0].x-d,r[0].y-d,r.at(-1).x-r[0].x+2*d,2*d)})
+  items.push({blankWR:k===-1&&bonus===-1,id:'WR'+(i+1),points:pending?0:score,pending,raw:pending?'':String(score),method:'Teacher score',image:patch(g,r[0].x-d,r[0].y-d,r.at(-1).x-r[0].x+2*d,2*d)})
  }
  const name=l.names.map(row=>{const k=pick(g,row);return k===-2?'?':k<=0?' ':String.fromCharCode(64+k)}).join('').trim()
  return {items,name,nameImage:name?patch(g,l.names[0][0].x-d,l.names[0][0].y-d,28*d,(l.names.length+1)*d):undefined}

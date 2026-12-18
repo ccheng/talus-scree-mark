@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     click('Setup');click('All selected')
     p.locator('#mcRule select').select_option('any');click('Save and recheck')
     assert p.evaluate("a.qs[0].mcMode==='any'")
-    p.evaluate("inspect(0,0)");p.fill('#answer','C');click('Confirm')
+    p.evaluate("inspect(0,0)");click('C');click('Confirm')
     assert p.evaluate("a.rows[0].cells[0].score===1")
     p.context.set_offline(True);p.reload();click('Overview')
     with p.expect_file_chooser() as fc:click('Add submission')

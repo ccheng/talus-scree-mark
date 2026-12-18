@@ -3,6 +3,7 @@ Requires Python Playwright, Chromium, ReportLab. CHROME may point to a Chromium 
 Uses synthetic PDFs only. No classroom content or user browser profile.
 """
 import os
+boxed=bool(os.getenv("BOXED"))
 from tempfile import TemporaryDirectory
 work=TemporaryDirectory()
 tmp=work.name
@@ -35,8 +36,12 @@ for name,N in [('key',2),('stack',4),('single',1)]:
   if not t%2:
    for i in range(6):
     c.rect(122,96+i*32,36,32)
-    for j in range(27):ring(180+30*j,112+i*32,j,[1,12,5,24,0,0][i] if name!='key' else -1)
-   c.saveState();c.translate(136,105);c.rotate(90);c.scale(1,-1);c.setFont('Helvetica',20);c.drawString(0,0,'ALEX');c.restoreState()
+    for j in range(27):ring(180+30*j,112+i*32,j,[1,12,5,24,0,0][5-i if boxed else i] if name!='key' else -1)
+   if boxed:
+    for pos,letter in enumerate('ALEX'):
+     c.saveState();c.translate(146,112+(5-pos)*32);c.rotate(-90);c.scale(1,-1);c.setFont('Helvetica-Bold',22);c.drawCentredString(0,0,letter);c.restoreState()
+   else:
+    c.saveState();c.translate(136,105);c.rotate(90);c.scale(1,-1);c.setFont('Helvetica',20);c.drawString(0,0,'ALEX');c.restoreState()
   for i in range(6+t%2):
    for j in range(4):
     ring(180+j*42,500+50*(i+(i>3)),j,(-1 if i==3 else i%4))
@@ -59,6 +64,14 @@ for i in [1,2]:
  click('Mark stack '+str(i))
  p.get_by_text('Exclude unused rows',exact=True).first.click()
  p.locator('[aria-label$="row 4"]').first.check()
+ for select in p.locator('select[aria-label^="turn "]').all():
+  assert select.input_value()=='cw'
+  side=p.locator('select[aria-label^="side "]').first
+  side.select_option('right')
+  assert select.input_value()=='ccw'
+  side.select_option('left')
+  assert select.input_value()=='cw'
+  if not boxed:select.select_option('ccw')
  click('Use these regions')
  click('Inspect page')
  print(p.locator('.recovered-key-dialog input').evaluate_all('els=>els.map(e=>e.value)'))
@@ -66,7 +79,9 @@ for i in [1,2]:
  click('Confirm key and mark')
  p.wait_for_function('a.next==='+str(i),timeout=60000)
  print(p.evaluate('a.rows.map(r=>[r.name,r.nameRead?.writing,r.cells.map(c=>c.value),r.cells.map(c=>c.score)])'))
-assert p.evaluate("a.qs.length===28&&a.rows.every((r,i)=>r.name==='ALEX'&&r.nameRead.writing.toUpperCase()==='ALEX'&&r.cells.every((c,j)=>c.score===Number(!(i===1&&j===5))))")
+if boxed:assert p.evaluate("a.rows.every(r=>r.nameRead.glyphs[0].length===6 && r.nameRead.glyphs[0].map(g=>g.score>0?g.letter:'').join('')==='ALEX')")
+if not boxed:assert p.evaluate("a.rows.every(r=>r.nameRead.writing.toUpperCase()==='ALEX')")
+assert p.evaluate("a.qs.length===28&&a.rows.every((r,i)=>r.name==='ALEX'&&r.cells.every((c,j)=>c.score===Number(!(i===1&&j===5))))")
 assert p.evaluate("a.profiles.every(p=>p.revision==="+("80" if os.getenv("V80") else "78")+"&&p.blocks.some(b=>b.method==='printed')&&p.blocks.some(b=>b.method==='empty'))")
 p.context.set_offline(True);p.reload();p.wait_for_selector('article')
 p.evaluate("student(0)")
