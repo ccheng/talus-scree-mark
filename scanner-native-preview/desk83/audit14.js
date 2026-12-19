@@ -42,7 +42,9 @@ export function describe(kind,source,item,sites){
   if(q.reason==='format'||printed&&q.reason&&!slots.some(s=>s.reason))add('format','Slot order does not form an accepted number')
   if(!source.unreadable){
    const hand=q.hand
-   if(!q.reason){
+   if(item.sources)reasons.push('Positions · '+item.sources.join(' / '))
+   if(item.trace?.reason?.startsWith('Slot '))add('handwriting',item.trace.reason)
+   else if(!q.reason){
     const reason=item.trace?.reason
     add(q.value==='    '?'blank':reason==='Invalid bubble format'?'format':'handwriting',reason||'Verify the complete response')
    }

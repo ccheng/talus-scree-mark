@@ -82,7 +82,7 @@ export async function benchmark(doc,files,open,signal,progress){
      try{blocks=model.revision===78?registerStudent(g,model.blocks):locate(g,model)}
      finally{
       const t=g.context?.recovery
-      if(t?.fitSites)row.fit={sites:t.fitSites,landmarks:t.landmarks,expected:t.referenceSites,nearby:t.nearbySites,weakRows:t.weakRows}
+      if(t?.fitSites)row.fit={sites:t.fitSites,landmarks:t.landmarks,expected:t.referenceSites,compatible:t.compatible,nearby:t.nearbySites,weakRows:t.weakRows}
      }
      row.registered=true
      row.anchors=blocks.registration?.anchors
@@ -120,7 +120,7 @@ export async function benchmark(doc,files,open,signal,progress){
       const sample=capture(image,result,item)
       sample.code=item.nrEvidence||'recovered MC'
       sample.reasons=['Automatic · '+sample.code+' · '+item.points+' / 1',
-       ...(kind==='NR'?['Handwriting · '+(reading.hand?.status||'unavailable')+
+       ...(kind==='NR'?['Selected · '+(item.effective||'').replaceAll(' ','□'),'Positions · '+(item.sources||[]).join(' / '),'Handwriting · '+(reading.hand?.status||'unavailable')+
         (reading.hand?.status==='verified'?' · '+reading.hand.value:'')]:[])]
       row.acceptedAudit.push(sample)
       remainingSamples--
@@ -158,7 +158,7 @@ export function diagnostics(pages){
    status:['automatic','confirmation','blocked'].includes(r.status)?r.status:'unknown',
    stage:['profile','source','registration','reading','mapping','geometry','complete'].includes(r.stage)?r.stage:'unknown',
    stop:stops.find(s=>r.reason?.includes(s)),registered:!!r.registered,template:!!r.template,
-   fit:r.fit&&{sites:count(r.fit.sites),landmarks:count(r.fit.landmarks),expected:count(r.fit.expected),nearby:count(r.fit.nearby),weakRows:count(r.fit.weakRows)},
+   fit:r.fit&&{sites:count(r.fit.sites),landmarks:count(r.fit.landmarks),expected:count(r.fit.expected),compatible:count(r.fit.compatible),nearby:count(r.fit.nearby),weakRows:count(r.fit.weakRows)},
    anchors:count(r.anchors),projected:count(r.projected),nameReview:!!r.identityReview,
    responses:count(r.count),scorable:read?count(r.count-r.pending.length):0,
    needsReview:read?count(r.pending.length):0,unread:read?0:count(r.count)}
@@ -173,7 +173,7 @@ export function diagnostics(pages){
   const {pages,automatic,confirmation,blocked,registered,readable,uncertain,unread}=summary(group)
   return {version:group[0].k+1,position:group[0].p+1,pages,automatic,confirmation,blocked,registered,readable,uncertain,unread}
  })
- const reviews={},nrEvidence={bubbles:0,handwriting:0,review:0},handwriting={},recovered={MC:0,NR:0}
+ const reviews={},nrEvidence={bubbles:0,handwriting:0,fused:0,review:0},handwriting={},recovered={MC:0,NR:0}
  for(const r of pages){
   for(const k of Object.keys(nrEvidence))nrEvidence[k]+=count(r.nrEvidence?.[k])||0
   for(const k of ['MC','NR'])recovered[k]+=count(r.recovered?.[k])||0
@@ -184,5 +184,5 @@ export function diagnostics(pages){
   const key=a.kind+' '+a.code
   reviews[key]=(reviews[key]||0)+1
  }
- return {build:'83.16',reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
+ return {build:'83.17',reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
 }

@@ -7,20 +7,21 @@ import {candidateSlot} from '../v73/src/scanner-convergence-v25.js'
 
 // The existing .68-radius grey aperture and the existing spatial features
 // describe faint pencil even when little ink crosses the binary threshold.
-function grey(g,p){
+function grey(g,p,c){
  const r=.68*p.radius,x=Math.round(p.x),y=Math.round(p.y)
- let sum=0,n=0
+ let sum=0,n=0,broad=0
  for(let j=-Math.floor(r);j<=r;j++)for(let i=-Math.floor(r);i<=r;i++){
   if(i*i+j*j>r*r)continue
-  sum+=1-g.values[(y+j)*g.width+x+i]/255;n++
+  const ink=1-g.values[(y+j)*g.width+x+i]/255;sum+=ink;n++;if(ink>=.12)broad++
  }
+ if(c)c.coverage12=broad/n
  return sum/n
 }
 function controls(g,groups,low){
  const bank=new Map()
  for(const group of groups)for(const c of group){
   if(!Number.isFinite(c.score)||c.p.unreadable)continue
-  c.mean=grey(g,c.p)
+  c.mean=grey(g,c.p,c)
   c.spatial=spatialMcFeatures(g,{quality:{usable:true,background:255,contrast:255},evidence:{source:c.p,sourceRadius:c.p.radius}})
   if(!c.spatial||c.p.projected||c.score>low||c.mean>.25||c.spatial.mean>.25)continue
   if(!bank.has(c.symbol))bank.set(c.symbol,[])
@@ -67,8 +68,17 @@ function refine(group,initial,noise){
   if(decisive)return initial
   return blank&&group.every(c=>c.delta?Math.max(c.x,c.local)<.12:c.mean<=.12)?initial:hold('insufficient grey controls')
  }
- const a=adaptiveApertureGroup(group,noise,.18)
- const b=candidateSlot(group.map(c=>({symbol:c.symbol,signal:c.local,state:c.local>=.18?'filled':c.local<.12?'unfilled':'uncertain'})))
+ // A tightly separated, uniform pale fill can use the existing slot
+ // classifier only when it has independent empty controls, low noise
+ // and two consistent grey apertures. Do not relax the ordinary floor.
+ const pale=group.filter(c=>c.witness&&!c.p.projected&&c.x>=.15&&c.local>=.15&&
+  Math.abs(c.x-c.local)<=.02&&c.delta.spread<=.04&&noise<=.02&&
+  c.coverage12>=.75&&Math.min(c.x,c.local)<.18&&c.spatial.spread<=.23&&c.score===Math.max(...group.map(v=>v.score))&&
+  group.every(v=>v===c||v.x<.04&&v.local<.04&&v.binary<.08&&v.score<.28))
+ const floor=pale.length===1 ? .15 : .18
+ const a=floor===.18?adaptiveApertureGroup(group,noise,.18):
+  candidateSlot(group.map(c=>({symbol:c.symbol,signal:c.x,state:c.x>=floor?'filled':'unfilled'})))
+ const b=candidateSlot(group.map(c=>({symbol:c.symbol,signal:c.local,state:c.local>=floor?'filled':c.local<.12?'unfilled':'uncertain'})))
  base.spatial={noise,binary:group.map(c=>c.binary),gray:group.map(c=>c.x),localGray:group.map(c=>c.local),adaptive:a.symbol??a.status,local:b.symbol??b.status}
  if(decisive){
   // A qualified direct mark retains its identity. A competing grey mark
@@ -80,7 +90,7 @@ function refine(group,initial,noise){
  if(blank&&a.status==='blank'&&b.status==='blank')return base
  const top=group.find(c=>c.symbol===a.symbol)
  if(a.status!=='single'||b.status!=='single'||!top||a.symbol!==b.symbol||
-    !top.witness||top.x<Math.max(.18,5*noise)||top.spatial.coverage20<.60||
+    !top.witness||top.x<Math.max(floor,5*noise)||(floor===.18&&top.spatial.coverage20<.60)||
     top.score<Math.max(...group.map(c=>c.score))||
     group.some(c=>c!==top&&(c.binary>=.12||c.score>=.55)))return hold('grey separation, coverage or agreement not qualified')
  return {...base,reason:undefined,value:top.symbol,method:'adaptive-spatial',recovered:true}
@@ -113,7 +123,17 @@ export function readResponses(g,l,{student=true,legacyPrinted=false}={}){
  const noise=controls(g,grids.flat(),legacyPrinted ? .28 : .43)
  const nr=grids.map((cols,i)=>{
   const slots=cols.map((col,j)=>{
-   if(!legacyPrinted)return refine(col,base.nr[i].slots[j],noise)
+   if(!legacyPrinted){
+    const slot=base.nr[i].slots[j]
+    const weak=col.filter(c=>c.p.unreadable)
+    if(weak.length&&weak.every(c=>c.p.supportedSite)&&col.every(c=>c.p.supportedSite||Number.isFinite(c.score))){
+     const hits=col.filter(c=>c.score>=.80)
+     if(hits.length===1&&!hits[0].p.projected&&col.every(c=>c===hits[0]||
+       (c.p.supportedSite?grey(g,c.p)<=.12:c.score<=.20&&c.mean<=.23)))
+      return {...slot,reason:undefined,value:hits[0].symbol,method:'registered-outline'}
+    }
+    return refine(col,slot,noise)
+   }
    const q=marked(col),r=refine(col,q,noise)
    return {...r,fractions:r.scores}
   })
@@ -121,7 +141,7 @@ export function readResponses(g,l,{student=true,legacyPrinted=false}={}){
   const reason=slots.find(s=>s.reason)?.reason
   const format=legacyPrinted?/^ *[0-9]+(?:\.[0-9]+)? *$/:/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/
   const meta=legacyPrinted?{printed:true}:{}
-  return reason?{reason,slots,...meta}:value!=='    '&&!format.test(value)?{reason:'format',slots,...meta}:{value,slots,...meta,recovered:slots.some(s=>s.method==='adaptive-spatial')}
+  return reason?{reason,slots,...meta}:value!=='    '&&!format.test(value)?{reason:'format',slots,...meta}:{value,slots,...meta,recovered:slots.some(s=>['adaptive-spatial','registered-outline'].includes(s.method))}
  })
  return {mc,nr}
 }
