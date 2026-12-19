@@ -36,6 +36,17 @@ test('frozen and candidate actual benchmarks pair complete readings without muta
   const pair=compareRuns(a,b)
   assert.equal(pair.counts.total,24);assert.equal(pair.rows[0].old.value,'A');assert.equal(pair.rows[0].now.value,'A')
   assert.ok(pair.rows.every(r=>r.old.audit&&r.now.audit))
+  if(process.env.OMR_ONLY==='1'){
+   assert.equal(a.evidenceMode,'omr-only');assert.equal(b.evidenceMode,'omr-only')
+   const repeat=await old.benchmark(doc,[new Uint8Array([1])],open,signal,()=>{})
+   assert.deepEqual(compareRuns(a,repeat).counts,{total:24,automaticBefore:pair.counts.automaticBefore,automaticAfter:pair.counts.automaticBefore,newlyAccepted:0,newlyWithheld:0,changedReading:0,changedScoreOnly:0,heldStatusChanged:0,changedWithheldProposal:0,unchanged:24})
+  }
+  if(process.env.BLANK_TRIAL==='1'){
+   const trial=await import(new URL('candidate182/fresh83.js',preview))
+   const c=await trial.benchmark(doc,[new Uint8Array([1])],open,signal,()=>{})
+   assert.equal(c.evidenceMode,'omr-only')
+   const bc=compareRuns(b,c);assert.equal(bc.baseline,'83.18a.1');assert.equal(bc.candidate,'83.18a.2 blank trial');assert.equal(bc.counts.unchanged,24)
+  }
   assert.deepEqual(doc,copy)
  }finally{delete globalThis.document;delete globalThis.ImageData}
 })

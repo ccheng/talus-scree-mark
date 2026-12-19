@@ -25,6 +25,7 @@ function index(run){
  return out
 }
 export function compareRuns(before,after){
+ if(before.evidenceMode!==after.evidenceMode)throw Error('Cannot compare different evidence modes')
  const a=index(before),b=index(after)
  if(a.size!==b.size||[...a.keys()].some(k=>!b.has(k)))throw Error('Response inventories differ')
  const counts={total:a.size,automaticBefore:0,automaticAfter:0,newlyAccepted:0,newlyWithheld:0,changedReading:0,changedScoreOnly:0,heldStatusChanged:0,changedWithheldProposal:0,unchanged:0}
@@ -40,9 +41,10 @@ export function compareRuns(before,after){
  }
  if(counts.automaticBefore-counts.newlyWithheld+counts.newlyAccepted!==counts.automaticAfter)throw Error('Unreconciled totals')
  const handwriting=Object.fromEntries([['before',before],['after',after]].map(([label,run])=>[label,run.pages.reduce((tot,p)=>{for(const [k,n] of Object.entries(p.hand||{}))tot[k]=(tot[k]||0)+n;return tot},{})]))
- return {counts,rows,handwriting}
+ const labels={baseline17:'83.17',candidate181:'83.18a.1',candidate182:'83.18a.2 blank trial'}
+ return {counts,rows,handwriting,baseline:labels[before.version]||'83.17',candidate:labels[after.version]||'83.18a.1',...(before.evidenceMode?{evidenceMode:before.evidenceMode}:{})}
 }
-export const privateReport=(comparison,reference)=>({schema:'scree-paired-private-1',counts:comparison.counts,
+export const privateReport=(comparison,reference)=>({schema:'scree-paired-private-1',...(comparison.evidenceMode?{evidenceMode:comparison.evidenceMode}:{}),counts:comparison.counts,
  rows:comparison.rows.filter(r=>r.type!=='unchanged').map(r=>({...r,referenceStatus:!reference.has(r.key)?'unverified':reference.get(r.key)===null?'ambiguous':'readable',reference:reference.get(r.key)??null}))})
 export function verification(comparison,reference){
  const c={checked:0,beforeCorrect:0,beforeAccepted:0,afterCorrect:0,afterAccepted:0,unreadable:0}
@@ -61,7 +63,7 @@ export function verification(comparison,reference){
 // Allowlist only aggregate counts. No response identity, grade, crop, text or filenames.
 export function safeSummary(comparison,reference){
  const changed={rows:comparison.rows.filter(r=>r.type!=='unchanged')}
- return {schema:'scree-paired-summary-1',baseline:'83.17',candidate:'83.18a.1',
-  counts:{...comparison.counts},handwriting:comparison.handwriting,verification:verification(comparison,reference),
+ return {schema:'scree-paired-summary-1',baseline:comparison.baseline,candidate:comparison.candidate,
+  counts:{...comparison.counts},...(comparison.evidenceMode?{evidenceMode:comparison.evidenceMode}:{handwriting:comparison.handwriting}),verification:verification(comparison,reference),
   changedResponseVerification:verification(changed,reference)}
 }

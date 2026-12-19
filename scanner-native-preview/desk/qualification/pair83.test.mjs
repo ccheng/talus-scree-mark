@@ -45,3 +45,11 @@ test('withheld candidate changes remain visible, blank MC is canonical, shareabl
  assert.ok(!JSON.stringify(r).includes('Paper'))
  assert.equal(privateReport(c,new Map()).rows[0].referenceStatus,'unverified')
 })
+
+test('OMR-only reports do not mix evidence modes or report excluded handwriting as a failure',()=>{
+ const a={pages:[page([item('MC1','A')])],evidenceMode:'omr-only'}
+ assert.throws(()=>compareRuns(a,{pages:a.pages}),/evidence modes/)
+ const report=safeSummary(compareRuns(a,a),new Map())
+ assert.equal(report.evidenceMode,'omr-only')
+ assert.equal(report.handwriting,undefined)
+})

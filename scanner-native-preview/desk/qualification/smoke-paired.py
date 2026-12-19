@@ -22,13 +22,18 @@ with sync_playwright() as pw:
  requests=[]
  p.context.on('request',lambda r: requests.append((r.method,r.url,r.post_data)))
  p.goto('http://localhost:8782/qualification/')
- # Reproduce the actual missing-meta failure in the prior diagnostic.
- failure=p.evaluate("""async()=>{const {startGlyphResearch}=await import('../v73/src/scanner-glyph-ocr-client-v19.js');const meta=document.querySelector('meta[name=scree-release]');meta.remove();try{startGlyphResearch(new AbortController().signal);return 'unexpected success'}catch(e){return e.message}finally{document.head.append(meta)}}""")
- assert failure=='Local glyph model release unavailable',failure
- # The new Run preflight invokes the existing glyph worker with a synthetic
- # blank crop; Complete can only be reached if that actual inference succeeds.
+ # This milestone runs only OMR. A worker request during this diagnostic
+ # is a failing isolation check (PDF rendering uses its own separate worker).
+ omr=os.environ.get('OMR_ONLY')=='1'
+ trial=os.environ.get('BLANK_TRIAL')=='1'
+ button='Run OMR comparison' if trial else 'Run both versions'
+ if omr:
+  p.evaluate("""()=>{const Original=window.Worker;window.Worker=class extends Original{constructor(url,...args){if(/glyph-worker|worker-d9jk2|handwriting/i.test(String(url)))throw Error('Unexpected handwriting worker');super(url,...args)}}}""")
+ else:
+  failure=p.evaluate("""async()=>{const {startGlyphResearch}=await import('../v73/src/scanner-glyph-ocr-client-v19.js');const meta=document.querySelector('meta[name=scree-release]');meta.remove();try{startGlyphResearch(new AbortController().signal);return 'unexpected success'}catch(e){return e.message}finally{document.head.append(meta)}}""")
+  assert failure=='Local glyph model release unavailable',failure
  p.select_option('#pick',label='Paired synthetic')
- click('Run both versions');p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')")
+ click(button);p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')")
  print(p.locator('#status').inner_text());print(p.locator('#out').inner_text()[:1500]);assert p.locator('#status').inner_text().startswith('Complete')
  counts=dict(p.locator('#out table').first.locator('tr').evaluate_all("rows=>rows.map(r=>[r.cells[0].textContent,Number(r.cells[1].textContent)])"))
  assert counts['total']==52 and counts['automaticBefore']==39 and counts['automaticAfter']==39,counts
@@ -37,9 +42,25 @@ with sync_playwright() as pw:
  p.locator('#changes .verify').first.click()
  with p.expect_download() as d: click('Save shareable counts only')
  report=json.loads(d.value.path().read_text())
- assert set(report)=={'schema','baseline','candidate','counts','verification','changedResponseVerification','handwriting'}
+ if trial:
+  assert set(report)=={'schema','evidenceMode','comparisons'}
+  assert len(report['comparisons'])==3
+  assert [x['candidate'] for x in report['comparisons']]==['83.18a.1','83.18a.2 blank trial','83.18a.2 blank trial']
+  assert all(x['evidenceMode']=='omr-only' and x['counts']['total']==52 for x in report['comparisons'])
+  report=report['comparisons'][0]
+  p.select_option('#which','1');assert 'blank trial' in p.locator('#which option:checked').inner_text()
+  p.select_option('#which','0')
+ assert set(report)=={'schema','baseline','candidate','counts','verification','changedResponseVerification',('evidenceMode' if omr else 'handwriting')}
+ if omr:assert report['evidenceMode']=='omr-only'
  assert report['counts']==counts and report['verification']['checked']==1
  assert report['verification']['beforeCorrect']==report['verification']['afterCorrect']==1
+ if omr:
+  # Repeat the same assessment with no persisted recognition evidence.
+  click(button);p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')")
+  assert p.locator('#status').inner_text().startswith('Complete')
+  second=dict(p.locator('#out table').first.locator('tr').evaluate_all("rows=>rows.map(r=>[r.cells[0].textContent,Number(r.cells[1].textContent)])"))
+  assert second==counts,(second,counts)
+  assert not any('glyph-worker' in u or 'worker-d9jk2' in u for m,u,body in requests),requests
  assert all(m=='GET' and urlsplit(u).hostname=='localhost' and not body for m,u,body in requests),requests
  verify=p.evaluate("""async id=>{const d=await new Promise((ok,no)=>{const r=indexedDB.open('scree-assessment-desk-83');r.onsuccess=()=>ok(r.result);r.onerror=no});async function get(s){return await new Promise((ok,no)=>{const r=d.transaction(s,'readonly').objectStore(s).get(id);r.onsuccess=()=>ok(r.result);r.onerror=no})};return {work:JSON.stringify(await get('work')),files:Array.from(await get('files'),b=>Array.from(new Uint8Array(b)))}}""",snap['id'])
  assert verify['work']==snap['work'] and verify['files']==snap['files']
