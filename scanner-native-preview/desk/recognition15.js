@@ -102,8 +102,14 @@ export function qualify(group,initial,noise,limits=policy){
   // A narrow dark stroke/printed fragment is not broad mark evidence.
   // Relative spread detects concentrated ink without a 60% coverage gate.
   const roughness=c.edgeDelta/Math.max(.001,darkness)
-  const patchy=c.spatial&&(roughness>.40||roughness>.25&&c.minorSpread<.10||c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)
-  if(patchy)failures.push('Concentrated ink: possible stray or erasure')
+  const patchy=c.spatial&&(roughness>.50||roughness>.25&&c.minorSpread<.10||c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)
+  if(patchy){
+  const causes=[]
+  if(roughness>.50)causes.push('edge/ink > 0.50')
+  if(roughness>.25&&c.minorSpread<.10)causes.push('edge/ink > 0.25 and minor spread < 10%')
+  if(c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)causes.push('aperture spread > max(12%, 1.5 × darkness) and minor spread < 4%')
+  failures.push('Concentrated ink: possible stray or erasure ('+causes.join('; ')+')')
+ }
   return {symbol:c.symbol,darkness,observed,rawGray:c.mean,binary:c.score,
    primary:c.x,secondary:c.local,dominance,required,regime,failures,patchy,
    coverage:c.coverage12,blankLike:!!c.blankLike,roughness,minorSpread:c.minorSpread,spread:c.spatial?.spread,controls:c.controlCount||0}
@@ -117,10 +123,16 @@ export function qualify(group,initial,noise,limits=policy){
  // just because a different choice is much darker.
  const unresolved=evidence.filter(e=>!hits.includes(e)&&
    (Number.isFinite(e.observed)?
-    (hits.length?e.observed>=limits.light||e.darkness>=Math.max(.045,3*(noise??.012)):e.observed>=Math.max(.024,2*(noise??.012))):
+    (hits.length?e.observed>=limits.light:e.observed>=Math.max(.024,2*(noise??.012))):
     e.rawGray>=.08&&!e.blankLike))
+ for(const e of evidence){
+  const competing=unresolved.includes(e)
+  e.groupReview=competing?(Number.isFinite(e.observed)?
+   (hits.length?'Observed darkness reaches the light-mark boundary':'Observed darkness reaches blank-review boundary '+(100*Math.max(.024,2*(noise??.012))).toFixed(1)+'%'):
+   'Uncalibrated raw ink reaches 8%') : undefined
+ }
  if(hits.length){
-  if(unresolved.length)return hold('Competing or ambiguous ink · '+unresolved.map(e=>e.symbol+': '+e.failures.join(', ')).join(' / '))
+  if(unresolved.length)return hold('Competing or ambiguous ink · '+unresolved.map(e=>e.symbol+': '+[e.groupReview,...e.failures].filter(Boolean).join(', ')).join(' / '))
   if(hits.length>1)return finish(undefined,'multiple','Multiple independently qualified marks',hits.map(e=>e.symbol).join(''))
   return finish(hits[0].symbol,undefined,undefined)
  }
@@ -135,7 +147,7 @@ export function qualify(group,initial,noise,limits=policy){
  if(absent&&initial.value?.trim()&&!evidence.some(e=>e.patchy)&&group.every(c=>c.symbol===initial.value||
    (Number.isFinite(c.x)?Math.max(c.x,c.local)<.045:c.mean<.08)))return base
  if(!unresolved.length&&initial.value===' ')return base
- return hold('No qualified mark · '+evidence.filter(e=>e.observed>=.045||e.rawGray>=.08).map(e=>e.symbol+': '+e.failures.join(', ')).join(' / '))
+ return hold('No qualified mark · '+evidence.filter(e=>e.groupReview||e.observed>=.045||e.rawGray>=.08).map(e=>e.symbol+': '+[e.groupReview,...e.failures].filter(Boolean).join(', ')).join(' / '))
 }
 function marked(row){
  const scores=row.map(c=>c.score)
