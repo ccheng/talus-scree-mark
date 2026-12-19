@@ -37,7 +37,7 @@ jobs:
           else: raise RuntimeError('Production files not verified')
           with sync_playwright() as pw:
            b=pw.chromium.launch(args=['--no-sandbox'])
-           c=b.new_context(viewport={'width':390,'height':844'})
+           c=b.new_context(viewport={'width':390,'height':844})
            p=c.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
            p.goto(url);p.wait_for_function("navigator.serviceWorker.controller?.scriptURL.endsWith('?release=8318a2')",timeout=90000)
            p.get_by_text('Library',exact=True).first.wait_for(timeout=90000)
