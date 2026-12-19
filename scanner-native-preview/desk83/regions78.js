@@ -1,7 +1,8 @@
 import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
-import {circles,rim,sample,measure} from '../v73/src/scanner-collective.js'
+import {circles,rim,sample} from '../v73/src/scanner-collective.js'
+import {readResponses} from './recognition15.js'
 import {fitGridAffine} from '../v73/src/scanner-grid-fit.js'
 import {pick,assess} from './printed77.js'
 import {makeTemplate} from './batch76.js'
@@ -246,15 +247,9 @@ export function layout(blocks){
  return {mc,nr,wr,methods,names:[],pitch:pitch(wr[0]||mc[0]||nr[0])}
 }
 export function read(g,l,student=true){
- const base=measure(g,{mc:l.mc.filter((_,i)=>l.methods[i]==='empty'),nr:l.nr},{student})
- let j=0
- const mc=l.mc.map((r,i)=>{
-  if(l.methods[i]==='empty')return base.mc[j++]
-  const scores=[],k=pick(g,r,scores)
-  return {printed:true,scores,...(k===-2?{reason:'Check marks'}:{value:k<0?' ':'ABCDE'[k],method:'printed'})}
- })
+ const base=readResponses(g,l,{student})
  // Shield provisional grading, including multi-select and handwriting credit.
- const reading={mc,nr:base.nr}
+ const reading=base
  for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
   if(row.some(p=>p.unreadable))reading[k][i]={measured:reading[k][i],reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
  })

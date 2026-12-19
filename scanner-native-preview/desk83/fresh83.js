@@ -81,7 +81,7 @@ export async function benchmark(doc,files,open,signal,progress){
      try{blocks=model.revision===78?registerStudent(g,model.blocks):locate(g,model)}
      finally{
       const t=g.context?.recovery
-      if(t?.fitSites)row.fit={sites:t.fitSites,landmarks:t.landmarks,expected:t.referenceSites}
+      if(t?.fitSites)row.fit={sites:t.fitSites,landmarks:t.landmarks,expected:t.referenceSites,nearby:t.nearbySites,weakRows:t.weakRows}
      }
      row.registered=true
      row.anchors=blocks.registration?.anchors
@@ -97,10 +97,18 @@ export async function benchmark(doc,files,open,signal,progress){
     const confirm=/^Check/i.test(result.evidence||'')
     const items=new Map(result.items.map(t=>[t.id,t]))
     if(items.size!==qs.length||qs.some(([q])=>!items.has(q.id)))throw Error('Saved question layout differs from reread.')
-    row.audit=[]
+    row.audit=[];row.recovered={MC:0,NR:0};row.hand={}
     for(const [q,j] of qs){
      if(q.disabled)continue
      const item=items.get(q.id)
+     const kind=q.id.slice(0,2),idx=Number(q.id.slice(2))-1
+     const reading=result.reading?.[kind.toLowerCase()]?.[idx]
+     if(kind==='NR'){
+      const status=reading?.hand?.status
+      const code=['verified','uncertain','conflict','no frame','unavailable'].includes(status)?status:'unavailable'
+      row.hand[code]=(row.hand[code]||0)+1
+     }
+     if(!item.pending&&['MC','NR'].includes(kind)&&reading?.recovered)row.recovered[kind]++
      if(item.pending||!Number.isFinite(item.points)){row.pending.push(q.id)
       row.audit.push(capture(image,result,item))
       continue}
@@ -138,7 +146,7 @@ export function diagnostics(pages){
    status:['automatic','confirmation','blocked'].includes(r.status)?r.status:'unknown',
    stage:['profile','source','registration','reading','mapping','geometry','complete'].includes(r.stage)?r.stage:'unknown',
    stop:stops.find(s=>r.reason?.includes(s)),registered:!!r.registered,template:!!r.template,
-   fit:r.fit&&{sites:count(r.fit.sites),landmarks:count(r.fit.landmarks),expected:count(r.fit.expected)},
+   fit:r.fit&&{sites:count(r.fit.sites),landmarks:count(r.fit.landmarks),expected:count(r.fit.expected),nearby:count(r.fit.nearby),weakRows:count(r.fit.weakRows)},
    anchors:count(r.anchors),projected:count(r.projected),nameReview:!!r.identityReview,
    responses:count(r.count),scorable:read?count(r.count-r.pending.length):0,
    needsReview:read?count(r.pending.length):0,unread:read?0:count(r.count)}
@@ -153,11 +161,15 @@ export function diagnostics(pages){
   const {pages,automatic,confirmation,blocked,registered,readable,uncertain,unread}=summary(group)
   return {version:group[0].k+1,position:group[0].p+1,pages,automatic,confirmation,blocked,registered,readable,uncertain,unread}
  })
- const reviews={}
+ const reviews={},handwriting={},recovered={MC:0,NR:0}
+ for(const r of pages){
+  for(const k of ['MC','NR'])recovered[k]+=count(r.recovered?.[k])||0
+  for(const k of ['verified','uncertain','conflict','no frame','unavailable'])if(count(r.hand?.[k]))handwriting[k]=(handwriting[k]||0)+r.hand[k]
+ }
  for(const r of pages)for(const a of r.audit||[]){
   if(!['MC','NR','WR'].includes(a.kind)||!['position','multiple','uncertain','format','handwriting','blank','limit','review'].includes(a.code))continue
   const key=a.kind+' '+a.code
   reviews[key]=(reviews[key]||0)+1
  }
- return {build:'83.14',reviews,byPosition,pages:records}
+ return {build:'83.15',reviews,recovered,handwriting,byPosition,pages:records}
 }

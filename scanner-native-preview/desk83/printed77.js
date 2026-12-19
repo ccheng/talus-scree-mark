@@ -1,3 +1,4 @@
+import {readResponses} from './recognition15.js'
 import {patch,collect} from './evidence83.js'
 import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
@@ -100,7 +101,7 @@ function read(g,l){
  })
  return {mc,nr}
 }
-export function assess(g,l,answers,reading=read(g,l)){
+export function assess(g,l,answers,reading=readResponses(g,{...l,methods:l.mc.map(()=>'printed')},{legacyPrinted:true})){
  collect(g,l,reading)
  const t=makeTemplate(l),items=provisional(t,answers,reading,true).items,d=l.pitch
  for(let [i,r] of l.wr.entries()){
@@ -115,7 +116,7 @@ export function assess(g,l,answers,reading=read(g,l)){
 export function extra(image,profile,answers){
  const g=toGrayImage(image),l=discover(g)
  if(!matches(profile.layout,l))throw Error('Different printed layout')
- const reading=read(g,l)
+ const reading=readResponses(g,{...l,methods:l.mc.map(()=>'printed')},{legacyPrinted:true})
  return {layout:l,reading,...assess(g,l,answers,reading),audit:[],evidence:'Registered'}
 }
 export async function printedBatch(key,stack,signal,progress,confirm,records){
