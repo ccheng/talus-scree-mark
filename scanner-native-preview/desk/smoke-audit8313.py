@@ -50,11 +50,8 @@ for size in (5,6):
             raw=f.value.path().read_text()
             assert 'PRIVATE' not in raw and 'teacher' not in raw and 'points' not in raw
             d=json.loads(raw)
-            assert d['byPosition'][0]['automatic']==(0 if size==5 else 4)
-            assert d['singleVersionScenario']['additionalPages']==(4 if size==5 else 1)
-            assert d['pages'][3]["print"]['unmatchedRows']==[8,9,10,11,12]
-            assert d['pages'][4]['status']=='blocked'
-            assert d['pages'][4]['scorable']==12 and d['pages'][4]['print']['matched']==0
+            assert d['byPosition'][0]['automatic']==size
+            assert all(q['status']=='automatic' and 'print' not in q for q in d['pages'])
             assert d['byPosition'][0]['readable']==12*size
             assert p.evaluate('JSON.stringify(a)')==before and not alerts
             click('Close')

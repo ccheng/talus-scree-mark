@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.13 · Review</title>
+<title>Scree Mark · Assessment desk · V83.14 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -86,7 +86,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.13 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.14 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -506,7 +506,7 @@ function recoveryNotice(result){
 function pageProof(im,result,p,v,files){
  const section=document.createElement('section'),moving=!!files
  const projected=['mc','nr','wr'].flatMap(k=>result.layout?.[k]?.flat()||[]).filter(t=>t.projected)
- const note=projected.length?'Check the orange rings against the paper.':result.evidence==='consistent'?'Printed regions match.':result.evidence==='inconclusive'?'Print comparison could not establish the version.':result.evidence||'Check the version.'
+ const note=projected.length?'Check the orange rings against the paper.':result.evidence||'Check the version.'
  section.innerHTML='<h3>Page '+(p+1)+' · Version '+esc(label(v))+'</h3><p>'+esc(note)+'</p>'+recoveryNotice(result)+'<div class="proofScroll"><canvas></canvas></div>'+
  (moving?'<details><summary>View destination key · Page '+(p+1)+'</summary></details><label><input class="moveCheck" type="checkbox"> I checked page '+(p+1)+' against version '+esc(label(v))+' and verified the student and bubble positions.</label>':'')
  drawSites(im,result.layout,section.querySelector('canvas'),moving||projected.length)
@@ -616,7 +616,7 @@ function uploadOne(i,part,photo){
  if(doc!==a||!$('#modal').open)return
  staged={doc,bytes,row,i,part,samples}
  const summary=r=>r?r.cells.reduce((s,c,j)=>s+(doc.qs[j].disabled?0:c.score||0),0)+' awarded · '+r.cells.filter((c,j)=>!doc.qs[j].disabled&&c.score===null).length+' pending':'New submission'
- modal(name+' · Version '+label(doc),'<p>Existing · '+summary(doc.rows[i])+'</p><p>Proposed · '+summary(row)+'</p><p>Print comparison · '+esc(evidence.join(', '))+'</p><div id="proof"></div><label><input type="checkbox" id="verified"> I checked the student, page order and version against the key.</label>'+button(i<0?'Add submission':'Accept replacement','commitOne()','primary'))
+ modal(name+' · Version '+label(doc),'<p>Existing · '+summary(doc.rows[i])+'</p><p>Proposed · '+summary(row)+'</p><p>Registration · '+esc(evidence.join(', '))+'</p><div id="proof"></div><label><input type="checkbox" id="verified"> I checked the student, page order and version against the key.</label>'+button(i<0?'Add submission':'Accept replacement','commitOne()','primary'))
  $('#proof').append(...previews)
  }catch(e){closeModal();throw e}finally{busy=false;await pdf?.close()}
  }
@@ -928,7 +928,7 @@ function append81(photo){
  filePick(".pdf",receive)
 }
 function createDesk(ver=''){adding=ver
- modal(adding?'Add version '+adding:'New assessment',(adding?'':button('Prepare profile without students','profileForm()'))+'<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="v81" onchange="if(this.checked)for(const id of [&quot;unified&quot;,&quot;regions&quot;,&quot;printed&quot;])document.getElementById(id).checked=false"> Universal initialization · V83</label><label><input type="checkbox" id="unified"  onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and source order.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
+ modal(adding?'Add version '+adding:'New assessment',(adding?'':button('Prepare profile without students','profileForm()'))+'<p>Standard scanning needs three students. The experimental readers accept one or more. For a combined stack, supply one complete key PDF and one student PDF.</p><label>Assessment name<input id="title" placeholder="Unit assessment"></label><label>Pages per student <select id="count" onchange="parts(+this.value)">'+range(8).map(i=>'<option>'+(i+1)+'</option>').join('')+'</select></label><label>PDF arrangement<select id="mode" onchange="parts(+document.getElementById(&quot;count&quot;).value)"><option value="separate">Separate files per page position</option><option value="consecutive">One stack · consecutive student papers</option><option value="grouped">One stack · all first pages, then seconds</option></select></label><label><input type="checkbox" id="v81" onchange="if(this.checked)for(const id of [&quot;unified&quot;,&quot;regions&quot;,&quot;printed&quot;])document.getElementById(id).checked=false"> Universal initialization · V83</label><label><input type="checkbox" id="unified"  onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;printed&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Unified recognition · V80 preview</label><small>Mixed regions with recurring geometry from three or more papers. Inspect recovered pages before including them. Leave all modes unchecked for Standard.</small><label><input type="checkbox" id="regions" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;printed&quot;).checked=false"> Automatic regions · V78 experimental</label><small>Use matching key and student layouts. Check every region and its order before marking. Names are suggestions only.</small><label><input type="checkbox" id="printed" onchange="if(this.checked)document.getElementById(&quot;v81&quot;).checked=document.getElementById(&quot;unified&quot;).checked=document.getElementById(&quot;regions&quot;).checked=false"> Printed letters inside bubbles · experimental</label><small>Use for four-choice columns with numerical grids. Check alphabetical name suggestions. Teacher score rows start at zero and the separate half mark adds 0.5. Leave score rows empty on the key. Confirm the layout and maxima before marking.</small><div id="parts"></div><label><input id="order" type="checkbox"> I checked the key and page order. All papers in this stack use this key. Separate mixed versions before import.</label><p class="sub">This preview saves PDFs and results locally. Use synthetic or de-identified tests.</p>'+button('Save inputs','newDesk()','primary'))
  parts(1);if(adding){$('#title').value=a.title;$('#title').disabled=true}
 }
 function parts(n){if($('#mode').value!=='separate')n=1;$('#parts').innerHTML=range(n).map(p=>($('#mode').value==='separate'?'<h3>Page '+(p+1)+'</h3>':'')+'<label>Key PDF<input type="file" class="pdf" accept="application/pdf"></label><label>Student stack<input type="file" class="pdf" accept="application/pdf"></label>').join('');photoButtons(document.querySelectorAll('.pdf'))}
@@ -967,31 +967,34 @@ function readTotals(){
  try{const value=JSON.parse(localStorage.getItem(reportKey12()));return Array.isArray(value)&&value[0]?.totals?value:[]}catch{return []}
 }
 function saveFreshDiagnostics(){
- if(freshReport?.doc===a)download(JSON.stringify(freshReport.diagnostics,null,2),'fresh-layouts-v83-13.json','application/json')
+ if(freshReport?.doc===a)download(JSON.stringify(freshReport.diagnostics,null,2),'fresh-layouts-v83-14.json','application/json')
 }
 function showFresh(){
  if(freshReport?.doc!==a)return
  const {pages,history,diagnostics:d,totals:t}=freshReport
  const table=(title,labels)=>'<h3>'+title+'</h3><table class="run13"><thead><tr><th>Measure</th>'+history.map((h,i)=>'<th>'+(i?'Prior':'Now')+'<br>'+esc(h.build)+'</th>').join('')+'</tr></thead><tbody>'+
  Object.entries(labels).map(([k,label])=>'<tr><td>'+label+'</td>'+history.map(h=>'<td>'+esc(h.totals[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
- const groups=d.byPosition.map(g=>'<p><b>Version '+esc(pages.find(p=>p.k+1===g.version).version)+' · Page '+g.position+'</b><br>'+g.registered+' of '+g.pages+' registered · '+g.automatic+' accepted · '+g.confirmation+' to confirm · '+g.blocked+' blocked<br>'+g.printFlags+' print warnings · '+g.readable+' scorable · '+g.uncertain+' uncertain · '+g.unread+' unread</p>').join('')
- const s=d.singleVersionScenario
- const scenario=s?'<details><summary>What if the whole stack is one verified version?</summary><p>If you independently verified every paper, treating partial print matches as warnings would free '+s.additionalPages+' more pages. That would add '+s.additionalScorable+' scorable responses and '+s.additionalReview+' requiring review. This estimate changes no grades or automatic counts.</p></details>':''
+ const groups=d.byPosition.map(g=>'<p><b>Version '+esc(pages.find(p=>p.k+1===g.version).version)+' · Page '+g.position+'</b><br>'+g.registered+' of '+g.pages+' registered · '+g.automatic+' accepted · '+g.confirmation+' to confirm · '+g.blocked+' blocked<br>'+g.readable+' scorable · '+g.uncertain+' uncertain · '+g.unread+' unread</p>').join('')
  const issues=pages.map((p,i)=>{
-  const print=p.print?.outcome==='inspect'?p.print.matched+' of '+p.print.rows+' question-number areas matched the other scans. Rows without a majority match include '+p.print.unmatched.join(', ')+'.':''
-  const notes=[p.reason,print,p.identityReview?'Check name':'',p.pending.length?'Review '+p.pending.join(', '):'',...p.differences.map(d=>d.id+' · automatic '+d.automatic+' / teacher '+d.teacher)].filter(Boolean)
+  const notes=[p.reason,p.fit&&!p.registered?'Template fit failed · '+p.fit.sites+' reference sites · '+p.fit.landmarks+' candidate landmarks on the page':'',p.identityReview?'Check name':'',p.pending.length?'Review '+p.pending.join(', '):'',...p.differences.map(d=>d.id+' · automatic '+d.automatic+' / teacher '+d.teacher)].filter(Boolean)
   return notes.length?'<div class="card"><b>'+esc(p.version)+' · Paper '+(p.i+1)+' · Page '+(p.p+1)+'</b><p>'+esc(notes.join(' · '))+'</p>'+(p.ref?button('View scan','freshScan('+i+')'):'')+'</div>':''
  }).join('')
  modal('Fresh run · results','<div class="fresh13"><p>Saved marking is unchanged. The reader could score <b>'+t.readable+' of '+(t.readable+t.uncertain+t.unread)+'</b> responses before page checks. '+t.marked+' passed all checks.</p>'+
  '<p><b>Of '+t.withheld+' withheld responses</b><br>'+t.heldReadable+' scorable · '+t.heldUncertain+' uncertain · '+t.unread+' unread</p>'+
- button('Download fresh diagnostics','saveFreshDiagnostics()','primary')+'<small>Layout checks and counts only. No names, images, answers or grades.</small>'+
- '<h3>By page position</h3>'+groups+scenario+
- table('Page checks',{pages:'Pages tested',registered:'Registered',automatic:'Accepted automatically',confirmation:'To confirm',blocked:'Blocked',printFlags:'Print warnings',names:'Name grids to check'})+
- '<p>Print checks compare areas beside the choices. They cannot identify the version label.</p>'+
+ (t.uncertain?button('Visual recognition audit ('+t.uncertain+')','openAudit14()','primary')+'<p>'+Object.entries(d.reviews).map(([k,n])=>esc(k)+' · '+n).join(' / ')+'</p>':'')+
+ button('Download fresh diagnostics','saveFreshDiagnostics()','primary')+'<small>Layout checks and review counts only. No names, images, answers or grades.</small>'+
+ '<h3>By page position</h3>'+groups+
+ table('Page checks',{pages:'Pages tested',registered:'Registered',automatic:'Accepted automatically',confirmation:'To confirm',blocked:'Blocked',names:'Name grids to check'})+
+ '<p>Each stack uses its assigned key. Bubble layout cannot identify a version. Use Papers → Change version for a misplaced paper.</p>'+
  table('Reader output on all pages',{readable:'Scorable',uncertain:'Needs review',unread:'Unread'})+
  table('After page checks',{marked:'Marked automatically',pending:'Responses to review',withheld:'Withheld',compared:'Teacher marks compared',disagreements:'Different marks'})+
  '<p>Scorable means the reader proposed a mark. Accuracy still requires independent checking. Prior runs may use different settings. A dash means unavailable.</p><h3>Items to check</h3>'+(issues||'None')+'</div>')
  $('#modal').scrollTop=0
+}
+async function openAudit14(){
+ const report=freshReport
+ const {showAudit}=await import('./audit14.js')
+ if(report?.doc===a&&report===freshReport)showAudit(report.pages,modal,showFresh)
 }
 async function freshScan(i){
  const report=freshReport,[file,n]=report.pages[i].ref
@@ -1013,7 +1016,7 @@ async function freshRun(){
   const [{benchmark},files]=await Promise.all([import('./fresh83.js'),allFiles(doc.id),models()])
   const result=await benchmark(doc,files,pdfOpen,ctl.signal,(stage,n,total)=>{$('#freshProgress').textContent=stage+' page '+n+' of '+total})
   if(!m.open||doc!==a)return
-  const history=[{build:'83.13',totals:result.totals},...readTotals().slice(0,1)]
+  const history=[{build:'83.14',totals:result.totals},...readTotals().slice(0,1)]
   try{localStorage.setItem(reportKey12(),JSON.stringify(history))}catch{}
   freshReport={doc,...result,history}
   render();showFresh()
@@ -1049,7 +1052,7 @@ async function inspectHolds(i,p){
  const m=$('#modal')
  modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
  const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
- const report={build:'83.13',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ const report={build:'83.14',check:'Read-only layout replay, without grading or handwriting',pages:[]}
  try{
   const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
   async function source([index,n]){
@@ -1086,7 +1089,7 @@ async function inspectHolds(i,p){
   }
   if(!active())return
   status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
-  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-13.json','application/json')
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-14.json','application/json')
   const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
   b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
   if(all)saveReport()
@@ -1163,7 +1166,7 @@ function drawSites(im,layout,cv,on){
  }
 }
 async function approveReprocess(im,v,i,p,signal,result,files){
- const review=result.versionReview
+ const review=/version|excluded/i.test(holds(v).find(t=>t.p===p&&t.i===i)?.reason||'')
  let key
  if(review){
   const [index,page]=keyRef(v,p),pdf=await pdfOpen(files[index])
@@ -1171,7 +1174,7 @@ async function approveReprocess(im,v,i,p,signal,result,files){
   signal.throwIfAborted()
  }
  const m=$('#modal'),h=holds(v).find(t=>t.p===p&&t.i===i)
- modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason==='Excluded during page verification'?'Previously excluded. Accepting this page will include it in marking.':result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p>'+recoveryNotice(result)+'<label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div>'+(review?'<p>Print beside '+review.matched+' of '+review.rows+' rows matched the reference scans. Compare the student page above with the saved key below. If unsure, keep the previous result.</p><div class="proofScroll"><canvas id="keyProof83"></canvas></div><label><input type="checkbox" id="version83"> I checked the version and question order against this key.</label>':'')+'<div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
+ modal('Check page '+(p+1)+' · Version '+label(v),'<b>'+esc(v.rows[i].name)+'</b><p>'+esc(h?.reason==='Excluded during page verification'?'Previously excluded. Accepting this page will include it in marking.':result.evidence||h?.reason)+'</p><p>Check that the rings follow the printed bubbles and that question numbers match the key. Orange rings use recovered positions.</p>'+recoveryNotice(result)+'<label><input type="checkbox" id="overlay83" checked> Show detected bubbles</label><div class="proofScroll"><canvas id="proof83"></canvas></div>'+(review?'<p>Compare the student page above with the saved key below. If unsure, keep the previous result.</p><div class="proofScroll"><canvas id="keyProof83"></canvas></div><label><input type="checkbox" id="version83"> I checked the version and question order against this key.</label>':'')+'<div class="grid"><table><thead><tr><th>Item</th><th>Previous</th><th>Proposed</th></tr></thead><tbody>'+proposedPage(v,i,p,result)+'</tbody></table></div><p>Accept only if the student, layout and version match. Keeping the previous result leaves existing holds in place.</p>'+button('Keep previous result','')+button('Accept reread','','primary'))
  const version=$('#version83'),accept=m.querySelector('.primary')
  if(review){
   drawSites(key,null,$('#keyProof83'),false)
@@ -1226,7 +1229,7 @@ async function reprocess(part,only,heldOnly=false){
     const result=await additionalPage(im,v.profiles[p],answers,nameOCR,true)
     ctl.signal.throwIfAborted()
     const held=v.qs.some((q,j)=>q.part===p&&r.cells[j].held)
-    if((result.versionReview||held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal,result,files)){skipped++;continue}
+    if((held||/^Check/i.test(result.evidence||''))&&!await approveReprocess(im,v,i,p,ctl.signal,result,files)){skipped++;continue}
     ctl.signal.throwIfAborted()
     mergePage(v,r,p,result,(c,q,g)=>({score:c.pending?null:Number(c.points),...reviewData(c),mcClear:c.mcClear,value:c.raw||'',edit:c.effective!==c.raw?c.effective:undefined,method:c.method,unresolved:c.unresolved??!!c.pending,image:c.image||(q.type==='NR'?crop(g.audit?.[Number(q.id.slice(2))-1]):undefined)}),i)
     if(r.retryErrors)delete r.retryErrors[p]
@@ -1376,7 +1379,7 @@ async function scan(){
  const [{scanBatch},{confirmRecoveredKey},{createScannerDiagnostics}]=await Promise.all([import('./profile81.js'),import('./key82.js'),import('../v73/src/scanner-diagnostics-d9jk2.js')])
  const files=await getFiles(a.id),records=new Map(),file=i=>pagesFile(files,p,i)
  records.report=report
- let {results,answers,maxima=[]}=await scanBatch(a,file(0),file(1),ctl.signal,t=>$('#status').textContent=t,confirmRecoveredKey,records,nameOCR,createScannerDiagnostics('cd7bd71671cdd47afe878712'))
+ let {results,answers,maxima=[]}=await scanBatch(a,file(0),file(1),ctl.signal,t=>$('#status').textContent=t,(input,signal)=>confirmRecoveredKey({...input,assignedVersion:label(a)},signal),records,nameOCR,createScannerDiagnostics('cd7bd71671cdd47afe878712'))
  ctl.signal.throwIfAborted()
  let qs=Object.entries(answers).map(([id,key])=>({id,key,...mcRules.settings(answers,id),anyOrder:nrOrder.any(answers,id),type:id.startsWith('NR')?'NR':'MC',module:'Part '+(p+1),level:'All',outcome:'All',part:p}))
  if(a.printed&&!confirm('Check page '+(p+1)+' against the original. Found '+qs.filter(q=>q.type==='MC').length+' multiple choice, '+qs.filter(q=>q.type==='NR').length+' numerical and '+maxima.length+' teacher score rows. Cancel if any are missing or unexpected.'))return
@@ -1442,7 +1445,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=8313',location.href).href
+ const url=new URL('./sw.js?release=8314',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller

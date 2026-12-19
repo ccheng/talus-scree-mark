@@ -8,7 +8,7 @@ import {classifySites,contextualPage,reconcile} from '../v73/src/scanner-context
 import {writingReader} from '../v73/src/scanner-collective-writing.js';
 import {openPdf,importPdfSheet} from '../v73/src/pdf-input.js';
 import {toGrayImage} from '../v73/src/omr-image.js';
-import {numberedLayout,recurring,allSites,register,measure,printWindows,peerEvidence} from '../v73/src/scanner-collective.js';
+import {numberedLayout,recurring,allSites,register,measure} from '../v73/src/scanner-collective.js';
 import {gradeScan} from '../v73/src/grading.js';
 
 export function makeTemplate(layout){
@@ -196,15 +196,13 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
     counts.nrSingle=(counts.nrSingle??0)+reading.nr.filter(r=>r.value?.trim()).length;
     try{reading.contrast=contrastRead(g,pose.layout);}catch{reading.contrast=null;}
     collect(g,pose.layout,reading)
-    pages.push({page,reading,recoveredPose:!original,windows:printWindows(g,pose.layout)});
+    pages.push({page,reading,recoveredPose:!original});
    }catch(e){signal.throwIfAborted();pages.push({page,error:'Page measurement failed'});}
   }
   const good=pages.filter(p=>p.reading);
   counts.registered=good.length;
   if(!good.length)stop('No student page matched the recurring layout.');
-  const peers=good.slice(0,17);
-  for(const p of good)p.evidence=p.recoveredPose?'inspect':peerEvidence(p.windows,peers.filter(q=>q!==p).map(q=>q.windows));
-  counts.printVerified=good.filter(p=>p.evidence==="consistent").length;
+  for(const p of good)p.evidence=p.recoveredPose?'inspect':'inconclusive';
   counts.phase="confirmation";
   const confirmation=await confirm({template,batchReview:{total:pages.length,failed:pages.length-good.length,
     sheets:good.map(({page,evidence,recoveredPose})=>({page,evidence,recoveredPose})),renderPage:page=>pdf.render(page)},observations:observations(template,keyReading),keyImage,
@@ -213,11 +211,11 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
   const supplied=confirmation.answers;
   for(const p of good)p.identity=approvedPage(p,confirmation);
   counts.included=good.filter(p=>p.identity).length;
-  records.profile={revision:76,dims,hints:hints.map(({x,y,radius,ocr})=>({x,y,radius,ocr:!!ocr})),layout,peers:good.filter(x=>x.identity).slice(0,17).map(x=>x.windows.map(w=>Array.from(w)))};
+  records.profile={revision:76,dims,hints:hints.map(({x,y,radius,ocr})=>({x,y,radius,ocr:!!ocr})),layout,peers:[]};
   const answers=Object.fromEntries(template.items.map(t=>[t.id,t.kind==='nr'?supplied[t.id].trim().padEnd(4):supplied[t.id]]));
   mcRules.attach(tagged(answers,confirmation.anyOrder),confirmation.settings)
   counts.phase="grading";
-  const results=pages.map(p=>p.error?p:{page:p.page,holdReason:!p.identity?(confirmation.excluded.has(p.page)?'Excluded during page verification':'Page requires version verification'):undefined,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
+  const results=pages.map(p=>p.error?p:{page:p.page,holdReason:!p.identity?(confirmation.excluded.has(p.page)?'Excluded during page verification':'Page requires alignment verification'):undefined,reading:p.reading,grade:provisional(template,answers,p.reading,p.identity)});
   for(const p of results)for(const [j,q] of (p.reading?.nr??[]).entries()){
    const s=q.hand?.sequences;
    if(!s?.shadow)continue;
@@ -286,8 +284,7 @@ export async function additionalPage(image,profile,answers){
  const g=toGrayImage(image),points=classifySites(g,profile.hints).usable
  const pose=register(profile.layout,points)
  if(!pose)throw Error('This sheet could not be registered to the saved layout.')
- const evidence=peerEvidence(printWindows(g,pose.layout),profile.peers)
- if(evidence==='inspect')throw Error('Printed regions differ from the saved version. Check the paper.')
+ const evidence='Registered'
  const reading=measure(g,pose.layout),template=makeTemplate(profile.layout)
  const writer=writingReader(new AbortController().signal),audit=[]
  try{
@@ -296,5 +293,5 @@ export async function additionalPage(image,profile,answers){
  }catch{for(const q of reading.nr)q.hand={status:'unavailable'}}
  finally{writer.close()}
  collect(g,pose.layout,reading)
- return {layout:pose.layout,items:provisional(template,answers,reading,true).items,audit,evidence}
+ return {layout:pose.layout,reading,items:provisional(template,answers,reading,true).items,audit,evidence}
 }

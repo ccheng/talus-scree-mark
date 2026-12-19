@@ -9,19 +9,20 @@ with sync_playwright() as pw:
     p.on('dialog',lambda d:d.accept('B' if d.type=='prompt' else None))
     p.goto('http://localhost:8782/desk/')
     def click(t):p.get_by_text(t,exact=True).first.click()
-    def mark(key,student):
+    def mark(key,student,version):
         p.check('#v81')
         for i,f in enumerate([key,student]):
             p.locator('.pdf').nth(i).set_input_files(f)
         p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
+        p.get_by_text('Confirm assessment · Version '+version,exact=True).wait_for()
         click('Inspect page')
         if p.locator('[aria-label="Student page"] option').first.inner_text().find('held')>=0:click('I checked this page against the key. Include it')
         p.locator('.recovered-key-agree input').check();click('Confirm key and mark')
         p.wait_for_function('a.next===1 && !busy')
     click('Library');click('New assessment');p.fill('#title','Synthetic transfer')
-    mark(source(key=True),source(key=False,size=1))
+    mark(source(key=True),source(key=False,size=1),'A')
     p.evaluate('addVersion()')
-    mark(source(key=True,mc=list("BBCDABCDABCD")),source(key=False,size=1,stroke=True))
+    mark(source(key=True,mc=list("BBCDABCDABCD")),source(key=False,size=1,stroke=True),'B')
     assert p.evaluate("a.qs[0].key==='B' && a.rows[0].cells[0].score===0 && !held()")
     p.context.set_offline(True)
     p.evaluate("""async()=>{a.rows[0].cells[1]={score:0,method:'Teacher override'};await save()}""")

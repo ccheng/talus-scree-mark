@@ -1,7 +1,7 @@
 import * as mcRules from './mc82.js'
 import {tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
-import {circles,rim,sample,measure,printWindows,peerEvidence,verifyPrint} from '../v73/src/scanner-collective.js'
+import {circles,rim,sample,measure} from '../v73/src/scanner-collective.js'
 import {fitGridAffine} from '../v73/src/scanner-grid-fit.js'
 import {pick,assess} from './printed77.js'
 import {makeTemplate} from './batch76.js'
@@ -250,13 +250,13 @@ export function read(g,l,student=true){
  let j=0
  const mc=l.mc.map((r,i)=>{
   if(l.methods[i]==='empty')return base.mc[j++]
-  const k=pick(g,r)
-  return k===-2?{reason:'Check marks',printed:true,scores:r.map(p=>sample(g,p,'nr'))}:{value:k<0?' ':'ABCDE'[k],method:'printed'}
+  const scores=[],k=pick(g,r,scores)
+  return {printed:true,scores,...(k===-2?{reason:'Check marks'}:{value:k<0?' ':'ABCDE'[k],method:'printed'})}
  })
  // Shield provisional grading, including multi-select and handwriting credit.
  const reading={mc,nr:base.nr}
  for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
-  if(row.some(p=>p.unreadable))reading[k][i]={reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
+  if(row.some(p=>p.unreadable))reading[k][i]={measured:reading[k][i],reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
  })
  return reading
 }
@@ -406,44 +406,15 @@ async function process(image,g,blocks,answers,writer,signal,record){
  })
  return {items,reading,audit,...reviewNeeds(blocks)}
 }
-// Rereads and diagnostics must apply the same saved print comparison.
-export function pageEvidence(g,blocks,profile,audit){
- const windows=printWindows(g,layout(blocks)),peers=profile.peers||[]
- const comparison=peerEvidence(windows,peers)
- if(audit)Object.assign(audit,{outcome:comparison,rows:windows.length,peers:peers.length})
- if(comparison==='inspect'){
-  // Ask the same verifier for one row at a time. Its minimum is four
-  // windows. This diagnostic never participates in the acceptance decision.
-  const repeat=w=>Array(4).fill(w)
-  const unmatched=[]
-  const matched=windows.filter((w,i)=>{
-   const match=verifyPrint(repeat(w),peers.map(p=>repeat(p[i])))
-   if(!match)unmatched.push(i+1)
-   return match
-  }).length
-  if(audit)Object.assign(audit,{matched,unmatched})
-  g.printComparison={rows:windows.length,matched,peers:peers.length}
-  // Only the interactive reread can request a proposal for a partial
-  // print match. Structural conflicts never reach the print check.
-  if(matched&&blocks.registration?.method.startsWith('template'))g.versionReview=true
-  throw Error('Check the printed version.')
- }
- return blocks.recovered&&!blocks.template?'Check recovered geometry':blocks.short?'Check short layout':comparison
+// A teacher assigns each stack to a key. Geometry can still require inspection.
+export function pageEvidence(g,blocks){
+ return blocks.recovered&&!blocks.template?'Check recovered geometry':blocks.short?'Check short layout':'Registered'
 }
-export async function extra(image,profile,answers,strategy,ocr,preview=false,audit){
+export async function extra(image,profile,answers,strategy,ocr){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
- let evidence,versionReview
- try{evidence=pageEvidence(g,blocks,profile,audit)}
- catch(e){
-  // Only the read-only benchmark measures behind a print hold. Never
-  // grant permission to commit these provisional readings.
-  if(!(audit&&g.printComparison)&&(!preview||!g.versionReview))throw e
-  if(audit)audit.partial=!!g.versionReview
-  versionReview=g.printComparison
-  evidence='Check the printed version against the saved key.'
- }
+ const evidence=pageEvidence(g,blocks)
  const signal=new AbortController().signal,writer=writingReader(signal)
- try{return {layout:layout(blocks),versionReview,...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
+ try{return {layout:layout(blocks),...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
  finally{writer.close()}
 }
 export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){
@@ -476,13 +447,13 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    try{
     const regions=strategy?strategy.locate(g,model):registerStudent(g,blocks)
     entry.registration=regions.registration?.method||'aligned'
-    sheets.push({page,regions,recoveredPose:!!regions.recovered,windows:printWindows(g,layout(regions))})
+    sheets.push({page,regions,recoveredPose:!!regions.recovered})
    }catch(e){signal.throwIfAborted();records.set(page,{failure:e.message});entry.failure=/^(Incomplete numerical panel|Different |No answer regions|Region moved|Short layout|Layout mismatch|Insufficient registration|Unsupported projected|Unverified bubble)/.test(e.message)?e.message:'Registration error'}
    finally{entry.discovery=g.discovery;if(g.context)entry.context=g.context}
   }
   if(report)report.registered=sheets.length
   if(!sheets.length)throw Error('0 of '+pages.length+' papers registered. Download diagnostics on Overview for the page breakdown.')
-  for(const s of sheets)s.evidence=s.regions.short||s.regions.recovered&&!s.regions.template?'inspect':peerEvidence(s.windows,sheets.filter(t=>t!==s).slice(0,17).map(t=>t.windows))
+  for(const s of sheets)s.evidence=s.regions.short||s.regions.recovered&&!s.regions.template?'inspect':'inconclusive'
   const verification=await confirm({template,observations,keyImage,studentReference:await renderPage(sheets[0].page),referenceSource:'collective',
    batchReview:{total:pages.length,failed:pages.length-sheets.length,sheets,renderPage}},signal)
   if(!verification?.batchConfirmed)throw Error('Confirm the key and stack first.')
@@ -501,7 +472,7 @@ export async function regionalBatch(key,stack,signal,progress,confirm,records,oc
    results.push({page,...names,reading,identityReview,responseReview,grade:{status:'provisional',items,score:items.reduce((n,t)=>n+Number(t.points||0),0),pending:items.filter(t=>t.pending).length}})
   }
 
-  records.profile={...model,peers:approved.slice(0,17).map(s=>s.windows.map(w=>Array.from(w)))}
+  records.profile={...model,peers:[]}
   return {results,answers,maxima:l.wr.map(r=>r.length-2)}
  }finally{writer.close();await pdf.close()}
 }

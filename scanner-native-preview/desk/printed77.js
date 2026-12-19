@@ -76,20 +76,24 @@ function matches(a,b){
  }
  return true
 }
-export function pick(g,row){
+export function pick(g,row,trace){
  const scores=row.map(p=>sample(g,p,'nr'))
+ if(trace)trace.push(...scores)
  if(scores.some(s=>s===null||s>.28&&s<.56))return -2
  const hits=scores.flatMap((s,i)=>s>=.56?[i]:[])
  return hits.length>1?-2:hits[0]??-1
 }
 function read(g,l){
- const mc=l.mc.map(row=>{let i=pick(g,row);return i===-2?{reason:'Check marks',printed:true,scores:row.map(p=>sample(g,p,'nr'))}:{value:i<0?' ':'ABCD'[i],method:'printed'}})
+ const mc=l.mc.map(row=>{
+  const scores=[],i=pick(g,row,scores)
+  return {scores,printed:true,...(i===-2?{reason:'Check marks'}:{value:i<0?' ':'ABCD'[i],method:'printed'})}
+ })
  const nr=l.nr.map(row=>{
   let v='',slots=[]
   for(let j=0;j<4;j++){
    const col=row.slice(2).filter((p,k)=>k%4===j)
    if(j===1||j===2)col.push(row[j-1])
-   const i=pick(g,col);slots.push({fractions:col.map(p=>sample(g,p,'nr')),reason:i===-2?'Check marks':undefined})
+   const fractions=[],i=pick(g,col,fractions);slots.push({fractions,value:i===-2?undefined:i===-1?' ':i===10?'.':String(i),reason:i===-2?'Check marks':undefined})
    v+=i===-2?'?':i===-1?' ':i===10?'.':String(i)
   }
   return v.includes('?')||!/^ *[0-9]+(?:\.[0-9]+)? *$/.test(v)?{reason:'Check numerical response',printed:true,slots}:{value:v,printed:true,slots}
@@ -100,7 +104,8 @@ export function assess(g,l,answers,reading=read(g,l)){
  collect(g,l,reading)
  const t=makeTemplate(l),items=provisional(t,answers,reading,true).items,d=l.pitch
  for(let [i,r] of l.wr.entries()){
-  const max=r.length-2,k=pick(g,r.slice(0,-1)),bonus=pick(g,r.slice(-1))
+  const scores=[],max=r.length-2,k=pick(g,r.slice(0,-1),scores),bonus=pick(g,r.slice(-1),scores)
+  ;(reading.wr??=[]).push({scores,k,bonus,max,printed:true})
   const score=k+(bonus===0?.5:0),pending=k<0||bonus===-2||score>max
   items.push({blankWR:k===-1&&bonus===-1,id:'WR'+(i+1),points:pending?0:score,pending,raw:pending?'':String(score),method:'Teacher score',image:patch(g,r[0].x-d,r[0].y-d,r.at(-1).x-r[0].x+2*d,2*d)})
  }
@@ -110,7 +115,8 @@ export function assess(g,l,answers,reading=read(g,l)){
 export function extra(image,profile,answers){
  const g=toGrayImage(image),l=discover(g)
  if(!matches(profile.layout,l))throw Error('Different printed layout')
- return {layout:l,...assess(g,l,answers),audit:[],evidence:'Check printed version'}
+ const reading=read(g,l)
+ return {layout:l,reading,...assess(g,l,answers,reading),audit:[],evidence:'Registered'}
 }
 export async function printedBatch(key,stack,signal,progress,confirm,records){
  const pdf=await openPdf(stack,signal)

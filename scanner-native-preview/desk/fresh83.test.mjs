@@ -59,7 +59,7 @@ test('several undetected filled bubbles still read current ink at registered pos
 })
 
 import {diagnostics} from './fresh83.js'
-test('held results split scorable, pending and unread with a separate partial-match estimate',()=>{
+test('historical page holds still partition all responses without granting a print waiver',()=>{
  const pages=Array.from({length:15},(_,i)=>({k:0,i,p:0,status:'confirmation',stage:'print',registered:true,template:true,measured:true,count:29,pending:['NR2'],print:{outcome:'inspect',matched:14,rows:24,peers:14}}))
  for(let i=0;i<15;i++)pages.push({k:0,i,p:1,status:i===14?'blocked':'automatic',registered:i!==14,count:1,pending:i<7?[]:['NR6'],compared:0,differences:[]})
  const t=summary(pages)
@@ -67,8 +67,8 @@ test('held results split scorable, pending and unread with a separate partial-ma
  assert.deepEqual([t.heldReadable,t.heldUncertain,t.unread],[420,15,1])
  assert.equal(t.readable+t.uncertain+t.unread,450)
  const d=diagnostics(pages,true)
- assert.deepEqual(d.byPosition.map(g=>g.printFlags),[15,0])
- assert.equal(d.singleVersionScenario.additionalScorable,420)
+ assert.deepEqual(d.byPosition.map(g=>g.confirmation),[15,0])
+ assert.ok(!JSON.stringify(d).includes('matched'))
  assert.equal(diagnostics(pages,false).singleVersionScenario,undefined)
 })
 test('no text or student evidence in export and no zero-match waiver',()=>{

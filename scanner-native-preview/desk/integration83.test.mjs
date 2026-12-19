@@ -66,15 +66,14 @@ test('unrecognized profiles cannot claim successful layout replay',()=>{
 })
 import {summary} from './held83.js'
 import {pageEvidence} from './regions78.js'
-test('print conflicts block both the replay and the actual page check',()=>{
+test('obsolete print patches cannot veto registered pages',()=>{
  const g=sheet()
  const peer=Array.from({length:8},()=>Array.from({length:336},(_,i)=>Number(i<40)))
  const p={...model,peers:[peer,peer]}
- assert.throws(()=>pageEvidence(g,locate(g,p),p),/printed version/)
+ assert.equal(pageEvidence(g,locate(g,p),p),'Registered')
  const {report}=analyse(image(g),p,'Check the printed version')
- assert.equal(report.status,'Check the printed version')
- assert.deepEqual(report.printComparison,{rows:8,matched:0,peers:2})
- assert.match(summary(report),/0 of 8 multiple-choice rows/)
+ assert.equal(report.status,'Layout registered during replay')
+ assert.equal(report.printComparison,undefined)
  assert.doesNotMatch(JSON.stringify(report),/windows|pixels|answers|glyphs|nameImage/)
 })
 test('excluded papers retain the reason even if registration now succeeds',()=>{
