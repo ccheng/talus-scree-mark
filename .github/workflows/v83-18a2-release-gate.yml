@@ -17,6 +17,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scanner-native-preview/desk
+            scanner-development-tests/v61-raster.mjs
       - uses: actions/checkout@v4
         with:
           ref: b65a58125c193ade9069bac645323a908644a57b
@@ -42,6 +43,7 @@ jobs:
           mkdir -p "$P/desk"
           cp "$D/"*.js "$D/"*.mjs "$D/"*.py "$D/index.html" "$P/desk/"
           ln -s "$V" "$P/v73"
+          ln -s "$PWD/candidate/scanner-development-tests" "$RUNNER_TEMP/scanner-development-tests"
           ln -s "$PWD/pinned-pages/scanner-native-preview/qualification-v83-18a2-omr" "$P/qualification"
           # Node resolves real paths, so use the same sibling layout for imports.
           (cd "$P/desk" && node --test *.test.mjs)
