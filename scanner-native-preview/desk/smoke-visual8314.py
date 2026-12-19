@@ -1,4 +1,4 @@
-"""Verify the offline visual audit with a double mark and an unmatched numeric response."""
+"""Verify the offline visual audit with a double mark and an malformed numeric response."""
 from smoke81 import source,os,sync_playwright
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--no-sandbox'])
@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     p.goto('http://localhost:8782/desk/')
     def click(t):p.get_by_text(t,exact=True).first.click()
     click('Library');click('New assessment');p.fill('#title','Fresh');p.check('#v81')
-    for i,f in enumerate([source(key=True),source(key=False,size=1,mc=["AB"]+list("BCDABCDABCD"),nr=(1,2,3,4))]):
+    for i,f in enumerate([source(key=True),source(key=False,size=1,mc=["AB"]+list("BCDABCDABCD"),nr=(1,99,3,4))]):
         p.locator('.pdf').nth(i).set_input_files(f)
     p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
     p.locator('.recovered-key-agree input').check();click('Confirm key and mark')
@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('#modal:has-text("Fresh run · results")')
     print(p.evaluate('freshReport.totals'))
     assert p.evaluate('freshReport.totals.uncertain===2')
-    assert p.evaluate("freshReport.pages[0].audit.map(x=>x.code).join(',')==='multiple,handwriting'")
+    assert p.evaluate("freshReport.pages[0].audit.map(x=>x.code).join(',')==='multiple,format'")
     assert p.evaluate("!/(data:image|crop|cells|selected|writing.:\\[)/.test(JSON.stringify(freshReport.diagnostics))")
     p.locator('button:has-text("Visual recognition audit")').click()
     p.wait_for_selector('#cards14 section')

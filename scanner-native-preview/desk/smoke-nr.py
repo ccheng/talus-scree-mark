@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     p.wait_for_function('a.next===1 && !busy')
     assert p.evaluate("a.qs.at(-1).anyOrder && a.rows[0].cells.at(-1).score===1 && a.rows[0].cells.at(-1).value==='2113'")
     click('Setup');p.get_by_label('Any order',exact=True).click()
-    assert p.evaluate('a.rows[0].cells.at(-1).score===null')
+    assert p.evaluate('a.rows[0].cells.at(-1).score===0')
     p.get_by_label('Any order',exact=True).click()
     assert p.evaluate('a.rows[0].cells.at(-1).score===1')
     p.context.set_offline(True);p.reload();click('Overview')

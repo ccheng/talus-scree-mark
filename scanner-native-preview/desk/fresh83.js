@@ -43,6 +43,7 @@ function reason(e){
 }
 export async function benchmark(doc,files,open,signal,progress){
  const pages=[],jobs=[]
+ let remainingSamples=160
  const versions=[doc,...(doc.others||[])]
  for(const [k,v] of versions.entries())for(let p=0;p<v.parts;p++){
   const qs=v.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
@@ -97,13 +98,15 @@ export async function benchmark(doc,files,open,signal,progress){
     const confirm=/^Check/i.test(result.evidence||'')
     const items=new Map(result.items.map(t=>[t.id,t]))
     if(items.size!==qs.length||qs.some(([q])=>!items.has(q.id)))throw Error('Saved question layout differs from reread.')
-    row.audit=[];row.recovered={MC:0,NR:0};row.hand={}
+    row.audit=[];row.acceptedAudit=[];row.recovered={MC:0,NR:0};row.hand={};row.nrEvidence={}
     for(const [q,j] of qs){
      if(q.disabled)continue
      const item=items.get(q.id)
      const kind=q.id.slice(0,2),idx=Number(q.id.slice(2))-1
      const reading=result.reading?.[kind.toLowerCase()]?.[idx]
      if(kind==='NR'){
+      const mode=item.nrEvidence||'review'
+      row.nrEvidence[mode]=(row.nrEvidence[mode]||0)+1
       const status=reading?.hand?.status
       const code=['verified','uncertain','conflict','no frame','unavailable'].includes(status)?status:'unavailable'
       row.hand[code]=(row.hand[code]||0)+1
@@ -113,6 +116,15 @@ export async function benchmark(doc,files,open,signal,progress){
       row.audit.push(capture(image,result,item))
       continue}
      if(confirm)continue
+     if(remainingSamples>0&&reading&&(kind==='NR'||kind==='MC'&&reading.recovered)){
+      const sample=capture(image,result,item)
+      sample.code=item.nrEvidence||'recovered MC'
+      sample.reasons=['Automatic · '+sample.code+' · '+item.points+' / 1',
+       ...(kind==='NR'?['Handwriting · '+(reading.hand?.status||'unavailable')+
+        (reading.hand?.status==='verified'?' · '+reading.hand.value:'')]:[])]
+      row.acceptedAudit.push(sample)
+      remainingSamples--
+     }
      const old=v.rows[row.i].cells[j]
      if(Number.isFinite(old?.score)&&/^teacher (transcription|override|correction|handwriting)$/i.test(old.method)){
       row.compared++
@@ -161,8 +173,9 @@ export function diagnostics(pages){
   const {pages,automatic,confirmation,blocked,registered,readable,uncertain,unread}=summary(group)
   return {version:group[0].k+1,position:group[0].p+1,pages,automatic,confirmation,blocked,registered,readable,uncertain,unread}
  })
- const reviews={},handwriting={},recovered={MC:0,NR:0}
+ const reviews={},nrEvidence={bubbles:0,handwriting:0,review:0},handwriting={},recovered={MC:0,NR:0}
  for(const r of pages){
+  for(const k of Object.keys(nrEvidence))nrEvidence[k]+=count(r.nrEvidence?.[k])||0
   for(const k of ['MC','NR'])recovered[k]+=count(r.recovered?.[k])||0
   for(const k of ['verified','uncertain','conflict','no frame','unavailable'])if(count(r.hand?.[k]))handwriting[k]=(handwriting[k]||0)+r.hand[k]
  }
@@ -171,5 +184,5 @@ export function diagnostics(pages){
   const key=a.kind+' '+a.code
   reviews[key]=(reviews[key]||0)+1
  }
- return {build:'83.15',reviews,recovered,handwriting,byPosition,pages:records}
+ return {build:'83.16',reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
 }

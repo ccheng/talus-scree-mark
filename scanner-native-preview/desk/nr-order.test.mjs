@@ -10,7 +10,7 @@ function grade(v,identity=true){return provisional(t,keys,{mc:[],nr:[v,v]},ident
 test('per question, original preserved and held pages protected',()=>{
  const g=grade({value:'3211'})
  assert.equal(g.score,1);assert.equal(g.items[0].effective,'3211')
- assert.equal(g.items[1].pending,true)
+ assert.equal(g.items[1].pending,false)
  assert.equal(grade({value:'3211'},false).items[0].points,0)
 })
 test('match multiplicity, zeros, missing digits and decimal exclusion',()=>{
@@ -21,8 +21,7 @@ test('match multiplicity, zeros, missing digits and decimal exclusion',()=>{
 })
 test('independent verified handwriting only and teacher review',()=>{
  const v={value:'1233',hand:{value:'3112',status:'verified'}}
- assert.equal(grade(v).score,1)
- v.hand.status='unverified'
+ assert.equal(grade(v).pending,2)
  const g=grade(v)
  assert.equal(g.score,0)
  assert.equal(applyReview({grade:g,reading:{nr:[v]}},0,'3112',t.items[0],q.key,true),true)
@@ -61,4 +60,45 @@ test('a sole confirmed source returns to review when an any-order match stops ma
  assert.equal(c.score,null)
  recheck(c,q)
  assert.equal(c.score,1)
+})
+
+import {selectNR} from './nr-order.js'
+const four=value=>[...value].map(value=>({value}))
+const single=makeTemplate({mc:[],nr:[{}]})
+const run=(entry,key='1234',unordered=false)=>provisional(single,saved([{...q,key,anyOrder:unordered}]),{mc:[],nr:[entry]},true)
+test('correctness never controls which complete representation is selected',()=>{
+ for(const status of ['uncertain','no frame','unavailable','conflict','verified',undefined]){
+  const entry={value:'1234',slots:four('1234'),hand:status?{status,value:'1234'}:undefined}
+  for(const key of ['1234','4321']){
+   const g=run(entry,key)
+   assert.equal(g.pending,0);assert.equal(g.score,Number(key==='1234'))
+   assert.equal(g.items[0].nrEvidence,'bubbles')
+  }
+ }
+ for(const key of ['1234','4321','9999']){
+  const g=run({value:'1234',hand:{status:'verified',value:'4321'}},key)
+  assert.equal(g.pending,1);assert.equal(g.score,0)
+ }
+})
+test('complete verified writing may resolve uncertain ink, never missing geometry, double marks or blanks',()=>{
+ const hand={status:'verified',value:'1234'}
+ const entry={reason:'uncertain',slots:[{reason:'uncertain'},...four('711')],hand}
+ for(const key of ['1234','1711']){
+  const g=run(entry,key)
+  assert.equal(g.pending,0);assert.equal(g.score,Number(key==='1234'))
+  assert.equal(g.items[0].effective,'1234');assert.equal(g.items[0].nrEvidence,'handwriting')
+ }
+ for(const e of [{value:'    '},{reason:'multiple'},{reason:'missing'},{reason:'format'},{...entry,unreadable:true},
+  {...entry,slots:[{reason:'multiple'},...four('711')]},{...entry,hand:{status:'uncertain',value:'1234'}},
+  {...entry,hand:{status:'verified',value:'1?34'}}])
+  assert.equal(run({hand,...e}).pending,1)
+})
+test('four slots, explicit trailing blanks, unordered keys and saved conflicts',()=>{
+ assert.equal(run({value:'123 '},'123 ').score,1)
+ assert.equal(run({value:'1.2 '},'1.20').score,0)
+ assert.equal(run({value:'1.2 '},'1.20').pending,0)
+ assert.equal(run({reason:'format',slots:four('0123')},'1111',true).pending,0)
+ assert.equal(selectNR({value:'1234',slots:four('1235')}).method,'review')
+ const c={nrEvidence:'review',score:null,value:'3112',method:'review'}
+ recheck(c,q);assert.equal(c.score,null)
 })

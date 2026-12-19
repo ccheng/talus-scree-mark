@@ -42,7 +42,10 @@ export function describe(kind,source,item,sites){
   if(q.reason==='format'||printed&&q.reason&&!slots.some(s=>s.reason))add('format','Slot order does not form an accepted number')
   if(!source.unreadable){
    const hand=q.hand
-   if(!q.reason)add('handwriting',hand?.status==='verified'?'Bubble and handwriting values disagree. Neither earned independent credit.':'Bubble value did not earn credit and handwriting was not verified.')
+   if(!q.reason){
+    const reason=item.trace?.reason
+    add(q.value==='    '?'blank':reason==='Invalid bubble format'?'format':'handwriting',reason||'Verify the complete response')
+   }
    reasons.push('Handwriting · '+(hand?.status||'unavailable')+(hand?.status==='verified'?' · '+word(hand.value):''))
   }
  }else{
@@ -101,10 +104,10 @@ function card(a,print){
  (print?'':'<details><summary>Bubble measurements</summary>')+
  '<p>Initial empty ≤ '+pct(a.low)+' · filled ≥ '+pct(a.high)+' · sample radius '+pct(a.aperture)+(a.kind==='NR'?' · column × digit':'')+'</p><div class="values">'+values+'</div>'+(print?'':'</details>')+'</section>'
 }
-export function showAudit(pages,modal,back){
+export function showAudit(pages,modal,back,accepted=false){
  const all=pages.flatMap(p=>(p.audit||[]).map(a=>({...a,title:p.version+' · Paper '+(p.i+1)+' · Page '+(p.p+1),paper:p.version+' · '+(p.i+1)})))
  const legend='<p>Original and registered crop · teal template · orange projected · red unverified · dashed blue sample. Ink is the share of sampled pixels below 145/255. A dash means no valid measurement. □ blank · ? unresolved · Δ binary / grey above local baseline (third value, when present, is the second grey aperture). Initial binary cutoffs can be superseded by qualified spatial readings.</p>'
- modal('Visual recognition audit','<style>'+css+'</style><div class="ra14"><button id="return14">Back to results</button> <button id="pdf14">Print / Save PDF</button><p>Private student work. Only save or print to a trusted destination.</p><label>Group by <select id="group14"><option value="paper">Paper</option><option value="kind">Type</option><option value="code">Reason</option></select></label><label><input type="checkbox" checked id="rings14"> Show geometry</label>'+legend+'<div id="cards14"></div></div>')
+ modal(accepted?'Automatic reading audit':'Visual recognition audit','<style>'+css+'</style><div class="ra14"><button id="return14">Back to results</button> <button id="pdf14">Print / Save PDF</button><p>Private student work. Only save or print to a trusted destination.</p><label>Group by <select id="group14"><option value="paper">Paper</option><option value="kind">Type</option><option value="code">Reason</option></select></label><label><input type="checkbox" checked id="rings14"> Show geometry</label>'+legend+'<div id="cards14"></div></div>')
  const root=document.querySelector('#modal .ra14'),el=id=>root.querySelector('#'+id)
  const draw=print=>{
   const key=el('group14').value,groups=new Map()

@@ -25,6 +25,6 @@ test('NR verified agreement can resolve an incorrect response while conflicts re
  assert.equal(read('1.2 ','1.2 ').points,0)
  assert.equal(read('1.2 ','1.2 ').pending,false)
  assert.equal(read('9.20','1.29').pending,true)
- assert.equal(read('9.20','1.20').points,1)
+ assert.equal(read('9.20','1.20').pending,true)
  assert.equal(read('1.20','1.20',false).pending,true)
 })

@@ -23,6 +23,12 @@ export function recheck(c,q){
   c.score=decision(q,c.edit,c.confirmedBubble).score
   return
  }
+ if(c.nrEvidence&&!/^teacher /i.test(c.method||'')){
+  if(c.nrEvidence==='review'||c.manualEntry)return
+  const v=c.nrEvidence==='handwriting'?c.edit:c.value
+  c.score=typeof v==='string'&&v.length===4&&(q.anyOrder?digits(v):/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(v))?Number(match(q.key,v,q.anyOrder)):null
+  return
+ }
  const bubble=!c.unresolved&&match(q.key,c.value,q.anyOrder)
  const writing=['Teacher transcription','teacher handwriting','handwriting'].includes(c.method)&&match(q.key,c.edit,q.anyOrder)
  if(bubble||writing){
@@ -43,4 +49,26 @@ export function decision(q,writing,bubbles){
   return {error:'Use four slots with at most one decimal in a middle slot.',score:null}
  const correct=[hand,bubble].some(word=>word&&match(q.key,word,q.anyOrder))
  return {hand,bubble,score:correct?1:hand&&bubble?0:null}
+}
+
+// Alberta bubble panels only. No key, points, or OCR proposals enter this choice.
+export function selectNR(q,unordered=false){
+ const valid=v=>typeof v==='string'&&v.length===4&&
+  (unordered?digits(v):/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(v))
+ const hold=reason=>({method:'review',reason})
+ const h=q.hand,writing=h?.status==='verified'&&valid(h.value)?h.value:undefined
+ const slots=q.slots
+ if(q.unreadable||q.reason==='missing'||slots?.some(s=>s.reason==='missing'))return hold('Unverified bubble position')
+ if(slots&&slots.length!==4)return hold('Incomplete bubble panel')
+ let bubble=q.value
+ if(unordered&&q.reason==='format'&&slots?.every(s=>!s.reason&&/^\d$/.test(s.value)))bubble=slots.map(s=>s.value).join('')
+ else if(q.reason||slots?.some(s=>s.reason)){
+  if(q.reason==='uncertain'&&writing&&slots?.every(s=>!s.reason||s.reason==='uncertain'))
+   return {method:'handwriting',value:writing}
+  return hold(q.reason||'Uncertain bubble column')
+ }
+ if(bubble==='    ')return hold('Blank bubbles require confirmation')
+ if(!valid(bubble)||slots&&slots.map(s=>s.value).join('')!==bubble)return hold('Invalid bubble format')
+ if(writing&&writing!==bubble)return hold('Verified handwriting disagrees with bubbles')
+ return {method:q.recovered?'adaptive-spatial':'bubbles',value:bubble}
 }

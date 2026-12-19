@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     p.goto('http://localhost:8782/desk/')
     def click(t):p.get_by_text(t,exact=True).first.click()
     click('Library');click('New assessment');p.fill('#title','Review');p.check('#v81')
-    for i,f in enumerate([source(key=True),source(key=False,size=1,mc=['AB']+list('BCDABCDABCD'),nr=(5,2,1,6))]):
+    for i,f in enumerate([source(key=True),source(key=False,size=1,mc=['AB']+list('BCDABCDABCD'),nr=(5,99,1,6))]):
         p.locator('.pdf').nth(i).set_input_files(f)
     p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
     click('Inspect page');p.locator('.recovered-key-agree input').check();click('Confirm key and mark')

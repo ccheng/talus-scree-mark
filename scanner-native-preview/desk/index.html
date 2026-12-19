@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.15 · Review</title>
+<title>Scree Mark · Assessment desk · V83.16 · Review</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -86,7 +86,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.15 development<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.16 development<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -102,7 +102,7 @@ function historyRows(log){return log.slice(-6).reverse().map(l=>'<div class="ite
 function log(text,i,j){a.log.push({text,date:Date.now(),i,j})}
 function change(){save();render()}
 
-function reviewData(c){return {sampleProof:c?.sampleProof,trace:c?.trace,blankWR:c?.blankWR,bubbleImage:c?.bubbleImage,suggestions:c?.suggestions,verifiedHand:c?.verifiedHand}}
+function reviewData(c){return {nrEvidence:c?.nrEvidence,sampleProof:c?.sampleProof,trace:c?.trace,blankWR:c?.blankWR,bubbleImage:c?.bubbleImage,suggestions:c?.suggestions,verifiedHand:c?.verifiedHand}}
 function reviewHeader(i,q){
  const r=a.rows[i],page=a.sample?'':' · '+(r.refs?.[q.part]?'Scan ':'PDF ')+fileRef(i,q.part)[1]
  return esc(r.name)+page+' · '+esc(qname(q))
@@ -967,7 +967,7 @@ function readTotals(){
  try{const value=JSON.parse(localStorage.getItem(reportKey12()));return Array.isArray(value)&&value[0]?.totals?value:[]}catch{return []}
 }
 function saveFreshDiagnostics(){
- if(freshReport?.doc===a)download(JSON.stringify(freshReport.diagnostics,null,2),'fresh-layouts-v83-15.json','application/json')
+ if(freshReport?.doc===a)download(JSON.stringify(freshReport.diagnostics,null,2),'fresh-layouts-v83-16.json','application/json')
 }
 function showFresh(){
  if(freshReport?.doc!==a)return
@@ -982,7 +982,9 @@ function showFresh(){
  modal('Fresh run · results','<div class="fresh13"><p>Saved marking is unchanged. The reader could score <b>'+t.readable+' of '+(t.readable+t.uncertain+t.unread)+'</b> responses before page checks. '+t.marked+' passed all checks.</p>'+
  '<p><b>Of '+t.withheld+' withheld responses</b><br>'+t.heldReadable+' scorable · '+t.heldUncertain+' uncertain · '+t.unread+' unread</p>'+
  (t.uncertain?button('Visual recognition audit ('+t.uncertain+')','openAudit14()','primary')+'<p>'+Object.entries(d.reviews).map(([k,n])=>esc(k)+' · '+n).join(' / ')+'</p>':'')+
+  (pages.some(p=>p.acceptedAudit?.length)?button('Audit automatic readings','openAudit14(true)')+'<small>First 160 automatic NR and recovered MC readings in this run. Private, on this device.</small>':'')+
  button('Download fresh diagnostics','saveFreshDiagnostics()','primary')+'<small>Layout checks and review counts only. No names, images, answers or grades.</small>'+
+ '<p>NR decisions · Bubbles '+d.nrEvidence.bubbles+' · Verified handwriting '+d.nrEvidence.handwriting+' · Review '+d.nrEvidence.review+'</p>'+
  '<p>Scorable responses using recovered readings · MC '+d.recovered.MC+' · NR '+d.recovered.NR+'</p>'+(Object.keys(d.handwriting).length?'<p>Handwriting status · '+Object.entries(d.handwriting).map(([k,n])=>esc(k)+' '+n).join(' · ')+'</p>':'')+
  '<h3>By page position</h3>'+groups+
  table('Page checks',{pages:'Pages tested',registered:'Registered',automatic:'Accepted automatically',confirmation:'To confirm',blocked:'Blocked',names:'Name grids to check'})+
@@ -992,10 +994,10 @@ function showFresh(){
  '<p>Scorable means the reader proposed a mark. Accuracy still requires independent checking. Prior runs may use different settings. A dash means unavailable.</p><h3>Items to check</h3>'+(issues||'None')+'</div>')
  $('#modal').scrollTop=0
 }
-async function openAudit14(){
+async function openAudit14(accepted=false){
  const report=freshReport
  const {showAudit}=await import('./audit14.js')
- if(report?.doc===a&&report===freshReport)showAudit(report.pages,modal,showFresh)
+ if(report?.doc===a&&report===freshReport)showAudit(accepted?report.pages.map(p=>({...p,audit:p.status==='automatic'?p.acceptedAudit:[]})):report.pages,modal,showFresh,accepted)
 }
 async function freshScan(i){
  const report=freshReport,[file,n]=report.pages[i].ref
@@ -1017,7 +1019,7 @@ async function freshRun(){
   const [{benchmark},files]=await Promise.all([import('./fresh83.js'),allFiles(doc.id),models()])
   const result=await benchmark(doc,files,pdfOpen,ctl.signal,(stage,n,total)=>{$('#freshProgress').textContent=stage+' page '+n+' of '+total})
   if(!m.open||doc!==a)return
-  const history=[{build:'83.15',totals:result.totals},...readTotals().slice(0,1)]
+  const history=[{build:'83.16',totals:result.totals},...readTotals().slice(0,1)]
   try{localStorage.setItem(reportKey12(),JSON.stringify(history))}catch{}
   freshReport={doc,...result,history}
   render();showFresh()
@@ -1053,7 +1055,7 @@ async function inspectHolds(i,p){
  const m=$('#modal')
  modal('Held-page diagnostics','<p id="checking83">Checking saved layouts locally…</p>')
  const status=$('#checking83'),active=()=>a===doc&&m.open&&status.isConnected
- const report={build:'83.15',check:'Read-only layout replay, without grading or handwriting',pages:[]}
+ const report={build:'83.16',check:'Read-only layout replay, without grading or handwriting',pages:[]}
  try{
   const [{analyse,overlay,summary},files]=await Promise.all([import('./held83.js'),allFiles(doc.id)])
   async function source([index,n]){
@@ -1090,7 +1092,7 @@ async function inspectHolds(i,p){
   }
   if(!active())return
   status.textContent=all?report.pages.length+' held pages checked in this version. No grades changed.':'Paper '+(i+1)+' · Page position '+(p+1)+' · '+report.pages[0]?.status
-  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-15.json','application/json')
+  const saveReport=()=>download(JSON.stringify(report,null,2),'held-layouts-v83-16.json','application/json')
   const b=document.createElement('button');b.className='primary';b.textContent='Save diagnostics JSON';b.onclick=saveReport;status.after(b)
   b.insertAdjacentHTML('afterend','<small>Page numbers and layout measurements only. No names, images, answers or grades.</small>')
   if(all)saveReport()
@@ -1446,7 +1448,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=8315',location.href).href
+ const url=new URL('./sw.js?release=8316',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller

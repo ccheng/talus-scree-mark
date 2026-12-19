@@ -23,5 +23,11 @@ with sync_playwright() as pw:
     print(p.evaluate('freshReport.diagnostics.recovered'))
     assert p.evaluate('freshReport.totals.marked===39 && freshReport.totals.automatic===3')
     assert p.evaluate('freshReport.diagnostics.recovered.MC>=12 && freshReport.diagnostics.recovered.NR===3')
+    assert p.evaluate('freshReport.diagnostics.nrEvidence.bubbles===3 && freshReport.diagnostics.nrEvidence.review===0')
+    click('Audit automatic readings')
+    p.wait_for_selector('#cards14 section')
+    assert p.locator('#cards14 section').count()==p.evaluate('freshReport.diagnostics.recovered.MC+3')
+    assert p.evaluate("!/(data:image|crop|cells|selected|3[.]71)/.test(JSON.stringify(freshReport.diagnostics))")
+    click('Back to results')
     assert p.evaluate('JSON.stringify(a)')==before
     b.close()

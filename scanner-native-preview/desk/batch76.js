@@ -1,5 +1,5 @@
 import * as mcRules from './mc82.js'
-import {tagged,any,match} from './nr-order.js'
+import {tagged,any,match,selectNR} from './nr-order.js'
 import {readResponses} from './recognition15.js'
 import {collect} from './evidence83.js'
 import {approvedPage} from '../v73/src/scanner-review-v71.js';
@@ -27,15 +27,6 @@ function observations(template,reading){
  });
 }
 export function provisional(template,answers,reading,identity){
- // The numeric parser rejects leading zeros, but a confirmed unordered digit
- // question is a multiset. Recover only fully resolved slots that match its key.
- const nr=reading.nr.map((q,k)=>{
-  const id='NR'+(k+1)
-  if(q.reason!=='format'||!any(answers,id)||q.slots?.length!==4||q.slots.some(s=>s.reason||!/^\d$/.test(s.value)))return q
-  const word=q.slots.map(s=>s.value).join('')
-  return match(answers[id],word,true)?{...q,value:word,reason:undefined}:q
- })
- reading={...reading,nr}
  const items=observations(template,reading);
  const original=items.map(i=>i.rawText);
  const methods=[];
@@ -46,25 +37,23 @@ export function provisional(template,answers,reading,identity){
    if(q.recovered)i.reasons=[q.method];
    continue;
   }
-  const q=reading.nr[j-reading.mc.length],hand=q.hand;
-  const key=answers[i.id];
-  if(!i.review&&match(key,i.rawText,any(answers,i.id))){if(q.recovered)i.reasons=['adaptive-spatial'];methods[j]=q.recovered?'adaptive-spatial':'bubbles';continue;}
-  if(hand?.status==='verified'&&hand.value?.length===4&&match(key,hand.value,any(answers,i.id))){
-   i.rawText=hand.value;i.status='single';i.review=false;i.reasons=['independent handwriting'];
-   methods[j]='handwriting';
-  }else if(!i.review&&q.value?.length===4&&hand?.status==='verified'&&hand.value===q.value){
-   methods[j]='verified both'
-  }else{
-   i.review=true;i.reasons.push('check handwriting');methods[j]='review';
-  }
+  const q=reading.nr[j-reading.mc.length]
+  const result=selectNR(q,any(answers,i.id))
+  methods[j]=result.method
+  i.review=!!result.reason
+  i.status=i.review?'ambiguous':'single'
+  i.reasons=[result.reason||result.method]
+  if(!i.review)i.rawText=result.value
+  if(result.method==='bubbles'||result.method==='adaptive-spatial')original[j]=result.value
  }
  const grade=gradeScan({template,observation:{items},history:[]},{template,answers});
  for(const [j,i] of grade.items.entries()){
-  // Only a complete non-ambiguous bubble reading or verified handwriting can earn credit.
-  if(any(answers,i.id)&&items[j].kind==='nr'&&!items[j].review&&match(answers[i.id],i.effective,true)){
-   grade.score+=1-i.points
+  // Grade the chosen representation exactly once, retaining four-slot formatting.
+  if(items[j].kind==='nr'&&!items[j].review&&i.keyed){
+   const points=Number(match(answers[i.id],i.effective,any(answers,i.id)))
+   grade.score+=points-i.points
    if(i.pending)grade.pending--
-   Object.assign(i,{pending:false,status:'correct',points:1,reason:'any order'})
+   Object.assign(i,{points,pending:false,status:points?'correct':'incorrect'})
   }
   if(items[j].kind==='mc'){
    const {mcMode='single'}=mcRules.settings(answers,i.id)
@@ -86,19 +75,16 @@ export function provisional(template,answers,reading,identity){
   if(i.pending){
    const nr=items[j].kind==='nr',printed=source.printed||source.method==='printed'
    i.trace={kind:nr?'NR':'MC',reader:nr?'Numerical bubbles':printed?'Printed choices':'Empty choices',
-    reason:source.reason||(nr?'Check handwriting independently':i.reason||'Check marks'),
+    reason:nr?items[j].reasons[0]:source.reason||i.reason||'Check marks',
     cutoffs:printed?'0.28 / 0.56':nr?'0.43 / 0.55':'0.13 / 0.52',
     rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[]})):[{values:source.scores||[]}]}
   }
   if(items[j].kind==='nr'){
    const h=source.hand,s=h?.sequences
-   i.unresolved=!!source.reason||source.value?.length!==4
+   i.nrEvidence=methods[j]==='review'?'review':methods[j]==='handwriting'?'handwriting':'bubbles'
+   i.unresolved=i.nrEvidence==='handwriting'||(i.pending&&!!source.reason)
    i.suggestions=[...new Set([h?.value,s?.v73?.top,...(s?.v73?.strips??[]).map(r=>r.word),s?.v72?.top,s?.character?.top].filter(w=>typeof w==='string'&&/^[0-9. ]{4}$/.test(w)))]
    if(h?.status==='verified')i.verifiedHand=h.value
-   if(methods[j]==='verified both'&&i.points){
-    grade.score-=i.points
-    Object.assign(i,{points:0,status:'incorrect',reason:'different slot values'})
-   }
   }
   i.raw=original[j];i.method=methods[j];
   i.recovered=methods[j]==='adaptive-spatial'||!!reading.mc[j]?.recovered||methods[j]==='handwriting';
