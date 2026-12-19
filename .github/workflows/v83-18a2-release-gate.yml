@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 598b4fc885f7acadebd696141800fcd5080f16a0
+          ref: c116dbe175e217a289546f48de4fa95d36ac3768
           path: candidate
           persist-credentials: false
           sparse-checkout: |
@@ -25,6 +25,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scanner-native-preview/v73
+            scanner-native-preview/desk83
             scanner-native-preview/qualification-v83-18a2-omr
       - uses: actions/setup-node@v4
         with:
@@ -122,7 +123,7 @@ jobs:
             assert second==counts,(second,counts)
             assert not any('glyph-worker' in u or 'worker-d9jk2' in u for m,u,body in requests),requests
            assert all(m=='GET' and urlsplit(u).hostname=='localhost' and not body for m,u,body in requests),requests
-           verify=p.evaluate("""async id=>{const d=await new Promise((ok,no)=>{const r=indexedDB.open('scree-assessment-desk-83');r.onsuccess=()=>ok(r.result);r.onerror=no});async function get(s){return await new Promise((ok,no)=>{const r=d.transaction(s,'readonly').objectStore(s).get(id);r.onsuccess=()=>ok(r.result);r.onerror=no})};return {work:JSON.stringify(await get('work')),files:Array.from(await get('files'),b=>Array.from(new Uint8Array(b)))}}""",snap['id'])
+           verify=p.evaluate("""async id=>{const d=await new Promise((ok,no)=>{const r=indexedDB.open('scree-assessment-desk-83');r.onsuccess=()=>ok(r.result);r.onerror=no});async function get(s){return await new Promise((ok,no)=>{const r=d.transaction(s,'readonly').objectStore(s).get(id);r.onsuccess=()=>ok(r.result);r.onerror=no})};return {work:JSON.stringify(await get('work')),files:Array.from(await get('files'),b=>Array.from(new Uint8Array(b)))}}""",arg=snap['id'])
            assert verify['work']==snap['work'] and verify['files']==snap['files']
            assert not errors,errors
            print('Paired browser run, shareable counts, local-only GET requests, source bytes and saved marking unchanged: PASS')
@@ -134,3 +135,65 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8782/qualification/ >/dev/null && break; sleep 1; done
           export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           OMR_ONLY=1 BLANK_TRIAL=1 FINAL_STATE=1 FIXTURE_DESK="$P/desk" PYTHONUNBUFFERED=1 python "$P/smoke-paired.py"
+      - name: Verify upgrade, offline reload and rollback of an existing installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/release-gate"
+          OLD="$PWD/pinned-pages/scanner-native-preview/desk83"
+          mkdir -p "$P/upgrade"
+          cp "$OLD/"*.js "$OLD/index.html" "$P/upgrade/"
+          export OLD P
+          export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          cat > "$P/upgrade.py" <<'PY'
+          import os,sys,shutil,hashlib
+          from pathlib import Path
+          P=Path(os.environ['P']); old=Path(os.environ['OLD'])
+          sys.path.insert(0,str(P/'desk'))
+          from smoke81 import source,sync_playwright
+          def stage(src):
+           for f in src.iterdir():
+            if f.suffix=='.js' or f.name=='index.html': shutil.copyfile(f,P/'upgrade'/f.name)
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
+           c=b.new_context(viewport={'width':390,'height':844})
+           c.add_init_script("""window.opens=[];const real=indexedDB.open.bind(indexedDB);indexedDB.open=(...args)=>{if(args[0]==='scree-assessment-desk-83')window.opens.push(navigator.serviceWorker.controller?.scriptURL||'none');return real(...args)}""")
+           p=c.new_page();p.set_default_timeout(90000)
+           errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept())
+           url='http://localhost:8783/upgrade/'
+           p.goto(url)
+           def controlled(token):
+            p.wait_for_function("(t)=>navigator.serviceWorker.controller?.scriptURL.endsWith('?release='+t)",arg=token)
+           controlled('8318a')
+           def click(t):p.get_by_text(t,exact=True).first.click()
+           click('Library');click('New assessment');p.fill('#title','Upgrade synthetic');p.check('#v81')
+           for i,f in enumerate([source(key=True),source(key=False,size=4)]):p.locator('.pdf').nth(i).set_input_files(f)
+           p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
+           p.locator('.recovered-key-agree input').check();click('Confirm key and mark');p.wait_for_function('a.next===1 && !busy')
+           p.evaluate("""async()=>{a.rows[0].cells[0]={score:0,method:'Teacher override'};a.rows[0].name='Synthetic confirmed';await save()}""")
+           def snapshot():
+            return p.evaluate("""async()=>({work:JSON.stringify(await tx(w=>w.get(a.id),'readonly')),files:Array.from(await allFiles(a.id),b=>Array.from(new Uint8Array(b))),id:a.id})""")
+           snap=snapshot()
+           def check(token,src,offline=False):
+            p.reload(wait_until='domcontentloaded');controlled(token)
+            p.wait_for_function("id=>typeof a!=='undefined' && a?.id===id && !busy",arg=snap['id'])
+            assert snapshot()==snap,'saved work or source changed'
+            opens=p.evaluate('window.opens')
+            assert opens and all(u.endswith('?release='+token) for u in opens),opens
+            files=['recognition15.js','nr-order.js']+(['omr-state.js'] if token=='8318a2' else [])
+            for f in files:
+             digest=p.evaluate("""async f=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await (await fetch(f)).arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('')""",f)
+             assert digest==hashlib.sha256((src/f).read_bytes()).hexdigest(),(token,f,digest)
+            print('PASS',token,'offline' if offline else 'online','module bytes, controller before DB open, saved work and source')
+           stage(P/'desk');check('8318a2',P/'desk')
+           c.set_offline(True);check('8318a2',P/'desk',True)
+           c.set_offline(False);stage(old);check('8318a',old)
+           c.set_offline(True);check('8318a',old,True)
+           assert not errors,errors
+           b.close()
+          PY
+          python -m http.server 8783 --bind 127.0.0.1 --directory "$P" > "$RUNNER_TEMP/upgrade-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat "$RUNNER_TEMP/upgrade-server.log"' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8783/upgrade/ >/dev/null && break; sleep 1; done
+          PYTHONUNBUFFERED=1 python "$P/upgrade.py"
