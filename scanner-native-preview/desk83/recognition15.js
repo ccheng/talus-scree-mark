@@ -2,6 +2,7 @@
 // Keep the frozen scanner release, its geometry and direct MC/NR readers.
 import {measure, sample, choose} from '../v73/src/scanner-collective.js'
 import {spatialMcFeatures} from '../v73/src/scanner-mc-dominance-shadow.js'
+import {withOMRState,resolved} from './omr-state.js'
 import {lowerTailNoise} from '../v73/src/scanner-variance-v24.js'
 
 // The existing .68-radius grey aperture and the existing spatial features
@@ -85,6 +86,9 @@ function controls(g,groups,low){
 // independently of grade or key. The two apertures are correlated measurements.
 export const policy=Object.freeze({light:.08,ordinary:.15,ratio:10})
 export function qualify(group,initial,noise,limits=policy){
+ return withOMRState(qualifyGroup(group,initial,noise,limits))
+}
+function qualifyGroup(group,initial,noise,limits){
  const evidence=group.map(c=>{
   const darkness=Math.min(c.x,c.local),observed=Math.max(c.x,c.local)
   const rival=Math.max(0,...group.filter(v=>v!==c).map(v=>Number.isFinite(v.x)&&Number.isFinite(v.local)?Math.max(v.x,v.local):v.mean??1))
@@ -102,9 +106,15 @@ export function qualify(group,initial,noise,limits=policy){
   // A narrow dark stroke/printed fragment is not broad mark evidence.
   // Relative spread detects concentrated ink without a 60% coverage gate.
   const roughness=c.edgeDelta/Math.max(.001,darkness)
-  const patchy=c.spatial&&(roughness>.40||roughness>.25&&c.minorSpread<.10||c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)
-  if(patchy)failures.push('Concentrated ink: possible stray or erasure')
-  return {symbol:c.symbol,darkness,observed,rawGray:c.mean,binary:c.score,
+  const patchy=c.spatial&&(roughness>.50||roughness>.25&&c.minorSpread<.10||c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)
+  if(patchy){
+  const causes=[]
+  if(roughness>.50)causes.push('edge/ink > 0.50')
+  if(roughness>.25&&c.minorSpread<.10)causes.push('edge/ink > 0.25 and minor spread < 10%')
+  if(c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)causes.push('aperture spread > max(12%, 1.5 × darkness) and minor spread < 4%')
+  failures.push('Concentrated ink: possible stray or erasure ('+causes.join('; ')+')')
+ }
+  return {symbol:c.symbol,darkness,observed,rawGray:c.mean,binary:c.score,binaryExcess:c.binary,
    primary:c.x,secondary:c.local,dominance,required,regime,failures,patchy,
    coverage:c.coverage12,blankLike:!!c.blankLike,roughness,minorSpread:c.minorSpread,spread:c.spatial?.spread,controls:c.controlCount||0}
  })
@@ -115,12 +125,24 @@ export function qualify(group,initial,noise,limits=policy){
  const hits=evidence.filter(e=>!e.failures.length)
  // All convincing marks survive. A lesser light mark cannot be dismissed
  // just because a different choice is much darker.
- const unresolved=evidence.filter(e=>!hits.includes(e)&&
-   (Number.isFinite(e.observed)?
-    (hits.length?e.observed>=limits.light||e.darkness>=Math.max(.045,3*(noise??.012)):e.observed>=Math.max(.024,2*(noise??.012))):
-    e.rawGray>=.08&&!e.blankLike))
+ // Candidate qualification and group ambiguity are distinct. Preserve every
+ // qualified mark; a blank may tolerate calibrated, concentrated residual ink.
+ const n=Math.max(.012,noise??.012),blankBoundary=2*n
+ const unresolved=evidence.filter(e=>{
+  if(hits.includes(e))return false
+  if(!Number.isFinite(e.observed)){
+   if(e.rawGray>=limits.light&&!e.blankLike)e.groupReview='Uncalibrated raw ink reaches light boundary'
+   return !!e.groupReview
+  }
+  const residual=!hits.length&&e.controls>0&&Number.isFinite(noise)&&e.patchy&&
+   e.observed<3*n&&e.binaryExcess<n
+  if(residual){e.groupDisposition='Low calibrated, concentrated residual ink';return false}
+  if(e.observed>=(hits.length?limits.light:blankBoundary))
+   e.groupReview=hits.length?'Observed darkness reaches light-mark boundary':'Observed darkness reaches blank-review boundary '+(100*blankBoundary).toFixed(1)+'%'
+  return !!e.groupReview
+ })
  if(hits.length){
-  if(unresolved.length)return hold('Competing or ambiguous ink · '+unresolved.map(e=>e.symbol+': '+e.failures.join(', ')).join(' / '))
+  if(unresolved.length)return hold('Competing or ambiguous ink · '+unresolved.map(e=>e.symbol+': '+[e.groupReview,...e.failures].filter(Boolean).join(', ')).join(' / '))
   if(hits.length>1)return finish(undefined,'multiple','Multiple independently qualified marks',hits.map(e=>e.symbol).join(''))
   return finish(hits[0].symbol,undefined,undefined)
  }
@@ -135,7 +157,7 @@ export function qualify(group,initial,noise,limits=policy){
  if(absent&&initial.value?.trim()&&!evidence.some(e=>e.patchy)&&group.every(c=>c.symbol===initial.value||
    (Number.isFinite(c.x)?Math.max(c.x,c.local)<.045:c.mean<.08)))return base
  if(!unresolved.length&&initial.value===' ')return base
- return hold('No qualified mark · '+evidence.filter(e=>e.observed>=.045||e.rawGray>=.08).map(e=>e.symbol+': '+e.failures.join(', ')).join(' / '))
+ return hold('No qualified mark · '+evidence.filter(e=>e.groupReview||e.observed>=.045||e.rawGray>=.08).map(e=>e.symbol+': '+[e.groupReview,...e.failures].filter(Boolean).join(', ')).join(' / '))
 }
 function marked(row){
  const scores=row.map(c=>c.score)
@@ -171,7 +193,7 @@ export function readResponses(g,l,{student=true,legacyPrinted=false,limits=polic
    const q=legacyPrinted?marked(col):choose(fractions,'nr')
    return qualify(col,{...q,fractions},nrNoise,limits)
   })
-  const value=slots.map(s=>s.value??'?').join(''),reason=slots.find(s=>s.reason)?.reason
+  const value=slots.map(s=>s.value??'?').join(''),reason=slots.find(s=>!resolved(s.state))?.reason
   const format=legacyPrinted?/^ *[0-9]+(?:\.[0-9]+)? *$/:/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/
   const meta=legacyPrinted?{printed:true}:{}
   return reason?{reason,slots,...meta}:value!=='    '&&!format.test(value)?{reason:'format',slots,...meta}:{value,slots,...meta,recovered:slots.some(s=>s.recovered)}

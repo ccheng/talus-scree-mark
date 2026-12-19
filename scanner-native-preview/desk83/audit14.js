@@ -1,3 +1,4 @@
+import {omrState} from './omr-state.js'
 // Read-only snapshots. No detector, sampler, grader or persistent storage.
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—'
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -12,7 +13,7 @@ export function describe(kind,source,item,sites){
  const reasons=[]
  let code
  const add=(k,s)=>{code??=k;reasons.push(s)}
- if(source.unreadable||sites.some(p=>p.unreadable))add('position',[...new Set(sites.filter(p=>p.unreadable).map(p=>p.issue||'Unverified position'))].join(', '))
+ if(source.unreadable||sites.some(p=>p.unreadable))add('position',[...new Set(sites.filter(p=>p.unreadable).map(p=>p.issue||'Unverified position'))].join(', ')||source.reason||'Unverified position')
  function check(scores,labels,prefix){
   const missing=[],mid=[],hits=[]
   scores.forEach((x,i)=>{
@@ -38,14 +39,15 @@ export function describe(kind,source,item,sites){
    const pre='Column '+(i+1)+' · '
    if(s.reason&&!s.qualification)check(s.fractions,'0123456789.',pre)
    if(s.reason&&s.qualification)add(s.reason==='multiple'?'multiple':s.reason==='missing'?'position':'uncertain',pre+(s.veto||s.reason))
-   if(s.veto)add('uncertain',pre+s.veto)
-   if(s.spatial)reasons.push(pre+'Adaptive '+s.spatial.adaptive+' / local '+s.spatial.local+' · noise '+pct(s.spatial.noise))
+   if(s.veto&&!s.qualification)add('uncertain',pre+s.veto)
+   reasons.push(pre+'OMR '+omrState(s))
+   if(s.spatial)reasons.push(pre+(s.spatial.adaptive!=null?'Adaptive '+s.spatial.adaptive+' / local '+s.spatial.local+' · ':'')+'noise '+pct(s.spatial.noise))
   })
   if(q.reason==='format'||printed&&q.reason&&!slots.some(s=>s.reason))add('format','Slot order does not form an accepted number')
   if(!source.unreadable){
    const hand=q.hand
    if(item.sources)reasons.push('Positions · '+item.sources.join(' / '))
-   if(item.trace?.reason?.startsWith('Slot '))add('handwriting',item.trace.reason)
+   if(item.trace?.reason?.startsWith('Slot '))add(q.reason?'uncertain':'handwriting',item.trace.reason)
    else if(!q.reason){
     const reason=item.trace?.reason
     add(q.value==='    '?'blank':reason==='Invalid bubble format'?'format':'handwriting',reason||'Verify the complete response')
@@ -60,7 +62,7 @@ export function describe(kind,source,item,sites){
   if(!q.qualification)check(q.scores||[],'ABCDE','')
   else if(q.reason)add(q.reason==='multiple'?'multiple':q.reason==='missing'?'position':'uncertain',q.veto||q.reason)
   if(item.mcClear)reasons.push('Multiple marks require a decision under the selected MC rule')
-  if(q.veto)add('uncertain',q.veto)
+  if(q.veto&&!q.qualification)add('uncertain',q.veto)
   if(q.reason==='uncertain')reasons.push('No qualified recovery'+(q.calibration?' · pencil floor '+pct(q.calibration.floor)+' · typical '+pct(q.calibration.typical):''))
  }
  if(!code)add('review',source.reason||item.reason||'Pending decision')
@@ -75,7 +77,7 @@ export function describe(kind,source,item,sites){
   return {label,ink,geometry,expected:p.expected,evidence,x:p.x,y:p.y,r:p.radius,projected:p.projected,issue:p.issue||(p.unreadable?'Unverified':''),
    detail:spatial?('Δ '+pct(spatial.binary[j])+' / '+pct(spatial.gray[j])+(spatial.localGray?' / '+pct(spatial.localGray[j]):'')):!nr&&q.ink?.[i]&&('Mean '+pct(q.ink[i].mean)+' · cover '+pct(q.ink[i].coverage))}
  })
- return {id:item.id,kind,selected,code,reasons,low,high,cells,decision:item.pending?'Review':'Automatic',effective:item.effective,aperture:(nr||printed) ? .76 : .62}
+ return {id:item.id,kind,selected,code,reasons,low,high,cells,omrStates:nr?slots.map(s=>({state:omrState(s),value:s.value,reason:s.reason,veto:s.veto})):wr?undefined:[{state:omrState(q),value:q.value,reason:q.reason,veto:q.veto}],decision:item.pending?'Review':'Automatic',effective:item.effective,aperture:(nr||printed) ? .76 : .62}
 }
 export function capture(image,result,item){
  const [,kind,n]=/^(MC|NR|WR)(\d+)$/.exec(item.id)
@@ -108,7 +110,7 @@ function card(a,print){
   return '<circle cx="'+(c.x-a.x)+'" cy="'+(c.y-a.y)+'" r="'+c.r+'" stroke="'+color+'"/>'+
    '<circle cx="'+(Math.round(c.x)-a.x)+'" cy="'+(Math.round(c.y)-a.y)+'" r="'+c.r*a.aperture+'" stroke="#2377ff" stroke-dasharray="2 1"/>'
  }).join('')
- const detail=c=>'<br>'+safe(c.geometry)+'<br>'+safe(c.expected?'Expected '+[c.expected.x,c.expected.y,c.expected.radius].map(x=>x.toFixed(1)).join(', '):'')+'<br>'+safe('Sample '+[c.x,c.y,c.r].map(x=>x.toFixed(1)).join(', '))+(c.evidence?'<br>'+safe(c.evidence.regime+' · '+pct(c.evidence.darkness)+' · '+ratio(c.evidence.dominance)+' / '+ratio(c.evidence.required))+'<br>'+safe('Raw '+pct(c.evidence.rawGray)+' · controls '+c.evidence.controls+' · edge / ink '+ratio(c.evidence.roughness)+' · spread '+pct(c.evidence.minorSpread))+'<br>'+safe(c.evidence.failures.join(' / ')||'Qualified'):'')
+ const detail=c=>'<br>'+safe(c.geometry)+'<br>'+safe(c.expected?'Expected '+[c.expected.x,c.expected.y,c.expected.radius].map(x=>x.toFixed(1)).join(', '):'')+'<br>'+safe('Sample '+[c.x,c.y,c.r].map(x=>x.toFixed(1)).join(', '))+(c.evidence?'<br>'+safe(c.evidence.regime+' · '+pct(c.evidence.darkness)+' · '+ratio(c.evidence.dominance)+' / '+ratio(c.evidence.required))+'<br>'+safe('Raw '+pct(c.evidence.rawGray)+' · controls '+c.evidence.controls+' · edge / ink '+ratio(c.evidence.roughness)+' · minor spread '+pct(c.evidence.minorSpread)+' · aperture spread '+pct(c.evidence.spread))+'<br>'+safe(c.evidence.failures.join(' / ')||'Qualified')+(c.evidence.groupReview?'<br>'+safe(c.evidence.groupReview):''):'')
  const values=a.cells.map((c,i)=>(a.kind==='NR'&&i===0?'<span></span>':a.kind==='NR'&&i===2?'<span></span>':'')+'<div class="'+(c.issue||!Number.isFinite(c.ink)||c.ink>a.low&&c.ink<a.high?'warn':c.ink>=a.high?'hit':'')+'"><b>'+safe(c.label)+'</b><br>'+pct(c.ink)+(c.issue?'<br>'+safe(c.issue):'')+(c.detail?'<br>'+safe(c.detail):'')+detail(c)+'</div>').join('')
  return '<section><b>'+safe(a.title)+' · '+safe(a.id)+'</b><br>'+safe(a.decision||'Review')+' · Final reading '+safe(word(a.effective))+'<br>Bubble reading · '+safe(a.selected)+'<br>'+safe(a.reasons.join(' / '))+
  (a.writing?'<img class="writing" alt="Handwriting" src="'+a.writing+'">':'')+
