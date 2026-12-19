@@ -5,7 +5,7 @@ import {contextSites,textHints,prepare,locate,additionalPage as legacy,scanBatch
 import {align,discover,inspect,layout,read,extra,regionalBatch} from './regions78.js?v=81'
 import {makeTemplate} from './batch76.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
-import {recurring,printWindows} from '../v73/src/scanner-collective.js'
+import {recurring} from '../v73/src/scanner-collective.js'
 import {confirmRecoveredKey} from './key82.js'
 
 const dims=g=>g.width+'x'+g.height
@@ -35,15 +35,12 @@ async function fingerprint(g){
 }
 async function observation(g,blocks){
  if(blocks.recovered||blocks.short)return
- return {id:await fingerprint(g),size:dims(g),points:sites(blocks),
- windows:printWindows(g,layout(blocks)).map(w=>Array.from(w))}
+ return {id:await fingerprint(g),size:dims(g),points:sites(blocks)}
 }
 export function refine(p,o){
  if(!o||p.revision!==81||p.evidence.length>=17||p.evidence.some(s=>s.id===o.id))return
  if(o.size!==(p.dims||p.evidence[0]?.size||o.size))return
  p.evidence.push({id:o.id,size:o.size,points:o.points})
- p.peers.push(o.windows)
- p.peers=p.peers.slice(-17)
  const pool=recurring(p.evidence.map(s=>s.points))
  if(pool.length){
   // Preserve the frozen cross-page registration and only supplement absent sites.
@@ -58,7 +55,7 @@ export async function additionalPage(image,p,answers,ocr,preview=false){
  if(p.source==='blank')throw Error('Attach and confirm a key first.')
  let geometry
  const result=await extra(image,p,answers,{locate(g,m){return geometry=locate(g,m)}},ocr,preview)
- if(!result.versionReview)result.sample=await observation(toGrayImage(image),geometry)
+ result.sample=await observation(toGrayImage(image),geometry)
  return result
 }
 export async function scanBatch(a,key,stack,signal,progress,confirm,records,ocr,diagnostics){

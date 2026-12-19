@@ -150,6 +150,8 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  }
  const anchors=rows.map((row,k)=>row.length<=budget[k]?row:Array.from({length:budget[k]},(_,i)=>row[Math.round(i*(row.length-1)/(budget[k]-1))]))
  const physical={mc:anchors,nr:[]}
+ trace.fitSites=anchors.flat().length
+ trace.landmarks=usable.length
  const direct=register(physical,usable)
  const pose=direct||recover(physical,usable)
  if(!pose)return fail('student registration failed')
@@ -169,7 +171,9 @@ export function locate(g,model,input=classifySites(g,model.hints)){
    if(q.x<q.radius||q.y<q.radius||q.x+q.radius>=g.width||q.y+q.radius>=g.height)fail('cropped answer area')
    // Use the reader's existing reliability floor locally, never infer
    // a blank or a mark from a missing or text-contaminated position.
-   if(rim(g,q)<18||(input.text||[]).some(t=>near(t)<1.5*p.radius))q.unreadable=true
+   if(rim(g,q)<18)q.issue='Weak outline (rim below 18)'
+   else if((input.text||[]).some(t=>near(t)<1.5*p.radius))q.issue='Text within 1.5 radii'
+   if(q.issue)q.unreadable=true
    return q
   }))
   if(b.kind!=='name'){
@@ -187,7 +191,7 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  })).filter(t=>t.rows.length)
  const changed=styles.filter(t=>style(g,t.rows)===(t.kind==='printed'?'empty':'printed'))
  if(changed.length&&changed.length===styles.length)throw Error('Different bubble print')
- for(const t of changed)for(const row of t.rows)for(const q of row)q.unreadable=true
+ for(const t of changed)for(const row of t.rows)for(const q of row){q.unreadable=true;q.issue='Bubble style differs from template'}
  // Require repeated evidence for an extra column. A single surplus
  // contour is not a second layout. A detached score strip stays distinct.
  const surplus=usable.filter(p=>!used.has(p))
@@ -201,7 +205,7 @@ export function locate(g,model,input=classifySites(g,model.hints)){
     if(surplus.some(p=>Math.abs(p.radius-end.radius)<.26*end.radius&&
      Math.hypot(p.x-end.x-(side?step:-step),p.y-end.y)<.14*step)){
      if(++extra[side]>=2)fail('unexpected option column')
-     for(const q of row)q.unreadable=true
+     for(const q of row){q.unreadable=true;q.issue='Bubble style differs from template'}
     }
    }
   }

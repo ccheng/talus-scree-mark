@@ -28,7 +28,7 @@ export function analyse(im,profile,reason){
   if(registered.recovered&&!registered.template||registered.short)report.inspectionRequired=true
   if(registered.registration?.projected)report.recoveredSites=registered.registration.projected
   Object.assign(report,reviewNeeds(registered))
-  report.printCheck=pageEvidence(g,registered,profile)
+  report.geometryCheck=pageEvidence(g,registered,profile)
   report.status='Layout registered during replay'
  }catch(e){
   report.status=code(e)
@@ -47,8 +47,6 @@ export function analyse(im,profile,reason){
  if(panel&&!report.method){
   report.panel={firstUnlinkedDigit:panel.completeRows,rowsLinked:panel.completeRows,origin:[panel.x,panel.y],pitch:[panel.dx,panel.dy],nearbyRuns:panel.nearby}
  }
- if(g.printComparison)report.printComparison=g.printComparison
- if(g.versionReview){report.versionReview=true;report.inspectionRequired=true}
  if(g.context?.recovery)report.recovery=g.context.recovery
  const local=panel?points.filter(p=>p.x>=panel.x-.5*panel.dx&&p.x<=panel.x+3.5*panel.dx&&p.y>=panel.y-1.5*panel.dy&&p.y<=panel.y+9.5*panel.dy):points
  return {report,points:blocks?blocks.flatMap(b=>b.rows.flat()):local}
@@ -75,14 +73,14 @@ export function summary(r){
   region?'The nearest matching block starts '+Math.round(Math.hypot(region.origin[0]-region.nearest[0],region.origin[1]-region.nearest[1]))+' pixels away. The limit is '+region.limit+' pixels.':''
  return [
  r.savedReason==='Excluded during page verification'?'You excluded this page during verification. It remains on hold until you accept a reread or enter responses manually.':'',
- r.versionReview?'Retry this page to compare it with the saved key. You must confirm the version before accepting.':'',
+
  r.recovery?.weakRow?'In the '+r.recovery.weakRow.kind.toUpperCase()+' block, row '+r.recovery.weakRow.row+' has '+r.recovery.weakRow.observed+' of '+r.recovery.weakRow.expected+' measured positions.':'',
  r.recovery?.stop?'Recovery stopped · '+r.recovery.stop+'.':'',
  r.textRejected?'Excluded '+r.textRejected+' text-like candidates before layout discovery.':'',
  delta||(!r.detected&&r.expected?'Saved key blocks · '+list(r.expected):''),
  region?'Key block '+region.index+'. '+detail:'',
  r.recoveredSites?'Orange rings show '+r.recoveredSites+' recovered position'+(r.recoveredSites===1?'':'s')+'. Check each against the paper.':r.panel?'Linked '+r.panel.rowsLinked+' of 10 digit rows. The orange box marks the first row the detector could not link (digit '+r.panel.firstUnlinkedDigit+').':'',
- r.printComparison?'The print beside '+r.printComparison.matched+' of '+r.printComparison.rows+' multiple-choice rows matched a majority of '+r.printComparison.peers+' reference scans. This check cannot read the version label. Compare question numbers and version with the key before marking.':'',
+
  registered&&r.identityReview?'The name grid is uncertain. Check the name separately. Confirmed names stay unchanged.':'',
  registered&&r.responseReview?r.responseReview+' response(s) need manual review.':'',
  registered?'The layout now fits. Retry this page and check the paper and version before accepting. No grades have changed.':'Registration check · '+r.status

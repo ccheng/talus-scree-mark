@@ -40,7 +40,7 @@ export function recoveredKeyField(item,observation){
  const label=provisional?' — verify suggested answer'+(t?.controlMultiple?' (possible multiple marks)':t?.controlConflict?' (readers disagree)':t?.unknown?' (unresolved bubbles)':''):observation?.review||!value?' — check answer':observation?.geometryInferred?' — check fitted geometry':'';
  return {value:value??'',label,provisional:!!provisional};
 }
-export function confirmRecoveredKey({template,observations,keyImage,studentReference,batchReview,referenceSource='reconstructed'},signal){
+export function confirmRecoveredKey({assignedVersion,template,observations,keyImage,studentReference,batchReview,referenceSource='reconstructed'},signal){
  signal.throwIfAborted();
  return new Promise((resolve,reject)=>{
   const dialog=element('dialog'),heading=element('h2','Confirm the recovered answer key');
@@ -92,8 +92,8 @@ export function confirmRecoveredKey({template,observations,keyImage,studentRefer
   let review;
   if(batchReview){
    const mc=template.items.filter(i=>i.kind==='mc').length;
-   heading.textContent='Confirm assessment';
-   intro.textContent=batchReview.total+' pages · '+mc+' MC · '+(template.items.length-mc)+' NR. '+batchReview.failed+' unaligned pages will have no score. Verify the key and question order. Identical answer sheets cannot reveal different test versions. Separate stacks that need different keys.';
+   heading.textContent=assignedVersion?'Confirm assessment · Version '+assignedVersion:'Confirm assessment';
+   intro.textContent=batchReview.total+' pages · '+mc+' MC · '+(template.items.length-mc)+' NR. '+batchReview.failed+' unaligned pages will have no score. Verify the key and question order. Check the printed version label or your stack records. The scanner cannot identify a key from the bubble layout. Separate stacks that need different keys.';
    review=inspector({...batchReview,signal,showImage,element,agree});
    agreeLabel.lastChild.textContent='I checked the answers and confirm that every included sheet uses this key, question order and choice order.';
    form.oninput=e=>{if(e.target!==agree&&e.target.type==='text')agree.checked=false;};
