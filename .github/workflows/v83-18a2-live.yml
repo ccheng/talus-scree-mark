@@ -1,0 +1,50 @@
+name: V83.18a.2 live production verification
+on:
+  push:
+    branches: ['verification/v83-18a2-live']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public production bytes and offline browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import urllib.request,hashlib,time
+          from playwright.sync_api import sync_playwright
+          url='https://ccheng.github.io/talus-scree-mark/scanner-native-preview/desk83/'
+          expected={"audit14.js":"29a9654ffb9c4a313872703faf860e8dc8ca3f48","batch76.js":"70a622a19b7a41250c7f06bf160cf7f096369665","evidence83.js":"28b5d2fbbd0855a1e6db5ffc752a5a9f4a0afac0","fresh83.js":"b299ee996603e6624fd45accbfcc9bc9db9cce2f","held83.js":"d71f00f911a14857c7731a95362122f6640f0edd","holdText.js":"050c1dc9b03981f29a6e4fea49eab00349fcd0b5","index.html":"d8f20402d389c5159567cd989996ed40d3a5f691","key82.js":"0d8d921332ae636a2e287880e945437c8dabdb50","mc82.js":"70f0780e3822c9e390cfa249993fdc25c6955fd4","nr-order.js":"4c6042b97dd4951ce5daa8e4539c85b071d65aa5","omr-state.js":"59a1bc32b460c5ef35e7d19706b5038880adbe72","photo82.js":"3434a22b13c1cc2152ddeee13b2b1bda3b545296","printed77.js":"b0f449e744eaddc7e801e24dfb46fa0f4397cb08","profile81.js":"25e7f8a7b3414b58e0389b6b7f762d29c19d93ef","recognition15.js":"1c1dc8d2d03d980a879ccec5e45504ec4eb9a050","regions78.js":"556015aaaa509a49b256baa0598c89299fb5c19c","reprocess83.js":"178ab1ce21494a3963f4cfa119252ad33c0a3d26","sw.js":"5b4c66f53be2adde7e866da4621d6b82aa0a9632","unified80.js":"200199c781ae76fe4d7a33ad47188f22b69f50e1"}
+          def blob(data):
+           return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+          for attempt in range(40):
+           try:
+            for name,sha in expected.items():
+             req=urllib.request.Request(url+name+'?production_verify=8318a2',headers={'Cache-Control':'no-cache'})
+             with urllib.request.urlopen(req,timeout=20) as r:
+              assert blob(r.read())==sha,name
+            print('PASS: all',len(expected),'public runtime assets match release Git blobs')
+            break
+           except Exception as e:
+            print('Waiting for live Pages:',e,flush=True);time.sleep(8)
+          else: raise RuntimeError('Production files not verified')
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(args=['--no-sandbox'])
+           c=b.new_context(viewport={'width':390,'height':844'})
+           p=c.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+           p.goto(url);p.wait_for_function("navigator.serviceWorker.controller?.scriptURL.endsWith('?release=8318a2')",timeout=90000)
+           p.get_by_text('Library',exact=True).first.wait_for(timeout=90000)
+           assert 'V83.18a.2' in p.title(),p.title()
+           c.set_offline(True);p.reload(wait_until='domcontentloaded')
+           p.get_by_text('Library',exact=True).first.wait_for(timeout=90000)
+           assert 'V83.18a.2' in p.title() and not errors,errors
+           print('PASS: live app loaded, 8318a2 controller, offline reload, no page errors')
+           b.close()
+          PY
