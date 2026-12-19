@@ -1,4 +1,4 @@
-import {compareRuns,privateReport,verification} from './pair83.js'
+import {compareRuns,privateReport,verification,safeSummary} from './pair83.js'
 const $=id=>document.getElementById(id), esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
 let db,docs,ctl,comparison
@@ -17,7 +17,7 @@ const download=(obj,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringi
 const modal=(title,html)=>{const m=$('modal');m.innerHTML='<h2>'+esc(title)+'</h2>'+html;if(!m.open)m.showModal()}
 function render(all=false){
  const {counts,rows}=comparison,changed=rows.filter(r=>r.type!=='unchanged')
- $('out').innerHTML='<section><h2>Paired results</h2><table>'+Object.entries(counts).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+v+'</td></tr>').join('')+'</table><p id="verified"></p><button id="export">Save private changed-response JSON</button><button id="all">Save private all-response JSON</button><button id="audit">Visual changed-response audit</button><button id="verifyAll">'+(all?'Show changed only':'Verify all responses')+'</button><button id="clear">Clear results</button></section><h2>Independent reading of changed responses</h2><p>Read each crop before revealing the two machine readings. Use an underscore for an empty NR position. Mark ambiguous if the paper does not establish an answer.</p><div id="changes"></div>'
+ $('out').innerHTML='<section><h2>Paired results</h2><table>'+Object.entries(counts).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+v+'</td></tr>').join('')+'</table><p id="verified"></p><button id="summary">Save shareable counts only</button><button id="export">Save private changed-response JSON</button><button id="all">Save private all-response JSON</button><button id="audit">Visual changed-response audit</button><button id="verifyAll">'+(all?'Show changed only':'Verify all responses')+'</button><button id="clear">Clear results</button></section><h2>Independent reading of changed responses</h2><p>Read each crop before revealing the two machine readings. Use an underscore for an empty NR position. Mark ambiguous if the paper does not establish an answer.</p><div id="changes"></div>'
  const target=$('changes')
  for(const r of all?rows:changed){
   const sec=document.createElement('section'),a=r.now.audit||r.old.audit
@@ -26,12 +26,13 @@ function render(all=false){
    '<p><input aria-label="Independent response" placeholder="Independent reading"><button class="verify">Record reading</button><button class="ambiguous">Ambiguous / unreadable</button></p><details><summary>Reveal machine readings</summary><table>'+[['V83.17',r.old],['V83.18a.1',r.now]].map(([label,t])=>'<tr><th>'+label+'</th><td>'+esc(t.status)+' · '+esc(word(t.value))+'<br>'+esc(t.reason||'')+'</td></tr>').join('')+'</table></details><small class="result"></small>'
   const box=sec.querySelector('input'),status=sec.querySelector('.result')
   if(reference.has(r.key)){const v=reference.get(r.key);box.value=v==null?'':v.replaceAll(' ','_');status.textContent=v==null?'Marked ambiguous':'Independent reading: '+word(v)}
-  sec.querySelector('.verify').onclick=()=>{let v=box.value.toUpperCase().replaceAll('_',' ');if(r.now.question.startsWith('NR')){if(!/^[0-9. ]{1,4}$/.test(v))return;v=v.padEnd(4)}else if(!v.trim()&&!r.now.question.startsWith('MC'))return;else if(r.now.question.startsWith('MC')){v=v.trim()||' ';if(!/^(?:[A-E]{1,5}| )$/.test(v))return;v=[...new Set(v)].sort().join('')}reference.set(r.key,v);status.textContent='Independent reading: '+word(v);update()}
+  sec.querySelector('.verify').onclick=()=>{let v=box.value.toUpperCase().replaceAll('_',' ');if(r.now.question.startsWith('NR')){if(!/^[0-9. ]{1,4}$/.test(v)){status.textContent='Use digits, a decimal or underscores for empty positions.';return;}v=v.padEnd(4)}else if(!v.trim()&&!r.now.question.startsWith('MC'))return;else if(r.now.question.startsWith('MC')){v=v.trim()||' ';if(!/^(?:[A-E]{1,5}| )$/.test(v)){status.textContent='Use A–E or leave blank.';return;}v=[...new Set(v)].sort().join('')}reference.set(r.key,v);status.textContent='Independent reading: '+word(v);update()}
   sec.querySelector('.ambiguous').onclick=()=>{reference.set(r.key,null);status.textContent='Marked ambiguous';update()}
   target.append(sec)
  }
  function update(){const v=verification(comparison,reference);$('verified').textContent='Independent readable references: '+v.checked+' · baseline correct '+v.beforeCorrect+'/'+v.beforeAccepted+' · candidate correct '+v.afterCorrect+'/'+v.afterAccepted+' · ambiguous '+v.unreadable}
  update()
+ $('summary').onclick=()=>download(safeSummary(comparison,reference),'paired-qualification-counts.json')
  $('export').onclick=()=>download(privateReport(comparison,reference),'private-paired-changes.json')
  $('all').onclick=()=>download({...privateReport(comparison,reference),rows:comparison.rows.map(r=>({...r,referenceStatus:!reference.has(r.key)?'unverified':reference.get(r.key)===null?'ambiguous':'readable',reference:reference.get(r.key)??null}))},'private-paired-all.json')
  $('verifyAll').onclick=()=>render(!all)
