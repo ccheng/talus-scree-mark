@@ -42,7 +42,7 @@ test('NR light pencil was binary blank; existing adaptive consensus can read eac
  assert.equal(q[0].value,'3.71')
  assert.equal(q[1].value,'3.71')
  assert.equal(q[2].value,'    ')
- assert.ok(q[0].slots.every(s=>s.method==='adaptive-spatial'))
+ assert.ok(q[0].slots.every(s=>s.recovered))
  assert.ok(q[0].slots[0].fractions[3]<.43)
 })
 test('two faint marks do not receive automatic credit',()=>{
@@ -67,12 +67,32 @@ test('broad pale ink needs isolated support and cannot override a rival',()=>{
  assert.ok(q[10].reason)
  assert.notEqual(q[11].value,'C')
 })
-test('supported weak outline requires a clear mark elsewhere and low rival ink',()=>{
+test('registered blank without outline is sampled; affirmative invalid geometry is held',()=>{
  const {g,ring}=raster(),row=[ring(130,170,true),ring(160,170,true)]
  for(let d=0;d<10;d++)for(let j=0;j<4;j++)row.push(ring(100+30*j,200+30*d,true,d===j+1?0:255))
- const p=row[31];p.unreadable=p.supportedSite=true
- const read=()=>readResponses(g,{mc:[],nr:[row]}).nr[0].slots[1]
- assert.equal(read().method,'registered-outline')
- ring(p.x,p.y,true,0)
- assert.notEqual(read().method,'registered-outline')
+ const p=row[31];p.registered=true;p.projected=true;p.ringDetected=false
+ for(let v=-11;v<=11;v++)for(let u=-11;u<=11;u++)g.values[(p.y+v)*g.width+p.x+u]=255
+ const read=()=>readResponses(g,{mc:[],nr:[row]}).nr[0]
+ assert.equal(read().value,'1234')
+ p.unreadable=true
+ assert.equal(read().reason,'missing')
+})
+import {qualify} from './recognition15.js'
+const evidence=(symbol,x,local=x,score=x)=>({symbol,p:{registered:true},x,local,score,binary:score,mean:x+.04,witness:true,controlCount:3,
+ spatial:{spread:.27},coverage12:.23,minorSpread:.12,edgeDelta:.04*x})
+test('ordinary evidence with low binary coverage does not require OCR or a majority of dark pixels',()=>{
+ const group=Array.from({length:10},(_,i)=>evidence(String(i),i===3?.24:i===6?.025:.009,i===3?.238:i===6?.024:.009,i===3?.225:.03))
+ const out=qualify(group,{reason:'uncertain',fractions:group.map(c=>c.score)},.012)
+ assert.equal(out.value,'3')
+ assert.equal(out.qualification[3].regime,'ordinary')
+ assert.ok(out.qualification[3].dominance>9)
+})
+test('light mark boundary is continuous; independently dark choices stay multiple',()=>{
+ const read=(a,b)=>qualify([evidence('A',a),evidence('B',b)],{scores:[a,b],reason:'uncertain'},.012)
+ assert.equal(read(.09,.009).value,'A')
+ assert.equal(read(.09,.02).reason,'uncertain')
+ assert.equal(read(.15,.02).value,'A')
+ const multiple=read(.90,.80)
+ assert.equal(multiple.reason,'multiple');assert.equal(multiple.marks,'AB')
+ assert.equal(read(.9,.12).reason,'uncertain')
 })

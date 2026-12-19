@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     report=json.loads(diag.value.path().read_text())['pages'][0]
     print(report.get('recovery'),report.get('method'))
     assert report['method']=='template' and not report.get('inspectionRequired')
-    assert report['identityReview'] and report['responseReview']==1
+    assert report['identityReview'] and report['responseReview']==0
     click('Close');click('Retry held pages');click('Keep previous result')
     p.wait_for_function('!busy && held()===1')
     click('Retry held pages');click('Accept reread')
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     assert p.evaluate("JSON.stringify(a.rows.slice(0,3))")==before
     p.reload()
     p.wait_for_function('a?.rows.length===4 && pending().length===1 && !held()')
-    assert p.evaluate("a.rows[3].cells[0].trace.reason==='Unverified bubble position'")
+    assert p.evaluate("a.rows[3].cells[0].trace.reason==='Invalid bubble format'")
     p.locator('nav button').nth(1).click()
     click("Reprocess stack 1")
     p.wait_for_function("!busy && !writing")

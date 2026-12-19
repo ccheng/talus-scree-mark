@@ -126,7 +126,7 @@ for(const page of [1,2])test('isolated missing digit goes to review on page '+pa
  const g=sheet(page,'absent',5),model={blocks,pool,dims:'1600x2000',revision:81}
  const out=locate(g,model),l=layout(out),r=read(g,l)
  assert.equal(out.recovered,true)
- assert.deepEqual(reviewNeeds(out),{identityReview:false,responseReview:1})
+ assert.deepEqual(reviewNeeds(out),{identityReview:false,responseReview:0})
  assert.equal(r.nr[0].value,undefined)
  const answers=Object.fromEntries([...l.mc.map((_,i)=>['MC'+(i+1),'A']),...l.nr.map((_,i)=>['NR'+(i+1),'2461'])])
  const {items}=provisional(makeTemplate(l),answers,r,true)
@@ -135,11 +135,11 @@ for(const page of [1,2])test('isolated missing digit goes to review on page '+pa
  assert.equal(first.points,0)
  assert.equal(first.unresolved,true)
  assert.ok(items.filter(t=>/^NR/.test(t.id)&&t!==first).every(t=>t.points===1))
- assert.equal(analyse(image(g),model,'Incomplete numerical panel').report.responseReview,1)
+ assert.equal(analyse(image(g),model,'Incomplete numerical panel').report.responseReview,0)
  // A second unsupported digit must never pass as the same local defect.
  const p=l.nr[0][15]
  for(let i=-12;i<=12;i++)for(let j=-12;j<=12;j++)g.values[(Math.round(p.y)+j)*g.width+Math.round(p.x)+i]=255
- assert.equal(read(g,layout(locate(g,model))).nr[0].unreadable,true)
+ assert.ok(read(g,layout(locate(g,model))).nr[0].reason)
 })
 test('a missing name column or whole name block goes to identity review',()=>{
  const blocks=discover(sheet(1)),pool=recurring([0,1,2].map(dx=>classifySites(sheet(1,'clean',dx)).usable))

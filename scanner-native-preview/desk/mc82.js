@@ -19,6 +19,7 @@ export function score(key,value,mode='single',choices='ABCDE'){
 }
 // A second definite mark is usable only if every other option is also resolved.
 export function multi(q){
+ if(q?.qualification)return q.reason==='multiple'&&q.marks?.length>1?q.marks:''
  if(!q?.scores||!q.reason)return ''
  const [low,high]=q.printed?[.28,.56]:[.13,.52]
  if(q.scores.some(s=>!Number.isFinite(s)||s>low&&s<high))return ''

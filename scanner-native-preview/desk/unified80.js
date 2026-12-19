@@ -172,32 +172,24 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  const out=paired.map(b=>{
   const measured=b.rows.map(row=>row.map(p=>{
    // The template owns every aperture. Contours are landmarks only.
-   const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius}
+   const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius,template:{x:p.x,y:p.y,radius:p.radius},registered:true}
+   q.expected={x:q.x,y:q.y,radius:q.radius}
    const near=t=>Math.hypot(t.x-q.x,t.y-q.y)
    const hit=usable.find(t=>near(t)<.45*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius)
-   if(hit)used.add(hit)
+   q.ringDetected=!!hit;q.rim=rim(g,q)
+   if(hit){used.add(hit);if(near(hit)>.15*p.radius){q.x=hit.x;q.y=hit.y}}
    else{q.projected=true;projected++}
    if(b.kind==='name')return q
    if(q.x<q.radius||q.y<q.radius||q.x+q.radius>=g.width||q.y+q.radius>=g.height)fail('cropped answer area')
-   // Use the reader's existing reliability floor locally, never infer
-   // a blank or a mark from a missing or text-contaminated position.
+   // A registered aperture is independent of visible outline contrast.
+   // Affirmative local contradictions still invalidate the sample.
    if((input.text||[]).some(t=>near(t)<1.5*p.radius))q.issue='Text within 1.5 radii'
-   else if(rim(g,q)<18)q.issue='Weak outline (rim below 18)'
+   else if(!hit&&landmarks.some(t=>near(t)>=.45*p.radius&&near(t)<1.3*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius))q.issue='Displaced local landmark'
+   if(b.kind==='wr'&&q.rim<18)q.issue='Weak score outline'
    if(q.issue)q.unreadable=true
    return q
   }))
   if(b.kind!=='name'){
-   if(b.kind==='nr')for(const row of measured){
-    const weak=row.filter(q=>q.issue==='Weak outline (rim below 18)')
-    if(row.length===42&&weak.length>0&&weak.length<=2&&row.filter(q=>!q.projected&&!q.issue).length>=38){
-     for(const q of weak){
-      const j=row.indexOf(q)
-      if(j<2)continue
-      const line=row.slice(2+4*Math.floor((j-2)/4),6+4*Math.floor((j-2)/4))
-      if(line.every(p=>p===q||(!p.issue&&!p.projected)))q.supportedSite=true
-     }
-    }
-   }
    const sites=measured.flat()
    if(sites.filter(p=>!p.unreadable).length<.6*sites.length)fail('insufficient answer block support')
   }

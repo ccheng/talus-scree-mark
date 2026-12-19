@@ -1,0 +1,480 @@
+{
+  "baseline": "V83.17",
+  "candidate": "V83.18a",
+  "developmentSeed": 12345,
+  "holdoutSeed": 472169,
+  "unit": "MC group or NR position, not a complete NR response",
+  "note": "Synthetic raster references generated before reading; invalid geometry supplied by fixture; no actual classroom data. Two earlier holdouts informed safeguards and are no longer independent.",
+  "developmentSweep": [
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.13,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 379,
+      "correct": 379,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.13,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 375,
+      "correct": 375,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.13,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 373,
+      "correct": 373,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.15,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 374,
+      "correct": 374,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.15,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 369,
+      "correct": 369,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.15,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 362,
+      "correct": 362,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.18,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 369,
+      "correct": 369,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.18,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 362,
+      "correct": 362,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.06,
+        "ordinary": 0.18,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 353,
+      "correct": 353,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.13,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 350,
+      "correct": 350,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.13,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 347,
+      "correct": 347,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.13,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 343,
+      "correct": 343,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.15,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 345,
+      "correct": 345,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.15,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 341,
+      "correct": 341,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.15,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 335,
+      "correct": 335,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.18,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 341,
+      "correct": 341,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.18,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 332,
+      "correct": 332,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.08,
+        "ordinary": 0.18,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 327,
+      "correct": 327,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.13,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 337,
+      "correct": 337,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.13,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 335,
+      "correct": 335,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.13,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 333,
+      "correct": 333,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.15,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 332,
+      "correct": 332,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.15,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 327,
+      "correct": 327,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.15,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 324,
+      "correct": 324,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.18,
+        "ratio": 6
+      },
+      "total": 704,
+      "accepted": 328,
+      "correct": 328,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.18,
+        "ratio": 10
+      },
+      "total": 704,
+      "accepted": 319,
+      "correct": 319,
+      "wrong": 0
+    },
+    {
+      "limits": {
+        "light": 0.1,
+        "ordinary": 0.18,
+        "ratio": 14
+      },
+      "total": 704,
+      "accepted": 318,
+      "correct": 318,
+      "wrong": 0
+    }
+  ],
+  "proposed": {
+    "limits": {
+      "light": 0.08,
+      "ordinary": 0.15,
+      "ratio": 10
+    },
+    "total": 704,
+    "accepted": 341,
+    "correct": 341,
+    "wrong": 0
+  },
+  "holdout": {
+    "candidate": {
+      "total": 704,
+      "accepted": 343,
+      "correct": 343,
+      "wrong": 0
+    },
+    "baseline": {
+      "total": 704,
+      "accepted": 414,
+      "correct": 283,
+      "wrong": 131
+    },
+    "categories": {
+      "ordinary": {
+        "total": 57,
+        "accepted": 57,
+        "correct": 57,
+        "wrong": 0
+      },
+      "light": {
+        "total": 58,
+        "accepted": 46,
+        "correct": 46,
+        "wrong": 0
+      },
+      "very-light": {
+        "total": 59,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      },
+      "blank": {
+        "total": 60,
+        "accepted": 60,
+        "correct": 60,
+        "wrong": 0
+      },
+      "erasure": {
+        "total": 60,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      },
+      "stray": {
+        "total": 60,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      },
+      "missing-ring": {
+        "total": 60,
+        "accepted": 60,
+        "correct": 60,
+        "wrong": 0
+      },
+      "faint-ring": {
+        "total": 60,
+        "accepted": 60,
+        "correct": 60,
+        "wrong": 0
+      },
+      "multiple": {
+        "total": 59,
+        "accepted": 32,
+        "correct": 32,
+        "wrong": 0
+      },
+      "unequal-multiple": {
+        "total": 58,
+        "accepted": 28,
+        "correct": 28,
+        "wrong": 0
+      },
+      "ambiguous": {
+        "total": 57,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      },
+      "invalid": {
+        "total": 56,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      }
+    },
+    "baselineCategories": {
+      "ordinary": {
+        "total": 57,
+        "accepted": 45,
+        "correct": 40,
+        "wrong": 5
+      },
+      "light": {
+        "total": 58,
+        "accepted": 36,
+        "correct": 0,
+        "wrong": 36
+      },
+      "very-light": {
+        "total": 59,
+        "accepted": 59,
+        "correct": 0,
+        "wrong": 59
+      },
+      "blank": {
+        "total": 60,
+        "accepted": 60,
+        "correct": 60,
+        "wrong": 0
+      },
+      "erasure": {
+        "total": 60,
+        "accepted": 50,
+        "correct": 50,
+        "wrong": 0
+      },
+      "stray": {
+        "total": 60,
+        "accepted": 25,
+        "correct": 25,
+        "wrong": 0
+      },
+      "missing-ring": {
+        "total": 60,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      },
+      "faint-ring": {
+        "total": 60,
+        "accepted": 22,
+        "correct": 21,
+        "wrong": 1
+      },
+      "multiple": {
+        "total": 59,
+        "accepted": 32,
+        "correct": 32,
+        "wrong": 0
+      },
+      "unequal-multiple": {
+        "total": 58,
+        "accepted": 30,
+        "correct": 0,
+        "wrong": 30
+      },
+      "ambiguous": {
+        "total": 57,
+        "accepted": 55,
+        "correct": 55,
+        "wrong": 0
+      },
+      "invalid": {
+        "total": 56,
+        "accepted": 0,
+        "correct": 0,
+        "wrong": 0
+      }
+    }
+  }
+}

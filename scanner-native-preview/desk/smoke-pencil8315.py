@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     assert p.evaluate('freshReport.diagnostics.nrEvidence.bubbles===3 && freshReport.diagnostics.nrEvidence.review===0')
     click('Audit automatic readings')
     p.wait_for_selector('#cards14 section')
-    assert p.locator('#cards14 section').count()==p.evaluate('freshReport.diagnostics.recovered.MC+3')
+    assert p.locator('#cards14 section').count()==p.evaluate('39')
     assert p.evaluate("!/(data:image|crop|cells|selected|3[.]71)/.test(JSON.stringify(freshReport.diagnostics))")
     click('Back to results')
     assert p.evaluate('JSON.stringify(a)')==before

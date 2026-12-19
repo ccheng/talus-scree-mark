@@ -45,6 +45,21 @@ with sync_playwright() as pw:
     import re
     assert len(re.findall(rb'/Type /Page\b',pdf))<=2
     w.close()
+    # A position-related NR card must survive pagination, including its
+    # last digit and exact failure reason. Use only the synthetic fixture.
+    p.evaluate("""()=>{const page=freshReport.pages[0],nr=page.audit.find(a=>a.kind==='NR'),a=structuredClone(nr);a.id='NR-position-test';a.code='position';a.reasons=['Synthetic position test: displaced landmark'];a.cells.at(-1).issue='Last digit geometry test';page.audit.push(a)}""")
+    click('Back to results');p.locator('button:has-text("Visual recognition audit")').click();p.wait_for_selector('#cards14 section')
+    p.select_option('#group14','paper')
+    p.select_option('#group14','code')
+    assert p.locator('#cards14 section').count()==3
+    with p.expect_popup() as popup2:click('Print / Save PDF')
+    w=popup2.value
+    w.wait_for_selector('.values')
+    pdf=w.pdf()
+    import subprocess
+    extracted=subprocess.run(['pdftotext','-','-'],input=pdf,stdout=subprocess.PIPE,check=True).stdout.decode()
+    assert 'NR-position-test' in extracted and 'Last digit geometry test' in ' '.join(extracted.split())
+    w.close()
     click('Back to results');click('Close')
     assert p.evaluate('JSON.stringify(a)')==before
     print('Private offline audit, two types, geometry, ink, grouping and printable measurements PASS')
