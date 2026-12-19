@@ -9,8 +9,23 @@ import {classifySites,contextualPage,reconcile} from '../v73/src/scanner-context
 import {writingReader} from '../v73/src/scanner-collective-writing.js';
 import {openPdf,importPdfSheet} from '../v73/src/pdf-input.js';
 import {toGrayImage} from '../v73/src/omr-image.js';
-import {numberedLayout,recurring,allSites,register,measure} from '../v73/src/scanner-collective.js';
+import {numberedLayout,recurring,allSites,register,measure,rim} from '../v73/src/scanner-collective.js';
+import {applyAffine} from '../v73/src/scanner-grid-fit.js';
 import {gradeScan} from '../v73/src/grading.js';
+
+// The frozen V76 pose already validated the affine registration. Do not
+// require a second rim check when sampling its projected sites.
+function qualifyPose(g,pose,ref,input){
+ const [dx,dy]=pose.seed||[0,0];
+ for(const k of ['mc','nr'])pose.layout[k].forEach((row,i)=>row.forEach((p,j)=>{
+  const a=ref[k][i][j],expected={...applyAffine(pose.matrix,{x:a.x+dx,y:a.y+dy}),radius:a.radius};
+  Object.assign(p,{registered:true,expected,ringDetected:!p.projected,rim:rim(g,p)});
+  const near=t=>Math.hypot(t.x-expected.x,t.y-expected.y);
+  if((input.text||[]).some(t=>near(t)<1.5*a.radius))p.issue='Text within 1.5 radii';
+  else if(p.projected&&input.usable.some(t=>near(t)>=.45*a.radius&&near(t)<1.3*a.radius&&Math.abs(t.radius-a.radius)<.38*a.radius))p.issue='Displaced local landmark';
+  if(p.issue)p.unreadable=true;
+ }));
+}
 
 export function makeTemplate(layout){
  const items=layout.mc.map((r,i)=>({id:'MC'+(i+1),kind:'mc',choices:[...'ABCDE'.slice(0,r.length)]}));
@@ -76,9 +91,9 @@ export function provisional(template,answers,reading,identity){
   if(i.pending){
    const nr=items[j].kind==='nr',printed=source.printed||source.method==='printed'
    i.trace={kind:nr?'NR':'MC',reader:nr?'Numerical bubbles':printed?'Printed choices':'Empty choices',
-    reason:nr?items[j].reasons[0]:source.reason||i.reason||'Check marks',
+    reason:nr?items[j].reasons[0]:source.veto||source.reason||i.reason||'Check marks',
     cutoffs:printed?'0.28 / 0.56':nr?'0.43 / 0.55':'0.13 / 0.52',
-    rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[]})):[{values:source.scores||[]}]}
+    rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[],qualification:s.qualification})):[{values:source.scores||[],qualification:source.qualification}]}
   }
   if(items[j].kind==='nr'){
    const h=source.hand,s=h?.sequences
@@ -154,10 +169,11 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
    progress('Measuring original bubbles on page '+page+' of '+pdf.count+'…');
    try{
     const image=await pdf.render(page),g=toGrayImage(image);
-    const points=dims===image.width+'x'+image.height?classifySites(g,hints).usable:[];
+    const input=dims===image.width+'x'+image.height?classifySites(g,hints):{usable:[]},points=input.usable;
     const original=register(layout,points);
     const pose=original??recover(layout,points);
     if(!pose){pages.push({page,error:'Layout mismatch or insufficient registration'});continue;}
+    qualifyPose(g,pose,layout,input);
     const sites=allSites(pose.layout);
     records.set(page,{sites,mode:'Recurring layout',complete:true});
     const reading=readResponses(g,pose.layout);
@@ -270,9 +286,10 @@ async function readKey(file,signal){
 
 export async function additionalPage(image,profile,answers){
  if(profile?.revision!==76||profile.dims!==image.width+'x'+image.height)throw Error('Page dimensions differ from the saved profile.')
- const g=toGrayImage(image),points=classifySites(g,profile.hints).usable
+ const g=toGrayImage(image),input=classifySites(g,profile.hints),points=input.usable
  const pose=register(profile.layout,points)
  if(!pose)throw Error('This sheet could not be registered to the saved layout.')
+ qualifyPose(g,pose,profile.layout,input)
  const evidence='Registered'
  const reading=readResponses(g,pose.layout),template=makeTemplate(profile.layout)
  const writer=writingReader(new AbortController().signal),audit=[]

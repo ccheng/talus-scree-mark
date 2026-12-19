@@ -2,7 +2,7 @@
 // Use teacher-assigned stacks. No accepted student evidence,
 // previous reading, page confirmation or teacher decision enters the reader.
 import {sourceRef} from './reprocess83.js'
-import {saved} from './nr-order.js'
+import {saved,selectNR} from './nr-order.js'
 import {locate,additionalPage} from './unified80.js'
 import {extra,registerStudent} from './regions78.js'
 import {capture} from './audit14.js'
@@ -43,7 +43,7 @@ function reason(e){
 }
 export async function benchmark(doc,files,open,signal,progress){
  const pages=[],jobs=[]
- let remainingSamples=160
+
  const versions=[doc,...(doc.others||[])]
  for(const [k,v] of versions.entries())for(let p=0;p<v.parts;p++){
   const qs=v.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
@@ -98,12 +98,16 @@ export async function benchmark(doc,files,open,signal,progress){
     const confirm=/^Check/i.test(result.evidence||'')
     const items=new Map(result.items.map(t=>[t.id,t]))
     if(items.size!==qs.length||qs.some(([q])=>!items.has(q.id)))throw Error('Saved question layout differs from reread.')
-    row.audit=[];row.acceptedAudit=[];row.recovered={MC:0,NR:0};row.hand={};row.nrEvidence={}
+    row.audit=[];row.acceptedAudit=[];row.omrOnly={accepted:0,review:0};row.recovered={MC:0,NR:0};row.hand={};row.nrEvidence={}
     for(const [q,j] of qs){
      if(q.disabled)continue
      const item=items.get(q.id)
      const kind=q.id.slice(0,2),idx=Number(q.id.slice(2))-1
      const reading=result.reading?.[kind.toLowerCase()]?.[idx]
+     if(kind==='NR'){
+      const omr=selectNR({...reading,hand:undefined},q.anyOrder)
+      row.omrOnly[omr.reason?'review':'accepted']++
+     }else if(kind==='MC')row.omrOnly[item.pending?'review':'accepted']++
      if(kind==='NR'){
       const mode=item.nrEvidence||'review'
       row.nrEvidence[mode]=(row.nrEvidence[mode]||0)+1
@@ -116,14 +120,13 @@ export async function benchmark(doc,files,open,signal,progress){
       row.audit.push(capture(image,result,item))
       continue}
      if(confirm)continue
-     if(remainingSamples>0&&reading&&(kind==='NR'||kind==='MC'&&reading.recovered)){
+     if(reading&&(kind==='NR'||kind==='MC')){
       const sample=capture(image,result,item)
-      sample.code=item.nrEvidence||'recovered MC'
-      sample.reasons=['Automatic · '+sample.code+' · '+item.points+' / 1',
+      sample.code=item.nrEvidence||'MC'
+      sample.reasons=['Automatic · '+sample.code+' · '+item.points+' / 1',...sample.reasons.filter(s=>s.startsWith('Box ')),
        ...(kind==='NR'?['Selected · '+(item.effective||'').replaceAll(' ','□'),'Positions · '+(item.sources||[]).join(' / '),'Handwriting · '+(reading.hand?.status||'unavailable')+
         (reading.hand?.status==='verified'?' · '+reading.hand.value:'')]:[])]
       row.acceptedAudit.push(sample)
-      remainingSamples--
      }
      const old=v.rows[row.i].cells[j]
      if(Number.isFinite(old?.score)&&/^teacher (transcription|override|correction|handwriting)$/i.test(old.method)){
@@ -184,5 +187,7 @@ export function diagnostics(pages){
   const key=a.kind+' '+a.code
   reviews[key]=(reviews[key]||0)+1
  }
- return {build:'83.17',reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
+ const omrOnly={accepted:0,review:0}
+ for(const r of pages.filter(r=>r.status==='automatic'))for(const k of Object.keys(omrOnly))omrOnly[k]+=r.omrOnly?.[k]||0
+ return {build:'83.18a',omrOnly,reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
 }

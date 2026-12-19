@@ -169,7 +169,17 @@ function filledSites(g,ref,points,raw){
  return additions
 }
 export function registerStudent(g,ref,points=circles(g),raw=points){
- try{return align(ref,discover(g,points))}
+ const qualified=out=>{
+  // Older explicit regional mode still discovers blocks first. Once its
+  // affine/short-layout correspondence is qualified, measure its apertures
+  // without requiring a second outline check.
+  for(const [i,b] of out.entries())if(b.kind==='mc'||b.kind==='nr')b.rows.forEach((r,j)=>r.forEach((p,k)=>{
+   const q=ref[i].rows[j][k]
+   Object.assign(p,{registered:true,expected:{x:q.x,y:q.y,radius:q.radius},ringDetected:!p.projected,rim:rim(g,p)})
+  }))
+  return out
+ }
+ try{return qualified(align(ref,discover(g,points)))}
  catch(original){
   if(original.message==='Different bubble print')throw original
   const extra=filledSites(g,ref,points,raw)
@@ -181,7 +191,7 @@ export function registerStudent(g,ref,points=circles(g),raw=points){
    if(projected!==extra.length)throw original
    out.recovered=true
    out.registration={method:'verified NR grid',projected}
-   return out
+   return qualified(out)
   }catch(e){
    g.discovery=initial
    if(e.message==='Different bubble print')throw e
@@ -251,10 +261,6 @@ export function read(g,l,student=true){
  // Shield provisional grading, including multi-select and handwriting credit.
  const reading=base
  for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
-  if(student&&k==='nr'&&row.some(p=>p.unreadable)&&row.every(p=>!p.unreadable||p.supportedSite)){
-   const slots=reading.nr[i].slots
-   if(slots&&row.every((p,j)=>!p.unreadable||slots[(j-2)%4]?.method==='registered-outline'))return
-  }
   if(row.some(p=>p.unreadable))reading[k][i]={measured:reading[k][i],reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
  })
  return reading
