@@ -154,7 +154,12 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  trace.landmarks=usable.length
  const direct=register(physical,usable)
  const pose=direct||recover(physical,usable)
- if(!pose)return fail('student registration failed')
+ if(!pose){
+  const support=anchors.map(row=>row.filter(p=>usable.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=1.32*p.radius&&Math.abs(q.radius-p.radius)<=.42*p.radius)).length)
+  trace.nearbySites=support.reduce((n,v)=>n+v,0)
+  trace.weakRows=support.filter((n,i)=>n<.55*anchors[i].length).length
+  return fail('student registration failed')
+ }
  trace.anchors=pose.anchors
  trace.method=direct?'template':'template offset'
  const [dx,dy]=pose.seed||[0,0],used=new Set()

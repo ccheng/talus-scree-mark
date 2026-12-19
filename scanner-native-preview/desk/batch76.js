@@ -1,5 +1,6 @@
 import * as mcRules from './mc82.js'
 import {tagged,any,match} from './nr-order.js'
+import {readResponses} from './recognition15.js'
 import {collect} from './evidence83.js'
 import {approvedPage} from '../v73/src/scanner-review-v71.js';
 import {recover,read as contrastRead} from '../v73/src/scanner-probes-v71.js';
@@ -171,7 +172,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
     if(!pose){pages.push({page,error:'Layout mismatch or insufficient registration'});continue;}
     const sites=allSites(pose.layout);
     records.set(page,{sites,mode:'Recurring layout',complete:true});
-    const reading=measure(g,pose.layout);
+    const reading=readResponses(g,pose.layout);
     counts.isolatedPencil+=reading.mc.filter(q=>q.method==='isolated-pencil').length;
     counts.spatialSlots+=reading.nr.flatMap(q=>q.slots).filter(s=>s.method).length;
     counts.spatialWords+=reading.nr.filter(q=>q.recovered).length;
@@ -285,7 +286,7 @@ export async function additionalPage(image,profile,answers){
  const pose=register(profile.layout,points)
  if(!pose)throw Error('This sheet could not be registered to the saved layout.')
  const evidence='Registered'
- const reading=measure(g,pose.layout),template=makeTemplate(profile.layout)
+ const reading=readResponses(g,pose.layout),template=makeTemplate(profile.layout)
  const writer=writingReader(new AbortController().signal),audit=[]
  try{
   const hands=await writer.read(g,image.pdfPage,pose.layout,template,{},audit)

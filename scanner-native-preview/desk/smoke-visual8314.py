@@ -40,7 +40,10 @@ with sync_playwright() as pw:
     w.wait_for_selector('.values')
     assert w.locator('.values div').count()==46
     assert w.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
-    assert len(w.pdf())>10000
+    pdf=w.pdf()
+    assert len(pdf)>10000
+    import re
+    assert len(re.findall(rb'/Type /Page\b',pdf))<=2
     w.close()
     click('Back to results');click('Close')
     assert p.evaluate('JSON.stringify(a)')==before

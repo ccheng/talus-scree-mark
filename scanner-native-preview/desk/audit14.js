@@ -34,9 +34,8 @@ export function describe(kind,source,item,sites){
   if(q.k+(q.bonus===0 ? .5 : 0)>q.max)add('limit','Score exceeds '+q.max)
  }else if(nr){
   slots.forEach((s,i)=>{
-   if(!s.reason)return
    const pre='Column '+(i+1)+' · '
-   check(s.fractions,'0123456789.',pre)
+   if(s.reason)check(s.fractions,'0123456789.',pre)
    if(s.veto)add('uncertain',pre+s.veto)
    if(s.spatial)reasons.push(pre+'Adaptive '+s.spatial.adaptive+' / local '+s.spatial.local+' · noise '+pct(s.spatial.noise))
   })
@@ -49,6 +48,7 @@ export function describe(kind,source,item,sites){
  }else{
   check(q.scores||[],'ABCDE','')
   if(item.mcClear)reasons.push('Multiple marks require a decision under the selected MC rule')
+  if(q.veto)add('uncertain',q.veto)
   if(q.reason==='uncertain')reasons.push('No qualified recovery'+(q.calibration?' · pencil floor '+pct(q.calibration.floor)+' · typical '+pct(q.calibration.typical):''))
  }
  if(!code)add('review',source.reason||item.reason||'Pending decision')
@@ -56,9 +56,10 @@ export function describe(kind,source,item,sites){
   const col=i<2?i+1:(i-2)%4,digit=i<2?10:Math.floor((i-2)/4)
   const label=nr?(col+1)+'·'+(digit===10?'.':digit):wr?(i===sites.length-1?'½':String(i)):'ABCDE'[i]
   const ink=nr?slots[col]?.fractions?.[digit]:q.scores?.[i]
-  const spatial=slots[col]?.spatial
+  const spatial=nr?slots[col]?.spatial:q.spatial
+  const j=nr?digit:i
   return {label,ink,x:p.x,y:p.y,r:p.radius,projected:p.projected,issue:p.issue||(p.unreadable?'Unverified':''),
-   detail:nr?spatial&&('Δ '+pct(spatial.binary[digit])+' / '+pct(spatial.gray[digit])):q.ink?.[i]&&('Mean '+pct(q.ink[i].mean)+' · cover '+pct(q.ink[i].coverage))}
+   detail:spatial?('Δ '+pct(spatial.binary[j])+' / '+pct(spatial.gray[j])+(spatial.localGray?' / '+pct(spatial.localGray[j]):'')):!nr&&q.ink?.[i]&&('Mean '+pct(q.ink[i].mean)+' · cover '+pct(q.ink[i].coverage))}
  })
  return {id:item.id,kind,selected,code,reasons,low,high,cells,aperture:(nr||printed) ? .76 : .62}
 }
@@ -85,7 +86,7 @@ const css=`
 .ra14 .values .warn{color:#963600;background:#ffecd8}
 .ra14.hide14 circle{display:none}.ra14 .writing{max-width:180px;display:block;max-height:80px}
 .ra14 details[open] summary{margin-bottom:6px}
-@media print{.ra14 section{break-after:auto}.ra14 .values{font-size:10px}.ra14 svg,.ra14 img{max-height:240px}}
+@page{margin:10mm}@media print{.ra14{font-size:10px;line-height:1.2}.ra14 section{padding:5px 0;break-inside:avoid}.ra14 h3{font-size:12px;break-after:avoid;margin:6px 0}.ra14 figure{margin:4px 0}.ra14 .values{font-size:8px;gap:1px}.ra14 .values div{padding:2px}.ra14 svg,.ra14 img{max-height:155px}.ra14 .writing{max-height:44px}}
 `
 function card(a,print){
  const rings=a.cells.map(c=>{
@@ -98,11 +99,11 @@ function card(a,print){
  (a.writing?'<img class="writing" alt="Handwriting" src="'+a.writing+'">':'')+
  '<figure><img alt="Original response" src="'+a.crop+'"><svg role="img" aria-label="Registered template and samples" viewBox="0 0 '+a.w+' '+a.h+'" fill="none"><image width="'+a.w+'" height="'+a.h+'" href="'+a.crop+'"/>'+rings+'</svg></figure>'+
  (print?'':'<details><summary>Bubble measurements</summary>')+
- '<p>Empty ≤ '+pct(a.low)+' · filled ≥ '+pct(a.high)+' · sample radius '+pct(a.aperture)+(a.kind==='NR'?' · column × digit':'')+'</p><div class="values">'+values+'</div>'+(print?'':'</details>')+'</section>'
+ '<p>Initial empty ≤ '+pct(a.low)+' · filled ≥ '+pct(a.high)+' · sample radius '+pct(a.aperture)+(a.kind==='NR'?' · column × digit':'')+'</p><div class="values">'+values+'</div>'+(print?'':'</details>')+'</section>'
 }
 export function showAudit(pages,modal,back){
  const all=pages.flatMap(p=>(p.audit||[]).map(a=>({...a,title:p.version+' · Paper '+(p.i+1)+' · Page '+(p.p+1),paper:p.version+' · '+(p.i+1)})))
- const legend='<p>Original and registered crop · teal template · orange projected · red unverified · dashed blue sample. Ink is the share of sampled pixels below 145/255. A dash means no valid measurement. □ blank · ? unresolved · Δ binary / grey above local baseline.</p>'
+ const legend='<p>Original and registered crop · teal template · orange projected · red unverified · dashed blue sample. Ink is the share of sampled pixels below 145/255. A dash means no valid measurement. □ blank · ? unresolved · Δ binary / grey above local baseline (third value, when present, is the second grey aperture). Initial binary cutoffs can be superseded by qualified spatial readings.</p>'
  modal('Visual recognition audit','<style>'+css+'</style><div class="ra14"><button id="return14">Back to results</button> <button id="pdf14">Print / Save PDF</button><p>Private student work. Only save or print to a trusted destination.</p><label>Group by <select id="group14"><option value="paper">Paper</option><option value="kind">Type</option><option value="code">Reason</option></select></label><label><input type="checkbox" checked id="rings14"> Show geometry</label>'+legend+'<div id="cards14"></div></div>')
  const root=document.querySelector('#modal .ra14'),el=id=>root.querySelector('#'+id)
  const draw=print=>{
