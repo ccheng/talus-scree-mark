@@ -39,7 +39,8 @@ export function compareRuns(before,after){
   rows.push({key,type,old,now})
  }
  if(counts.automaticBefore-counts.newlyWithheld+counts.newlyAccepted!==counts.automaticAfter)throw Error('Unreconciled totals')
- return {counts,rows}
+ const handwriting=Object.fromEntries([['before',before],['after',after]].map(([label,run])=>[label,run.pages.reduce((tot,p)=>{for(const [k,n] of Object.entries(p.hand||{}))tot[k]=(tot[k]||0)+n;return tot},{})]))
+ return {counts,rows,handwriting}
 }
 export const privateReport=(comparison,reference)=>({schema:'scree-paired-private-1',counts:comparison.counts,
  rows:comparison.rows.filter(r=>r.type!=='unchanged').map(r=>({...r,referenceStatus:!reference.has(r.key)?'unverified':reference.get(r.key)===null?'ambiguous':'readable',reference:reference.get(r.key)??null}))})
@@ -61,6 +62,6 @@ export function verification(comparison,reference){
 export function safeSummary(comparison,reference){
  const changed={rows:comparison.rows.filter(r=>r.type!=='unchanged')}
  return {schema:'scree-paired-summary-1',baseline:'83.17',candidate:'83.18a.1',
-  counts:{...comparison.counts},verification:verification(comparison,reference),
+  counts:{...comparison.counts},handwriting:comparison.handwriting,verification:verification(comparison,reference),
   changedResponseVerification:verification(changed,reference)}
 }

@@ -1,3 +1,4 @@
+import {ensureModelRelease} from './models.js'
 import {compareRuns,privateReport,verification,safeSummary} from './pair83.js'
 const $=id=>document.getElementById(id), esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
@@ -17,7 +18,7 @@ const download=(obj,name)=>{const url=URL.createObjectURL(new Blob([JSON.stringi
 const modal=(title,html)=>{const m=$('modal');m.innerHTML='<h2>'+esc(title)+'</h2>'+html;if(!m.open)m.showModal()}
 function render(all=false){
  const {counts,rows}=comparison,changed=rows.filter(r=>r.type!=='unchanged')
- $('out').innerHTML='<section><h2>Paired results</h2><table>'+Object.entries(counts).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+v+'</td></tr>').join('')+'</table><p id="verified"></p><button id="summary">Save shareable counts only</button><button id="export">Save private changed-response JSON</button><button id="all">Save private all-response JSON</button><button id="audit">Visual changed-response audit</button><button id="verifyAll">'+(all?'Show changed only':'Verify all responses')+'</button><button id="clear">Clear results</button></section><h2>Independent reading of changed responses</h2><p>Read each crop before revealing the two machine readings. Use an underscore for an empty NR position. Mark ambiguous if the paper does not establish an answer.</p><div id="changes"></div>'
+ $('out').innerHTML='<section><h2>Paired results</h2><table>'+Object.entries(counts).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+v+'</td></tr>').join('')+'</table><h3>Handwriting acquisition (NR responses)</h3><p>'+['before','after'].map(k=>esc(k)+': '+esc(JSON.stringify(comparison.handwriting[k]))).join(' · ')+'</p><p id="verified"></p><button id="summary">Save shareable counts only</button><button id="export">Save private changed-response JSON</button><button id="all">Save private all-response JSON</button><button id="audit">Visual changed-response audit</button><button id="verifyAll">'+(all?'Show changed only':'Verify all responses')+'</button><button id="clear">Clear results</button></section><h2>Independent reading of changed responses</h2><p>Read each crop before revealing the two machine readings. Use an underscore for an empty NR position. Mark ambiguous if the paper does not establish an answer.</p><div id="changes"></div>'
  const target=$('changes')
  for(const r of all?rows:changed){
   const sec=document.createElement('section'),a=r.now.audit||r.old.audit
@@ -52,6 +53,8 @@ $('run').onclick=async()=>{
   const [doc,files]=await Promise.all([req(tx.objectStore('work').get(id)),req(tx.objectStore('files').get(id))])
   if(!doc)throw Error('Assessment no longer exists.')
   if(!files?.length)throw Error('No saved source files.')
+  $('status').textContent='Checking existing local handwriting models…'
+  await ensureModelRelease(ctl.signal)
   const {openSource}=await import('./candidate181/photo82.js')
   const open=bytes=>openSource(new Blob([bytes],{type:'application/pdf'}),ctl.signal)
   const old=await import('./baseline17/fresh83.js'),next=await import('./candidate181/fresh83.js')
