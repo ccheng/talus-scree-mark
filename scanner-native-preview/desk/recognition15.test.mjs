@@ -58,3 +58,21 @@ test('a dark choice with a broad light competing mark is withheld',()=>{
  const q=readResponses(g,{mc,nr:[],methods:mc.map(()=> 'printed')}).mc
  assert.ok(q[7].reason)
 })
+test('broad pale ink needs isolated support and cannot override a rival',()=>{
+ const {g,ring}=raster(),mc=[]
+ for(let i=0;i<12;i++)mc.push(Array.from({length:4},(_,j)=>ring(120+36*j,60+i*36,true,
+  i<9?(j===i%4?0:255):j===2?(i===10?195:212):i===10&&j===0?0:255,i===11)))
+ const q=readResponses(g,{mc,nr:[],methods:mc.map(()=> 'printed')}).mc
+ assert.equal(q[9].value,'C')
+ assert.ok(q[10].reason)
+ assert.notEqual(q[11].value,'C')
+})
+test('supported weak outline requires a clear mark elsewhere and low rival ink',()=>{
+ const {g,ring}=raster(),row=[ring(130,170,true),ring(160,170,true)]
+ for(let d=0;d<10;d++)for(let j=0;j<4;j++)row.push(ring(100+30*j,200+30*d,true,d===j+1?0:255))
+ const p=row[31];p.unreadable=p.supportedSite=true
+ const read=()=>readResponses(g,{mc:[],nr:[row]}).nr[0].slots[1]
+ assert.equal(read().method,'registered-outline')
+ ring(p.x,p.y,true,0)
+ assert.notEqual(read().method,'registered-outline')
+})

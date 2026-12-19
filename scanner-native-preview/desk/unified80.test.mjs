@@ -52,3 +52,9 @@ test('contradictory interior print cannot fall back to geometric agreement',()=>
 test('unsupported replacement profiles never fall through to Standard',async()=>{
  await assert.rejects(additionalPage(null,{revision:99},{}),/Unsupported/)
 })
+test('implausible radii excluded from template correspondence',()=>{
+ const g=page(),raw=[...circles(g),{x:600,y:600,radius:1}]
+ const out=locate(g,profile(),{raw,usable:raw,text:[]})
+ assert.ok(out.registration)
+ assert.ok(g.context.recovery.compatible<g.context.recovery.landmarks)
+})

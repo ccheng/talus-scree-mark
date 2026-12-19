@@ -1,5 +1,5 @@
 import * as mcRules from './mc82.js'
-import {tagged} from './nr-order.js'
+import {alignedHand,tagged} from './nr-order.js'
 // Region discovery works on one raster at a time. No page type or answer key input.
 import {circles,rim,sample} from '../v73/src/scanner-collective.js'
 import {readResponses} from './recognition15.js'
@@ -251,6 +251,10 @@ export function read(g,l,student=true){
  // Shield provisional grading, including multi-select and handwriting credit.
  const reading=base
  for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
+  if(student&&k==='nr'&&row.some(p=>p.unreadable)&&row.every(p=>!p.unreadable||p.supportedSite)){
+   const slots=reading.nr[i].slots
+   if(slots&&row.every((p,j)=>!p.unreadable||slots[(j-2)%4]?.method==='registered-outline'))return
+  }
   if(row.some(p=>p.unreadable))reading[k][i]={measured:reading[k][i],reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
  })
  return reading
@@ -393,7 +397,7 @@ async function process(image,g,blocks,answers,writer,signal,record){
  const l=layout(blocks),reading=read(g,l),audit=record.writing=[]
  if(l.nr.length)try{
   const h=await writer.read(g,image.pdfPage,l,makeTemplate(l),{},audit)
-  h.forEach((v,i)=>{if(!reading.nr[i].unreadable)reading.nr[i].hand=v})
+  h.forEach((v,i)=>{if(!reading.nr[i].unreadable)reading.nr[i].hand=alignedHand(v,audit[i],l.nr[i])})
  }catch{signal.throwIfAborted()}
  const {items}=assess(g,l,answers,reading)
  l.wr.forEach((row,i)=>{

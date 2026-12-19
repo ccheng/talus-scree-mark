@@ -82,13 +82,13 @@ test('correctness never controls which complete representation is selected',()=>
 })
 test('complete verified writing may resolve uncertain ink, never missing geometry, double marks or blanks',()=>{
  const hand={status:'verified',value:'1234'}
- const entry={reason:'uncertain',slots:[{reason:'uncertain'},...four('711')],hand}
+ const entry={reason:'uncertain',slots:[{reason:'uncertain'},...four('234')],hand}
  for(const key of ['1234','1711']){
   const g=run(entry,key)
   assert.equal(g.pending,0);assert.equal(g.score,Number(key==='1234'))
   assert.equal(g.items[0].effective,'1234');assert.equal(g.items[0].nrEvidence,'handwriting')
  }
- for(const e of [{value:'    '},{reason:'multiple'},{reason:'missing'},{reason:'format'},{...entry,unreadable:true},
+ for(const e of [{...entry,slots:[{reason:'uncertain'},...four('711')]},{value:'    '},{reason:'multiple'},{reason:'missing'},{reason:'format'},{...entry,unreadable:true},
   {...entry,slots:[{reason:'multiple'},...four('711')]},{...entry,hand:{status:'uncertain',value:'1234'}},
   {...entry,hand:{status:'verified',value:'1?34'}}])
   assert.equal(run({hand,...e}).pending,1)
@@ -101,4 +101,55 @@ test('four slots, explicit trailing blanks, unordered keys and saved conflicts',
  assert.equal(selectNR({value:'1234',slots:four('1235')}).method,'review')
  const c={nrEvidence:'review',score:null,value:'3112',method:'review'}
  recheck(c,q);assert.equal(c.score,null)
+})
+import {alignedHand} from './nr-order.js'
+const glyph=label=>({cnn:[[label,.99],[label,.99]],tiny:[[label,.99,'glyph'],[label,.99,'glyph']]})
+function partial(label='3'){
+ const slots=four('4321')
+ slots[1]={reason:'uncertain',fractions:Array(11).fill(.05)}
+ return {reason:'uncertain',slots,hand:{aligned:true,status:'uncertain',slots:[null,glyph(label),null,glyph('1')]}}
+}
+test('partial handwriting resolves a single column independently of credit',()=>{
+ const e=partial()
+ assert.deepEqual(selectNR(e),{value:'4321',sources:['OMR','OCR','OMR','both'],method:'fused'})
+ for(const key of ['4321','1234']){
+  const g=run(e,key)
+  assert.equal(g.pending,0);assert.equal(g.score,Number(key==='4321'))
+  assert.equal(g.items[0].effective,'4321')
+  const c={nrEvidence:'fused',edit:'4321'}
+  recheck(c,{key});assert.equal(c.score,g.score)
+ }
+ e.slots[1].reason='missing'
+ assert.equal(selectNR(e).value,'4321')
+ assert.equal(selectNR(partial('.')).value,'4.21')
+ assert.equal(selectNR(partial('.'),true).method,'review')
+})
+test('veto conflicting glyphs, competing ink, weak votes, unsafe projections and invalid words',()=>{
+ for(const change of [
+  e=>e.hand.slots[0]=glyph('5'),e=>e.hand.slots[1].tiny.push(['7',.96,'glyph']),
+  e=>e.hand.slots[1].cnn[1][1]=.70,e=>e.slots[1].reason='multiple',
+  e=>e.slots[1].fractions[4]=.61,e=>e.slots[1].spatial={gray:[.17]},
+  e=>e.unreadable=true,e=>e.hand.aligned=false,e=>e.slots[2].value=' ',
+  e=>e.slots[1].veto='unverified sample'
+ ]){const e=partial();change(e);assert.equal(selectNR(e).method,'review')}
+})
+test('require direct ordered box correspondence',()=>{
+ const cells=Array.from({length:42},(_,i)=>({x:100+(i-2)*30,y:200}))
+ const regions=Array.from({length:4},(_,j)=>({x:88+j*30,y:110,width:24,height:40}))
+ const check=h=>alignedHand(h,{regions},cells).aligned
+ assert.equal(check({}),true)
+ assert.equal(check({sequences:{frame:'recovered'}}),false)
+ regions[1].x+=30
+ assert.equal(check({}),false)
+})
+test('empty handwriting boxes do not contradict marked columns',()=>{
+ const blank={cnn:[['blank',1],['blank',1]],tiny:[[null,1,'blank-evidence'],[null,1,'blank-evidence']]}
+ assert.equal(selectNR({value:'1234',hand:{aligned:true,slots:Array(4).fill(blank)}}).value,'1234')
+})
+test('resolve an internal gap but never append a digit to legal padding',()=>{
+ const e=partial()
+ e.reason='format';e.slots[1]={value:' ',fractions:Array(11).fill(.03)}
+ assert.equal(selectNR(e).value,'4321')
+ assert.equal(selectNR({...e,hand:null}).method,'review')
+ assert.equal(selectNR({value:'432 ',hand:e.hand}).method,'review')
 })

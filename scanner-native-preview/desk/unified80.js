@@ -152,10 +152,15 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  const physical={mc:anchors,nr:[]}
  trace.fitSites=anchors.flat().length
  trace.landmarks=usable.length
- const direct=register(physical,usable)
- const pose=direct||recover(physical,usable)
+ // Reject impossible radii before nearest-neighbour matching. A closer
+ // text contour must not displace a valid ring. Keep all sites for surplus checks.
+ const radii=anchors.flat().map(p=>p.radius)
+ const landmarks=usable.filter(p=>radii.some(r=>Math.abs(p.radius-r)<=.42*r))
+ trace.compatible=landmarks.length
+ const direct=register(physical,landmarks)
+ const pose=direct||recover(physical,landmarks)
  if(!pose){
-  const support=anchors.map(row=>row.filter(p=>usable.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=1.32*p.radius&&Math.abs(q.radius-p.radius)<=.42*p.radius)).length)
+  const support=anchors.map(row=>row.filter(p=>landmarks.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=1.32*p.radius&&Math.abs(q.radius-p.radius)<=.42*p.radius)).length)
   trace.nearbySites=support.reduce((n,v)=>n+v,0)
   trace.weakRows=support.filter((n,i)=>n<.55*anchors[i].length).length
   return fail('student registration failed')
@@ -176,12 +181,23 @@ export function locate(g,model,input=classifySites(g,model.hints)){
    if(q.x<q.radius||q.y<q.radius||q.x+q.radius>=g.width||q.y+q.radius>=g.height)fail('cropped answer area')
    // Use the reader's existing reliability floor locally, never infer
    // a blank or a mark from a missing or text-contaminated position.
-   if(rim(g,q)<18)q.issue='Weak outline (rim below 18)'
-   else if((input.text||[]).some(t=>near(t)<1.5*p.radius))q.issue='Text within 1.5 radii'
+   if((input.text||[]).some(t=>near(t)<1.5*p.radius))q.issue='Text within 1.5 radii'
+   else if(rim(g,q)<18)q.issue='Weak outline (rim below 18)'
    if(q.issue)q.unreadable=true
    return q
   }))
   if(b.kind!=='name'){
+   if(b.kind==='nr')for(const row of measured){
+    const weak=row.filter(q=>q.issue==='Weak outline (rim below 18)')
+    if(row.length===42&&weak.length>0&&weak.length<=2&&row.filter(q=>!q.projected&&!q.issue).length>=38){
+     for(const q of weak){
+      const j=row.indexOf(q)
+      if(j<2)continue
+      const line=row.slice(2+4*Math.floor((j-2)/4),6+4*Math.floor((j-2)/4))
+      if(line.every(p=>p===q||(!p.issue&&!p.projected)))q.supportedSite=true
+     }
+    }
+   }
    const sites=measured.flat()
    if(sites.filter(p=>!p.unreadable).length<.6*sites.length)fail('insufficient answer block support')
   }

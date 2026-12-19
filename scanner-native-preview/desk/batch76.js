@@ -1,5 +1,5 @@
 import * as mcRules from './mc82.js'
-import {tagged,any,match,selectNR} from './nr-order.js'
+import {tagged,any,match,selectNR,alignedHand} from './nr-order.js'
 import {readResponses} from './recognition15.js'
 import {collect} from './evidence83.js'
 import {approvedPage} from '../v73/src/scanner-review-v71.js';
@@ -40,6 +40,7 @@ export function provisional(template,answers,reading,identity){
   const q=reading.nr[j-reading.mc.length]
   const result=selectNR(q,any(answers,i.id))
   methods[j]=result.method
+  i.sources=result.sources
   i.review=!!result.reason
   i.status=i.review?'ambiguous':'single'
   i.reasons=[result.reason||result.method]
@@ -81,13 +82,14 @@ export function provisional(template,answers,reading,identity){
   }
   if(items[j].kind==='nr'){
    const h=source.hand,s=h?.sequences
-   i.nrEvidence=methods[j]==='review'?'review':methods[j]==='handwriting'?'handwriting':'bubbles'
-   i.unresolved=i.nrEvidence==='handwriting'||(i.pending&&!!source.reason)
+   i.sources=items[j].sources
+   i.nrEvidence=['review','handwriting','fused'].includes(methods[j])?methods[j]:'bubbles'
+   i.unresolved=['handwriting','fused'].includes(i.nrEvidence)||(i.pending&&!!source.reason)
    i.suggestions=[...new Set([h?.value,s?.v73?.top,...(s?.v73?.strips??[]).map(r=>r.word),s?.v72?.top,s?.character?.top].filter(w=>typeof w==='string'&&/^[0-9. ]{4}$/.test(w)))]
    if(h?.status==='verified')i.verifiedHand=h.value
   }
   i.raw=original[j];i.method=methods[j];
-  i.recovered=methods[j]==='adaptive-spatial'||!!reading.mc[j]?.recovered||methods[j]==='handwriting';
+  i.recovered=methods[j]==='adaptive-spatial'||!!reading.mc[j]?.recovered||['handwriting','fused'].includes(methods[j]);
  }
  if(!identity){
   grade.score='';grade.status='identity unverified';grade.pending=items.length;
@@ -170,7 +172,7 @@ export async function collectiveBatch(keyFile,stackFile,signal,progress,confirm,
       const audit=records.get(page).writing=[];
       const hands=await writer.read(g,image.pdfPage,pose.layout,template,counts,audit);
       hands.forEach((h,j)=>{audit[j].status=h.status;});
-      hands.forEach((h,j)=>{reading.nr[j].hand=h;if(h.value)counts.writingComplete++;if(h.calibrated)counts.calibratedHand++;});
+      hands.forEach((h,j)=>{reading.nr[j].hand=alignedHand(h,audit[j],pose.layout.nr[j]);if(h.value)counts.writingComplete++;if(h.calibrated)counts.calibratedHand++;});
      }catch(error){
       signal.throwIfAborted();counts.writingFailures++;
       for(const q of reading.nr)q.hand={status:'unavailable'};
@@ -276,7 +278,7 @@ export async function additionalPage(image,profile,answers){
  const writer=writingReader(new AbortController().signal),audit=[]
  try{
   const hands=await writer.read(g,image.pdfPage,pose.layout,template,{},audit)
-  hands.forEach((h,j)=>reading.nr[j].hand=h)
+  hands.forEach((h,j)=>reading.nr[j].hand=alignedHand(h,audit[j],pose.layout.nr[j]))
  }catch{for(const q of reading.nr)q.hand={status:'unavailable'}}
  finally{writer.close()}
  collect(g,pose.layout,reading)
