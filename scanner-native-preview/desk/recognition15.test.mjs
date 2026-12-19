@@ -96,3 +96,19 @@ test('light mark boundary is continuous; independently dark choices stay multipl
  assert.equal(multiple.reason,'multiple');assert.equal(multiple.marks,'AB')
  assert.equal(read(.9,.12).reason,'uncertain')
 })
+
+test('ordinary textured fill is released without OCR; true multiple still held',()=>{
+ const a=evidence('A',.24,.24,.23),b=evidence('B',.02),c=evidence('C',.01)
+ a.edgeDelta=.44*a.x
+ a.minorSpread=.20
+ assert.equal(qualify([a,b,c],{reason:'uncertain',scores:[a.score,b.score,c.score]},.012).value,'A')
+ const d=evidence('D',.82)
+ assert.equal(qualify([a,b,c,d],{reason:'uncertain',scores:[a.score,b.score,c.score,d.score]},.012).reason,'multiple')
+})
+test('sub-light residual cannot itself veto an ordinary mark, but does not become a mark',()=>{
+ const a=evidence('A',.52),b=evidence('B',.06),c=evidence('C',.01)
+ assert.equal(qualify([a,b,c],{reason:'uncertain',scores:[a.score,b.score,c.score]},.012).value,'A')
+ const blank=qualify([evidence('A',.035),evidence('B',.01)],{value:' ',scores:[.035,.01]},.012)
+ assert.equal(blank.reason,'uncertain')
+ assert.match(blank.veto,/blank-review boundary/)
+})
