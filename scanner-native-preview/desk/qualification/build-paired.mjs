@@ -33,5 +33,5 @@ for(const [name,dir] of [['baseline17',oldPath],['candidate181',newPath]]){
   writeFileSync(join(dest,file),src)
  }
 }
-for(const name of ['index.html','pair83.js','paired-ui.js'])copyFileSync(join(here,name),join(out,name))
+for(const name of ['index.html','pair83.js','paired-ui.js','models.js'])copyFileSync(join(here,name),join(out,name))
 console.log('Diagnostic preview built; no app database writes or deployment performed.')

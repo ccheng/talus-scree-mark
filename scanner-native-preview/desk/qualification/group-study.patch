@@ -1,0 +1,31 @@
+--- a/recognition15.js
++++ b/recognition15.js
+@@ -121,10 +121,24 @@
+  const hits=evidence.filter(e=>!e.failures.length)
+  // All convincing marks survive. A lesser light mark cannot be dismissed
+  // just because a different choice is much darker.
+- const unresolved=evidence.filter(e=>!hits.includes(e)&&
+-   (Number.isFinite(e.observed)?
+-    (hits.length?e.observed>=limits.light:e.observed>=Math.max(.024,2*(noise??.012))):
+-    e.rawGray>=.08&&!e.blankLike))
++ // Diagnostic ablation only. Does not change candidate qualification.
++ const strongest=hits.length===1?hits[0]:null
++ const unresolved=evidence.filter(e=>{
++  if(hits.includes(e))return false
++  if(!Number.isFinite(e.observed))return e.rawGray>=.08&&!e.blankLike
++  if(hits.length){
++   if(e.observed<limits.light)return false
++   // Compare a historically qualified dominant binary mark against a
++   // nonqualifying rival. Patchiness is affirmative residual evidence;
++   // ratio alone is not a reason to suppress an independent mark.
++   if(limits.rivalExperiment && strongest && strongest.binary>=.65 &&
++      e.binary<.55*strongest.binary && e.patchy && e.regime==='light')return false
++   return true
++  }
++  if(limits.blankExperiment==='remove')return e.observed>=limits.light
++  if(limits.blankExperiment==='residual'&&e.observed<limits.light&&e.patchy)return false
++  return e.observed>=Math.max(.024,2*(noise??.012))
++ })
+  for(const e of evidence){
+   const competing=unresolved.includes(e)
+   e.groupReview=competing?(Number.isFinite(e.observed)?

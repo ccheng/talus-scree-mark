@@ -22,6 +22,11 @@ with sync_playwright() as pw:
  requests=[]
  p.context.on('request',lambda r: requests.append((r.method,r.url,r.post_data)))
  p.goto('http://localhost:8782/qualification/')
+ # Reproduce the actual missing-meta failure in the prior diagnostic.
+ failure=p.evaluate("""async()=>{const {startGlyphResearch}=await import('../v73/src/scanner-glyph-ocr-client-v19.js');const meta=document.querySelector('meta[name=scree-release]');meta.remove();try{startGlyphResearch(new AbortController().signal);return 'unexpected success'}catch(e){return e.message}finally{document.head.append(meta)}}""")
+ assert failure=='Local glyph model release unavailable',failure
+ # The new Run preflight invokes the existing glyph worker with a synthetic
+ # blank crop; Complete can only be reached if that actual inference succeeds.
  p.select_option('#pick',label='Paired synthetic')
  click('Run both versions');p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')")
  print(p.locator('#status').inner_text());print(p.locator('#out').inner_text()[:1500]);assert p.locator('#status').inner_text().startswith('Complete')
@@ -32,7 +37,7 @@ with sync_playwright() as pw:
  p.locator('#changes .verify').first.click()
  with p.expect_download() as d: click('Save shareable counts only')
  report=json.loads(d.value.path().read_text())
- assert set(report)=={'schema','baseline','candidate','counts','verification','changedResponseVerification'}
+ assert set(report)=={'schema','baseline','candidate','counts','verification','changedResponseVerification','handwriting'}
  assert report['counts']==counts and report['verification']['checked']==1
  assert report['verification']['beforeCorrect']==report['verification']['afterCorrect']==1
  assert all(m=='GET' and urlsplit(u).hostname=='localhost' and not body for m,u,body in requests),requests
