@@ -41,7 +41,7 @@ export function compareRuns(before,after){
  }
  if(counts.automaticBefore-counts.newlyWithheld+counts.newlyAccepted!==counts.automaticAfter)throw Error('Unreconciled totals')
  const handwriting=Object.fromEntries([['before',before],['after',after]].map(([label,run])=>[label,run.pages.reduce((tot,p)=>{for(const [k,n] of Object.entries(p.hand||{}))tot[k]=(tot[k]||0)+n;return tot},{})]))
- const labels={baseline17:'83.17',candidate181:'83.18a.1',candidate182:'83.18a.2 blank trial'}
+ const labels={baseline17:'83.17',candidate181:'83.18a.1',candidate182:'83.18a.2 final candidate'}
  return {counts,rows,handwriting,baseline:labels[before.version]||'83.17',candidate:labels[after.version]||'83.18a.1',...(before.evidenceMode?{evidenceMode:before.evidenceMode}:{})}
 }
 export const privateReport=(comparison,reference)=>({schema:'scree-paired-private-1',...(comparison.evidenceMode?{evidenceMode:comparison.evidenceMode}:{}),counts:comparison.counts,

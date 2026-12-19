@@ -2,6 +2,7 @@
 // Keep the frozen scanner release, its geometry and direct MC/NR readers.
 import {measure, sample, choose} from '../../v73/src/scanner-collective.js'
 import {spatialMcFeatures} from '../../v73/src/scanner-mc-dominance-shadow.js'
+import {withOMRState,resolved} from './omr-state.js'
 import {lowerTailNoise} from '../../v73/src/scanner-variance-v24.js'
 
 // The existing .68-radius grey aperture and the existing spatial features
@@ -85,6 +86,9 @@ function controls(g,groups,low){
 // independently of grade or key. The two apertures are correlated measurements.
 export const policy=Object.freeze({light:.08,ordinary:.15,ratio:10})
 export function qualify(group,initial,noise,limits=policy){
+ return withOMRState(qualifyGroup(group,initial,noise,limits))
+}
+function qualifyGroup(group,initial,noise,limits){
  const evidence=group.map(c=>{
   const darkness=Math.min(c.x,c.local),observed=Math.max(c.x,c.local)
   const rival=Math.max(0,...group.filter(v=>v!==c).map(v=>Number.isFinite(v.x)&&Number.isFinite(v.local)?Math.max(v.x,v.local):v.mean??1))
@@ -189,7 +193,7 @@ export function readResponses(g,l,{student=true,legacyPrinted=false,limits=polic
    const q=legacyPrinted?marked(col):choose(fractions,'nr')
    return qualify(col,{...q,fractions},nrNoise,limits)
   })
-  const value=slots.map(s=>s.value??'?').join(''),reason=slots.find(s=>s.reason)?.reason
+  const value=slots.map(s=>s.value??'?').join(''),reason=slots.find(s=>!resolved(s.state))?.reason
   const format=legacyPrinted?/^ *[0-9]+(?:\.[0-9]+)? *$/:/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/
   const meta=legacyPrinted?{printed:true}:{}
   return reason?{reason,slots,...meta}:value!=='    '&&!format.test(value)?{reason:'format',slots,...meta}:{value,slots,...meta,recovered:slots.some(s=>s.recovered)}

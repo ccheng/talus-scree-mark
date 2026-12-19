@@ -1,3 +1,4 @@
+import {OMR,omrState,resolved} from './omr-state.js'
 import * as mcRules from './mc82.js'
 // Keep the scoring rule separate from the response and from the enumerable key IDs.
 const rules=Symbol('anyOrder')
@@ -95,9 +96,9 @@ export function selectNR(q,unordered=false){
  if(slots.length!==4)return hold('Incomplete bubble panel')
  if(q.reason&&!['uncertain','missing','format'].includes(q.reason))return hold(q.reason)
  // A hole between marked columns cannot be legal trailing padding.
- const hole=i=>i>0&&slots[i].value===' '&&slots.slice(0,i).some(s=>s.value?.trim())&&slots.slice(i+1).some(s=>s.value?.trim())
- if(q.reason==='format'&&!unordered&&!slots.some((_,i)=>hole(i)))return hold('Invalid bubble format')
- if(q.reason&&q.reason!=='format'&&!slots.some(s=>s.reason))return hold(q.reason)
+ const states=slots.map(omrState)
+ if(q.reason==='format'&&!unordered&&states.every(resolved))return hold('Invalid bubble format')
+ if(q.reason&&q.reason!=='format'&&states.every(resolved))return hold(q.reason)
  if(q.value!=null&&q.value!==slots.map(s=>s.value).join(''))return hold('Inconsistent bubble slots')
  let value=''
  for(const [i,s] of slots.entries()){
@@ -105,13 +106,15 @@ export function selectNR(q,unordered=false){
   const w=word?.[i]??(glyph===' '?null:glyph)
   const stop=msg=>{sources.push('review');return hold('Slot '+(i+1)+' · '+msg)}
   if(word&&glyph!==' '&&glyph!==null&&word[i]!==glyph)return stop('Conflicting handwriting evidence')
-  if(!s.reason&&!hole(i)){
-   if(typeof s.value!=='string'||s.value.length!==1)return stop('Incomplete bubble')
+  const state=states[i]
+  if(resolved(state)){
+   if(typeof s.value!=='string'||s.value.length!==1||s.reason||(state===OMR.BLANK)!==(s.value===' '))return stop('Inconsistent resolved bubble state')
    if(w!=null&&s.value!==w)return stop('Handwriting contradicts bubbles')
    sources.push(w!=null?'both':'OMR');value+=s.value
   }else{
-   if((!hole(i)&&!['uncertain','missing'].includes(s.reason))||s.veto==='unverified sample')return stop(s.reason)
-   if(w==null||w===' ')return stop('No qualified handwritten character')
+   const original=s.veto||s.reason||state
+   if(![OMR.UNCERTAIN,OMR.UNAVAILABLE].includes(state)||s.veto==='unverified sample'||!['uncertain','missing'].includes(s.reason))return stop(original)
+   if(w==null||w===' ')return stop(original+(h?' · No qualified handwritten character':''))
    if(opposition(s,w==='.'?10:Number(w)))return stop('Competing bubble evidence')
    sources.push('OCR');value+=w
   }

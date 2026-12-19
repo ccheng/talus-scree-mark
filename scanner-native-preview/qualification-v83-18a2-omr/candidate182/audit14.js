@@ -1,3 +1,4 @@
+import {omrState} from './omr-state.js'
 // Read-only snapshots. No detector, sampler, grader or persistent storage.
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—'
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -39,13 +40,14 @@ export function describe(kind,source,item,sites){
    if(s.reason&&!s.qualification)check(s.fractions,'0123456789.',pre)
    if(s.reason&&s.qualification)add(s.reason==='multiple'?'multiple':s.reason==='missing'?'position':'uncertain',pre+(s.veto||s.reason))
    if(s.veto&&!s.qualification)add('uncertain',pre+s.veto)
+   reasons.push(pre+'OMR '+omrState(s))
    if(s.spatial)reasons.push(pre+(s.spatial.adaptive!=null?'Adaptive '+s.spatial.adaptive+' / local '+s.spatial.local+' · ':'')+'noise '+pct(s.spatial.noise))
   })
   if(q.reason==='format'||printed&&q.reason&&!slots.some(s=>s.reason))add('format','Slot order does not form an accepted number')
   if(!source.unreadable){
    const hand=q.hand
    if(item.sources)reasons.push('Positions · '+item.sources.join(' / '))
-   if(item.trace?.reason?.startsWith('Slot '))add('handwriting',item.trace.reason)
+   if(item.trace?.reason?.startsWith('Slot '))add(q.reason?'uncertain':'handwriting',item.trace.reason)
    else if(!q.reason){
     const reason=item.trace?.reason
     add(q.value==='    '?'blank':reason==='Invalid bubble format'?'format':'handwriting',reason||'Verify the complete response')
@@ -75,7 +77,7 @@ export function describe(kind,source,item,sites){
   return {label,ink,geometry,expected:p.expected,evidence,x:p.x,y:p.y,r:p.radius,projected:p.projected,issue:p.issue||(p.unreadable?'Unverified':''),
    detail:spatial?('Δ '+pct(spatial.binary[j])+' / '+pct(spatial.gray[j])+(spatial.localGray?' / '+pct(spatial.localGray[j]):'')):!nr&&q.ink?.[i]&&('Mean '+pct(q.ink[i].mean)+' · cover '+pct(q.ink[i].coverage))}
  })
- return {id:item.id,kind,selected,code,reasons,low,high,cells,decision:item.pending?'Review':'Automatic',effective:item.effective,aperture:(nr||printed) ? .76 : .62}
+ return {id:item.id,kind,selected,code,reasons,low,high,cells,omrStates:nr?slots.map(s=>({state:omrState(s),value:s.value,reason:s.reason,veto:s.veto})):wr?undefined:[{state:omrState(q),value:q.value,reason:q.reason,veto:q.veto}],decision:item.pending?'Review':'Automatic',effective:item.effective,aperture:(nr||printed) ? .76 : .62}
 }
 export function capture(image,result,item){
  const [,kind,n]=/^(MC|NR|WR)(\d+)$/.exec(item.id)

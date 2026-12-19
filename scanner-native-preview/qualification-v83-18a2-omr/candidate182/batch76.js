@@ -1,3 +1,4 @@
+import {omrState} from './omr-state.js'
 import * as mcRules from './mc82.js'
 import {tagged,any,match,selectNR,alignedHand} from './nr-order.js'
 import {readResponses} from './recognition15.js'
@@ -93,11 +94,12 @@ export function provisional(template,answers,reading,identity){
    i.trace={kind:nr?'NR':'MC',reader:nr?'Numerical bubbles':printed?'Printed choices':'Empty choices',
     reason:nr?items[j].reasons[0]:source.veto||source.reason||i.reason||'Check marks',
     cutoffs:printed?'0.28 / 0.56':nr?'0.43 / 0.55':'0.13 / 0.52',
-    rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[],qualification:s.qualification})):[{values:source.scores||[],qualification:source.qualification}]}
+    rows:nr?(source.slots||[]).map(s=>({state:omrState(s),reason:s.reason,veto:s.veto,values:s.fractions||[],qualification:s.qualification})):[{state:omrState(source),reason:source.reason,veto:source.veto,values:source.scores||[],qualification:source.qualification}]}
   }
   if(items[j].kind==='nr'){
    const h=source.hand,s=h?.sequences
    i.sources=items[j].sources
+   i.omrSlots=(source.slots||[]).map(s=>({state:omrState(s),value:s.value,reason:s.reason,veto:s.veto}))
    i.nrEvidence=['review','handwriting','fused'].includes(methods[j])?methods[j]:'bubbles'
    i.unresolved=['handwriting','fused'].includes(i.nrEvidence)||(i.pending&&!!source.reason)
    i.suggestions=[...new Set([h?.value,s?.v73?.top,...(s?.v73?.strips??[]).map(r=>r.word),s?.v72?.top,s?.character?.top].filter(w=>typeof w==='string'&&/^[0-9. ]{4}$/.test(w)))]
