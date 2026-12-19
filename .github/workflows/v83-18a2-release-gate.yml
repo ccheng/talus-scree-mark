@@ -1,0 +1,134 @@
+name: V83.18a.2 release gate (synthetic only)
+on:
+  push:
+    branches: ['verification/v83-18a2-release-gate']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 598b4fc885f7acadebd696141800fcd5080f16a0
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            scanner-native-preview/desk
+      - uses: actions/checkout@v4
+        with:
+          ref: b65a58125c193ade9069bac645323a908644a57b
+          path: pinned-pages
+          persist-credentials: false
+          sparse-checkout: |
+            scanner-native-preview/v73
+            scanner-native-preview/qualification-v83-18a2-omr
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare pinned release and run regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/release-gate"
+          D="$PWD/candidate/scanner-native-preview/desk"
+          V="$PWD/pinned-pages/scanner-native-preview/v73"
+          (cd "$V" && sha256sum -c "$D/qualification/v73.sha256")
+          mkdir -p "$P/desk"
+          cp "$D/"*.js "$D/"*.mjs "$D/"*.py "$D/index.html" "$P/desk/"
+          ln -s "$V" "$P/v73"
+          ln -s "$PWD/pinned-pages/scanner-native-preview/qualification-v83-18a2-omr" "$P/qualification"
+          # Node resolves real paths, so use the same sibling layout for imports.
+          (cd "$P/desk" && node --test *.test.mjs)
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.51.0 reportlab==4.3.1
+          python -m playwright install --with-deps chromium
+      - name: Execute full synthetic browser qualification against pinned final build
+        shell: bash
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/release-gate"
+          cat > "$P/smoke-paired.py" <<'PY'
+          """Synthetic browser check. Serve the generated preview at localhost:8782.
+          The full original app is mounted at /desk; /qualification is read-only.
+          Use only synthetic source fixtures."""
+          import sys,os,json
+          from urllib.parse import urlsplit
+          from pathlib import Path
+          sys.path.insert(0,os.environ['FIXTURE_DESK'])
+          from smoke81 import source,sync_playwright
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'),args=['--no-sandbox'])
+           p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(90000)
+           errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept())
+           p.goto('http://localhost:8782/desk/')
+           def click(t):p.get_by_text(t,exact=True).first.click()
+           click('Library');click('New assessment');p.fill('#title','Paired synthetic');p.check('#v81')
+           for i,f in enumerate([source(key=True),source(key=False,size=4)]):p.locator('.pdf').nth(i).set_input_files(f)
+           p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
+           p.locator('.recovered-key-agree input').check();click('Confirm key and mark');p.wait_for_function('a.next===1 && !busy')
+           p.evaluate("""async()=>{a.rows[0].cells[0]={score:0,method:'Teacher override'};a.rows[0].name='Synthetic confirmed';await save()}""")
+           snap=p.evaluate("""async()=>({work:JSON.stringify(await tx(w=>w.get(a.id),'readonly')),files:Array.from(await allFiles(a.id),b=>Array.from(new Uint8Array(b))),id:a.id})""")
+           
+           requests=[]
+           p.context.on('request',lambda r: requests.append((r.method,r.url,r.post_data)))
+           p.goto('http://localhost:8782/qualification/')
+           # This milestone runs only OMR. A worker request during this diagnostic
+           # is a failing isolation check (PDF rendering uses its own separate worker).
+           omr=os.environ.get('OMR_ONLY')=='1'
+           trial=os.environ.get('BLANK_TRIAL')=='1'
+           label='final candidate' if os.environ.get('FINAL_STATE')=='1' else 'blank trial'
+           button='Run OMR comparison' if trial else 'Run both versions'
+           if omr:
+            p.evaluate("""()=>{const Original=window.Worker;window.Worker=class extends Original{constructor(url,...args){if(/glyph-worker|worker-d9jk2|handwriting/i.test(String(url)))throw Error('Unexpected handwriting worker');super(url,...args)}}}""")
+           else:
+            failure=p.evaluate("""async()=>{const {startGlyphResearch}=await import('../v73/src/scanner-glyph-ocr-client-v19.js');const meta=document.querySelector('meta[name=scree-release]');meta.remove();try{startGlyphResearch(new AbortController().signal);return 'unexpected success'}catch(e){return e.message}finally{document.head.append(meta)}}""")
+            assert failure=='Local glyph model release unavailable',failure
+           p.select_option('#pick',label='Paired synthetic')
+           click(button);p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')")
+           print(p.locator('#status').inner_text());print(p.locator('#out').inner_text()[:1500]);assert p.locator('#status').inner_text().startswith('Complete')
+           counts=dict(p.locator('#out table').first.locator('tr').evaluate_all("rows=>rows.map(r=>[r.cells[0].textContent,Number(r.cells[1].textContent)])"))
+           assert counts['total']==52 and counts['automaticBefore']==39 and counts['automaticAfter']==39,counts
+           click('Verify all responses')
+           p.locator('#changes input').first.fill('A')
+           p.locator('#changes .verify').first.click()
+           with p.expect_download() as d: click('Save shareable counts only')
+           report=json.loads(d.value.path().read_text())
+           if trial:
+            assert set(report)=={'schema','evidenceMode','comparisons'}
+            assert len(report['comparisons'])==3
+            assert [x['candidate'] for x in report['comparisons']]==['83.18a.1','83.18a.2 '+label,'83.18a.2 '+label]
+            assert all(x['evidenceMode']=='omr-only' and x['counts']['total']==52 for x in report['comparisons'])
+            report=report['comparisons'][0]
+            p.select_option('#which','1');assert label in p.locator('#which option:checked').inner_text()
+            p.select_option('#which','0')
+           assert set(report)=={'schema','baseline','candidate','counts','verification','changedResponseVerification',('evidenceMode' if omr else 'handwriting')}
+           if omr:assert report['evidenceMode']=='omr-only'
+           assert report['counts']==counts and report['verification']['checked']==1
+           assert report['verification']['beforeCorrect']==report['verification']['afterCorrect']==1
+           if omr:
+            # Repeat the same assessment with no persisted recognition evidence.
+            click(button);p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')")
+            assert p.locator('#status').inner_text().startswith('Complete')
+            second=dict(p.locator('#out table').first.locator('tr').evaluate_all("rows=>rows.map(r=>[r.cells[0].textContent,Number(r.cells[1].textContent)])"))
+            assert second==counts,(second,counts)
+            assert not any('glyph-worker' in u or 'worker-d9jk2' in u for m,u,body in requests),requests
+           assert all(m=='GET' and urlsplit(u).hostname=='localhost' and not body for m,u,body in requests),requests
+           verify=p.evaluate("""async id=>{const d=await new Promise((ok,no)=>{const r=indexedDB.open('scree-assessment-desk-83');r.onsuccess=()=>ok(r.result);r.onerror=no});async function get(s){return await new Promise((ok,no)=>{const r=d.transaction(s,'readonly').objectStore(s).get(id);r.onsuccess=()=>ok(r.result);r.onerror=no})};return {work:JSON.stringify(await get('work')),files:Array.from(await get('files'),b=>Array.from(new Uint8Array(b)))}}""",snap['id'])
+           assert verify['work']==snap['work'] and verify['files']==snap['files']
+           assert not errors,errors
+           print('Paired browser run, shareable counts, local-only GET requests, source bytes and saved marking unchanged: PASS')
+           b.close()
+          PY
+          python -m http.server 8782 --bind 127.0.0.1 --directory "$P" > "$RUNNER_TEMP/release-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; cat "$RUNNER_TEMP/release-server.log"' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8782/qualification/ >/dev/null && break; sleep 1; done
+          export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          OMR_ONLY=1 BLANK_TRIAL=1 FINAL_STATE=1 FIXTURE_DESK="$P/desk" PYTHONUNBUFFERED=1 python "$P/smoke-paired.py"
