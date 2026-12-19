@@ -7,10 +7,10 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)
  await Promise.all(['index.html',...modules].map(async path=>{
   const url=new URL(path,entry)
-  url.searchParams.set('release','8318a')
+  url.searchParams.set('release','8318a2')
   const response=await fetch(url,{cache:'reload'})
   if(!response.ok)throw Error('Incomplete reader update')
-  if(path==='index.html'&&!(await response.clone().text()).includes('sw.js?release=8318a'))throw Error('Unexpected release')
+  if(path==='index.html'&&!(await response.clone().text()).includes('sw.js?release=8318a2'))throw Error('Unexpected release')
   await c.put(path==='index.html'?entry:entry+path,response)
  }))
  await self.skipWaiting()

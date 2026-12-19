@@ -1449,7 +1449,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=8318a',location.href).href
+ const url=new URL('./sw.js?release=8318a2',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller
