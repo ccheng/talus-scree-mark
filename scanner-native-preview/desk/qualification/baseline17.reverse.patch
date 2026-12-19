@@ -1,0 +1,594 @@
+--- a/audit14.js
++++ b/audit14.js
+@@ -1,7 +1,6 @@
+ // Read-only snapshots. No detector, sampler, grader or persistent storage.
+ const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—'
+ const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+-const ratio=x=>Number.isFinite(x)?x.toFixed(2)+'×':'—'
+ const word=s=>s==null?'none':String(s).replaceAll(' ','□')
+ export function describe(kind,source,item,sites){
+  const q=source.measured||source,nr=kind==='NR',wr=kind==='WR',printed=q.printed||q.method==='printed'
+@@ -12,7 +11,7 @@
+  const reasons=[]
+  let code
+  const add=(k,s)=>{code??=k;reasons.push(s)}
+- if(source.unreadable||sites.some(p=>p.unreadable))add('position',[...new Set(sites.filter(p=>p.unreadable).map(p=>p.issue||'Unverified position'))].join(', ')||source.reason||'Unverified position')
++ if(source.unreadable||sites.some(p=>p.unreadable))add('position',[...new Set(sites.filter(p=>p.unreadable).map(p=>p.issue||'Unverified position'))].join(', '))
+  function check(scores,labels,prefix){
+   const missing=[],mid=[],hits=[]
+   scores.forEach((x,i)=>{
+@@ -36,10 +35,9 @@
+  }else if(nr){
+   slots.forEach((s,i)=>{
+    const pre='Column '+(i+1)+' · '
+-   if(s.reason&&!s.qualification)check(s.fractions,'0123456789.',pre)
+-   if(s.reason&&s.qualification)add(s.reason==='multiple'?'multiple':s.reason==='missing'?'position':'uncertain',pre+(s.veto||s.reason))
+-   if(s.veto&&!s.qualification)add('uncertain',pre+s.veto)
+-   if(s.spatial)reasons.push(pre+(s.spatial.adaptive!=null?'Adaptive '+s.spatial.adaptive+' / local '+s.spatial.local+' · ':'')+'noise '+pct(s.spatial.noise))
++   if(s.reason)check(s.fractions,'0123456789.',pre)
++   if(s.veto)add('uncertain',pre+s.veto)
++   if(s.spatial)reasons.push(pre+'Adaptive '+s.spatial.adaptive+' / local '+s.spatial.local+' · noise '+pct(s.spatial.noise))
+   })
+   if(q.reason==='format'||printed&&q.reason&&!slots.some(s=>s.reason))add('format','Slot order does not form an accepted number')
+   if(!source.unreadable){
+@@ -51,16 +49,11 @@
+     add(q.value==='    '?'blank':reason==='Invalid bubble format'?'format':'handwriting',reason||'Verify the complete response')
+    }
+    reasons.push('Handwriting · '+(hand?.status||'unavailable')+(hand?.status==='verified'?' · '+word(hand.value):''))
+-   if(hand?.slots)hand.slots.forEach((slot,i)=>{
+-    const fmt=rows=>(rows||[]).filter(Boolean).map(r=>word(r[0])+' '+pct(r[1])).join(', ')
+-    if(slot)reasons.push('Box '+(i+1)+' · CNN '+fmt(slot.cnn)+' · TinyOCR '+fmt(slot.tiny))
+-   })
+   }
+  }else{
+-  if(!q.qualification)check(q.scores||[],'ABCDE','')
+-  else if(q.reason)add(q.reason==='multiple'?'multiple':q.reason==='missing'?'position':'uncertain',q.veto||q.reason)
++  check(q.scores||[],'ABCDE','')
+   if(item.mcClear)reasons.push('Multiple marks require a decision under the selected MC rule')
+-  if(q.veto&&!q.qualification)add('uncertain',q.veto)
++  if(q.veto)add('uncertain',q.veto)
+   if(q.reason==='uncertain')reasons.push('No qualified recovery'+(q.calibration?' · pencil floor '+pct(q.calibration.floor)+' · typical '+pct(q.calibration.typical):''))
+  }
+  if(!code)add('review',source.reason||item.reason||'Pending decision')
+@@ -70,12 +63,10 @@
+   const ink=nr?slots[col]?.fractions?.[digit]:q.scores?.[i]
+   const spatial=nr?slots[col]?.spatial:q.spatial
+   const j=nr?digit:i
+-  const evidence=nr?slots[col]?.qualification?.[digit]:q.qualification?.[i]
+-  const geometry=p.registered?'Template '+(p.ringDetected?'ring detected':'ring absent')+' · rim '+(p.rim??'—'):'Observed geometry'
+-  return {label,ink,geometry,expected:p.expected,evidence,x:p.x,y:p.y,r:p.radius,projected:p.projected,issue:p.issue||(p.unreadable?'Unverified':''),
++  return {label,ink,x:p.x,y:p.y,r:p.radius,projected:p.projected,issue:p.issue||(p.unreadable?'Unverified':''),
+    detail:spatial?('Δ '+pct(spatial.binary[j])+' / '+pct(spatial.gray[j])+(spatial.localGray?' / '+pct(spatial.localGray[j]):'')):!nr&&q.ink?.[i]&&('Mean '+pct(q.ink[i].mean)+' · cover '+pct(q.ink[i].coverage))}
+  })
+- return {id:item.id,kind,selected,code,reasons,low,high,cells,decision:item.pending?'Review':'Automatic',effective:item.effective,aperture:(nr||printed) ? .76 : .62}
++ return {id:item.id,kind,selected,code,reasons,low,high,cells,aperture:(nr||printed) ? .76 : .62}
+ }
+ export function capture(image,result,item){
+  const [,kind,n]=/^(MC|NR|WR)(\d+)$/.exec(item.id)
+@@ -92,7 +83,7 @@
+ }
+ const css=`
+ .ra14{font:14px/1.4 system-ui;color:#233344;overflow-wrap:anywhere}
+-.ra14 section{break-inside:auto;padding:12px 0;border-top:1px solid #bccad2}
++.ra14 section{break-inside:avoid;padding:12px 0;border-top:1px solid #bccad2}
+ .ra14 figure{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+ .ra14 svg,.ra14 img{width:100%;max-height:300px;object-fit:contain}
+ .ra14 .values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;font-size:12px;font-variant-numeric:tabular-nums}
+@@ -100,7 +91,7 @@
+ .ra14 .values .warn{color:#963600;background:#ffecd8}
+ .ra14.hide14 circle{display:none}.ra14 .writing{max-width:180px;display:block;max-height:80px}
+ .ra14 details[open] summary{margin-bottom:6px}
+-@page{margin:10mm}@media print{.ra14{font-size:10px;line-height:1.2}.ra14 section{padding:5px 0;break-inside:auto}.ra14 h3{font-size:12px;break-after:avoid;margin:6px 0}.ra14 figure{margin:4px 0}.ra14 .values{font-size:8px;gap:1px;grid-template-columns:repeat(6,minmax(0,1fr))}.ra14 .values div{break-inside:avoid}.ra14 .values div{padding:2px}.ra14 svg,.ra14 img{max-height:155px}.ra14 .writing{max-height:44px}}
++@page{margin:10mm}@media print{.ra14{font-size:10px;line-height:1.2}.ra14 section{padding:5px 0;break-inside:avoid}.ra14 h3{font-size:12px;break-after:avoid;margin:6px 0}.ra14 figure{margin:4px 0}.ra14 .values{font-size:8px;gap:1px}.ra14 .values div{padding:2px}.ra14 svg,.ra14 img{max-height:155px}.ra14 .writing{max-height:44px}}
+ `
+ function card(a,print){
+  const rings=a.cells.map(c=>{
+@@ -108,9 +99,8 @@
+   return '<circle cx="'+(c.x-a.x)+'" cy="'+(c.y-a.y)+'" r="'+c.r+'" stroke="'+color+'"/>'+
+    '<circle cx="'+(Math.round(c.x)-a.x)+'" cy="'+(Math.round(c.y)-a.y)+'" r="'+c.r*a.aperture+'" stroke="#2377ff" stroke-dasharray="2 1"/>'
+  }).join('')
+- const detail=c=>'<br>'+safe(c.geometry)+'<br>'+safe(c.expected?'Expected '+[c.expected.x,c.expected.y,c.expected.radius].map(x=>x.toFixed(1)).join(', '):'')+'<br>'+safe('Sample '+[c.x,c.y,c.r].map(x=>x.toFixed(1)).join(', '))+(c.evidence?'<br>'+safe(c.evidence.regime+' · '+pct(c.evidence.darkness)+' · '+ratio(c.evidence.dominance)+' / '+ratio(c.evidence.required))+'<br>'+safe('Raw '+pct(c.evidence.rawGray)+' · controls '+c.evidence.controls+' · edge / ink '+ratio(c.evidence.roughness)+' · minor spread '+pct(c.evidence.minorSpread)+' · aperture spread '+pct(c.evidence.spread))+'<br>'+safe(c.evidence.failures.join(' / ')||'Qualified')+(c.evidence.groupReview?'<br>'+safe(c.evidence.groupReview):''):'')
+- const values=a.cells.map((c,i)=>(a.kind==='NR'&&i===0?'<span></span>':a.kind==='NR'&&i===2?'<span></span>':'')+'<div class="'+(c.issue||!Number.isFinite(c.ink)||c.ink>a.low&&c.ink<a.high?'warn':c.ink>=a.high?'hit':'')+'"><b>'+safe(c.label)+'</b><br>'+pct(c.ink)+(c.issue?'<br>'+safe(c.issue):'')+(c.detail?'<br>'+safe(c.detail):'')+detail(c)+'</div>').join('')
+- return '<section><b>'+safe(a.title)+' · '+safe(a.id)+'</b><br>'+safe(a.decision||'Review')+' · Final reading '+safe(word(a.effective))+'<br>Bubble reading · '+safe(a.selected)+'<br>'+safe(a.reasons.join(' / '))+
++ const values=a.cells.map((c,i)=>(a.kind==='NR'&&i===0?'<span></span>':a.kind==='NR'&&i===2?'<span></span>':'')+'<div class="'+(c.issue||!Number.isFinite(c.ink)||c.ink>a.low&&c.ink<a.high?'warn':c.ink>=a.high?'hit':'')+'"><b>'+safe(c.label)+'</b><br>'+pct(c.ink)+(c.issue?'<br>'+safe(c.issue):'')+(c.detail?'<br>'+safe(c.detail):'')+'</div>').join('')
++ return '<section><b>'+safe(a.title)+' · '+safe(a.id)+'</b><br>Bubble reading · '+safe(a.selected)+'<br>'+safe(a.reasons.join(' / '))+
+  (a.writing?'<img class="writing" alt="Handwriting" src="'+a.writing+'">':'')+
+  '<figure><img alt="Original response" src="'+a.crop+'"><svg role="img" aria-label="Registered template and samples" viewBox="0 0 '+a.w+' '+a.h+'" fill="none"><image width="'+a.w+'" height="'+a.h+'" href="'+a.crop+'"/>'+rings+'</svg></figure>'+
+  (print?'':'<details><summary>Bubble measurements</summary>')+
+@@ -118,7 +108,7 @@
+ }
+ export function showAudit(pages,modal,back,accepted=false){
+  const all=pages.flatMap(p=>(p.audit||[]).map(a=>({...a,title:p.version+' · Paper '+(p.i+1)+' · Page '+(p.p+1),paper:p.version+' · '+(p.i+1)})))
+- const legend='<p>Original and registered crop · teal template · orange projected · red unverified · dashed blue sample. Ink is the share of sampled pixels below 145/255. A dash means no valid measurement. □ blank · ? unresolved · Δ binary / grey above local baseline (third value, when present, is the second grey aperture). The three-regime policy uses darkness above same-symbol controls. Observed / required dominance is shown per candidate. Binary cutoffs are retained for sparse controls and legacy keys.</p>'
++ const legend='<p>Original and registered crop · teal template · orange projected · red unverified · dashed blue sample. Ink is the share of sampled pixels below 145/255. A dash means no valid measurement. □ blank · ? unresolved · Δ binary / grey above local baseline (third value, when present, is the second grey aperture). Initial binary cutoffs can be superseded by qualified spatial readings.</p>'
+  modal(accepted?'Automatic reading audit':'Visual recognition audit','<style>'+css+'</style><div class="ra14"><button id="return14">Back to results</button> <button id="pdf14">Print / Save PDF</button><p>Private student work. Only save or print to a trusted destination.</p><label>Group by <select id="group14"><option value="paper">Paper</option><option value="kind">Type</option><option value="code">Reason</option></select></label><label><input type="checkbox" checked id="rings14"> Show geometry</label>'+legend+'<div id="cards14"></div></div>')
+  const root=document.querySelector('#modal .ra14'),el=id=>root.querySelector('#'+id)
+  const draw=print=>{
+--- a/batch76.js
++++ b/batch76.js
+@@ -9,23 +9,8 @@
+ import {writingReader} from '../v73/src/scanner-collective-writing.js';
+ import {openPdf,importPdfSheet} from '../v73/src/pdf-input.js';
+ import {toGrayImage} from '../v73/src/omr-image.js';
+-import {numberedLayout,recurring,allSites,register,measure,rim} from '../v73/src/scanner-collective.js';
+-import {applyAffine} from '../v73/src/scanner-grid-fit.js';
++import {numberedLayout,recurring,allSites,register,measure} from '../v73/src/scanner-collective.js';
+ import {gradeScan} from '../v73/src/grading.js';
+-
+-// The frozen V76 pose already validated the affine registration. Do not
+-// require a second rim check when sampling its projected sites.
+-function qualifyPose(g,pose,ref,input){
+- const [dx,dy]=pose.seed||[0,0];
+- for(const k of ['mc','nr'])pose.layout[k].forEach((row,i)=>row.forEach((p,j)=>{
+-  const a=ref[k][i][j],expected={...applyAffine(pose.matrix,{x:a.x+dx,y:a.y+dy}),radius:a.radius};
+-  Object.assign(p,{registered:true,expected,ringDetected:!p.projected,rim:rim(g,p)});
+-  const near=t=>Math.hypot(t.x-expected.x,t.y-expected.y);
+-  if((input.text||[]).some(t=>near(t)<1.5*a.radius))p.issue='Text within 1.5 radii';
+-  else if(p.projected&&input.usable.some(t=>near(t)>=.45*a.radius&&near(t)<1.3*a.radius&&Math.abs(t.radius-a.radius)<.38*a.radius))p.issue='Displaced local landmark';
+-  if(p.issue)p.unreadable=true;
+- }));
+-}
+ 
+ export function makeTemplate(layout){
+  const items=layout.mc.map((r,i)=>({id:'MC'+(i+1),kind:'mc',choices:[...'ABCDE'.slice(0,r.length)]}));
+@@ -91,9 +76,9 @@
+   if(i.pending){
+    const nr=items[j].kind==='nr',printed=source.printed||source.method==='printed'
+    i.trace={kind:nr?'NR':'MC',reader:nr?'Numerical bubbles':printed?'Printed choices':'Empty choices',
+-    reason:nr?items[j].reasons[0]:source.veto||source.reason||i.reason||'Check marks',
++    reason:nr?items[j].reasons[0]:source.reason||i.reason||'Check marks',
+     cutoffs:printed?'0.28 / 0.56':nr?'0.43 / 0.55':'0.13 / 0.52',
+-    rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[],qualification:s.qualification})):[{values:source.scores||[],qualification:source.qualification}]}
++    rows:nr?(source.slots||[]).map(s=>({reason:s.reason,veto:s.veto,values:s.fractions||[]})):[{values:source.scores||[]}]}
+   }
+   if(items[j].kind==='nr'){
+    const h=source.hand,s=h?.sequences
+@@ -169,11 +154,10 @@
+    progress('Measuring original bubbles on page '+page+' of '+pdf.count+'…');
+    try{
+     const image=await pdf.render(page),g=toGrayImage(image);
+-    const input=dims===image.width+'x'+image.height?classifySites(g,hints):{usable:[]},points=input.usable;
++    const points=dims===image.width+'x'+image.height?classifySites(g,hints).usable:[];
+     const original=register(layout,points);
+     const pose=original??recover(layout,points);
+     if(!pose){pages.push({page,error:'Layout mismatch or insufficient registration'});continue;}
+-    qualifyPose(g,pose,layout,input);
+     const sites=allSites(pose.layout);
+     records.set(page,{sites,mode:'Recurring layout',complete:true});
+     const reading=readResponses(g,pose.layout);
+@@ -286,10 +270,9 @@
+ 
+ export async function additionalPage(image,profile,answers){
+  if(profile?.revision!==76||profile.dims!==image.width+'x'+image.height)throw Error('Page dimensions differ from the saved profile.')
+- const g=toGrayImage(image),input=classifySites(g,profile.hints),points=input.usable
++ const g=toGrayImage(image),points=classifySites(g,profile.hints).usable
+  const pose=register(profile.layout,points)
+  if(!pose)throw Error('This sheet could not be registered to the saved layout.')
+- qualifyPose(g,pose,profile.layout,input)
+  const evidence='Registered'
+  const reading=readResponses(g,pose.layout),template=makeTemplate(profile.layout)
+  const writer=writingReader(new AbortController().signal),audit=[]
+--- a/fresh83.js
++++ b/fresh83.js
+@@ -2,7 +2,7 @@
+ // Use teacher-assigned stacks. No accepted student evidence,
+ // previous reading, page confirmation or teacher decision enters the reader.
+ import {sourceRef} from './reprocess83.js'
+-import {saved,selectNR} from './nr-order.js'
++import {saved} from './nr-order.js'
+ import {locate,additionalPage} from './unified80.js'
+ import {extra,registerStudent} from './regions78.js'
+ import {capture} from './audit14.js'
+@@ -43,7 +43,7 @@
+ }
+ export async function benchmark(doc,files,open,signal,progress){
+  const pages=[],jobs=[]
+-
++ let remainingSamples=160
+  const versions=[doc,...(doc.others||[])]
+  for(const [k,v] of versions.entries())for(let p=0;p<v.parts;p++){
+   const qs=v.qs.flatMap((q,j)=>q.part===p?[[q,j]]:[])
+@@ -98,16 +98,12 @@
+     const confirm=/^Check/i.test(result.evidence||'')
+     const items=new Map(result.items.map(t=>[t.id,t]))
+     if(items.size!==qs.length||qs.some(([q])=>!items.has(q.id)))throw Error('Saved question layout differs from reread.')
+-    row.audit=[];row.acceptedAudit=[];row.omrOnly={accepted:0,review:0};row.recovered={MC:0,NR:0};row.hand={};row.nrEvidence={}
++    row.audit=[];row.acceptedAudit=[];row.recovered={MC:0,NR:0};row.hand={};row.nrEvidence={}
+     for(const [q,j] of qs){
+      if(q.disabled)continue
+      const item=items.get(q.id)
+      const kind=q.id.slice(0,2),idx=Number(q.id.slice(2))-1
+      const reading=result.reading?.[kind.toLowerCase()]?.[idx]
+-     if(kind==='NR'){
+-      const omr=selectNR({...reading,hand:undefined},q.anyOrder)
+-      row.omrOnly[omr.reason?'review':'accepted']++
+-     }else if(kind==='MC')row.omrOnly[item.pending?'review':'accepted']++
+      if(kind==='NR'){
+       const mode=item.nrEvidence||'review'
+       row.nrEvidence[mode]=(row.nrEvidence[mode]||0)+1
+@@ -120,13 +116,14 @@
+       row.audit.push(capture(image,result,item))
+       continue}
+      if(confirm)continue
+-     if(reading&&(kind==='NR'||kind==='MC')){
++     if(remainingSamples>0&&reading&&(kind==='NR'||kind==='MC'&&reading.recovered)){
+       const sample=capture(image,result,item)
+-      sample.code=item.nrEvidence||'MC'
+-      sample.reasons=['Automatic · '+sample.code+' · '+item.points+' / 1',...sample.reasons.filter(s=>s.startsWith('Box ')),
++      sample.code=item.nrEvidence||'recovered MC'
++      sample.reasons=['Automatic · '+sample.code+' · '+item.points+' / 1',
+        ...(kind==='NR'?['Selected · '+(item.effective||'').replaceAll(' ','□'),'Positions · '+(item.sources||[]).join(' / '),'Handwriting · '+(reading.hand?.status||'unavailable')+
+         (reading.hand?.status==='verified'?' · '+reading.hand.value:'')]:[])]
+       row.acceptedAudit.push(sample)
++      remainingSamples--
+      }
+      const old=v.rows[row.i].cells[j]
+      if(Number.isFinite(old?.score)&&/^teacher (transcription|override|correction|handwriting)$/i.test(old.method)){
+@@ -187,7 +184,5 @@
+   const key=a.kind+' '+a.code
+   reviews[key]=(reviews[key]||0)+1
+  }
+- const omrOnly={accepted:0,review:0}
+- for(const r of pages.filter(r=>r.status==='automatic'))for(const k of Object.keys(omrOnly))omrOnly[k]+=r.omrOnly?.[k]||0
+- return {build:'83.18a',omrOnly,reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
++ return {build:'83.17',reviews,recovered,nrEvidence,handwriting,byPosition,pages:records}
+ }
+--- a/mc82.js
++++ b/mc82.js
+@@ -19,7 +19,6 @@
+ }
+ // A second definite mark is usable only if every other option is also resolved.
+ export function multi(q){
+- if(q?.qualification)return q.reason==='multiple'&&q.marks?.length>1?q.marks:''
+  if(!q?.scores||!q.reason)return ''
+  const [low,high]=q.printed?[.28,.56]:[.13,.52]
+  if(q.scores.some(s=>!Number.isFinite(s)||s>low&&s<high))return ''
+--- a/recognition15.js
++++ b/recognition15.js
+@@ -1,40 +1,20 @@
+ // Compose the already-qualified spatial and adaptive decision functions.
+ // Keep the frozen scanner release, its geometry and direct MC/NR readers.
+-import {measure, sample, choose} from '../v73/src/scanner-collective.js'
++import {measure, sample} from '../v73/src/scanner-collective.js'
+ import {spatialMcFeatures} from '../v73/src/scanner-mc-dominance-shadow.js'
+-import {lowerTailNoise} from '../v73/src/scanner-variance-v24.js'
++import {adaptiveApertureGroup,lowerTailNoise} from '../v73/src/scanner-variance-v24.js'
++import {candidateSlot} from '../v73/src/scanner-convergence-v25.js'
+ 
+ // The existing .68-radius grey aperture and the existing spatial features
+ // describe faint pencil even when little ink crosses the binary threshold.
+-// Preserve the existing binary aperture without requiring a visible ring
+-// after qualified template registration. Legacy discovery still uses sample().
+-function binary(g,p,kind){
+- if(!p.registered)return sample(g,p,kind)
+- const r=p.radius,x=Math.round(p.x),y=Math.round(p.y)
+- if(p.unreadable||x<r||y<r||x+r>=g.width||y+r>=g.height)return null
+- const size=r*(kind==='nr'?.76:.62)
+- let n=0,dark=0
+- for(let j=-Math.floor(size);j<=size;j++)for(let i=-Math.floor(size);i<=size;i++)if(i*i+j*j<=size*size){
+-  n++;if(g.values[(y+j)*g.width+x+i]<145)dark++
+- }
+- return dark/n
+-}
+ function grey(g,p,c){
+  const r=.68*p.radius,x=Math.round(p.x),y=Math.round(p.y)
+- let sum=0,n=0,broad=0,sx=0,sy=0,sxx=0,syy=0,sxy=0,edge=0,links=0
++ let sum=0,n=0,broad=0
+  for(let j=-Math.floor(r);j<=r;j++)for(let i=-Math.floor(r);i<=r;i++){
+   if(i*i+j*j>r*r)continue
+   const ink=1-g.values[(y+j)*g.width+x+i]/255;sum+=ink;n++;if(ink>=.12)broad++
+-  for(const [di,dj] of [[1,0],[0,1]])if((i+di)**2+(j+dj)**2<=r*r){
+-   edge+=Math.abs(ink-(1-g.values[(y+j+dj)*g.width+x+i+di]/255));links++
+-  }
+-  sx+=ink*i;sy+=ink*j;sxx+=ink*i*i;syy+=ink*j*j;sxy+=ink*i*j
+  }
+- if(c){
+-  c.coverage12=broad/n;c.edge=edge/links
+-  const a=sum?sxx/sum-(sx/sum)**2:0,b=sum?syy/sum-(sy/sum)**2:0,h=sum?sxy/sum-sx*sy/sum**2:0
+-  c.minorSpread=(a+b-Math.hypot(a-b,2*h))/(2*r*r)
+- }
++ if(c)c.coverage12=broad/n
+  return sum/n
+ }
+ function controls(g,groups,low){
+@@ -43,7 +23,7 @@
+   if(!Number.isFinite(c.score)||c.p.unreadable)continue
+   c.mean=grey(g,c.p,c)
+   c.spatial=spatialMcFeatures(g,{quality:{usable:true,background:255,contrast:255},evidence:{source:c.p,sourceRadius:c.p.radius}})
+-  if(!c.spatial||c.p.projected&&!c.p.registered||c.score>low||c.mean>.25||c.spatial.mean>.25)continue
++  if(!c.spatial||c.p.projected||c.score>low||c.mean>.25||c.spatial.mean>.25)continue
+   if(!bank.has(c.symbol))bank.set(c.symbol,[])
+   bank.get(c.symbol).push(c)
+  }
+@@ -52,7 +32,7 @@
+   const peers=(bank.get(c.symbol)||[]).filter(q=>!group.includes(q)).sort((a,b)=>a.mean-b.mean)
+   // A near-white control can bound the printed ink even on one-panel
+   // sheets. Use a wider uncertainty envelope for a single witness.
+-  const single=peers.length===1&&peers[0].mean<=.25&&peers[0].spatial.mean<=.25&&peers[0].score<=low
++  const single=peers.length===1&&peers[0].mean<=.08&&peers[0].spatial.mean<=.08&&peers[0].score<=.12
+   if(peers.length<2&&!single){
+    // Raw grey is an upper bound on excess dark ink for an empty-looking
+    // rival. No mark can qualify on this fallback.
+@@ -60,16 +40,10 @@
+     c.x=c.mean;c.local=c.spatial.mean;c.binary=c.score
+     c.delta={signal:c.x,spread:Math.abs(c.local-c.x)}
+    }
+-   if(!c.delta&&c.score<=low){
+-    const controls=[...bank.values()].flat().filter(q=>q!==c&&!group.includes(q)&&q.mean>=.08)
+-    if(controls.length>=3&&c.mean<=Math.max(...controls.map(q=>q.mean))&&
+-      c.minorSpread<=Math.max(...controls.map(q=>q.minorSpread))&&
+-      c.spatial.spread>=Math.min(...controls.map(q=>q.spatial.spread)))c.blankLike=true
+-   }
+    continue
+   }
+   const a=peers[0],b=peers[1]||a
+-  c.witness=true;c.controlCount=peers.length;c.edgeDelta=c.edge-(a.edge+b.edge)/2
++  c.witness=true
+   const floor=k=>(a[k]+b[k])/2
+   c.x=c.mean-floor('mean')
+   c.local=c.spatial.mean-(a.spatial.mean+b.spatial.mean)/2
+@@ -81,73 +55,45 @@
+  // Retain the qualified estimator's .012 minimum only with real controls.
+  return lowerTailNoise(values)??(values.filter(x=>Math.abs(x)<=.012).length>=12?.012:null)
+ }
+-// One decision policy for empty MC, printed MC and NR. Evidence is retained
+-// independently of grade or key. The two apertures are correlated measurements.
+-export const policy=Object.freeze({light:.08,ordinary:.15,ratio:10})
+-export function qualify(group,initial,noise,limits=policy){
+- const evidence=group.map(c=>{
+-  const darkness=Math.min(c.x,c.local),observed=Math.max(c.x,c.local)
+-  const rival=Math.max(0,...group.filter(v=>v!==c).map(v=>Number.isFinite(v.x)&&Number.isFinite(v.local)?Math.max(v.x,v.local):v.mean??1))
+-  const dominance=darkness/Math.max(.001,rival)
+-  const regime=darkness>=limits.ordinary?'ordinary':darkness>=limits.light?'light':'insufficient'
+-  const required=regime==='light'?1+(limits.ratio-1)*(limits.ordinary-darkness)/(limits.ordinary-limits.light):null
+-  const failures=[]
+-  if(c.p.unreadable||!Number.isFinite(c.score)||!c.spatial)failures.push('Invalid sampling geometry')
+-  if(!c.witness)failures.push('No same-symbol background controls')
+-  if(!Number.isFinite(noise))failures.push('Noise estimate unavailable')
+-  if(!Number.isFinite(darkness)||darkness<limits.light)failures.push('Darkness below light boundary')
+-  if(Number.isFinite(noise)&&darkness<3*noise)failures.push('Signal below 3 × noise')
+-  if(regime==='light'&&c.controlCount===1)failures.push('Light mark lacks second background control')
+-  if(regime==='light'&&dominance<required)failures.push('Light-mark dominance below boundary')
+-  // A narrow dark stroke/printed fragment is not broad mark evidence.
+-  // Relative spread detects concentrated ink without a 60% coverage gate.
+-  const roughness=c.edgeDelta/Math.max(.001,darkness)
+-  const patchy=c.spatial&&(roughness>.50||roughness>.25&&c.minorSpread<.10||c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)
+-  if(patchy){
+-  const causes=[]
+-  if(roughness>.50)causes.push('edge/ink > 0.50')
+-  if(roughness>.25&&c.minorSpread<.10)causes.push('edge/ink > 0.25 and minor spread < 10%')
+-  if(c.spatial.spread>Math.max(.12,1.5*darkness)&&c.minorSpread<.04)causes.push('aperture spread > max(12%, 1.5 × darkness) and minor spread < 4%')
+-  failures.push('Concentrated ink: possible stray or erasure ('+causes.join('; ')+')')
++function refine(group,initial,noise){
++ // Preserve the qualified direct marks and genuine binary multiple marks.
++ if(initial.reason==='multiple'||initial.reason==='missing')return initial
++ const decisive=!!initial.value?.trim()
++ const blank=initial.value===' '
++ const base={...initial}
++ const hold=veto=>({...base,value:undefined,reason:'uncertain',veto})
++ if(group.some(c=>!c.spatial||c.p.unreadable))return decisive?initial:hold('unverified sample')
++ // A missing cohort must not quietly turn an ink-bearing blank into a zero.
++ if(!Number.isFinite(noise)||group.some(c=>!c.delta)){
++  if(decisive)return initial
++  return blank&&group.every(c=>c.delta?Math.max(c.x,c.local)<.12:c.mean<=.12)?initial:hold('insufficient grey controls')
+  }
+-  return {symbol:c.symbol,darkness,observed,rawGray:c.mean,binary:c.score,
+-   primary:c.x,secondary:c.local,dominance,required,regime,failures,patchy,
+-   coverage:c.coverage12,blankLike:!!c.blankLike,roughness,minorSpread:c.minorSpread,spread:c.spatial?.spread,controls:c.controlCount||0}
+- })
+- const base={...initial,qualification:evidence,spatial:{noise,binary:group.map(c=>c.binary),gray:group.map(c=>c.x),localGray:group.map(c=>c.local)}}
+- const finish=(value,reason,veto,marks)=>({...base,value,reason,veto,marks,method:value===initial.value&&!reason?(initial.method||'direct'):'adaptive-spatial',recovered:!reason&&value!==initial.value})
+- const hold=veto=>finish(undefined,'uncertain',veto,undefined)
+- if(evidence.some(e=>e.failures.includes('Invalid sampling geometry')))return {...hold('unverified sample'),reason:'missing'}
+- const hits=evidence.filter(e=>!e.failures.length)
+- // All convincing marks survive. A lesser light mark cannot be dismissed
+- // just because a different choice is much darker.
+- const unresolved=evidence.filter(e=>!hits.includes(e)&&
+-   (Number.isFinite(e.observed)?
+-    (hits.length?e.observed>=limits.light:e.observed>=Math.max(.024,2*(noise??.012))):
+-    e.rawGray>=.08&&!e.blankLike))
+- for(const e of evidence){
+-  const competing=unresolved.includes(e)
+-  e.groupReview=competing?(Number.isFinite(e.observed)?
+-   (hits.length?'Observed darkness reaches the light-mark boundary':'Observed darkness reaches blank-review boundary '+(100*Math.max(.024,2*(noise??.012))).toFixed(1)+'%'):
+-   'Uncalibrated raw ink reaches 8%') : undefined
++ // A tightly separated, uniform pale fill can use the existing slot
++ // classifier only when it has independent empty controls, low noise
++ // and two consistent grey apertures. Do not relax the ordinary floor.
++ const pale=group.filter(c=>c.witness&&!c.p.projected&&c.x>=.15&&c.local>=.15&&
++  Math.abs(c.x-c.local)<=.02&&c.delta.spread<=.04&&noise<=.02&&
++  c.coverage12>=.75&&Math.min(c.x,c.local)<.18&&c.spatial.spread<=.23&&c.score===Math.max(...group.map(v=>v.score))&&
++  group.every(v=>v===c||v.x<.04&&v.local<.04&&v.binary<.08&&v.score<.28))
++ const floor=pale.length===1 ? .15 : .18
++ const a=floor===.18?adaptiveApertureGroup(group,noise,.18):
++  candidateSlot(group.map(c=>({symbol:c.symbol,signal:c.x,state:c.x>=floor?'filled':'unfilled'})))
++ const b=candidateSlot(group.map(c=>({symbol:c.symbol,signal:c.local,state:c.local>=floor?'filled':c.local<.12?'unfilled':'uncertain'})))
++ base.spatial={noise,binary:group.map(c=>c.binary),gray:group.map(c=>c.x),localGray:group.map(c=>c.local),adaptive:a.symbol??a.status,local:b.symbol??b.status}
++ if(decisive){
++  // A qualified direct mark retains its identity. A competing grey mark
++  // requires review, even if the rival never crossed the binary cutoff.
++  if(group.some(c=>c.symbol!==initial.value&&c.x>=.18&&c.local>=.18))
++   return hold('competing grey mark')
++  return initial
+  }
+- if(hits.length){
+-  if(unresolved.length)return hold('Competing or ambiguous ink · '+unresolved.map(e=>e.symbol+': '+[e.groupReview,...e.failures].filter(Boolean).join(', ')).join(' / '))
+-  if(hits.length>1)return finish(undefined,'multiple','Multiple independently qualified marks',hits.map(e=>e.symbol).join(''))
+-  return finish(hits[0].symbol,undefined,undefined)
+- }
+- // On sparse or fully filled cohorts, retain only the qualified direct
+- // binary reading if there is no affirmative competing evidence.
+- const absent=evidence.some(e=>!e.controls)||!Number.isFinite(noise)
+- if(absent&&initial.reason==='multiple'){
+-  const [low,high]=initial.printed?[.28,.56]:initial.fractions?[.43,.55]:[.13,.52]
+-  const clear=group.every(c=>c.score>=high||c.score<=low&&(Number.isFinite(c.x)?Math.max(c.x,c.local)<.045:c.mean<.08))
+-  return {...base,reason:'multiple',marks:clear?group.filter(c=>c.score>=high).map(c=>c.symbol).join(''):undefined}
+- }
+- if(absent&&initial.value?.trim()&&!evidence.some(e=>e.patchy)&&group.every(c=>c.symbol===initial.value||
+-   (Number.isFinite(c.x)?Math.max(c.x,c.local)<.045:c.mean<.08)))return base
+- if(!unresolved.length&&initial.value===' ')return base
+- return hold('No qualified mark · '+evidence.filter(e=>e.groupReview||e.observed>=.045||e.rawGray>=.08).map(e=>e.symbol+': '+[e.groupReview,...e.failures].filter(Boolean).join(', ')).join(' / '))
++ if(blank&&a.status==='blank'&&b.status==='blank')return base
++ const top=group.find(c=>c.symbol===a.symbol)
++ if(a.status!=='single'||b.status!=='single'||!top||a.symbol!==b.symbol||
++    !top.witness||top.x<Math.max(floor,5*noise)||(floor===.18&&top.spatial.coverage20<.60)||
++    top.score<Math.max(...group.map(c=>c.score))||
++    group.some(c=>c!==top&&(c.binary>=.12||c.score>=.55)))return hold('grey separation, coverage or agreement not qualified')
++ return {...base,reason:undefined,value:top.symbol,method:'adaptive-spatial',recovered:true}
+ }
+ function marked(row){
+  const scores=row.map(c=>c.score)
+@@ -156,37 +102,46 @@
+  const reason=hits.length>1?'multiple':scores.some(s=>s>.28&&s<.56)?'uncertain':undefined
+  return {scores,printed:true,...(reason?{reason}:{value:hits.length?row[hits[0]].symbol:' ',method:'printed'})}
+ }
+-export function readResponses(g,l,{student=true,legacyPrinted=false,limits=policy}={}){
++export function readResponses(g,l,{student=true,legacyPrinted=false}={}){
+  const methods=l.methods||l.mc.map(()=>'empty')
+- if(!student){
+-  const base=measure(g,{mc:l.mc.filter((_,i)=>methods[i]==='empty'),nr:l.nr},{student:false})
+-  let j=0
+-  return {mc:l.mc.map((r,i)=>methods[i]==='empty'?base.mc[j++]:marked(r.map((p,k)=>({p,symbol:'ABCDE'[k],score:sample(g,p,'nr')})))),nr:base.nr}
+- }
+- const rows=l.mc.map((r,i)=>r.map((p,j)=>({p,symbol:'ABCDE'[j],score:binary(g,p,methods[i]==='printed'?'nr':'mc')})))
+- const cohorts=['empty','printed'].map(m=>rows.filter((_,i)=>methods[i]===m))
+- const noise=cohorts.map((r,i)=>controls(g,r,i?.28:.13))
+- const mc=rows.map((row,i)=>{
+-  const scores=row.map(c=>c.score),printed=methods[i]==='printed'
+-  const q=printed?marked(row):{...choose(scores,'mc'),scores}
+-  return qualify(row,q,noise[Number(printed)],limits)
++ const base=measure(g,{mc:l.mc.filter((_,i)=>methods[i]==='empty'),nr:legacyPrinted?[]:l.nr},{student})
++ let j=0
++ const rows=l.mc.filter((_,i)=>methods[i]==='printed').map(r=>r.map((p,i)=>({p,symbol:'ABCDE'[i],score:sample(g,p,'nr')})))
++ const mcNoise=student?controls(g,rows,.28):null
++ let k=0
++ const mc=l.mc.map((_,i)=>{
++  if(methods[i]==='empty')return base.mc[j++]
++  const row=rows[k++],q=marked(row)
++  return student?refine(row,q,mcNoise):q
+  })
+- const grids=l.nr.map(cells=>[0,1,2,3].map(j=>{
++ if(!student)return {mc,nr:base.nr}
++ const grids=l.nr.map((cells,i)=>[0,1,2,3].map(j=>{
+   const col=Array.from({length:10},(_,d)=>cells[2+4*d+j])
+   if(j===1||j===2)col.push(cells[j-1])
+-  return col.map((p,d)=>({p,symbol:d===10?'.':String(d),score:binary(g,p,'nr')}))
++  return col.map((p,d)=>({p,symbol:d===10?'.':String(d),score:legacyPrinted?sample(g,p,'nr'):base.nr[i].slots[j].fractions[d]}))
+  }))
+- const nrNoise=controls(g,grids.flat(),legacyPrinted?.28:.43)
+- const nr=grids.map(cols=>{
+-  const slots=cols.map(col=>{
+-   const fractions=col.map(c=>c.score)
+-   const q=legacyPrinted?marked(col):choose(fractions,'nr')
+-   return qualify(col,{...q,fractions},nrNoise,limits)
++ const noise=controls(g,grids.flat(),legacyPrinted ? .28 : .43)
++ const nr=grids.map((cols,i)=>{
++  const slots=cols.map((col,j)=>{
++   if(!legacyPrinted){
++    const slot=base.nr[i].slots[j]
++    const weak=col.filter(c=>c.p.unreadable)
++    if(weak.length&&weak.every(c=>c.p.supportedSite)&&col.every(c=>c.p.supportedSite||Number.isFinite(c.score))){
++     const hits=col.filter(c=>c.score>=.80)
++     if(hits.length===1&&!hits[0].p.projected&&col.every(c=>c===hits[0]||
++       (c.p.supportedSite?grey(g,c.p)<=.12:c.score<=.20&&c.mean<=.23)))
++      return {...slot,reason:undefined,value:hits[0].symbol,method:'registered-outline'}
++    }
++    return refine(col,slot,noise)
++   }
++   const q=marked(col),r=refine(col,q,noise)
++   return {...r,fractions:r.scores}
+   })
+-  const value=slots.map(s=>s.value??'?').join(''),reason=slots.find(s=>s.reason)?.reason
++  const value=slots.map(s=>s.value??'?').join('')
++  const reason=slots.find(s=>s.reason)?.reason
+   const format=legacyPrinted?/^ *[0-9]+(?:\.[0-9]+)? *$/:/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/
+   const meta=legacyPrinted?{printed:true}:{}
+-  return reason?{reason,slots,...meta}:value!=='    '&&!format.test(value)?{reason:'format',slots,...meta}:{value,slots,...meta,recovered:slots.some(s=>s.recovered)}
++  return reason?{reason,slots,...meta}:value!=='    '&&!format.test(value)?{reason:'format',slots,...meta}:{value,slots,...meta,recovered:slots.some(s=>['adaptive-spatial','registered-outline'].includes(s.method))}
+  })
+  return {mc,nr}
+ }
+--- a/regions78.js
++++ b/regions78.js
+@@ -169,17 +169,7 @@
+  return additions
+ }
+ export function registerStudent(g,ref,points=circles(g),raw=points){
+- const qualified=out=>{
+-  // Older explicit regional mode still discovers blocks first. Once its
+-  // affine/short-layout correspondence is qualified, measure its apertures
+-  // without requiring a second outline check.
+-  for(const [i,b] of out.entries())if(b.kind==='mc'||b.kind==='nr')b.rows.forEach((r,j)=>r.forEach((p,k)=>{
+-   const q=ref[i].rows[j][k]
+-   Object.assign(p,{registered:true,expected:{x:q.x,y:q.y,radius:q.radius},ringDetected:!p.projected,rim:rim(g,p)})
+-  }))
+-  return out
+- }
+- try{return qualified(align(ref,discover(g,points)))}
++ try{return align(ref,discover(g,points))}
+  catch(original){
+   if(original.message==='Different bubble print')throw original
+   const extra=filledSites(g,ref,points,raw)
+@@ -191,7 +181,7 @@
+    if(projected!==extra.length)throw original
+    out.recovered=true
+    out.registration={method:'verified NR grid',projected}
+-   return qualified(out)
++   return out
+   }catch(e){
+    g.discovery=initial
+    if(e.message==='Different bubble print')throw e
+@@ -261,6 +251,10 @@
+  // Shield provisional grading, including multi-select and handwriting credit.
+  const reading=base
+  for(const k of ['mc','nr'])l[k].forEach((row,i)=>{
++  if(student&&k==='nr'&&row.some(p=>p.unreadable)&&row.every(p=>!p.unreadable||p.supportedSite)){
++   const slots=reading.nr[i].slots
++   if(slots&&row.every((p,j)=>!p.unreadable||slots[(j-2)%4]?.method==='registered-outline'))return
++  }
+   if(row.some(p=>p.unreadable))reading[k][i]={measured:reading[k][i],reason:'Unverified bubble position',unreadable:true,method:'Manual review',printed:k==='mc'&&l.methods[i]==='printed'}
+  })
+  return reading
+--- a/unified80.js
++++ b/unified80.js
+@@ -172,24 +172,32 @@
+  const out=paired.map(b=>{
+   const measured=b.rows.map(row=>row.map(p=>{
+    // The template owns every aperture. Contours are landmarks only.
+-   const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius,template:{x:p.x,y:p.y,radius:p.radius},registered:true}
+-   q.expected={x:q.x,y:q.y,radius:q.radius}
++   const q={...applyAffine(pose.matrix,{x:p.x+dx,y:p.y+dy}),radius:p.radius}
+    const near=t=>Math.hypot(t.x-q.x,t.y-q.y)
+    const hit=usable.find(t=>near(t)<.45*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius)
+-   q.ringDetected=!!hit;q.rim=rim(g,q)
+-   if(hit){used.add(hit);if(near(hit)>.15*p.radius){q.x=hit.x;q.y=hit.y}}
++   if(hit)used.add(hit)
+    else{q.projected=true;projected++}
+    if(b.kind==='name')return q
+    if(q.x<q.radius||q.y<q.radius||q.x+q.radius>=g.width||q.y+q.radius>=g.height)fail('cropped answer area')
+-   // A registered aperture is independent of visible outline contrast.
+-   // Affirmative local contradictions still invalidate the sample.
++   // Use the reader's existing reliability floor locally, never infer
++   // a blank or a mark from a missing or text-contaminated position.
+    if((input.text||[]).some(t=>near(t)<1.5*p.radius))q.issue='Text within 1.5 radii'
+-   else if(!hit&&landmarks.some(t=>near(t)>=.45*p.radius&&near(t)<1.3*p.radius&&Math.abs(t.radius-p.radius)<.38*p.radius))q.issue='Displaced local landmark'
+-   if(b.kind==='wr'&&q.rim<18)q.issue='Weak score outline'
++   else if(rim(g,q)<18)q.issue='Weak outline (rim below 18)'
+    if(q.issue)q.unreadable=true
+    return q
+   }))
+   if(b.kind!=='name'){
++   if(b.kind==='nr')for(const row of measured){
++    const weak=row.filter(q=>q.issue==='Weak outline (rim below 18)')
++    if(row.length===42&&weak.length>0&&weak.length<=2&&row.filter(q=>!q.projected&&!q.issue).length>=38){
++     for(const q of weak){
++      const j=row.indexOf(q)
++      if(j<2)continue
++      const line=row.slice(2+4*Math.floor((j-2)/4),6+4*Math.floor((j-2)/4))
++      if(line.every(p=>p===q||(!p.issue&&!p.projected)))q.supportedSite=true
++     }
++    }
++   }
+    const sites=measured.flat()
+    if(sites.filter(p=>!p.unreadable).length<.6*sites.length)fail('insufficient answer block support')
+   }
