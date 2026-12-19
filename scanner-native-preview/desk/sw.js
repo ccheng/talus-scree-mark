@@ -1,7 +1,7 @@
 // Confine offline support to this preview. V73 verifies and owns its model cache.
-const shell='assessment-desk-83-r18a:'+self.registration.scope,entry=new URL('./',self.location).href
+const shell='assessment-desk-83-r18a2:'+self.registration.scope,entry=new URL('./',self.location).href
 const scanner=new URL('../v73/',entry).href
-const modules=['recognition15.js','audit14.js','fresh83.js','batch76.js','printed77.js','regions78.js','regions78.js?v=80','regions78.js?v=81','unified80.js','held83.js','holdText.js','mc82.js','nr-order.js','key82.js','evidence83.js','reprocess83.js','profile81.js','photo82.js']
+const modules=['recognition15.js','omr-state.js','audit14.js','fresh83.js','batch76.js','printed77.js','regions78.js','regions78.js?v=80','regions78.js?v=81','unified80.js','held83.js','holdText.js','mc82.js','nr-order.js','key82.js','evidence83.js','reprocess83.js','profile81.js','photo82.js']
 const resources=new Set(modules.map(path=>entry+path))
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(shell)

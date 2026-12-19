@@ -146,10 +146,10 @@ test('empty handwriting boxes do not contradict marked columns',()=>{
  const blank={cnn:[['blank',1],['blank',1]],tiny:[[null,1,'blank-evidence'],[null,1,'blank-evidence']]}
  assert.equal(selectNR({value:'1234',hand:{aligned:true,slots:Array(4).fill(blank)}}).value,'1234')
 })
-test('resolve an internal gap but never append a digit to legal padding',()=>{
+test('resolved internal blank is a format problem, never an OCR recovery target',()=>{
  const e=partial()
  e.reason='format';e.slots[1]={value:' ',fractions:Array(11).fill(.03)}
- assert.equal(selectNR(e).value,'4321')
+ assert.equal(selectNR(e).method,'review')
  assert.equal(selectNR({...e,hand:null}).method,'review')
  assert.equal(selectNR({value:'432 ',hand:e.hand}).method,'review')
 })
