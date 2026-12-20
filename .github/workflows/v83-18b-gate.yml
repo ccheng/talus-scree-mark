@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3ee3f0702ad0de85db5c444b533d44fb2e65ea90
+          ref: 09e2cd12db1c3e4c3676f106b05bd5d856437697
           path: candidate
           persist-credentials: false
           sparse-checkout: |
@@ -33,6 +33,13 @@ jobs:
           sparse-checkout: |
             scanner-native-preview/v73
             scanner-native-preview/desk83
+      - uses: actions/checkout@v4
+        with:
+          ref: 35cff34104b89a861bce9b7985c86124e4f441d2
+          path: prior
+          persist-credentials: false
+          sparse-checkout: |
+            scanner-native-preview/qualification-v83-18b-handwriting
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -52,7 +59,8 @@ jobs:
           ln -s "$V" "$P/v73"
           ln -s "$PWD/candidate/scanner-development-tests" "$RUNNER_TEMP/scanner-development-tests"
           (cd "$P/desk" && node --test *.test.mjs)
-          V73_DIR="$V" CANDIDATE_SHA=3ee3f0702ad0de85db5c444b533d44fb2e65ea90 node "$D/qualification/handwriting18b/build.mjs" "$F" "$D" "$P/qualification"
+          V73_DIR="$V" CANDIDATE_SHA=09e2cd12db1c3e4c3676f106b05bd5d856437697 node "$D/qualification/handwriting18b/build.mjs" "$F" "$D" "$P/qualification"
+          cp -r "$PWD/prior/scanner-native-preview/qualification-v83-18b-handwriting" "$P/prior"
           # Marking uses unchanged deployed shell. The new diagnostic is read-only.
           cp "$PWD/pinned-pages/scanner-native-preview/desk83/"*.js "$PWD/pinned-pages/scanner-native-preview/desk83/index.html" "$P/desk/"
       - name: Install test browser and public digit fixture dependencies
@@ -69,4 +77,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8782/qualification/ >/dev/null && break; sleep 1; done
           export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           QUALIFICATION_ROOT="$P" PYTHONUNBUFFERED=1 python candidate/scanner-native-preview/desk/qualification/handwriting18b/cache-smoke.py
+          QUALIFICATION_PATH=prior BATCH_FAULT=1 EXPECT_OLD_FAILURE=1 PYTHONUNBUFFERED=1 python candidate/scanner-native-preview/desk/qualification/handwriting18b/smoke.py
           PYTHONUNBUFFERED=1 python candidate/scanner-native-preview/desk/qualification/handwriting18b/smoke.py
+          BATCH_FAULT=1 PYTHONUNBUFFERED=1 python candidate/scanner-native-preview/desk/qualification/handwriting18b/smoke.py
+          PYTHONUNBUFFERED=1 python candidate/scanner-native-preview/desk/qualification/handwriting18b/batch-runtime-smoke.py
