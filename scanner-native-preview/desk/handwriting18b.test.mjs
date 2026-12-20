@@ -37,3 +37,16 @@ test('verified word cannot mask explicit cross-model glyph conflict',()=>{
  assert.equal(selectNR(response({reason:'uncertain'},hand)).method,'review')
  assert.equal(selectHandwritingNR(hand).method,'review')
 })
+
+test('strong rival votes and explicit blank contradict even a verified word',()=>{
+ for(const slot of [
+  {cnn:[['3',.99],['3',.99]],tiny:[['6',.99,'glyph'],['6',.99,'glyph']]},
+  {cnn:[['3',.99],['6',.99]],tiny:[]},blank
+ ]){
+  const hand={status:'verified',aligned:true,value:'4321',slots:[null,slot,null,null]}
+  assert.equal(selectNR(response({reason:'uncertain'},hand)).method,'review')
+  assert.equal(selectHandwritingNR(hand).method,'review')
+ }
+ // Unqualified contradictory handwriting does not erase a fully resolved OMR.
+ assert.equal(selectNR({value:'4321',slots:four('4321'),hand:{aligned:true,status:'conflict',slots:[null,{cnn:[['3',.99],['6',.99]],tiny:[]},null,null]}}).value,'4321')
+})

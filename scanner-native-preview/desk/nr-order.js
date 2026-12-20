@@ -71,12 +71,13 @@ export function alignedHand(hand,audit,cells){
 function glyphEvidence(slot){
  const poses=slot?.cnn,votes=slot?.tiny
  if(poses?.length!==2||!Array.isArray(votes))return {symbol:null,conflict:false}
- const label=poses[0]?.[0]
- if(typeof label!=='string'||!/^([0-9.]|blank)$/.test(label)||
-  !poses.every(p=>p?.[0]===label&&Number.isFinite(p[1])&&p[1]>=.95&&p[1]<=1))return {symbol:null,conflict:false}
- const symbol=label==='blank'?' ':label
- const tiny=votes.map(t=>t?.[2]==='blank-evidence'?' ':t?.[2]==='glyph'&&Number.isFinite(t[1])&&t[1]>=.80&&t[1]<=1?t[0]:null)
- if(tiny.filter((v,i)=>v===symbol&&(v===' '||votes[i][1]>=.95)).length<2)return {symbol:null,conflict:false}
+ // Detect accepted rival labels before testing consensus support. Abstention
+ // and contradiction are not interchangeable, including a qualified blank.
+ const label=poses[0]?.[0],symbol=label==='blank'?' ':label
+ const cnn=poses.filter(p=>/^([0-9.]|blank)$/.test(p?.[0])&&Number.isFinite(p[1])&&p[1]>=.95&&p[1]<=1).map(p=>p[0]==='blank'?' ':p[0])
+ const tiny=votes.map(t=>t?.[2]==='blank-evidence'?' ':t?.[2]==='glyph'&&/^[0-9.]$/.test(t[0])&&Number.isFinite(t[1])&&t[1]>=.80&&t[1]<=1?t[0]:null)
+ if(new Set([...cnn,...tiny.filter(v=>v!==null)]).size>1)return {symbol:null,conflict:true}
+ if(cnn.length!==2||cnn.some(v=>v!==symbol)||tiny.filter((v,i)=>v===symbol&&(v===' '||votes[i][1]>=.95)).length<2)return {symbol:null,conflict:false}
  return fuseHandSlot(symbol,tiny,2)
 }
 export const qualifiedGlyph=slot=>glyphEvidence(slot).symbol
@@ -110,7 +111,7 @@ export function selectNR(q,unordered=false){
   const glyph=ev.symbol
   const w=word?.[i]??(glyph===' '?null:glyph)
   const stop=msg=>{sources.push('review');return hold('Slot '+(i+1)+' · '+msg)}
-  if(word&&(ev.conflict||glyph!==' '&&glyph!==null&&word[i]!==glyph))return stop('Conflicting handwriting evidence')
+  if(word&&(ev.conflict||glyph!==null&&word[i]!==glyph))return stop('Conflicting handwriting evidence')
   const state=states[i]
   if(resolved(state)){
    if(typeof s.value!=='string'||s.value.length!==1||s.reason||(state===OMR.BLANK)!==(s.value===' '))return stop('Inconsistent resolved bubble state')
@@ -143,7 +144,7 @@ export function selectHandwritingNR(h,unordered=false){
  if(evidence.some(e=>e.conflict))return review('Conflicting handwriting evidence')
  const glyphs=evidence.map(e=>e.symbol)
  const word=h.status==='verified'&&valid(h.value)?h.value:null
- if(word&&glyphs.some((x,i)=>x!==null&&x!==' '&&x!==word[i]))return review('Conflicting handwriting evidence')
+ if(word&&glyphs.some((x,i)=>x!==null&&x!==word[i]))return review('Conflicting handwriting evidence')
  const value=word??(glyphs.length===4&&glyphs.every(v=>v!==null)?glyphs.join(''):null)
  if(!valid(value))return review('No qualified complete handwriting')
  return {method:'handwriting',value}

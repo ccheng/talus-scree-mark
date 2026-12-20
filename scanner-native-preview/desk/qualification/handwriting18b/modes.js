@@ -1,3 +1,4 @@
+import {provenance} from './manifest.js'
 const canonical=(kind,v)=>typeof v==='string'&&kind==='MC'?(v.trim()?[...v.trim()].sort().join(''):' '):v
 const decision=(d,kind)=>d&&!d.reason&&typeof d.value==='string'?{status:'automatic',value:canonical(kind,d.value),method:d.method,sources:d.sources}:{status:'review',reason:d?.reason||'No resolved response'}
 function cropBoxes(a){
@@ -15,7 +16,7 @@ export function modeRow({q,item,reading,candidate,prior,omr,handwriting,acquisit
  if(kind==='NR'&&(actual.status!==modes.combined.status||actual.status==='automatic'&&actual.value!==modes.combined.value))throw Error('Candidate selection differs from grading boundary')
  let visual
  if(kind==='NR')try{visual={...capture(image,result,item),boxes:cropBoxes(acquisition)}}catch{}
- return {id:q.id,kind,modes,acquisition:kind==='NR'?{status:reading?.hand?.status||'unavailable',aligned:reading?.hand?.aligned===true,boxes:acquisition?.originals?.filter(Boolean).length||0,poses:reading?.hand?.slots?.flatMap(s=>s?.cnn||[]).filter(Boolean).length||0,tiny:reading?.hand?.slots?.flatMap(s=>s?.tiny||[]).filter(Boolean).length||0}:null,visual}
+ return {id:q.id,kind,modes,handwritingEvidence:kind==='NR'&&reading?.hand?{status:reading.hand.status,aligned:reading.hand.aligned,value:reading.hand.value,slots:reading.hand.slots}:undefined,acquisition:kind==='NR'?{status:reading?.hand?.status||'unavailable',aligned:reading?.hand?.aligned===true,boxes:acquisition?.originals?.filter(Boolean).length||0,poses:reading?.hand?.slots?.flatMap(s=>s?.cnn||[]).filter(Boolean).length||0,tiny:reading?.hand?.slots?.flatMap(s=>s?.tiny||[]).filter(Boolean).length||0}:null,visual}
 }
 export function rowsOf(run){
  const rows=[]
@@ -33,10 +34,12 @@ export function rowsOf(run){
 }
 const count=()=>({total:0,automatic:0,review:0,held:0,verifiedAutomatic:0,correct:0,incorrect:0,ambiguousAutomatic:0})
 export function summarize(rows,refs=new Map()){
- const out={schema:'scree-v83-18b-counts-1',baseline:'598b4fc885f7acadebd696141800fcd5080f16a0',all:{omr:count(),before:count(),combined:count()},nr:{omr:count(),hand:count(),before:count(),combined:count()},
- acquisition:{total:0,completeFrames:0,aligned:0,withCnn:0,withTiny:0,verified:0,uncertain:0,conflict:0,noFrame:0,unavailable:0},changes:{newlyAccepted:0,newlyWithheld:0,changedReading:0,verifiedNewlyAccepted:0,correctNewlyAccepted:0,ambiguousNewlyAccepted:0}}
+ const change=()=>({newlyAccepted:0,newlyWithheld:0,changedReading:0,verifiedNewlyAccepted:0,correctNewlyAccepted:0,ambiguousNewlyAccepted:0})
+ const out={schema:'scree-v83-18b-counts-1',...provenance,all:{omr:count(),before:count(),combined:count()},nr:{omr:count(),hand:count(),before:count(),combined:count()},
+ acquisition:{total:0,completeFrames:0,aligned:0,withCnn:0,withTiny:0,verified:0,uncertain:0,conflict:0,noFrame:0,unavailable:0},changes:change(),changesFromPrior:change()}
  function add(c,d,ref){c.total++;c[d.status]++;if(d.status==='automatic'&&ref!==undefined){if(ref===null)c.ambiguousAutomatic++;else {c.verifiedAutomatic++;c[d.value===ref?'correct':'incorrect']++}}}
  for(const r of rows){
+  if(!['MC','NR'].includes(r.kind))continue
   const ref=refs.get(r.key)||{},m=r.modes
   for(const k of ['omr','before','combined'])add(out.all[k],m[k],ref[k==='omr'?'omr':'combined'])
   if(r.kind==='NR'){
@@ -44,13 +47,15 @@ export function summarize(rows,refs=new Map()){
    const a=r.acquisition||{},x=out.acquisition;x.total++;x.completeFrames+=Number(a.boxes===4);x.aligned+=Number(a.aligned===true);x.withCnn+=Number(a.poses>0);x.withTiny+=Number(a.tiny>0)
    x[({verified:'verified',uncertain:'uncertain',conflict:'conflict','no frame':'noFrame'})[a.status]||'unavailable']++
   }
-  if(m.combined.status==='automatic'&&m.omr.status!=='automatic'){
-   out.changes.newlyAccepted++
-   if(ref.combined===null)out.changes.ambiguousNewlyAccepted++
-   else if(ref.combined!==undefined){out.changes.verifiedNewlyAccepted++;out.changes.correctNewlyAccepted+=Number(m.combined.value===ref.combined)}
+  for(const [baseline,c] of [[m.omr,out.changes],[m.before,out.changesFromPrior]]){
+  if(m.combined.status==='automatic'&&baseline.status!=='automatic'){
+   c.newlyAccepted++
+   if(ref.combined===null)c.ambiguousNewlyAccepted++
+   else if(ref.combined!==undefined){c.verifiedNewlyAccepted++;c.correctNewlyAccepted+=Number(m.combined.value===ref.combined)}
   }
-  if(m.combined.status!=='automatic'&&m.omr.status==='automatic')out.changes.newlyWithheld++
-  if(m.combined.status==='automatic'&&m.omr.status==='automatic'&&m.combined.value!==m.omr.value)out.changes.changedReading++
+  if(m.combined.status!=='automatic'&&baseline.status==='automatic')c.newlyWithheld++
+  if(m.combined.status==='automatic'&&baseline.status==='automatic'&&m.combined.value!==baseline.value)c.changedReading++
+  }
  }
  return out
 }

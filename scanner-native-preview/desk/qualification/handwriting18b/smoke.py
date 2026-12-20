@@ -55,7 +55,7 @@ with sync_playwright() as pw:
  # Ground truth comes from generation, not the key. Assess individually.
  from urllib.parse import urlsplit
  assert all(m=='GET' and urlsplit(u).hostname=='localhost' and not body for m,u,body in requests),requests
- stats={k:dict(total=4,automatic=0,correct=0,incorrect=0) for k in ['omr','hand','before','combined']}
+ stats={k:dict(total=4,automatic=0,correct=0,incorrect=0,ambiguousAutomatic=0) for k in ['omr','hand','before','combined']}
  for r in rows:
   i=r['paper']-1
   print('synthetic',i+1,'acq',r['acquisition'],'modes',r['modes'])
@@ -65,16 +65,28 @@ with sync_playwright() as pw:
    # Hand written reference independent; bubble reference has a deliberate discrepancy in row 4;
    # competing marks in row 2 and cross-modal contradiction in row 4 must not auto-resolve.
    ref=words[i] if k=='hand' or i<3 else '3081' if k=='omr' else None
-   correct=(x['value']==ref and (i!=1 or k=='hand'))
-   stats[k]['correct']+=int(correct);stats[k]['incorrect']+=int(not correct)
+   if ref is None or i==1 and k!='hand':stats[k]['ambiguousAutomatic']+=1
+   else:
+    correct=x['value']==ref
+    stats[k]['correct']+=int(correct);stats[k]['incorrect']+=int(not correct)
  print('INDEPENDENT PUBLIC FIXTURE METRICS',json.dumps(stats))
  print('ACQUISITION',json.dumps(report['summary']['acquisition']))
- assert report['summary']['acquisition']['withCnn']>0 and report['summary']['acquisition']['withTiny']>0,'No actual OCR evidence'
+ assert report['summary']['acquisition']['withCnn']==4 and report['summary']['acquisition']['withTiny']==4,'No actual OCR evidence'
+ assert stats['hand']['correct']>=1 and stats['hand']['incorrect']==0,'No correct positive handwriting-only result'
+ assert stats['omr']['incorrect']==0 and stats['combined']['incorrect']==0,'Wrong unambiguous synthetic transcription'
  assert rows[1]['modes']['combined']['status']!='automatic','Multiple marks resolved'
+ # Reuse actual acquired handwriting evidence in a separately declared
+ # intervention: make one bubble position uncertain without changing OCR.
+ positive=next(r for r in rows if r['modes']['hand']['status']=='automatic')
+ evidence=positive['handwritingEvidence'];word=positive['modes']['hand']['value']
+ fused=p.evaluate("""async ({evidence,word})=>{const {selectNR}=await import('./candidate/nr-order.js');const slots=[...word].map(value=>({value}));slots[0]={reason:'uncertain',fractions:Array(11).fill(.02)};return selectNR({reason:'uncertain',slots,hand:evidence})}""",{'evidence':evidence,'word':word})
+ assert fused.get('value')==word and fused['sources'][0]=='OCR',fused
+ print('PASS: actual acquired handwriting resolves one synthetic uncertain OMR position; other positions retained')
+
  # Test reference recording and sanitized report.
  click('Show all NR responses') if p.get_by_text('Show all NR responses',exact=True).count() else None
  with p.expect_download() as d:click('Save shareable counts only')
- s=json.loads(d.value.path().read_text());assert set(s)=={'schema','baseline','all','nr','acquisition','changes'}
+ s=json.loads(d.value.path().read_text());assert set(s)=={'schema','baseline','candidate','modelPages','modelRelease','all','nr','acquisition','changes','changesFromPrior'}
  verify=p.evaluate("""async id=>{const d=await new Promise((ok,no)=>{const r=indexedDB.open('scree-assessment-desk-83');r.onsuccess=()=>ok(r.result);r.onerror=no});async function get(s){return await new Promise((ok,no)=>{const r=d.transaction(s,'readonly').objectStore(s).get(id);r.onsuccess=()=>ok(r.result);r.onerror=no})};return {work:JSON.stringify(await get('work')),files:Array.from(await get('files'),b=>Array.from(new Uint8Array(b)))}}""",snap['id'])
  assert verify['work']==snap['work'] and verify['files']==snap['files']
  assert not errors,errors

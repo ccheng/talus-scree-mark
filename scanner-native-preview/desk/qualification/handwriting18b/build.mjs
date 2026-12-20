@@ -32,4 +32,7 @@ replace("if(reading&&(kind==='NR'||kind==='MC')){","if(false){")
 replace('return {pages,totals:summary(pages),diagnostics:diagnostics(pages)}',"if(pages.some(p=>p.instrumentationFailed))throw Error('Qualification integrity failure: '+pages.find(p=>p.instrumentationFailed).instrumentationFailed)\n return {pages,totals:summary(pages),diagnostics:diagnostics(pages)}")
 writeFileSync(file,s)
 for(const f of ['index.html','modes.js','ui.js','models.js'])copyFileSync(join(here,f),join(out,f))
+const candidateSha=process.env.CANDIDATE_SHA
+if(!/^[0-9a-f]{40}$/.test(candidateSha||''))throw Error('Pin CANDIDATE_SHA to the actual candidate commit')
+writeFileSync(join(out,'manifest.js'),'export const provenance='+JSON.stringify({baseline:'598b4fc885f7acadebd696141800fcd5080f16a0',candidate:candidateSha,modelPages:'a6369a5e366e606b92f528b281611e00b8912e49',modelRelease:'cd7bd71671cdd47afe878712'})+'\n')
 console.log('Read-only qualification preview generated; no production runtime changed.')
