@@ -83,9 +83,8 @@ async function recognize(cs,batch=1){
  if(fixedBatch===1)batch=1;
  for(let start=0;start<cs.length;start+=batch){
   const part=cs.slice(start,start+batch),widths=part.map(c=>Math.min(960,Math.max(8,Math.ceil(h*c.width/c.height)))),w=fixed||Math.max(48,Math.ceil(Math.max(...widths)/16)*16),n=part.length,a=new Float32Array(n*3*h*w);
-  for(let i=0;i<n;i++)a.set(tensor(resize(part[i],Math.min(w,widths[i]),h),false,w),i*3*h*w);
-  const input=new ort.Tensor('float32',a,[n,3,h,w]),outputs=await rec.run({[rec.inputNames[0]]:input}),t=outputs[rec.outputNames[0]];
-  for(let i=0;i<n;i++)results.push(decode(t,i,w/Math.min(w,widths[i])));for(const o of Object.values(outputs))o.dispose();input.dispose();
+  for(let i=0;i<n;i++){const c=resize(part[i],Math.min(w,widths[i]),h);try{a.set(tensor(c,false,w),i*3*h*w)}finally{c.width=c.height=1}}
+  const input=new ort.Tensor('float32',a,[n,3,h,w]);let outputs;try{outputs=await rec.run({[rec.inputNames[0]]:input});const t=outputs[rec.outputNames[0]];for(let i=0;i<n;i++)results.push(decode(t,i,w/Math.min(w,widths[i])))}finally{for(const o of Object.values(outputs||{}))o.dispose();input.dispose()}
  }
  return results;
 }
@@ -120,13 +119,13 @@ export async function readTiny({pixels,width,height,mode='full'}){
 // Only a single ASCII alphanumeric/decimal glyph may leave this interface.
 export async function readTinyGlyphBatch(crops){
  if(!Array.isArray(crops)||!crops.length||crops.length>12)throw Error('Invalid glyph batch');
- const bounds=[];
- const images=crops.map(({pixels,width,height,sequence,preserveFrame})=>{
+ const bounds=[],allocated=[];
+ try{const images=crops.map(({pixels,width,height,sequence,preserveFrame})=>{
   if(!(pixels instanceof Uint8Array)||!Number.isInteger(width)||!Number.isInteger(height)||width<8||height<8||width>(sequence===true?192:96)||height>96||pixels.length!==width*height)throw Error('Invalid glyph crop');
-  const c=canvas(width,height),g=c.getContext('2d'),d=g.createImageData(width,height);
+  const c=canvas(width,height);allocated.push(c);const g=c.getContext('2d'),d=g.createImageData(width,height);
   for(let i=0;i<pixels.length;i++){d.data[4*i]=d.data[4*i+1]=d.data[4*i+2]=pixels[i];d.data[4*i+3]=255;}
   g.putImageData(d,0,0);const cut=sequence===true&&preserveFrame===true?{image:c,box:[0,0,width,height]}:trim(c);
-  bounds.push(cut.box);return cut.image;
+  if(cut.image!==c)allocated.push(cut.image);bounds.push(cut.box);return cut.image;
  });
  return (await recognize(images,Math.min(6,images.length))).map((r,i)=>{
   const t=String(r.string??'').trim(),score=Number.isFinite(r.score)&&r.score>=0&&r.score<=1?r.score:null;
@@ -136,7 +135,7 @@ export async function readTinyGlyphBatch(crops){
    return {tokens,sequence:/^[0-9.]{1,4}$/.test(t)?t:null,status:!t?'empty':/^[0-9.]{1,4}$/.test(t)?'sequence':'other',score,...(crops[i].preserveFrame===true?{length:Math.min(32,[...t].length),numericOnly:/^[0-9.]+$/.test(t)}:{})};
   }
   return {glyph:/^[A-Za-z0-9.]$/.test(t)?t:null,status:!t?'empty':/^[A-Za-z0-9.]$/.test(t)?'glyph':'other',score};
- });
+ });}finally{for(const c of allocated)c.width=c.height=1}
 }
 
 // V72 digit specialist shares the bundled runtime. No network fallback.

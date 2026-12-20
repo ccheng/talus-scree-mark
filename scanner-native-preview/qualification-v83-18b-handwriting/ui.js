@@ -1,3 +1,5 @@
+import {closeGlyphRuntime,runtimeStats} from './glyph-runtime.js'
+import {resetCnnRuntime,cnnStats} from './cnn-runtime.js'
 import {ensureModelRelease} from './models.js'
 import {rowsOf,summarize} from './modes.js'
 const $=s=>document.getElementById(s),req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
@@ -14,7 +16,7 @@ async function init(){
 const labels={omr:'OMR only',hand:'Handwriting only',before:'V83.18a.2 combined',combined:'V83.18b combined'}
 function update(){
  const s=summarize(rows,refs)
- $('counts').innerHTML=['all','nr'].map(k=>'<h3>'+ (k==='nr'?'Numerical responses':'All MC/NR responses (accuracy references are NR only)')+'</h3><table><tr><th>Mode</th><th>Automatic / total</th><th>Review</th><th>Held</th><th>Correct / visually verified automatic</th><th>Ambiguous automatic</th></tr>'+Object.entries(s[k]).map(([m,c])=>'<tr><th>'+labels[m]+'</th><td>'+c.automatic+' / '+c.total+'</td><td>'+c.review+'</td><td>'+c.held+'</td><td>'+c.correct+' / '+c.verifiedAutomatic+'</td><td>'+c.ambiguousAutomatic+'</td></tr>').join('')+'</table>').join('')+'<h3>Acquisition (NR)</h3><p>'+Object.entries(s.acquisition).map(([k,v])=>esc(k)+': '+v).join(' · ')+'</p><h3>Combined compared with OMR-only</h3><p>'+Object.entries(s.changes).map(([k,v])=>esc(k)+': '+v).join(' · ')+'</p><h3>Combined compared with previous combined</h3><p>'+Object.entries(s.changesFromPrior).map(([k,v])=>esc(k)+': '+v).join(' · ')+'</p>'
+ $('counts').innerHTML=['all','nr'].map(k=>'<h3>'+ (k==='nr'?'Numerical responses':'All MC/NR responses (accuracy references are NR only)')+'</h3><table><tr><th>Mode</th><th>Automatic / total</th><th>Review</th><th>Held</th><th>Correct / visually verified automatic</th><th>Ambiguous automatic</th></tr>'+Object.entries(s[k]).map(([m,c])=>'<tr><th>'+labels[m]+'</th><td>'+c.automatic+' / '+c.total+'</td><td>'+c.review+'</td><td>'+c.held+'</td><td>'+c.correct+' / '+c.verifiedAutomatic+'</td><td>'+c.ambiguousAutomatic+'</td></tr>').join('')+'</table>').join('')+'<h3>Acquisition (NR)</h3><p>'+Object.entries(s.acquisition).map(([k,v])=>esc(k)+': '+esc(typeof v==='object'?JSON.stringify(v):v)).join(' · ')+'</p><h3>Combined compared with OMR-only</h3><p>'+Object.entries(s.changes).map(([k,v])=>esc(k)+': '+esc(typeof v==='object'?JSON.stringify(v):v)).join(' · ')+'</p><h3>Combined compared with previous combined</h3><p>'+Object.entries(s.changesFromPrior).map(([k,v])=>esc(k)+': '+esc(typeof v==='object'?JSON.stringify(v):v)).join(' · ')+'</p>'
 }
 function render(all=false){
  $('out').innerHTML='<div id="counts"></div><button id="summary">Save shareable counts only</button><button id="private">Save private NR audit</button><button id="toggle">'+(all?'Show changed NR only':'Show all NR responses')+'</button><p>Independently transcribe bubbles and handwriting before revealing predictions. For combined, enter the visually supported response. Use underscores for blank positions, or mark ambiguous. Accuracy is calculated only for visually verified automatic decisions.</p><div id="items"></div>'
@@ -48,9 +50,9 @@ $('run').onclick=async()=>{
   const {benchmark}=await import('./candidate/fresh83.js'),{openSource}=await import('./candidate/photo82.js')
   const open=bytes=>openSource(new Blob([bytes],{type:'application/pdf'}),ctl.signal)
   const run=await benchmark(structuredClone(doc),files,open,ctl.signal,(stage,n,total)=>$('status').textContent=stage+' '+n+' / '+total)
-  ctl.signal.throwIfAborted();rows=rowsOf(run);render();$('status').textContent='Complete. No saved marking was changed.'
+  ctl.signal.throwIfAborted();rows=rowsOf(run);render();$('status').textContent='Complete. No saved marking was changed. OCR worker recoveries: '+runtimeStats().fallbacks+'; CNN recoveries: '+cnnStats().fallbacks
  }catch(e){$('status').textContent=ctl.signal.aborted?'Cancelled.':'Stopped: '+e.message}
- finally{ctl=null;$('run').disabled=false;$('cancel').disabled=true}
+ finally{closeGlyphRuntime();resetCnnRuntime();ctl=null;$('run').disabled=false;$('cancel').disabled=true}
 }
 $('cancel').onclick=()=>ctl?.abort()
 init().catch(()=>$('status').textContent='No existing local assessment database available.')

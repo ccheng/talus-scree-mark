@@ -1,4 +1,4 @@
-import {loadTiny,readTinyGlyphBatch} from '../v73/src/ocr/tiny-engine.js'
+import {loadTiny,readTinyGlyphBatch} from './tiny-engine.js'
 import {releaseId} from '../v73/precache.generated.js'
 let loading
 self.onmessage=async({data})=>{

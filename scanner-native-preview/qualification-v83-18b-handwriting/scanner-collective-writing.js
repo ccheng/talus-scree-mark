@@ -6,7 +6,7 @@ import {acquireSequences,compareSequences} from '../v73/src/scanner-sequences-v6
 import {compareWriting} from '../v73/src/scanner-handwriting-v64.js';
 import {proposedWritingBoxes} from '../v73/src/completed-handwriting.js';
 import {grayAt} from '../v73/src/omr-image.js';
-import {requestCandidate} from '../v73/src/cp29/local-d9jk2.js';
+import {readCnn} from './cnn-runtime.js';
 import {startGlyphResearch} from './glyph-runtime.js';
 import {readPageTinyHandwriting} from '../v73/src/scanner-glyph-ocr-client-v19.js';
 import {attachHandwritingShadow} from '../v73/src/scanner-nr-reference-audit.js';
@@ -79,15 +79,15 @@ function readerCore(signal){
   counts.writingBoxes+=active.length;
   if(!active.length)return items.map(()=>({status:'no frame'}));
   const crops=active.flatMap(i=>i.handwritingObservation.tinyPapers.flat());
-  const {poses}=await requestCandidate('read-key-handwriting',{nativePage:page,crops},signal);
-  if(poses?.length!==crops.length)throw Error('Missing handwriting poses');
-  let k=0;
+  let poses;try{({poses}=await readCnn(page,crops,signal));}catch(e){for(const b of audit)if(b.papers)b.failure='cnn-runtime';throw e;}
+  if(poses?.length!==crops.length){for(const b of audit)if(b.papers)b.failure='cnn-result';throw Error('Missing handwriting poses');}
+  let k=0;for(const b of audit)b.cnnEvaluations=0;for(const [i,item] of items.entries())if(hasBox(item))audit[i].cnnEvaluations=poses.slice(active.indexOf(item)*8,active.indexOf(item)*8+8).filter(Boolean).length;
   for(const i of active)i.handwritingObservation.poses=i.handwritingObservation.tinyPapers.map(pair=>pair.map(()=>poses[k++]));
   worker??=startGlyphResearch(signal);
   const h=await readPageTinyHandwriting(worker,{items:active},()=>{},null,{extendedResearch:false});
   signal.throwIfAborted();
-  if(h.failed){worker.close();worker=null;throw Error('Handwriting OCR unavailable');}
-  const evidence=attachHandwritingShadow(h.observation,template).observation.items;
+  if(h.failed){for(const b of audit)if(b.papers)b.failure='tiny-runtime';worker.close();worker=null;throw Error('Handwriting OCR unavailable');}
+  let evidence;try{evidence=attachHandwritingShadow(h.observation,template).observation.items;}catch(e){for(const b of audit)if(b.papers)b.failure='evidence-assembly';throw e;}
   const byId=new Map(evidence.map(i=>{
    const {variants,poseSlots}=i.handwritingShadow;
    const result=independentHand(variants);
@@ -114,7 +114,7 @@ function readerCore(signal){
   }));
   // Preserve the operational reading even if the additional experiment fails.
   try{
-   await compareWriting(audit,byId,async crops=>(await requestCandidate('read-key-handwriting',{nativePage:page,crops},signal)).poses,
+   await compareWriting(audit,byId,async crops=>(await readCnn(page,crops,signal)).poses,
     crops=>worker.readRaw(crops),counts);
   }catch{
    signal.throwIfAborted();counts.normalFailures++;

@@ -7,7 +7,7 @@ function cropBoxes(a){
   const c=document.createElement('canvas');c.width=b.width;c.height=b.height
   const g=c.getContext('2d'),d=g.createImageData(b.width,b.height)
   for(let i=0;i<b.pixels.length;i++){d.data.set([b.pixels[i],b.pixels[i],b.pixels[i],255],4*i)}
-  g.putImageData(d,0,0);return c.toDataURL()
+  try{g.putImageData(d,0,0);return c.toDataURL()}finally{c.width=c.height=1}
  })
 }
 export function modeRow({q,item,reading,candidate,prior,omr,handwriting,acquisition,image,result,capture}){
@@ -16,7 +16,7 @@ export function modeRow({q,item,reading,candidate,prior,omr,handwriting,acquisit
  if(kind==='NR'&&(actual.status!==modes.combined.status||actual.status==='automatic'&&actual.value!==modes.combined.value))throw Error('Candidate selection differs from grading boundary')
  let visual
  if(kind==='NR')try{visual={...capture(image,result,item),boxes:cropBoxes(acquisition)}}catch{}
- return {id:q.id,kind,modes,handwritingEvidence:kind==='NR'&&reading?.hand?{status:reading.hand.status,aligned:reading.hand.aligned,value:reading.hand.value,slots:reading.hand.slots}:undefined,acquisition:kind==='NR'?{status:reading?.hand?.status||'unavailable',aligned:reading?.hand?.aligned===true,boxes:acquisition?.originals?.filter(Boolean).length||0,poses:reading?.hand?.slots?.flatMap(s=>s?.cnn||[]).filter(Boolean).length||0,tiny:reading?.hand?.slots?.flatMap(s=>s?.tiny||[]).filter(Boolean).length||0}:null,visual}
+ return {id:q.id,kind,modes,handwritingEvidence:kind==='NR'&&reading?.hand?{status:reading.hand.status,aligned:reading.hand.aligned,value:reading.hand.value,slots:reading.hand.slots}:undefined,acquisition:kind==='NR'?{status:reading?.hand?.status||'unavailable',aligned:reading?.hand?.aligned===true,boxes:acquisition?.originals?.filter(Boolean).length||0,failure:acquisition?.failure,poses:acquisition?.cnnEvaluations??(reading?.hand?.slots?.flatMap(s=>s?.cnn||[]).filter(Boolean).length||0),tiny:reading?.hand?.slots?.flatMap(s=>s?.tiny||[]).filter(Boolean).length||0}:null,visual}
 }
 export function rowsOf(run){
  const rows=[]
@@ -36,7 +36,7 @@ const count=()=>({total:0,automatic:0,review:0,held:0,verifiedAutomatic:0,correc
 export function summarize(rows,refs=new Map()){
  const change=()=>({newlyAccepted:0,newlyWithheld:0,changedReading:0,verifiedNewlyAccepted:0,correctNewlyAccepted:0,ambiguousNewlyAccepted:0})
  const out={schema:'scree-v83-18b-counts-1',...provenance,all:{omr:count(),before:count(),combined:count()},nr:{omr:count(),hand:count(),before:count(),combined:count()},
- acquisition:{total:0,completeFrames:0,aligned:0,withCnn:0,withTiny:0,verified:0,uncertain:0,conflict:0,noFrame:0,unavailable:0},changes:change(),changesFromPrior:change()}
+ acquisition:{total:0,completeFrames:0,aligned:0,withCnn:0,withTiny:0,verified:0,uncertain:0,conflict:0,noFrame:0,unavailable:0,failures:{}},changes:change(),changesFromPrior:change()}
  function add(c,d,ref){c.total++;c[d.status]++;if(d.status==='automatic'&&ref!==undefined){if(ref===null)c.ambiguousAutomatic++;else {c.verifiedAutomatic++;c[d.value===ref?'correct':'incorrect']++}}}
  for(const r of rows){
   if(!['MC','NR'].includes(r.kind))continue
@@ -45,6 +45,7 @@ export function summarize(rows,refs=new Map()){
   if(r.kind==='NR'){
    for(const k of ['omr','hand','before','combined'])add(out.nr[k],m[k],ref[k==='hand'?'hand':k==='omr'?'omr':'combined'])
    const a=r.acquisition||{},x=out.acquisition;x.total++;x.completeFrames+=Number(a.boxes===4);x.aligned+=Number(a.aligned===true);x.withCnn+=Number(a.poses>0);x.withTiny+=Number(a.tiny>0)
+   if(['cnn-runtime','cnn-result','tiny-runtime','evidence-assembly'].includes(a.failure))x.failures[a.failure]=(x.failures[a.failure]||0)+1
    x[({verified:'verified',uncertain:'uncertain',conflict:'conflict','no frame':'noFrame'})[a.status]||'unavailable']++
   }
   for(const [baseline,c] of [[m.omr,out.changes],[m.before,out.changesFromPrior]]){

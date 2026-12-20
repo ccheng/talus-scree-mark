@@ -90,7 +90,7 @@ export function capture(image,result,item){
  cv.height=Math.min(image.height,max('y'))-y
  const pixels=image.pixels instanceof Uint8ClampedArray?new ImageData(image.pixels,image.width,image.height):image.pixels
  cv.getContext('2d').putImageData(pixels,-x,-y,x,y,cv.width,cv.height)
- return {...a,x,y,w:cv.width,h:cv.height,crop:cv.toDataURL(),writing:kind==='NR'?item.image:undefined}
+ try{return {...a,x,y,w:cv.width,h:cv.height,crop:cv.toDataURL(),writing:kind==='NR'?item.image:undefined}}finally{cv.width=cv.height=1}
 }
 const css=`
 .ra14{font:14px/1.4 system-ui;color:#233344;overflow-wrap:anywhere}
