@@ -1,7 +1,7 @@
 // Read-only geometry replay. Never serialize source pixels, marks, text or identity.
 import {discover,registerStudent,pageEvidence,reviewNeeds} from './regions78.js'
 import {locate} from './unified80.js'
-import {classifySites} from '../../v73/src/scanner-context-v62.js'
+import {classifySites} from '../scanner-context-v62.js'
 import {circles} from '../../v73/src/scanner-collective.js'
 import {toGrayImage} from '../../v73/src/omr-image.js'
 

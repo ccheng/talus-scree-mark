@@ -44,7 +44,7 @@ $('run').onclick=async()=>{
   const id=docs[Number($('pick').value)].id,tx=db.transaction(['work','files'],'readonly')
   const [doc,files]=await Promise.all([req(tx.objectStore('work').get(id)),req(tx.objectStore('files').get(id))])
   if(!files?.length)throw Error('Saved PDFs unavailable')
-  $('status').textContent='Checking local handwriting models…';await ensureModelRelease(ctl.signal)
+  $('status').textContent='Checking local handwriting models…';const route=await ensureModelRelease(ctl.signal);$('status').textContent='Local handwriting models ready ('+route+')'
   const {benchmark}=await import('./candidate/fresh83.js'),{openSource}=await import('./candidate/photo82.js')
   const open=bytes=>openSource(new Blob([bytes],{type:'application/pdf'}),ctl.signal)
   const run=await benchmark(structuredClone(doc),files,open,ctl.signal,(stage,n,total)=>$('status').textContent=stage+' '+n+' / '+total)

@@ -6,8 +6,8 @@ import {collect} from './evidence83.js'
 import {approvedPage} from '../../v73/src/scanner-review-v71.js';
 import {recover,read as contrastRead} from '../../v73/src/scanner-probes-v71.js';
 import {views} from '../../v73/src/scanner-sequences-v66.js';
-import {classifySites,contextualPage,reconcile} from '../../v73/src/scanner-context-v62.js';
-import {writingReader} from '../../v73/src/scanner-collective-writing.js';
+import {classifySites,contextualPage,reconcile} from '../scanner-context-v62.js';
+import {writingReader} from '../scanner-collective-writing.js';
 import {openPdf,importPdfSheet} from '../../v73/src/pdf-input.js';
 import {toGrayImage} from '../../v73/src/omr-image.js';
 import {numberedLayout,recurring,allSites,register,measure,rim} from '../../v73/src/scanner-collective.js';

@@ -9,7 +9,7 @@ import {makeTemplate} from './batch76.js'
 import {openPdf} from '../../v73/src/pdf-input.js'
 import {toGrayImage} from '../../v73/src/omr-image.js'
 import {approvedPage} from '../../v73/src/scanner-review-v71.js'
-import {writingReader} from '../../v73/src/scanner-collective-writing.js'
+import {writingReader} from '../scanner-collective-writing.js'
 import {mergeBoxes} from './evidence83.js'
 
 const pitch=r=>r[1].x-r[0].x

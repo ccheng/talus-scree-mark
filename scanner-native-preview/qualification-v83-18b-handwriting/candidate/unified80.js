@@ -4,7 +4,7 @@ import {outerSites,scoreTail,runs,verifiedSites,discover,align,registerStudent,s
 import {recurring,register,numberedLayout,rim} from '../../v73/src/scanner-collective.js'
 import {applyAffine} from '../../v73/src/scanner-grid-fit.js'
 import {recover} from '../../v73/src/scanner-probes-v71.js'
-import {contextualPage,classifySites,reconcile} from '../../v73/src/scanner-context-v62.js'
+import {contextualPage,classifySites,reconcile} from '../scanner-context-v62.js'
 import {toGrayImage} from '../../v73/src/omr-image.js'
 
 function geometry(blocks){
