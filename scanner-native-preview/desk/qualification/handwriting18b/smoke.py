@@ -37,7 +37,8 @@ def source(key):
   c.restoreState();c.showPage()
  c.save();return dict(name='synthetic.pdf',mimeType='application/pdf',buffer=b.getvalue())
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
+ name=os.environ.get('BROWSER','chromium')
+ b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox']) if name=='chromium' else pw.webkit.launch()
  p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(180000)
  errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept());p.goto('http://localhost:8782/desk/')
  def click(t):p.get_by_text(t,exact=True).first.click()
@@ -46,12 +47,18 @@ with sync_playwright() as pw:
  p.check('#order');click('Save inputs');click('Mark stack 1');click('Use these regions')
  p.locator('.recovered-key-agree input').check();click('Confirm key and mark');p.wait_for_function('a.next===1 && !busy',timeout=180000)
  snap=p.evaluate("""async()=>({work:JSON.stringify(await tx(w=>w.get(a.id),'readonly')),files:Array.from(await allFiles(a.id),b=>Array.from(new Uint8Array(b))),id:a.id})""")
- p.goto('http://localhost:8782/qualification/');p.select_option('#pick',label='Public digit fixture')
+ if os.environ.get('BATCH_FAULT'):
+  p.add_init_script(r"""window.Worker=new Proxy(Worker,{construct(T,a){const w=Reflect.construct(T,a),url=String(a[0]),send=w.postMessage.bind(w);w.postMessage=(m,...transfer)=>{const status=document.querySelector('#status')?.textContent||'';if(/^Reading [2-9] \/ /.test(status)&&(url.endsWith('/glyph-worker.js')||url.endsWith('/worker-d9jk2.js')&&m.type==='read-key-handwriting'))throw Error('Synthetic post-first-page worker failure');return send(m,...transfer)};return w}})""")
+ p.goto('http://localhost:8782/'+os.environ.get('QUALIFICATION_PATH','qualification')+'/');p.select_option('#pick',label='Public digit fixture')
  requests=[];p.context.on('request',lambda r:requests.append((r.method,r.url,r.post_data)))
  click('Run comparison');p.wait_for_function("document.querySelector('#status').textContent.startsWith('Complete')||document.querySelector('#status').textContent.startsWith('Stopped')",timeout=240000)
  print(p.locator('#status').inner_text());assert p.locator('#status').inner_text().startswith('Complete')
+ if os.environ.get('BATCH_FAULT') and not os.environ.get('EXPECT_OLD_FAILURE'):assert 'recoveries: 1' in p.locator('#status').inner_text()
  with p.expect_download() as d:click('Save private NR audit')
  report=json.loads(d.value.path().read_text());rows=report['rows'];assert len(rows)==4,len(rows)
+ if os.environ.get('EXPECT_OLD_FAILURE'):
+  a=report['summary']['acquisition'];print('NEGATIVE CONTROL previous preview',json.dumps(a));assert a['withCnn']==a['withTiny']==1 and a['completeFrames']==4,a
+  b.close();raise SystemExit(0)
  # Ground truth comes from generation, not the key. Assess individually.
  from urllib.parse import urlsplit
  assert all(m=='GET' and urlsplit(u).hostname=='localhost' and not body for m,u,body in requests),requests
