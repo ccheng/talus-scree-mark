@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 701221904145346b349600820d45e20f073d1cab
+          ref: 9a06e2c5696913a45e6625ed817cca2ab01141f4
           path: candidate
           persist-credentials: false
           sparse-checkout: |
@@ -52,7 +52,7 @@ jobs:
           ln -s "$V" "$P/v73"
           ln -s "$PWD/candidate/scanner-development-tests" "$RUNNER_TEMP/scanner-development-tests"
           (cd "$P/desk" && node --test *.test.mjs)
-          node "$D/qualification/handwriting18b/build.mjs" "$F" "$D" "$P/qualification"
+          CANDIDATE_SHA=9a06e2c5696913a45e6625ed817cca2ab01141f4 node "$D/qualification/handwriting18b/build.mjs" "$F" "$D" "$P/qualification"
           # Marking uses unchanged deployed shell. The new diagnostic is read-only.
           cp "$PWD/pinned-pages/scanner-native-preview/desk83/"*.js "$PWD/pinned-pages/scanner-native-preview/desk83/index.html" "$P/desk/"
       - name: Install test browser and public digit fixture dependencies
