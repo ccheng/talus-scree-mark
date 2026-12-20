@@ -1,0 +1,71 @@
+name: V83.18b handwriting qualification (public synthetic only)
+on:
+  push:
+    branches: ['verification/v83-18b-gate']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 701221904145346b349600820d45e20f073d1cab
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            scanner-native-preview/desk
+            scanner-development-tests/v61-raster.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 598b4fc885f7acadebd696141800fcd5080f16a0
+          path: frozen
+          persist-credentials: false
+          sparse-checkout: |
+            scanner-native-preview/desk
+      - uses: actions/checkout@v4
+        with:
+          ref: a6369a5e366e606b92f528b281611e00b8912e49
+          path: pinned-pages
+          persist-credentials: false
+          sparse-checkout: |
+            scanner-native-preview/v73
+            scanner-native-preview/desk83
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pinned models, frozen OMR and new regressions
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/handwriting-gate"
+          D="$PWD/candidate/scanner-native-preview/desk"
+          F="$PWD/frozen/scanner-native-preview/desk"
+          V="$PWD/pinned-pages/scanner-native-preview/v73"
+          (cd "$V" && sha256sum -c "$F/qualification/v73.sha256")
+          mkdir -p "$P/desk"
+          cp "$D/"*.js "$D/"*.mjs "$D/index.html" "$P/desk/"
+          ln -s "$V" "$P/v73"
+          ln -s "$PWD/candidate/scanner-development-tests" "$RUNNER_TEMP/scanner-development-tests"
+          (cd "$P/desk" && node --test *.test.mjs)
+          node "$D/qualification/handwriting18b/build.mjs" "$F" "$D" "$P/qualification"
+          # Marking uses unchanged deployed shell. The new diagnostic is read-only.
+          cp "$PWD/pinned-pages/scanner-native-preview/desk83/"*.js "$PWD/pinned-pages/scanner-native-preview/desk83/index.html" "$P/desk/"
+      - name: Install test browser and public digit fixture dependencies
+        run: |
+          python -m pip install playwright==1.51.0 reportlab==4.3.1 scikit-learn==1.6.1 pillow==11.1.0
+          python -m playwright install --with-deps chromium
+      - name: Run actual local handwriting reader and mode comparison
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/handwriting-gate"
+          python -m http.server 8782 --bind 127.0.0.1 --directory "$P" > "$RUNNER_TEMP/handwriting-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true; tail -100 "$RUNNER_TEMP/handwriting-server.log"' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8782/qualification/ >/dev/null && break; sleep 1; done
+          export CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          PYTHONUNBUFFERED=1 python candidate/scanner-native-preview/desk/qualification/handwriting18b/smoke.py
