@@ -68,19 +68,23 @@ export function alignedHand(hand,audit,cells){
  })
  return {...hand,aligned}
 }
-function qualifiedGlyph(slot){
+function glyphEvidence(slot){
  const poses=slot?.cnn,votes=slot?.tiny
- if(poses?.length!==2||!Array.isArray(votes))return null
+ if(poses?.length!==2||!Array.isArray(votes))return {symbol:null,conflict:false}
  const label=poses[0]?.[0]
  if(typeof label!=='string'||!/^([0-9.]|blank)$/.test(label)||
-  !poses.every(p=>p?.[0]===label&&Number.isFinite(p[1])&&p[1]>=.95&&p[1]<=1))return null
+  !poses.every(p=>p?.[0]===label&&Number.isFinite(p[1])&&p[1]>=.95&&p[1]<=1))return {symbol:null,conflict:false}
  const symbol=label==='blank'?' ':label
  const tiny=votes.map(t=>t?.[2]==='blank-evidence'?' ':t?.[2]==='glyph'&&Number.isFinite(t[1])&&t[1]>=.80&&t[1]<=1?t[0]:null)
- if(tiny.filter((v,i)=>v===symbol&&(v===' '||votes[i][1]>=.95)).length<2)return null
- return fuseHandSlot(symbol,tiny,2).symbol
+ if(tiny.filter((v,i)=>v===symbol&&(v===' '||votes[i][1]>=.95)).length<2)return {symbol:null,conflict:false}
+ return fuseHandSlot(symbol,tiny,2)
 }
+export const qualifiedGlyph=slot=>glyphEvidence(slot).symbol
 function opposition(s,j){
- if(s.reason==='multiple'||s.veto==='competing grey mark')return true
+ if(s.reason==='multiple'||s.veto==='competing grey mark'||/^Competing or ambiguous ink(?: ·|$)/.test(s.veto||''))return true
+ // Respect the frozen group's explicit ambiguity, including rivals below legacy cutoffs.
+ const symbol=j===10?'.':String(j)
+ if(s.qualification?.some(e=>e.symbol!==symbol&&(e.groupReview||Array.isArray(e.failures)&&e.failures.length===0)))return true
  const rival=(xs,t)=>xs?.some((x,i)=>i!==j&&Number.isFinite(x)&&x>=t)
  return rival(s.fractions,.43)||rival(s.spatial?.gray,.12)||rival(s.spatial?.localGray,.12)||rival(s.spatial?.binary,.12)
 }
@@ -91,7 +95,7 @@ export function selectNR(q,unordered=false){
  const sources=[],hold=reason=>({method:'review',reason,sources})
  if(q.unreadable||q.reason==='multiple')return hold(q.reason||'Unverified bubble position')
  const h=q.hand
- const word=h?.status==='verified'&&h.aligned!==false&&valid(h.value)?h.value:null
+ const word=h?.status==='verified'&&h.aligned===true&&valid(h.value)?h.value:null
  const slots=q.slots??(typeof q.value==='string'?[...q.value].map(value=>({value})):[])
  if(slots.length!==4)return hold('Incomplete bubble panel')
  if(q.reason&&!['uncertain','missing','format'].includes(q.reason))return hold(q.reason)
@@ -102,10 +106,11 @@ export function selectNR(q,unordered=false){
  if(q.value!=null&&q.value!==slots.map(s=>s.value).join(''))return hold('Inconsistent bubble slots')
  let value=''
  for(const [i,s] of slots.entries()){
-  const glyph=h?.aligned&&h.slots?.length===4?qualifiedGlyph(h.slots[i]):null
+  const ev=h?.aligned===true&&h.slots?.length===4?glyphEvidence(h.slots[i]):{symbol:null,conflict:false}
+  const glyph=ev.symbol
   const w=word?.[i]??(glyph===' '?null:glyph)
   const stop=msg=>{sources.push('review');return hold('Slot '+(i+1)+' · '+msg)}
-  if(word&&glyph!==' '&&glyph!==null&&word[i]!==glyph)return stop('Conflicting handwriting evidence')
+  if(word&&(ev.conflict||glyph!==' '&&glyph!==null&&word[i]!==glyph))return stop('Conflicting handwriting evidence')
   const state=states[i]
   if(resolved(state)){
    if(typeof s.value!=='string'||s.value.length!==1||s.reason||(state===OMR.BLANK)!==(s.value===' '))return stop('Inconsistent resolved bubble state')
@@ -114,6 +119,7 @@ export function selectNR(q,unordered=false){
   }else{
    const original=s.veto||s.reason||state
    if(![OMR.UNCERTAIN,OMR.UNAVAILABLE].includes(state)||s.veto==='unverified sample'||!['uncertain','missing'].includes(s.reason))return stop(original)
+   if(h?.status==='conflict'||ev.conflict)return stop('Conflicting handwriting evidence')
    if(w==null||w===' ')return stop(original+(h?' · No qualified handwritten character':''))
    if(opposition(s,w==='.'?10:Number(w)))return stop('Competing bubble evidence')
    sources.push('OCR');value+=w
@@ -123,4 +129,22 @@ export function selectNR(q,unordered=false){
  if(!valid(value))return hold('Invalid bubble format')
  const method=sources.includes('OCR')?(word===value?'handwriting':'fused'):q.recovered?'adaptive-spatial':'bubbles'
  return {value,method,sources}
+}
+
+// Diagnostic handwriting-only read: no bubble values or key enter this function.
+// Alignment is independently established by the registered four-box geometry.
+export function selectHandwritingNR(h,unordered=false){
+ const review=reason=>({method:'review',reason})
+ if(h?.aligned!==true)return review(h?.status==='no frame'?'No handwriting frame':'Handwriting frame not aligned')
+ if(h.status==='conflict')return review('Conflicting handwriting evidence')
+ const valid=v=>typeof v==='string'&&v.length===4&&
+  (unordered?digits(v):/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)? *$/.test(v))
+ const evidence=h.slots?.length===4?h.slots.map(glyphEvidence):[]
+ if(evidence.some(e=>e.conflict))return review('Conflicting handwriting evidence')
+ const glyphs=evidence.map(e=>e.symbol)
+ const word=h.status==='verified'&&valid(h.value)?h.value:null
+ if(word&&glyphs.some((x,i)=>x!==null&&x!==' '&&x!==word[i]))return review('Conflicting handwriting evidence')
+ const value=word??(glyphs.length===4&&glyphs.every(v=>v!==null)?glyphs.join(''):null)
+ if(!valid(value))return review('No qualified complete handwriting')
+ return {method:'handwriting',value}
 }

@@ -20,7 +20,7 @@ test('match multiplicity, zeros, missing digits and decimal exclusion',()=>{
  assert.equal(match('1234','4321',false),false)
 })
 test('independent verified handwriting only and teacher review',()=>{
- const v={value:'1233',hand:{value:'3112',status:'verified'}}
+ const v={value:'1233',hand:{value:'3112',status:'verified',aligned:true}}
  assert.equal(grade(v).pending,2)
  const g=grade(v)
  assert.equal(g.score,0)
@@ -68,7 +68,7 @@ const single=makeTemplate({mc:[],nr:[{}]})
 const run=(entry,key='1234',unordered=false)=>provisional(single,saved([{...q,key,anyOrder:unordered}]),{mc:[],nr:[entry]},true)
 test('correctness never controls which complete representation is selected',()=>{
  for(const status of ['uncertain','no frame','unavailable','conflict','verified',undefined]){
-  const entry={value:'1234',slots:four('1234'),hand:status?{status,value:'1234'}:undefined}
+  const entry={value:'1234',slots:four('1234'),hand:status?{status,value:'1234',aligned:true}:undefined}
   for(const key of ['1234','4321']){
    const g=run(entry,key)
    assert.equal(g.pending,0);assert.equal(g.score,Number(key==='1234'))
@@ -76,12 +76,12 @@ test('correctness never controls which complete representation is selected',()=>
   }
  }
  for(const key of ['1234','4321','9999']){
-  const g=run({value:'1234',hand:{status:'verified',value:'4321'}},key)
+  const g=run({value:'1234',hand:{status:'verified',aligned:true,value:'4321'}},key)
   assert.equal(g.pending,1);assert.equal(g.score,0)
  }
 })
 test('complete verified writing may resolve uncertain ink, never missing geometry, double marks or blanks',()=>{
- const hand={status:'verified',value:'1234'}
+ const hand={status:'verified',aligned:true,value:'1234'}
  const entry={reason:'uncertain',slots:[{reason:'uncertain'},...four('234')],hand}
  for(const key of ['1234','1711']){
   const g=run(entry,key)
@@ -90,7 +90,7 @@ test('complete verified writing may resolve uncertain ink, never missing geometr
  }
  for(const e of [{...entry,slots:[{reason:'uncertain'},...four('711')]},{value:'    '},{reason:'multiple'},{reason:'missing'},{reason:'format'},{...entry,unreadable:true},
   {...entry,slots:[{reason:'multiple'},...four('711')]},{...entry,hand:{status:'uncertain',value:'1234'}},
-  {...entry,hand:{status:'verified',value:'1?34'}}])
+  {...entry,hand:{status:'verified',aligned:true,value:'1?34'}}])
   assert.equal(run({hand,...e}).pending,1)
 })
 test('four slots, explicit trailing blanks, unordered keys and saved conflicts',()=>{

@@ -20,7 +20,7 @@ test('blank WR suggestions require every paper to be clear and included',()=>{
 test('NR verified agreement can resolve an incorrect response while conflicts remain visible',()=>{
  const t=makeTemplate({mc:[],nr:[[]]})
  function read(value,word,identity=true){
-  return provisional(t,{NR1:'1.20'},{mc:[],nr:[{value,hand:{status:'verified',value:word}}]},identity).items[0]
+  return provisional(t,{NR1:'1.20'},{mc:[],nr:[{value,hand:{status:'verified',aligned:true,value:word}}]},identity).items[0]
  }
  assert.equal(read('1.2 ','1.2 ').points,0)
  assert.equal(read('1.2 ','1.2 ').pending,false)

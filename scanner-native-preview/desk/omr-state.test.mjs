@@ -25,7 +25,7 @@ test('Four-position four resolved positions require no OCR; position-independent
  for(let j=0;j<3;j++){
   const slots=[slot('6'),slot('8'),slot('1'),slot('7')];slots[j]=blank
   assert.equal(omrState(slots[j]),OMR.BLANK)
-  assert.equal(selectNR({slots,reason:'format',hand:{status:'verified',value:'6817'}}).method,'review')
+  assert.equal(selectNR({slots,reason:'format',hand:{status:'verified',aligned:true,value:'6817'}}).method,'review')
  }
  assert.equal(selectNR({slots:Array(4).fill(blank)}).reason,'Blank bubbles require confirmation')
 })
