@@ -4,6 +4,7 @@ import {outerSites,scoreTail,runs,verifiedSites,discover,align,registerStudent,s
 import {recurring,register,numberedLayout,rim} from '../v73/src/scanner-collective.js'
 import {applyAffine} from '../v73/src/scanner-grid-fit.js'
 import {recover} from '../v73/src/scanner-probes-v71.js'
+import {recoverRotated} from './rotation-recovery.js'
 import {contextualPage,classifySites,reconcile} from '../v73/src/scanner-context-v62.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
 
@@ -121,7 +122,7 @@ function reference(g,model,trace){
  }
 }
 
-export function locate(g,model,input=classifySites(g,model.hints)){
+export function locate(g,model,input=classifySites(g,model.hints),{geometryTrace=false}={}){
  const {raw}=input
  g.context={candidates:raw.length,textRejected:input.text.length}
  const trace={}
@@ -158,7 +159,15 @@ export function locate(g,model,input=classifySites(g,model.hints)){
  const landmarks=usable.filter(p=>radii.some(r=>Math.abs(p.radius-r)<=.42*r))
  trace.compatible=landmarks.length
  const direct=register(physical,landmarks)
- const pose=direct||recover(physical,landmarks)
+ const offset=direct?null:recover(physical,landmarks)
+ const rotated=direct||offset?null:recoverRotated(physical,landmarks)
+ const pose=direct||offset||rotated
+ if(geometryTrace){
+  const point=({x,y,radius})=>({x,y,radius})
+  trace.geometry={reference:rows.map(row=>row.map(point)),rows:anchors.map(row=>row.map(point)),landmarks:landmarks.map(point),
+   attempts:{direct:!!direct,offsetAttempted:!direct,offset:!!offset,rotationAttempted:!direct&&!offset,rotation:!!rotated},
+   pose:pose?{matrix:pose.matrix.slice(),seed:pose.seed?.slice()??[0,0],held:pose.held,anchors:pose.anchors}:null}
+ }
  if(!pose){
   const support=anchors.map(row=>row.filter(p=>landmarks.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=1.32*p.radius&&Math.abs(q.radius-p.radius)<=.42*p.radius)).length)
   trace.nearbySites=support.reduce((n,v)=>n+v,0)
@@ -166,7 +175,7 @@ export function locate(g,model,input=classifySites(g,model.hints)){
   return fail('student registration failed')
  }
  trace.anchors=pose.anchors
- trace.method=direct?'template':'template offset'
+ trace.method=direct?'template':offset?'template offset':'template rotation'
  const [dx,dy]=pose.seed||[0,0],used=new Set()
  let projected=0
  const out=paired.map(b=>{

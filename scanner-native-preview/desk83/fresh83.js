@@ -7,6 +7,7 @@ import {locate,additionalPage} from './unified80.js'
 import {extra,registerStudent} from './regions78.js'
 import {capture} from './audit14.js'
 import {toGrayImage} from '../v73/src/omr-image.js'
+import {writingReader} from '../v73/src/scanner-collective-writing.js'
 
 export function cleanProfile(p){
  const {revision,blocks,keySize,blankSize,blankSites,hints,source}=p
@@ -69,7 +70,8 @@ export async function benchmark(doc,files,open,signal,progress){
    const pdf=await open(files[file])
    try{return await pdf.render(n)}finally{await pdf.close()}
   }
-  for(const row of group){
+  const writer=regional?writingReader(signal):null
+  try{for(const row of group){
    signal.throwIfAborted()
    progress('Reading',++done,pages.length)
    if(row.reason)continue
@@ -90,7 +92,7 @@ export async function benchmark(doc,files,open,signal,progress){
      row.template=!!blocks.template
      row.stage='reading'
     }
-    const result=regional?await extra(image,model,answers,{locate:()=>blocks}):
+    const result=regional?await extra(image,model,answers,{locate:()=>blocks},undefined,{writer,signal}):
       await additionalPage(image,model,answers)
     row.identityReview=!!result.identityReview
     row.registered=true
@@ -143,8 +145,8 @@ export async function benchmark(doc,files,open,signal,progress){
      row.status='automatic'
      row.stage='complete'
     }
-   }catch(e){row.reason=reason(e)}
-  }
+   }catch(e){signal.throwIfAborted();row.reason=reason(e)}
+  }}finally{writer?.close()}
  }
  signal.throwIfAborted()
  return {pages,totals:summary(pages),diagnostics:diagnostics(pages)}

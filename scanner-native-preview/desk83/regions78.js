@@ -399,12 +399,16 @@ export function inspect(image,blocks,signal,report){
   box.showModal()
  })
 }
+// Shared acquisition/recognition pass, independent of the answer key and grading.
+export async function acquireHandwriting(image,g,l,writer,signal,audit=[]){
+ if(!l.nr.length)return {hands:[]}
+ try{return {hands:await writer.read(g,image.pdfPage,l,makeTemplate(l),{},audit)}}
+ catch{signal.throwIfAborted();return {hands:[],unavailable:true}}
+}
 async function process(image,g,blocks,answers,writer,signal,record){
  const l=layout(blocks),reading=read(g,l),audit=record.writing=[]
- if(l.nr.length)try{
-  const h=await writer.read(g,image.pdfPage,l,makeTemplate(l),{},audit)
-  h.forEach((v,i)=>{if(!reading.nr[i].unreadable)reading.nr[i].hand=alignedHand(v,audit[i],l.nr[i])})
- }catch{signal.throwIfAborted()}
+ const {hands}=await acquireHandwriting(image,g,l,writer,signal,audit)
+ try{hands.forEach((v,i)=>{if(!reading.nr[i].unreadable)reading.nr[i].hand=alignedHand(v,audit[i],l.nr[i])})}catch{signal.throwIfAborted()}
  const {items}=assess(g,l,answers,reading)
  l.wr.forEach((row,i)=>{
   if(row.some(p=>p.unreadable))Object.assign(items[l.mc.length+l.nr.length+i],{points:0,pending:true,unresolved:true,raw:'',blankWR:false,method:'Manual review'})
@@ -415,12 +419,14 @@ async function process(image,g,blocks,answers,writer,signal,record){
 export function pageEvidence(g,blocks){
  return blocks.recovered&&!blocks.template?'Check recovered geometry':blocks.short?'Check short layout':'Registered'
 }
-export async function extra(image,profile,answers,strategy,ocr){
+export async function extra(image,profile,answers,strategy,ocr,scope){
  const g=toGrayImage(image),blocks=strategy?strategy.locate(g,profile):registerStudent(g,profile.blocks)
  const evidence=pageEvidence(g,blocks)
- const signal=new AbortController().signal,writer=writingReader(signal)
+ // Reuse history only for a fully registered page in the caller-owned version/part scope.
+ const shared=evidence==='Registered'?scope?.writer:null
+ const signal=scope?.signal??new AbortController().signal,writer=shared??writingReader(signal)
  try{return {layout:layout(blocks),...await process(image,g,blocks,answers,writer,signal,{}),...(ocr?await identify(image,g,blocks,ocr):{}),evidence}}
- finally{writer.close()}
+ finally{if(!shared)writer.close()}
 }
 export async function regionalBatch(key,stack,signal,progress,confirm,records,ocr,strategy){
  const open=strategy?.openSource||openPdf

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="scree-release" content="cd7bd71671cdd47afe878712">
-<title>Scree Mark · Assessment desk · V83.18a.2 · OMR qualification candidate</title>
+<title>Scree Mark · Assessment desk · V83.19f · shared-module qualification candidate</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233344;background:#f5f6f8;--accent:#086c67;--edge:#d8dfe5}
 button,input,select,textarea{font:inherit;color:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;max-width:100%}button{cursor:pointer;font-weight:550;box-shadow:0 1px 2px #1328360b}button:hover{background:#edf5f6}button:focus-visible,input:focus{outline:2px solid #329cbd}button:disabled{opacity:.5;cursor:default}.primary{color:white;background:linear-gradient(#127d74,#06675f);border-color:#005d56}.primary:hover{background:#065953}
@@ -86,7 +86,7 @@ const qname=q=>(a.parts>1?'P'+(q.part+1)+' · ':'')+(q.display||q.id)
 function render(){
  const oldScroll=$('.grid'),xy=[oldScroll?.scrollLeft||0,oldScroll?.scrollTop||0]
  const n=pending().length+holds().length
- $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.18a.2 qualification candidate<br>Local browser storage</small></footer>'
+ $('nav').innerHTML='<div class="brand"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#146963"/><path d="M6 25L16 9l5 8 3-4 7 12z" fill="white" stroke="none"/><path d="M14 23l4 4 9-10" stroke="#63cdb9" stroke-width="3"/></svg>Scree Mark</div>'+tabs.map((t,i)=>(i===1?'<div class="label">Assessment</div>':'')+'<button class="'+(t===tab?'on':'')+'" onclick="go(\''+t+'\')"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg><span>'+t+(i===4&&n?' ('+n+')':'')+'</span></button>').join('')+'<footer><small>Assessment desk · Preview<br>V83.19f qualification candidate<br>Local browser storage</small></footer>'
  $('main').innerHTML='<header><strong>'+esc(a.title)+'</strong>'+(a.sample?'<span class="pill">Sample</span>':'')+'<span class="push sub" id="saved">'+(temporary?'Temporary · unsaved':failed?'Save failed':writing?'Saving…':'✓ Saved here')+'</span>'+button('Back up','backup()')+'</header><article><div class="bar"><h1>'+tab+'</h1></div>'+(tab==='Library'?'':versionBar())+({Library:library,Overview:overview,Setup:setup,Papers:papers,Review:review,Results:()=>a.others?.length&&scope!=='local'?combined(scope==='audit'):(a.others?.length?button('All versions','showAll()'):'')+matrix(false),Responses:()=>matrix(true)})[tab]()+'</article>'
  if(!temporary)try{localStorage.setItem('desk-last-83',JSON.stringify([a.id,tab]))}catch{}
  if($('.grid'))$('.grid').scrollTo(...xy)
@@ -1286,11 +1286,7 @@ function crop(block){
  })
  return cv.toDataURL()
 }
-async function models(){
- if(!navigator.serviceWorker)throw Error("Use a secure browser with service workers enabled.")
- let sw=await navigator.serviceWorker.register('../v73/sw.js',{type:'module'}),worker=sw.installing||sw.waiting||sw.active
- if(worker.state==='redundant')throw Error('Model installation failed');if(worker.state!=='activated')await new Promise((ok,no)=>{worker.onstatechange=()=>{if(worker.state==='activated')ok();if(worker.state==='redundant')no(Error('V73 model installation failed'))}})
-}
+async function models(){return (await import('./local-models.js')).models()}
 let origin,selection,engine
 async function nameRegion(){
  const pdf=await pdfOpen((await getFiles(a.id))[1])
@@ -1449,7 +1445,7 @@ let workflow83
 async function matchReader(){
  const sw=navigator.serviceWorker
  if(!sw)return true
- const url=new URL('./sw.js?release=8318a2',location.href).href
+ const url=new URL('./sw.js?release=8319f',location.href).href
  const current=()=>sw.controller?.scriptURL===url
  if(current())return true
  const prior=!!sw.controller
