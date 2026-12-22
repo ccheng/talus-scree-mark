@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const functionText=(name,next)=>html.slice(html.indexOf('function '+name+'('),html.indexOf('function '+next+'('));
+const sandbox={};
+vm.createContext(sandbox);
+vm.runInContext(functionText('next84','nextPanel84')+functionText('holds','showHeld')+'const versions=v=>[v,...(v.others||[])];',sandbox);
+const next=v=>sandbox.next84(v);
+const v=(extra={})=>({parts:2,next:2,qs:[{type:'MC',part:0},{type:'NR',part:1}],rows:[{name:'Synthetic',check:false,cells:[{score:1},{score:1}]}],...extra});
+const row=(cells,check=false)=>[{check,cells}];
+test('blank form directs to key acquisition before marking',()=>assert.equal(next(v({blankOnly:true,next:0})).action,'attachKey84()'));
+test('unconfirmed pairing blocks marking',()=>assert.equal(next(v({mapping:[[1,2]],paired:false,next:0})).action,'pairing()'));
+test('saved incomplete stack directs back to scanning',()=>assert.equal(next(v({next:1})).action,'scan()'));
+test('confirmed key without students directs to acquisition',()=>assert.equal(next(v({rows:[]})).action,'importOptions84()'));
+test('held pages take precedence, not individual response review',()=>assert.equal(next(v({rows:row([{score:null},{score:null,held:true}])})).action,'resolvePage(0,1)'));
+test('identity must be checked then ordinary response review',()=>{
+ assert.equal(next(v({rows:row([{score:1},{score:null}],true)})).action,'confirmName(0)');
+ assert.equal(next(v({rows:row([{score:1},{score:null}])})).action,"go('Review')");
+});
+test('unfinished other version directs to that version',()=>assert.equal(next(v({others:[v({next:0})]})).action,'switchTo(1)'));
+test('complete version directs to results',()=>assert.equal(next(v()).action,"go('Results')"));
+test('disabled response not counted as work',()=>assert.equal(next(v({qs:[{disabled:true,part:0},{part:1}],rows:row([{score:null,held:true},{score:1}])})).action,"go('Results')"));
+test('sample allows review without profile',()=>assert.equal(next(v({sample:true,next:undefined,rows:row([{score:1},{score:null}])})).action,"go('Review')"));
+test('preview storage separate and exact service worker release',()=>{assert.ok(html.includes('scree-assessment-desk-84-preview'));assert.ok(!html.includes("indexedDB.open('scree-assessment-desk-83'"));assert.ok(html.includes('sw.js?release=843e'))});
+
+test('multiple unresolved names offer bulk matching without workspace navigation',()=>assert.equal(next(v({rows:[...row([{score:1},{score:1}],true),...row([{score:1},{score:1}],true)]})).action,'identityOptions84()'));
