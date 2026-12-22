@@ -56,6 +56,8 @@ export function fuseName(bubbleSlots=[],writing='',glyphs=[],score=null){
  const text=last<0?clean(writing):slots.slice(first,last+1).map(s=>s.value===' '&&s.bubble.state!=='blank'?'?':s.value).join('')
  return {text,writing,score,slots,unplaced,kind:'physical'}
 }
+// Raw OCR with symbols remains visible in diagnostics, not an actionable identity.
+export function validNameSuggestion(s){return typeof s==='string'&&/^[\p{L}\p{M} .\x27’,-]+$/u.test(s.trim())&&!!provisionalName(s)}
 export function provisionalName(text){
  if(/^\s*(paper|student)\s+\d+$/i.test(text||''))return ''
  const s=clean(text),count=(s.match(/[A-Z]/g)||[]).length

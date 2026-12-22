@@ -97,3 +97,9 @@ test('actual confirmation handler saves then advances without closing the dialog
  assert.deepEqual(events,['save','render','open 1','save','render','close'])
  assert.deepEqual(rows.map(r=>r.cells[0].score),[0,1]);assert.deepEqual(rows.map(r=>r.name),['Avery Brooks','Liam Gray']);assert.equal(a.log.length,2)
 })
+test('raw OCR symbols are evidence rather than selectable name suggestions',()=>{
+ assert.equal(nameFusion84.validNameSuggestion('NOORDA∨I S'),false)
+ assert.equal(nameFusion84.validNameSuggestion('L/ AMGRAY'),false)
+ assert.equal(nameFusion84.validNameSuggestion("Anne-Marie O’Neil"),true)
+ assert.equal(nameFusion84.validNameSuggestion('NOORDAVIS'),true)
+})

@@ -23,7 +23,7 @@ test('unfinished other version directs to that version',()=>assert.equal(next(v(
 test('complete version directs to results',()=>assert.equal(next(v()).action,"go('Results')"));
 test('disabled response not counted as work',()=>assert.equal(next(v({qs:[{disabled:true,part:0},{part:1}],rows:row([{score:null,held:true},{score:1}])})).action,"go('Results')"));
 test('sample allows review without profile',()=>assert.equal(next(v({sample:true,next:undefined,rows:row([{score:1},{score:null}])})).action,"go('Review')"));
-test('preview storage separate and exact service worker release',()=>{assert.ok(html.includes('scree-assessment-desk-84-preview'));assert.ok(!html.includes("indexedDB.open('scree-assessment-desk-83'"));assert.ok(html.includes('sw.js?release=843e3'))});
+test('preview storage separate and exact service worker release',()=>{assert.ok(html.includes('scree-assessment-desk-84-preview'));assert.ok(!html.includes("indexedDB.open('scree-assessment-desk-83'"));assert.ok(html.includes('sw.js?release=843e3r1'))});
 
 test('multiple unresolved names offer bulk matching without workspace navigation',()=>assert.equal(next(v({rows:[...row([{score:1},{score:1}],true),...row([{score:1},{score:1}],true)]})).action,'identityOptions84()'));
 
