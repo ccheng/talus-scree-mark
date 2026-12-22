@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V84.3e name reader verification</title><style>body{font:16px system-ui;margin:20px;max-width:850px;color:#253544}button{padding:10px}section{border:1px solid #ccc;padding:12px;margin:12px 0}canvas{max-width:100%;height:auto;display:block;margin:8px 0}pre{white-space:pre-wrap}</style>
+<h1>Name reader verification</h1><p>Fictional synthetic lettering in boxed name fields. No student data. Original upright evidence and prepared OCR input are displayed separately.</p>
+<button id="run">Run local TinyOCR comparison</button><p id="status" role="status">Ready</p><div id="cases"></div>
+<script type="module">
+import {rotateFrame,cleanStrip,canvasOf,recognizeName} from './name84.js';
+import {models} from './local-models.js';
+const cases=[['ALICE','cw','sans-serif'],['MORGAN','ccw','serif'],['NOOR','cw','cursive'],['LIAM','ccw','sans-serif']];
+function fixture(word,font){
+ const w=word.length*42,h=48,c=document.createElement('canvas');c.width=w;c.height=h;
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#383838';ctx.lineWidth=2;ctx.strokeRect(1,2,w-2,h-4);
+ for(let i=1;i<word.length;i++){ctx.beginPath();ctx.moveTo(i*42,2);ctx.lineTo(i*42,h-2);ctx.stroke()}
+ ctx.fillStyle='#161616';ctx.textAlign='center';ctx.font='italic 30px '+font;
+ for(let i=0;i<word.length;i++)ctx.fillText(word[i],i*42+21,34)
+ const data=ctx.getImageData(0,0,w,h).data;return {width:w,height:h,pixels:Uint8Array.from({length:w*h},(_,i)=>data[i*4])}
+}
+const fields=cases.map(([word,turn,font])=>{
+ const wanted=fixture(word,font),raw=rotateFrame(wanted,turn==='cw'?'ccw':'cw'),upright=rotateFrame(raw,turn),centers=Array.from({length:word.length},(_,i)=>i*42+21),cleaned=cleanStrip(upright,centers);
+ const s=document.createElement('section');const h=document.createElement('h2');h.textContent=word+' · '+turn;s.append(h,'Original upright evidence',canvasOf(upright),'Processed OCR input',canvasOf(cleaned));const out=document.createElement('pre');out.textContent='Awaiting OCR';s.append(out);document.querySelector('#cases').append(s);return {word,upright,cleaned,raw,centers,out}
+})
+let running=false;
+document.querySelector('#run').onclick=async()=>{
+ if(running)return;running=true;const status=document.querySelector('#status');status.textContent='Loading pinned local model…';
+ try{
+ await models();const e=await import('../v73/src/ocr/tiny-engine.js');await e.loadTiny({scanner:true,releaseId:'cd7bd71671cdd47afe878712',recognitionOnly:true});
+ let before=0,after=0,unrotated=0;
+ for(const f of fields){
+ status.textContent='Reading '+f.word;
+ const raw=await recognizeName(e,f.raw),old=await recognizeName(e,f.upright,f.centers),next=await recognizeName(e,f.cleaned,f.centers);
+ const same=r=>r.text.toUpperCase().replace(/\s+/g,'')===f.word;
+ before+=Number(same(old));after+=Number(same(next));unrotated+=Number(same(raw));
+ f.out.textContent='Unrotated: '+(raw.text||'(none)')+'\nUpright with borders: '+(old.text||'(none)')+'\nPrepared: '+(next.text||'(none)')+'\nGlyphs: '+next.glyphs.map(g=>g.letter||'?').join('')+'\nRemoved borders: '+JSON.stringify(f.cleaned.removed)+(next.glyphError?'\nGlyph error: '+next.glyphError:'');
+ }
+ status.textContent='Exact sequence: unrotated '+unrotated+'/'+fields.length+' · upright with borders '+before+'/'+fields.length+' · prepared '+after+'/'+fields.length+'. Synthetic only.';
+ }catch(e){status.textContent='OCR unavailable: '+e.message}finally{running=false}
+}
+</script></html>
