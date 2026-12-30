@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V84.3e.14 · Printed background calibration</title>
+<style>body{font:16px system-ui;max-width:850px;margin:24px auto;padding:0 16px;color:#263744}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;text-align:left;padding:8px}p{line-height:1.5}img{max-width:100%}</style>
+<h1>Printed background calibration</h1><p>Synthetic form only. Checks use the actual registered name reader and controlled OCR uncertainty.</p><p id="status" role="status">Running…</p>
+<table><thead><tr><th>Case</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="out"></tbody></table><div id="visual"></div>
+<script type="module">
+import {paperFixture} from './name-bg14-fixtures.js'
+import {displaySlots} from './name-blank-fixtures84.js'
+import {nameBubbleSlots as prior} from '../desk84-3e12/name-bubbles84.js'
+import {nameBubbleSlots,blankRowReport} from './name-bubbles84.js'
+import {identify} from './regions78.js'
+const status=document.querySelector('#status'),out=document.querySelector('#out');let passed=0,total=0
+function check(label,expected,actual){const tr=document.createElement('tr'),ok=expected===actual;for(const v of [label,expected,actual,ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=v;tr.append(td)}out.append(tr);passed+=Number(ok);total++}
+try{
+ const f=paperFixture({gray:245})
+ check('e.12 holds an off-white blank','ambiguous',prior(f.g,f.rows)[2].state)
+ check('e.14 blank physical slots (· = space)','AL·ICE··',displaySlots(nameBubbleSlots(f.g,f.rows)).replaceAll(' ','·'))
+ const {width,height,values}=f.g,rgba=new Uint8ClampedArray(width*height*4)
+ for(let i=0;i<values.length;i++){rgba[i*4]=rgba[i*4+1]=rgba[i*4+2]=values[i];rgba[i*4+3]=255}
+ const reading=await identify({width,height,pixels:{data:rgba}},f.g,[{kind:'name',side:'right',turn:'ccw',rows:f.rows}],async()=>({text:'AL?ICE??',glyphs:[]}))
+ check('Actual identify: bubbles','AL ICE',reading.bubbleName);check('Actual identify: combined','AL ICE',reading.name)
+ const report=blankRowReport(reading.nameFusion[0].slots[2].bubble)
+ check('Independent target paper measurement',245,report.printChecks[0].targetPaper.gray)
+ check('Same frozen OMR result','UNCERTAIN',report.omrState)
+ for(const [kind,strength] of [['broad',8],['patch',25],['halo',8]]){
+  const a=paperFixture({kind,strength});check('Added '+kind+' ink','ambiguous',nameBubbleSlots(a.g,a.rows)[2].state)
+ }
+ f.rows[2][0].unreadable=true;check('Invalid geometry diagnostic','invalid-row-apertures',blankRowReport(nameBubbleSlots(f.g,f.rows)[2]).geometry.status)
+ const img=document.createElement('img');img.src=reading.nameBubbleImage;img.alt='Fictional printed bubble grid';document.querySelector('#visual').append(img)
+ status.textContent=passed+'/'+total+' checks passed — '+(passed===total?'PASS':'FAIL')
+}catch(e){status.textContent='FAIL: '+e.message}
+</script></html>

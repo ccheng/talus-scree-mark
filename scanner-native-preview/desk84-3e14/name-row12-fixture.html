@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V84.3e.12 · Name blank-state qualification</title>
+<style>body{font:16px system-ui;max-width:840px;margin:24px auto;padding:0 16px;color:#263744}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #ddd;text-align:left;padding:8px}code{white-space:pre-wrap}p{line-height:1.5}canvas{max-width:100%;height:auto;border:1px solid #ccc}</style>
+<h1>Name blank-state qualification</h1>
+<p>Fictional synthetic form; no student information. Readings pass through the actual registered-name identification path. The controlled OCR string deliberately contains unresolved characters.</p>
+<p id="status" role="status">Running…</p>
+<table><thead><tr><th>Case</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead><tbody id="out"></tbody></table>
+<p id="visual"></p>
+<script type="module">
+import {printedNameFixture,displaySlots} from './name-blank-fixtures84.js'
+import {nameBubbleSlots,blankRowReport} from './name-bubbles84.js'
+import {nameBubbleSlots as previous} from '../desk84-3e11/name-bubbles84.js'
+import {identify} from './regions78.js'
+const out=document.querySelector('#out'),status=document.querySelector('#status')
+let passed=0,total=0
+function check(label,expected,actual){
+ const tr=document.createElement('tr')
+ const ok=actual===expected
+ for(const value of [label,expected,actual,ok?'PASS':'FAIL']){const td=document.createElement('td');td.textContent=value;tr.append(td)}
+ out.append(tr);passed+=Number(ok);total++
+}
+try{
+ const f=printedNameFixture({word:'AL ICE  '})
+ for(const i of [2,6,7])for(const p of f.rows[i])p.x+=.5
+ const a=displaySlots(previous(f.g,f.rows)),b=displaySlots(nameBubbleSlots(f.g,f.rows))
+ check('e.11 reproduces fractional-phase blank lockout','has unknown',a.includes('?')?'has unknown':'no unknown')
+ check('e.12 physical slots (· = space)','AL·ICE··',b.replaceAll(' ','·'))
+ const {width,height,values}=f.g,rgba=new Uint8ClampedArray(width*height*4)
+ for(let i=0;i<values.length;i++){rgba[i*4]=rgba[i*4+1]=rgba[i*4+2]=values[i];rgba[i*4+3]=255}
+ const image={width,height,pixels:{data:rgba}},blocks=[{kind:'name',side:'right',turn:'ccw',rows:f.rows}]
+ const reading=await identify(image,f.g,blocks,async()=>({text:'AL?ICE??',glyphs:[]}))
+ check('Actual identify(): bubble string','AL ICE',reading.bubbleName)
+ check('Actual identify(): fused name','AL ICE',reading.name)
+ const last=reading.nameFusion[0].slots.filter(s=>s.bubble.state==='blank').map(s=>s.value).join('')
+ check('Uncertain OCR cannot fill known blanks','···',last.replaceAll(' ','·'))
+ for(const kind of ['broad','stray','light','dark']){
+  const x=printedNameFixture({word:'AL ICE  ',adversary:{slot:2,symbol:'Q',kind}})
+  for(const i of [2,6,7])for(const p of x.rows[i])p.x+=.5
+  const s=nameBubbleSlots(x.g,x.rows)[2]
+  check('Added '+kind+' ink','retained',s.state==='blank'?'discarded':'retained')
+ }
+ const report=blankRowReport(reading.nameFusion[0].slots[2].bubble);check('Actual identify(): diagnostic decision','qualified-printed-blank',report?.status);
+ const diagnostic=document.createElement('pre');diagnostic.textContent=JSON.stringify(report,null,2);document.querySelector('#visual').append(diagnostic);
+ const img=document.createElement('img');img.src=reading.nameBubbleImage;img.alt='Synthetic printed bubble grid';img.style.maxWidth='100%';document.querySelector('#visual').append(img)
+ status.textContent=passed+'/'+total+' checks passed'+(passed===total?' — PASS':' — FAIL')
+}catch(e){status.textContent='FAIL: '+e.message}
+</script></html>

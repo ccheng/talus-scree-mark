@@ -1,0 +1,145 @@
+// Name-only adapter for the qualified printed-symbol OMR policy.
+import {readPrintedGroups,policy} from './recognition15.js'
+import {grayAt} from '../v73/src/omr-image.js'
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ',symbols=('*'+alphabet)
+// A printed glyph can vary in darkness without any student mark. Compare only
+// held, sub-light, binary-blank candidates against independent same-letter
+// background witnesses. The mark classifier and its thresholds stay frozen.
+const offsets=[]
+for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(Math.hypot(x,y)<=6)offsets.push([x*.11,y*.11])
+// Sample paper outside all registered bubble apertures. Never estimate the
+// paper from the interior being classified, or fit an intercept to the ink.
+// Bright-side estimates from several neighbors prevent darkening around one
+// bubble (e.g. an extended erasure or mark) from lowering its paper baseline.
+function paperEstimator(g,groups,rows){
+ const points=rows.flat().filter(p=>[p.x,p.y,p.radius].every(Number.isFinite)&&p.radius>0),cache=new Map(),neighborCache=new Map()
+ function measure(p){
+  if(cache.has(p))return cache.get(p)
+  const sectors=Array.from({length:4},()=>[])
+  for(let k=0;k<16;k++)for(const r of [1.25,1.45]){
+   const a=2*Math.PI*(k+.5)/16,x=p.x+Math.cos(a)*p.radius*r,y=p.y+Math.sin(a)*p.radius*r
+   if(points.some(q=>q!==p&&(x-q.x)**2+(y-q.y)**2<=(1.12*q.radius)**2))continue
+   const v=grayAt(g,x,y)
+   if(Number.isFinite(v))sectors[Math.floor(k/4)].push(v)
+  }
+  const quantile=a=>a.sort((x,y)=>x-y)[Math.ceil(.75*a.length)-1]
+  const samples=sectors.flat(),supported=sectors.filter(a=>a.length>=3)
+  const value=samples.length>=12&&supported.length>=3?Math.max(...supported.map(quantile)):null
+  // Reject a dark reference using the existing printed-control .25 raw darkness ceiling.
+  const result={value:value>=255*.75?value:null,samples:samples.length,sectors:supported.length}
+  cache.set(p,result);return result
+ }
+ for(const row of groups)for(const [i,c] of row.entries())neighborCache.set(c.p,row.slice(Math.max(0,i-2),i+3).filter(q=>q!==c).map(q=>q.p))
+ return p=>{
+  const own=measure(p),peers=(neighborCache.get(p)||[]).map(measure).filter(q=>Number.isFinite(q.value))
+  return {value:Number.isFinite(own.value)&&peers.length>=2?Math.max(own.value,...peers.map(q=>q.value)):null,samples:own.samples,sectors:own.sectors,neighbors:peers.length}
+ }
+}
+const inkPatch=(g,p,paper,dx=0,dy=0)=>offsets.map(([u,v])=>Math.max(0,(paper-grayAt(g,p.x+(u+dx)*p.radius,p.y+(v+dy)*p.radius))/255))
+function printResidual(g,target,peer,boundary,targetPaper,peerPaper){
+ const a=inkPatch(g,target,targetPaper)
+ let best=Infinity
+ // Allow sub-radius sampling variation, not arbitrary repositioning.
+ const coarse=[-.1,0,.1],fine=[-.1,-.075,-.05,-.025,0,.025,.05,.075,.1]
+ const search=[...coarse.flatMap(y=>coarse.map(x=>[x,y])),...fine.flatMap(y=>fine.map(x=>[x,y])).filter(([x,y])=>!coarse.includes(x)||!coarse.includes(y))]
+ for(const [dx,dy] of search){
+  // Use the qualified coverage aperture's .12 foreground boundary.
+  // No fitted background/intercept: broad faint graphite cannot be explained
+  // by increasing the intensity of the preprinted strokes.
+  const b=inkPatch(g,peer,peerPaper,dx,dy).map(v=>v>=.12?v:0)
+  const norm=b.reduce((s,v)=>s+v*v,0)
+  if(!norm||a.some(v=>!Number.isFinite(v)))continue
+  const gain=a.reduce((s,v,i)=>s+v*b[i],0)/norm
+  const residual=a.reduce((s,v,i)=>s+Math.abs(v-Math.min(1,gain*b[i])),0)/a.length
+  best=Math.min(best,residual)
+  // Stop once a witness meets the unchanged bound; refine only a failed coarse search.
+  if(best<boundary)return best
+ }
+ return best
+}
+function blankPrintEvidence(g,groups,readings,i,paper){
+ const q=readings[i],noise=q.spatial.noise,boundary=2*Math.max(.012,noise??.012)
+ const checks=[],result=(status,printedBlank)=>({status,noise,boundary,checks,printedBlank})
+ if(q.state!=='UNCERTAIN')return result('not-uncertain')
+ if(!Number.isFinite(noise))return result('noise-unavailable')
+ if(q.scores.some(s=>!Number.isFinite(s)||s>.28))return result('not-binary-blank')
+ if(q.qualification.some(e=>!e.failures.length||e.failures.includes('Invalid sampling geometry')))return result('qualified-mark-or-invalid-geometry')
+ const held=q.qualification.filter(e=>e.groupReview)
+ if(!held.length)return result('no-calibrated-held-candidates')
+ for(const e of held){
+  const check={symbol:e.symbol,controls:e.controls,observed:e.observed,binary:e.binary,rawGray:e.rawGray}
+  checks.push(check)
+  if(e.controls<2||!Number.isFinite(e.observed)||e.observed>=policy.light){
+   check.status='outside-calibrated-sub-light-envelope';return result(check.status)
+  }
+  const target=groups[i].find(c=>c.symbol===e.symbol).p
+  const peers=readings.flatMap((r,j)=>{
+   if(j===i||r.state==='UNAVAILABLE')return []
+   const k=r.qualification.findIndex(c=>c.symbol===e.symbol),c=r.qualification[k]
+   if(!c||!c.failures.length||c.groupReview||!Number.isFinite(c.observed)||c.observed>=boundary||
+    !Number.isFinite(c.binary)||c.binary>.28||c.rawGray>.25)return []
+   return [{p:groups[j][k].p,raw:c.rawGray}]
+  }).sort((a,b)=>a.raw-b.raw)
+  check.eligibleWitnesses=peers.length
+  if(peers.length<2){check.status='insufficient-clean-witnesses';return result(check.status)}
+  const targetPaper=paper(target),peerPapers=peers.slice(0,2).map(p=>paper(p.p))
+  check.targetPaper=targetPaper;check.peerPapers=peerPapers
+  if(![targetPaper,...peerPapers].every(p=>Number.isFinite(p.value))){check.status='paper-background-unavailable';return result(check.status)}
+  check.residuals=peers.slice(0,2).map((p,k)=>printResidual(g,target,p.p,boundary,targetPaper.value,peerPapers[k].value))
+  if(!check.residuals.every(r=>r<boundary)){check.status='print-residual-above-boundary';return result(check.status)}
+  check.status='qualified-print-witnesses'
+ }
+ return result('qualified-printed-blank',checks.map(({symbol,residuals})=>({symbol,residuals,boundary})))
+}
+export function nameBubbleSlots(g,rows){
+ const geometry=rows.map(row=>{
+  if(![26,27].includes(row.length))return {status:"unsupported-row-length",sites:row.length}
+  const invalid=row.filter(p=>p.unreadable||![p.x,p.y,p.radius].every(Number.isFinite)||p.radius<2.5||
+   Math.round(p.x)<p.radius||Math.round(p.y)<p.radius||Math.round(p.x)+p.radius>=g.width||Math.round(p.y)+p.radius>=g.height).length
+  if(invalid)return {status:"invalid-row-apertures",sites:row.length,invalid}
+  if(!row.some(p=>p.projected))return {status:"supported",sites:row.length}
+  // A missing contour is not missing ink. Only trust projected apertures
+  // from a qualified template, with distributed local observed ring support.
+  const observed=row.map((p,i)=>!p.projected&&p.ringDetected?i:-1).filter(i=>i>=0)
+  const distributed=observed[0]<row.length/3&&observed.at(-1)>=2*row.length/3
+  const registered=row.every(p=>p.registered)
+  return {status:!registered?"unregistered-projection":observed.length<.55*row.length?"insufficient-ring-support":!distributed?"undistributed-ring-support":"supported",sites:row.length,observed:observed.length,projected:row.filter(p=>p.projected).length,distributed}
+ })
+ const supported=geometry.map(q=>q.status==="supported")
+ const groups=rows.flatMap((row,i)=>supported[i]?[row.map((p,j)=>({p,symbol:symbols[j+27-row.length]}))]:[])
+ const readings=readPrintedGroups(g,groups),paper=paperEstimator(g,groups,rows)
+ let j=0
+ return supported.map((ok,rowIndex)=>{
+  if(!ok)return {state:'missing',reason:'Name row geometry unavailable',blankDiagnostic:{build:'84.3e.14',omrState:'UNAVAILABLE',status:'row-geometry-unavailable',geometry:geometry[rowIndex]}}
+  const i=j++,q=readings[i],candidates=q.qualification.filter(e=>alphabet.includes(e.symbol)&&(!e.failures.length||e.groupReview)).map(e=>e.symbol)
+  const evidence={scores:q.scores,candidates,qualification:q.qualification,veto:q.veto,reason:q.reason,blankDiagnostic:{build:'84.3e.14',omrState:q.state,noise:q.spatial.noise,boundary:2*Math.max(.012,q.spatial.noise??.012),status:'frozen-omr-result'}}
+  if(q.state==='MARKED'&&alphabet.includes(q.value))return {...evidence,state:'clear',letter:q.value}
+  if(q.state==='BLANK'||q.state==='MARKED'&&q.value==='*')return {...evidence,state:'blank'}
+  const {printedBlank,...diagnostic}=blankPrintEvidence(g,groups,readings,i,paper)
+  Object.assign(evidence.blankDiagnostic,diagnostic)
+  if(printedBlank)return {...evidence,state:'blank',candidates:[],reason:'Same-symbol printed background; no added mark',originalOMRState:q.state,printedBlank}
+  return {...evidence,state:q.state==='UNAVAILABLE'?'missing':'ambiguous'}
+ })
+}
+
+// Single-row, allowlisted diagnostic. No letters, name strings, images, source
+// identifiers, absolute geometry, candidate order, OCR outputs or timestamps.
+const diagnosticStatuses=new Set(['row-geometry-unavailable','frozen-omr-result','not-uncertain','noise-unavailable','not-binary-blank','qualified-mark-or-invalid-geometry','no-calibrated-held-candidates','outside-calibrated-sub-light-envelope','insufficient-clean-witnesses','print-residual-above-boundary','qualified-print-witnesses','qualified-printed-blank','paper-background-unavailable'])
+const number=v=>Number.isFinite(v)?v:null
+const geometryStatuses=new Set(['unsupported-row-length','invalid-row-apertures','unregistered-projection','insufficient-ring-support','undistributed-ring-support','supported'])
+const paperReport=p=>p?{gray:number(p.value),samples:number(p.samples),sectors:number(p.sectors),neighbors:number(p.neighbors)}:null
+const safeStatus=v=>diagnosticStatuses.has(v)?v:'unavailable'
+export function blankRowReport(slot){
+ const d=slot?.blankDiagnostic
+ if(d?.build!=='84.3e.14'||!['ambiguous','missing','blank'].includes(slot.state))return null
+ const q=slot.qualification||[]
+ const numeric=e=>({controls:number(e.controls),observed:number(e.observed),binary:number(e.binary),rawGray:number(e.rawGray)})
+ const ordered=a=>a.sort((x,y)=>(y.observed??-1)-(x.observed??-1)||JSON.stringify(x).localeCompare(JSON.stringify(y)))
+ const max=k=>number(Math.max(...q.map(e=>e[k]).filter(Number.isFinite)))
+ return {schema:1,build:d.build,finalState:slot.state,omrState:['MARKED','BLANK','UNCERTAIN','MULTIPLE','UNAVAILABLE'].includes(d.omrState)?d.omrState:'UNAVAILABLE',
+  status:safeStatus(d.status),noise:number(d.noise),blankBoundary:number(d.boundary),sites:q.length,qualifiedMarks:q.filter(e=>!e.failures?.length).length,
+  geometry:d.geometry?{status:geometryStatuses.has(d.geometry.status)?d.geometry.status:'unavailable',sites:number(d.geometry.sites),invalid:number(d.geometry.invalid),observed:number(d.geometry.observed),projected:number(d.geometry.projected),distributed:typeof d.geometry.distributed==='boolean'?d.geometry.distributed:null}:null,
+  maxBinary:max('binary'),maxRawGray:max('rawGray'),maxObserved:max('observed'),invalidSites:q.filter(e=>e.failures?.includes('Invalid sampling geometry')).length,
+  heldCandidates:ordered(q.filter(e=>e.groupReview).map(numeric)),
+  printChecks:ordered((d.checks||[]).map(e=>({...numeric(e),status:safeStatus(e.status),eligibleWitnesses:number(e.eligibleWitnesses),targetPaper:paperReport(e.targetPaper),peerPapers:(e.peerPapers||[]).map(paperReport),residuals:(e.residuals||[]).map(number)})))}
+}
