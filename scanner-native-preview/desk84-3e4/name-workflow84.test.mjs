@@ -1,0 +1,77 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {hasRegisteredName,pairingPending,nameTargets,currentTarget,sourceForName,readRegisteredName,saveNameEvidence,runNameTargets} from './name-workflow84.js'
+const profile={revision:81,blocks:[{kind:'name',rows:[]},{kind:'mc'}]}
+const make=()=>({offset:2,profiles:[profile],rows:[
+ {name:'A',check:true,cells:[{score:1}],original:3},
+ {name:'Teacher confirmed B',check:false,cells:[{score:0}],nameRead:{image:'oldB'}},
+ {name:'C',check:true,cells:[{score:null}],refs:{0:[8,7]},nameRead:{image:'oldC'}}]})
+const mock=()=>({
+ readPage:async ref=>({ref}),
+ register:async(im,p)=>{assert.equal(p,profile);return p.blocks},
+ identify:async(im,b,ocr)=>{assert.equal(b,profile.blocks);assert.equal(ocr,'pinned');return {name:im.ref.join('-'),nameImage:'png:'+im.ref.join('-'),nameTraces:[{sequence:{input:im.ref,output:'same'},glyphs:[]}]}},
+ ocr:'pinned'
+})
+test('compatible registered profiles default to registered name workflow',()=>{
+ const d=make();for(const revision of [78,80,81])assert.equal(hasRegisteredName({...d,profiles:[{...profile,revision}]}),true)
+ for(const revision of [76,77])assert.equal(hasRegisteredName({...d,profiles:[{...profile,revision}]}),false)
+ assert.equal(hasRegisteredName({...d,profiles:[{...profile,blocks:[{kind:'mc'}]}]}),false)
+ assert.equal(hasRegisteredName({...d,profiles:[]}),false)
+ assert.equal(hasRegisteredName({...d,mapping:[[1]],paired:false,next:0}),false)
+})
+test('bulk selects only unchecked rows and saved source refs survive removed and replacement papers',()=>{
+ const d=make(),ts=nameTargets(d)
+ assert.deepEqual(ts.map(t=>t.i),[0,2])
+ assert.deepEqual(ts.map(t=>sourceForName(d,t)),[[3,4],[8,7]])
+ assert.deepEqual(nameTargets(d,[1]).map(t=>t.i),[1])
+})
+test('bulk and individual route produce identical input/output traces for the same source',async()=>{
+ const d=make(),t=nameTargets(d)[1],single=nameTargets(d,[2])[0],reader=mock()
+ const result=await readRegisteredName(d,single,reader)
+ let saved=0
+ const out=await runNameTargets(d,nameTargets(d),{read:t=>readRegisteredName(d,t,reader),active:()=>true,persist:async()=>saved++})
+ assert.deepEqual(out.completed,[0,2]);assert.equal(saved,2)
+ assert.deepEqual(d.rows[2].nameRead.traces,result.nameTraces)
+ assert.equal(d.rows[2].nameRead.image,result.nameImage);assert.equal(d.rows[2].nameRead.previous.image,'oldC')
+ assert.equal(d.rows[1].nameRead.image,'oldB');assert.equal(d.rows[1].name,'Teacher confirmed B')
+ assert.deepEqual(d.rows.map(r=>r.cells[0].score),[1,0,null])
+ assert.deepEqual(d.rows.map(r=>r.check),[true,false,true])
+ assert.deepEqual((await readRegisteredName(d,t,reader)).nameTraces,result.nameTraces)
+})
+test('individual evidence refresh on confirmed student never renames or unconfirms',async()=>{
+ const d=make(),t=nameTargets(d,[1])[0],r=await readRegisteredName(d,t,mock())
+ saveNameEvidence(d,t,r);assert.equal(d.rows[1].name,'Teacher confirmed B');assert.equal(d.rows[1].check,false);assert.equal(d.rows[1].nameRead.previous.image,'oldB')
+})
+test('a registration failure does not erase prior evidence or prevent reading next student',async()=>{
+ const d=make(),out=await runNameTargets(d,nameTargets(d),{read:async t=>{if(t.i===0)throw Error('No registered name crop.');return readRegisteredName(d,t,mock())},active:()=>true})
+ assert.deepEqual(out.completed,[2]);assert.deepEqual(out.failures,[{i:0,reason:'No registered name crop.'}]);assert.equal(d.rows[0].nameRead,undefined)
+})
+test('interruption saves completed work and never applies in-flight result',async()=>{
+ const d=make();let active=true,saved=0
+ const out=await runNameTargets(d,nameTargets(d),{read:async t=>{if(t.i===2)active=false;return readRegisteredName(d,t,mock())},active:()=>active,persist:async()=>saved++})
+ assert.deepEqual(out.completed,[0]);assert.equal(out.stopped,true);assert.equal(saved,1);assert.equal(d.rows[2].nameRead.image,'oldC')
+})
+test('new confirmation or changed paper during bulk read prevents committing stale evidence',async()=>{
+ const d=make(),ts=nameTargets(d)
+ const summary=await runNameTargets(d,ts,{read:async t=>{if(t.i===0)t.row.check=false;else d.rows[t.i]={...t.row};return {nameImage:'new'}},active:()=>true})
+ assert.deepEqual(summary.skipped,[0,2]);assert.deepEqual(summary.completed,[])
+ assert.equal(d.rows[0].nameRead,undefined);assert.equal(d.rows[2].nameRead.image,'oldC')
+})
+test('unpaired stack fallback reads all physical pages in order and retries only failed pages',()=>{
+ const d={...make(),mapping:[[1,3],[2,4]],paired:false,next:0}
+ assert.equal(pairingPending(d),true)
+ const targets=nameTargets(d,null,{manual:true});assert.deepEqual(targets.map(t=>sourceForName(d,t)),[[3,1],[3,2],[3,3],[3,4]])
+ assert.deepEqual(nameTargets(d,[3],{manual:true}).map(t=>t.ref),[[3,4]])
+ saveNameEvidence(d,targets[2],{name:'PAGE3',nameImage:'third'});assert.equal(d.pageReads[2].text,'PAGE3');assert.equal(d.rows[2].nameRead.image,'oldC')
+})
+test('missing registered name region is reported without guessing crop',async()=>{
+ const d=make(),reader=mock();reader.register=async()=>[{kind:'mc'}]
+ await assert.rejects(()=>readRegisteredName(d,nameTargets(d)[0],reader),/No registered name crop/)
+})
+test('bulk Read names commits a provisional candidate, not an identity or mark decision',async()=>{
+ const d=make();d.rows[0].name='Paper 4'
+ const result={name:'AVERYBROOKS',nameImage:'fresh',writtenName:'AVERYBROKS',bubbleName:'AV?RYBROOKS',nameFusion:[{slots:[]}],nameTraces:[]}
+ const out=await runNameTargets(d,nameTargets(d,[0]),{read:async()=>result,active:()=>true})
+ assert.deepEqual(out.completed,[0]);assert.equal(d.rows[0].name,'AVERYBROOKS');assert.equal(d.rows[0].check,true)
+ assert.equal(d.rows[0].identityStatus,'suggested');assert.deepEqual(d.rows[0].cells,[{score:1}]);assert.equal(d.rows[0].nameRead.bubbles,result.bubbleName)
+})
