@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V84.3e.7 · Fictional diagnostics check</title>
+<style>*{box-sizing:border-box}body{font:14px/1.5 system-ui,sans-serif;color:#233344;background:#f5f6f8;margin:0;padding:12px}main{max-width:750px;margin:auto;background:white;padding:16px;border:1px solid #d8dfe5;border-radius:12px}button{font:inherit;padding:7px 12px;background:white;border:1px solid #cbd3da;border-radius:7px;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:2px solid #329cbd}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.grid,.proofScroll{overflow:auto;max-width:100%;overscroll-behavior-x:contain}.proofScroll{max-height:46vh;margin:10px 0}.proofScroll canvas{min-width:680px;width:100%;height:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:5px 8px;text-align:left;border-bottom:1px solid #ddd}th{position:sticky;top:0;background:#f0f4f7}.bad{color:#a53a32}small,.sub{color:#596d7d}summary{cursor:pointer}h1{font-size:22px}</style>
+<main><h1>Fictional registration diagnostics</h1><p>Browser test of the same diagnostic renderer used by the assessment desk. Generated bubbles only; no stored assessments accessed.</p>
+<div class="row"><button id="failed">Held: missing rows (306 sites)</button><button id="direct">Direct fit</button><button id="rotation">Rotational fit</button><button id="global">Affine fit, one weak row</button><button id="local">Local displacement</button><button id="laneName">Known name rows (valid)</button><button id="laneOutside">Extra lane outside reference (invalid)</button><button id="save">Save diagnostics JSON</button></div>
+<section id="view"><p id="state">Preparing synthetic layout…</p></section></main>
+<script type="module">
+import {analyse,mountDiagnosticView} from './held83.js'
+import {heldReport,diagnosticFilename,build} from './diagnostic84.js'
+import {makeFixture} from './registration-fixtures84.mjs'
+import {poseFixture,laneFixture} from './pose-fixtures85.mjs'
+import {locate} from './unified80.js'
+import {inspectTrace,recoverySummary} from './diagnostic84.js'
+const view=document.querySelector('#view')
+const asImage=g=>{
+ const pixels=new Uint8ClampedArray(g.values.length*4)
+ for(let i=0;i<g.values.length;i++){pixels.fill(g.values[i],i*4,i*4+3);pixels[i*4+3]=255}
+ return {width:g.width,height:g.height,pixels:new ImageData(pixels,g.width,g.height)}
+}
+let entry
+async function run(opts){
+ view.innerHTML='<p id="state">Checking fictional layout…</p>'
+ try {
+  const {g,model}=makeFixture(opts),im=asImage(g)
+  const key=asImage(makeFixture({large:opts.large,long:opts.long}).g)
+  const data=analyse(im,model,'Layout mismatch')
+  entry={paper:1,position:1,sourceFile:2,sourcePage:1,keyFile:1,keyPage:1,...data.report}
+  const status=view.querySelector('#state')
+  status.textContent='V'+build+' · '+entry.status
+  mountDiagnosticView(view,status,im,key,model,entry,data)
+ }catch(e){view.querySelector('#state').textContent='Fixture error: '+e.message;throw e}
+}
+function runPose(local,lane){
+ view.innerHTML='<p id="state">Checking fictional landmark geometry…</p>'
+ const {g,model,input}=(lane?laneFixture(lane):poseFixture(local)),im=asImage(g)
+ let status='Layout registered during replay'
+ try{locate(g,model,input,{geometryTrace:true})}catch{status='Layout mismatch'}
+ const evidence=inspectTrace(g.context.recovery,model.blocks)
+ const report={status,savedReason:'Layout mismatch',width:g.width,height:g.height,recovery:recoverySummary(g.context.recovery,evidence)}
+ const data={report,points:input.usable,detected:input.usable,evidence}
+ entry={paper:1,position:1,sourceFile:2,sourcePage:1,keyFile:1,keyPage:1,...report}
+ const state=view.querySelector('#state');state.textContent='V'+build+' · '+status+' · synthetic landmark injection (not circle detection)'
+ mountDiagnosticView(view,state,im,null,model,entry,data)
+}
+document.querySelector('#laneName').onclick=()=>runPose(false,'name')
+document.querySelector('#laneOutside').onclick=()=>runPose(false,'outside')
+document.querySelector('#global').onclick=()=>runPose(false)
+document.querySelector('#local').onclick=()=>runPose(true)
+document.querySelector('#failed').onclick=()=>run({large:true,omit:i=>i<15})
+document.querySelector('#direct').onclick=()=>run({})
+document.querySelector('#rotation').onclick=()=>run({angle:.018,long:true})
+document.querySelector('#save').onclick=()=>{
+ if(!entry)return
+ const url=URL.createObjectURL(new Blob([JSON.stringify(heldReport([entry]),null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download=diagnosticFilename('held');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+run({large:true,omit:i=>i<15})
+</script></html>
