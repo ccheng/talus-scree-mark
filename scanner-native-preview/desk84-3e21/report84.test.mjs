@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8')
 const get=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)))
-const code=get('function score(', 'function resultBody84(')+get('function nrEvidenceCSV84(', 'async function fresh(')+get('function combinedData(', 'function combined(')+get('function exportAll(', 'function fileRef(')
+const code=get('function editableName84(','function confirmName(')+get('function score(', 'function resultBody84(')+get('function nrEvidenceCSV84(', 'async function fresh(')+get('function combinedData(', 'function combined(')+get('function exportAll(', 'function fileRef(')
+const nameFusion84=await import('./name-fusion84.js')
 const nrUI84=await import('./nr-editor84.js')
 const adjudication84=await import('./adjudication84.js')
 const qs=[{id:'NR1',type:'NR',part:0,key:'410 ',module:'M',outcome:'O',level:'PR'},{id:'NR2',type:'NR',part:0,key:'2.22',module:'N',outcome:'O',level:'PR'}]
@@ -12,7 +13,7 @@ const row=(name,cells)=>({name,cells})
 const a={title:'Synthetic',version:'A',sample:true,qs,rows:[row('=Name',[{value:'416 ',score:0,method:'Teacher transcription',originalBubble:'416 ',suggestion:'410 ',edit:'416 ',confirmedBubble:'416 '},{value:'2.22',score:null,held:true,method:'Held'}])],others:[{version:'B',sample:true,qs,rows:[row('Second',[{value:'410 ',score:1,method:'bubbles'},{value:'2.22',score:1,method:'bubbles'}])]}]}
 const group=q=>JSON.stringify([q.module,q.outcome,q.level,q.type])
 let result
-const s={a,filter:'',format:'Raw',scope:'local',nrUI84,adjudication84,download:(data,name)=>{result={data,name}},versions:(v=a)=>[v,...(v.others||[])],label:v=>v.version,ready:()=>true,norm:x=>x.toLowerCase(),group,qname:q=>q.id,possible:g=>g.length,groups:()=>a.qs.flatMap((q,j)=>s.filter&&q.module!==s.filter?[]:[[j]]),mcRules:{modes:{}},alert:msg=>{throw Error(msg)}}
+const s={a,filter:'',format:'Raw',scope:'local',nameFusion84,nrUI84,adjudication84,download:(data,name)=>{result={data,name}},versions:(v=a)=>[v,...(v.others||[])],label:v=>v.version,ready:()=>true,norm:x=>x.toLowerCase(),group,qname:q=>q.id,possible:g=>g.length,groups:()=>a.qs.flatMap((q,j)=>s.filter&&q.module!==s.filter?[]:[[j]]),mcRules:{modes:{}},alert:msg=>{throw Error(msg)}}
 vm.createContext(s);vm.runInContext(code,s)
 test('local marks CSV distinguishes a raw zero from empty held mark and neutralizes formula names',()=>{
  s.filter='';s.scope='local';s.csv(false);assert.equal(result.name,'marks.csv');assert.match(result.data,/"'=Name","0",""$/)

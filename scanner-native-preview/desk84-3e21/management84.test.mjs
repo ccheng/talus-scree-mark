@@ -55,7 +55,7 @@ const ctx={
  localStorage:{setItem:(k,v)=>ctx.pref=[k,v]},go:t=>ctx.tab=t
 }
 vm.createContext(ctx)
-vm.runInContext(get('function reportScope84','function review(){')+get('function resultBody84','function groupDetail')+get('function combinedData','let scope=')+get('function checkAllName84','function openAll')+get('function library(){','async function archiveDesk84'),ctx)
+vm.runInContext(get('function editableName84(','function confirmName(')+get('function reportScope84','function review(){')+get('function resultBody84','function groupDetail')+get('function combinedData','let scope=')+get('function checkAllName84','function openAll')+get('function library(){','async function archiveDesk84'),ctx)
 test('single-version Marks and Responses expose actionable Check name and raw zero',()=>{
  ctx.a=fixture();ctx.a.others=[];ctx.scope='all'
  for(const audit of [false,true])assert.match(ctx.matrix(audit),/onclick="confirmName\(0\)">Check name/)
