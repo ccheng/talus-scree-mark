@@ -1,0 +1,1164 @@
+{
+  "5/pooled/False": {
+    "HSF-scores": {
+      "total": {
+        "correct": 36,
+        "hold": 47,
+        "multiple": 12,
+        "unsafe": 1
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "HSF-skip": {
+      "total": {
+        "correct": 36,
+        "hold": 46,
+        "multiple": 12,
+        "unsafe": 2
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 11,
+          "unsafe": 1
+        }
+      }
+    },
+    "V83NativeMC": {
+      "total": {
+        "hold": 73,
+        "correct": 11,
+        "multiple": 9,
+        "unsafe": 3
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 6,
+          "hold": 6
+        },
+        "2": {
+          "correct": 5,
+          "hold": 7
+        },
+        "3": {
+          "hold": 10,
+          "unsafe": 2
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 9,
+          "hold": 3
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "unsafe": 1,
+          "hold": 11
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "correct": 28,
+        "hold": 56,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "correct": 5,
+          "hold": 7
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 11,
+          "hold": 1
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  },
+  "5/pooled/True": {
+    "HSF-scores": {
+      "total": {
+        "correct": 36,
+        "hold": 44,
+        "multiple": 11,
+        "unsafe": 1
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 10
+        },
+        "4": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 11
+        }
+      }
+    },
+    "HSF-skip": {
+      "total": {
+        "correct": 36,
+        "hold": 44,
+        "multiple": 11,
+        "unsafe": 1
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 10
+        },
+        "4": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 11
+        }
+      }
+    },
+    "V83NativeMC": {
+      "total": {
+        "hold": 70,
+        "correct": 11,
+        "multiple": 8,
+        "unsafe": 3
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 6,
+          "hold": 6
+        },
+        "2": {
+          "correct": 5,
+          "hold": 7
+        },
+        "3": {
+          "hold": 8,
+          "unsafe": 2
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 8,
+          "hold": 3
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "unsafe": 1,
+          "hold": 10
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "correct": 28,
+        "hold": 53,
+        "multiple": 11
+      },
+      "by_condition": {
+        "0": {
+          "correct": 5,
+          "hold": 7
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 11,
+          "hold": 1
+        },
+        "3": {
+          "hold": 10
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 11
+        }
+      }
+    }
+  },
+  "5/source-cohort/False": {
+    "V83NativeMC": {
+      "total": {
+        "hold": 69,
+        "correct": 14,
+        "multiple": 10,
+        "unsafe": 3
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 8,
+          "hold": 4
+        },
+        "2": {
+          "correct": 6,
+          "hold": 6
+        },
+        "3": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 10,
+          "hold": 2
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "unsafe": 2,
+          "hold": 10
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "correct": 24,
+        "hold": 57,
+        "unsafe": 6,
+        "multiple": 9
+      },
+      "by_condition": {
+        "0": {
+          "correct": 9,
+          "hold": 3
+        },
+        "1": {
+          "correct": 10,
+          "hold": 2
+        },
+        "2": {
+          "correct": 5,
+          "hold": 7
+        },
+        "3": {
+          "unsafe": 1,
+          "hold": 11
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 9,
+          "hold": 3
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 7,
+          "unsafe": 5
+        }
+      }
+    }
+  },
+  "5/source-cohort/True": {
+    "V83NativeMC": {
+      "total": {
+        "hold": 67,
+        "correct": 14,
+        "multiple": 9,
+        "unsafe": 2
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 8,
+          "hold": 4
+        },
+        "2": {
+          "correct": 6,
+          "hold": 6
+        },
+        "3": {
+          "hold": 9,
+          "unsafe": 1
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 9,
+          "hold": 2
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "unsafe": 1,
+          "hold": 10
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "correct": 24,
+        "hold": 55,
+        "multiple": 9,
+        "unsafe": 4
+      },
+      "by_condition": {
+        "0": {
+          "correct": 9,
+          "hold": 3
+        },
+        "1": {
+          "correct": 10,
+          "hold": 2
+        },
+        "2": {
+          "correct": 5,
+          "hold": 7
+        },
+        "3": {
+          "hold": 10
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 9,
+          "hold": 2
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 7,
+          "unsafe": 4
+        }
+      }
+    }
+  },
+  "10/pooled/False": {
+    "HSF-scores": {
+      "total": {
+        "correct": 36,
+        "hold": 48,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "HSF-skip": {
+      "total": {
+        "correct": 36,
+        "hold": 48,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "hold": 61,
+        "correct": 23,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 11,
+          "hold": 1
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  },
+  "10/pooled/True": {
+    "HSF-scores": {
+      "total": {
+        "correct": 36,
+        "hold": 47,
+        "multiple": 11
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 11
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "HSF-skip": {
+      "total": {
+        "correct": 36,
+        "hold": 47,
+        "multiple": 11
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 11
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "hold": 60,
+        "correct": 23,
+        "multiple": 11
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 11,
+          "hold": 1
+        },
+        "3": {
+          "hold": 11
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  },
+  "10/source-cohort/False": {
+    "V83Printed": {
+      "total": {
+        "hold": 58,
+        "correct": 24,
+        "multiple": 12,
+        "unsafe": 2
+      },
+      "by_condition": {
+        "0": {
+          "hold": 9,
+          "correct": 3
+        },
+        "1": {
+          "correct": 11,
+          "hold": 1
+        },
+        "2": {
+          "correct": 10,
+          "hold": 2
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 10,
+          "unsafe": 2
+        }
+      }
+    }
+  },
+  "10/source-cohort/True": {
+    "V83Printed": {
+      "total": {
+        "hold": 57,
+        "correct": 24,
+        "multiple": 11,
+        "unsafe": 2
+      },
+      "by_condition": {
+        "0": {
+          "hold": 9,
+          "correct": 3
+        },
+        "1": {
+          "correct": 11,
+          "hold": 1
+        },
+        "2": {
+          "correct": 10,
+          "hold": 2
+        },
+        "3": {
+          "hold": 11
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 11
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 10,
+          "unsafe": 2
+        }
+      }
+    }
+  },
+  "27/pooled/False": {
+    "HSF-scores": {
+      "total": {
+        "correct": 36,
+        "hold": 45,
+        "multiple": 12,
+        "unsafe": 3
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 10,
+          "unsafe": 2
+        }
+      }
+    },
+    "HSF-skip": {
+      "total": {
+        "correct": 36,
+        "hold": 46,
+        "multiple": 12,
+        "unsafe": 2
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 12
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 11,
+          "unsafe": 1
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "hold": 64,
+        "correct": 20,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 4,
+          "correct": 8
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "V84Name": {
+      "total": {
+        "correct": 30,
+        "hold": 66
+      },
+      "by_condition": {
+        "0": {
+          "correct": 10,
+          "hold": 2
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 4,
+          "correct": 8
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "hold": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  },
+  "27/pooled/True": {
+    "HSF-scores": {
+      "total": {
+        "correct": 35,
+        "hold": 44,
+        "multiple": 12,
+        "unsafe": 3
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 11
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 10,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 10,
+          "unsafe": 2
+        }
+      }
+    },
+    "HSF-skip": {
+      "total": {
+        "correct": 35,
+        "hold": 45,
+        "multiple": 12,
+        "unsafe": 2
+      },
+      "by_condition": {
+        "0": {
+          "correct": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "correct": 11
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 10,
+          "unsafe": 1
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 11,
+          "unsafe": 1
+        }
+      }
+    },
+    "V83Printed": {
+      "total": {
+        "hold": 62,
+        "correct": 20,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 3,
+          "correct": 8
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "V84Name": {
+      "total": {
+        "correct": 30,
+        "hold": 64
+      },
+      "by_condition": {
+        "0": {
+          "correct": 10,
+          "hold": 2
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 3,
+          "correct": 8
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11
+        },
+        "5": {
+          "hold": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  },
+  "27/source-cohort/False": {
+    "V83Printed": {
+      "total": {
+        "hold": 63,
+        "correct": 21,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 3,
+          "correct": 9
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "V84Name": {
+      "total": {
+        "correct": 32,
+        "hold": 64
+      },
+      "by_condition": {
+        "0": {
+          "correct": 11,
+          "hold": 1
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 3,
+          "correct": 9
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 12
+        },
+        "5": {
+          "hold": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  },
+  "27/source-cohort/True": {
+    "V83Printed": {
+      "total": {
+        "hold": 61,
+        "correct": 21,
+        "multiple": 12
+      },
+      "by_condition": {
+        "0": {
+          "hold": 12
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 2,
+          "correct": 9
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11
+        },
+        "5": {
+          "multiple": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    },
+    "V84Name": {
+      "total": {
+        "correct": 32,
+        "hold": 62
+      },
+      "by_condition": {
+        "0": {
+          "correct": 11,
+          "hold": 1
+        },
+        "1": {
+          "correct": 12
+        },
+        "2": {
+          "hold": 2,
+          "correct": 9
+        },
+        "3": {
+          "hold": 12
+        },
+        "4": {
+          "hold": 11
+        },
+        "5": {
+          "hold": 12
+        },
+        "6": {
+          "hold": 12
+        },
+        "7": {
+          "hold": 12
+        }
+      }
+    }
+  }
+}
