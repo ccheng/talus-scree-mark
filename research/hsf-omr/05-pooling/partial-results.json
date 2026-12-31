@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "0": {
+      "correct": 158,
+      "multiple": 54,
+      "hold": 220,
+      "unsafe": 0
+    },
+    "1": {
+      "correct": 143,
+      "multiple": 54,
+      "hold": 235,
+      "unsafe": 0
+    },
+    "2": {
+      "correct": 129,
+      "multiple": 54,
+      "hold": 248,
+      "unsafe": 1
+    },
+    "3": {
+      "correct": 116,
+      "multiple": 42,
+      "hold": 265,
+      "unsafe": 9
+    },
+    "-2": {
+      "correct": 141,
+      "multiple": 54,
+      "hold": 233,
+      "unsafe": 4
+    }
+  }
+}
