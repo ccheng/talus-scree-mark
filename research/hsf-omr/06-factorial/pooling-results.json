@@ -1,0 +1,130 @@
+{
+  "baseline": {
+    "0": {
+      "correct": 158,
+      "multiple": 54,
+      "hold": 220,
+      "unsafe": 0
+    },
+    "1": {
+      "correct": 143,
+      "multiple": 54,
+      "hold": 235,
+      "unsafe": 0
+    },
+    "2": {
+      "correct": 129,
+      "multiple": 54,
+      "hold": 248,
+      "unsafe": 1
+    },
+    "3": {
+      "correct": 116,
+      "multiple": 42,
+      "hold": 265,
+      "unsafe": 9
+    },
+    "-2": {
+      "correct": 141,
+      "multiple": 54,
+      "hold": 233,
+      "unsafe": 4
+    }
+  },
+  "augmentation": {
+    "0": {
+      "correct": 161,
+      "multiple": 54,
+      "hold": 217,
+      "unsafe": 0
+    },
+    "1": {
+      "correct": 161,
+      "multiple": 54,
+      "hold": 217,
+      "unsafe": 0
+    },
+    "2": {
+      "correct": 156,
+      "multiple": 54,
+      "hold": 222,
+      "unsafe": 0
+    },
+    "3": {
+      "correct": 141,
+      "multiple": 54,
+      "hold": 232,
+      "unsafe": 5
+    },
+    "-2": {
+      "correct": 158,
+      "multiple": 54,
+      "hold": 219,
+      "unsafe": 1
+    }
+  },
+  "pooling": {
+    "0": {
+      "correct": 158,
+      "multiple": 54,
+      "hold": 220,
+      "unsafe": 0
+    },
+    "1": {
+      "correct": 150,
+      "multiple": 54,
+      "hold": 228,
+      "unsafe": 0
+    },
+    "2": {
+      "correct": 135,
+      "multiple": 54,
+      "hold": 243,
+      "unsafe": 0
+    },
+    "3": {
+      "correct": 120,
+      "multiple": 47,
+      "hold": 259,
+      "unsafe": 6
+    },
+    "-2": {
+      "correct": 138,
+      "multiple": 54,
+      "hold": 237,
+      "unsafe": 3
+    }
+  },
+  "combined": {
+    "0": {
+      "correct": 161,
+      "multiple": 54,
+      "hold": 217,
+      "unsafe": 0
+    },
+    "1": {
+      "correct": 161,
+      "multiple": 54,
+      "hold": 217,
+      "unsafe": 0
+    },
+    "2": {
+      "correct": 156,
+      "multiple": 54,
+      "hold": 221,
+      "unsafe": 1
+    },
+    "3": {
+      "correct": 142,
+      "multiple": 54,
+      "hold": 231,
+      "unsafe": 5
+    },
+    "-2": {
+      "correct": 158,
+      "multiple": 54,
+      "hold": 220,
+      "unsafe": 0
+    }
+  }
+}
