@@ -1,0 +1,162 @@
+{
+  "scores": {
+    "0.5": {
+      "counts": {
+        "correct": 108,
+        "multiple": 36,
+        "hold": 140,
+        "unsafe": 4
+      },
+      "errors": [
+        {
+          "source": 1,
+          "condition": 7,
+          "candidates": 27,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.5186317790871442
+        },
+        {
+          "source": 1,
+          "condition": 7,
+          "candidates": 27,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.5365932742516604
+        },
+        {
+          "source": 2,
+          "condition": 4,
+          "candidates": 27,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.5007582343446513
+        },
+        {
+          "source": 5,
+          "condition": 4,
+          "candidates": 5,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.9430304859067488
+        }
+      ]
+    },
+    "0.8": {
+      "counts": {
+        "correct": 108,
+        "multiple": 36,
+        "hold": 143,
+        "unsafe": 1
+      },
+      "errors": [
+        {
+          "source": 5,
+          "condition": 4,
+          "candidates": 5,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.9430304859067488
+        }
+      ]
+    },
+    "0.95": {
+      "counts": {
+        "correct": 52,
+        "multiple": 27,
+        "hold": 209,
+        "unsafe": 0
+      },
+      "errors": []
+    },
+    "0.99": {
+      "counts": {
+        "correct": 0,
+        "multiple": 0,
+        "hold": 288,
+        "unsafe": 0
+      },
+      "errors": []
+    }
+  },
+  "skip": {
+    "0.5": {
+      "counts": {
+        "correct": 108,
+        "multiple": 36,
+        "hold": 140,
+        "unsafe": 4
+      },
+      "errors": [
+        {
+          "source": 1,
+          "condition": 7,
+          "candidates": 27,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.5352505187851115
+        },
+        {
+          "source": 2,
+          "condition": 4,
+          "candidates": 27,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.5234679089631553
+        },
+        {
+          "source": 4,
+          "condition": 7,
+          "candidates": 5,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.6686304893832588
+        },
+        {
+          "source": 5,
+          "condition": 4,
+          "candidates": 5,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.9223736766195768
+        }
+      ]
+    },
+    "0.8": {
+      "counts": {
+        "correct": 108,
+        "multiple": 36,
+        "hold": 143,
+        "unsafe": 1
+      },
+      "errors": [
+        {
+          "source": 5,
+          "condition": 4,
+          "candidates": 5,
+          "predicted": 0,
+          "expected": 3,
+          "confidence": 0.9223736766195768
+        }
+      ]
+    },
+    "0.95": {
+      "counts": {
+        "correct": 102,
+        "multiple": 36,
+        "hold": 150,
+        "unsafe": 0
+      },
+      "errors": []
+    },
+    "0.99": {
+      "counts": {
+        "correct": 62,
+        "multiple": 36,
+        "hold": 190,
+        "unsafe": 0
+      },
+      "errors": []
+    }
+  }
+}
