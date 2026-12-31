@@ -1,0 +1,22 @@
+{
+  "decision": {
+    "V83": {
+      "correct": 32,
+      "multiple": 18,
+      "hold": 89,
+      "unsafe": 0
+    },
+    "V84": {
+      "correct": 49,
+      "multiple": 0,
+      "hold": 89,
+      "unsafe": 1
+    }
+  },
+  "unsafeByCondition": {
+    "V83": {},
+    "V84": {
+      "6": 1
+    }
+  }
+}
