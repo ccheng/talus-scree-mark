@@ -1,0 +1,129 @@
+{
+  "0": {
+    "counts": {
+      "5": {
+        "correct": 51,
+        "multiple": 18,
+        "hold": 75,
+        "unsafe": 0
+      },
+      "10": {
+        "correct": 52,
+        "multiple": 18,
+        "hold": 74,
+        "unsafe": 0
+      },
+      "27": {
+        "correct": 52,
+        "multiple": 18,
+        "hold": 74,
+        "unsafe": 0
+      }
+    },
+    "unsafe_conditions": {}
+  },
+  "1": {
+    "counts": {
+      "5": {
+        "correct": 50,
+        "multiple": 18,
+        "hold": 76,
+        "unsafe": 0
+      },
+      "10": {
+        "correct": 50,
+        "multiple": 18,
+        "hold": 76,
+        "unsafe": 0
+      },
+      "27": {
+        "correct": 47,
+        "multiple": 18,
+        "hold": 79,
+        "unsafe": 0
+      }
+    },
+    "unsafe_conditions": {}
+  },
+  "2": {
+    "counts": {
+      "5": {
+        "correct": 47,
+        "multiple": 18,
+        "hold": 79,
+        "unsafe": 0
+      },
+      "10": {
+        "correct": 42,
+        "multiple": 18,
+        "hold": 84,
+        "unsafe": 0
+      },
+      "27": {
+        "correct": 43,
+        "multiple": 18,
+        "hold": 81,
+        "unsafe": 2
+      }
+    },
+    "unsafe_conditions": {
+      "4": 2
+    }
+  },
+  "3": {
+    "counts": {
+      "5": {
+        "correct": 41,
+        "multiple": 18,
+        "hold": 82,
+        "unsafe": 3
+      },
+      "10": {
+        "correct": 38,
+        "multiple": 13,
+        "hold": 89,
+        "unsafe": 4
+      },
+      "27": {
+        "correct": 39,
+        "multiple": 12,
+        "hold": 90,
+        "unsafe": 3
+      }
+    },
+    "unsafe_conditions": {
+      "6": 4,
+      "3": 2,
+      "4": 3,
+      "7": 1
+    }
+  },
+  "-2": {
+    "counts": {
+      "5": {
+        "correct": 52,
+        "multiple": 18,
+        "hold": 72,
+        "unsafe": 2
+      },
+      "10": {
+        "correct": 43,
+        "multiple": 18,
+        "hold": 82,
+        "unsafe": 1
+      },
+      "27": {
+        "correct": 45,
+        "multiple": 17,
+        "hold": 79,
+        "unsafe": 3
+      }
+    },
+    "unsafe_conditions": {
+      "4": 3,
+      "6": 1,
+      "3": 1,
+      "7": 1
+    }
+  }
+}
