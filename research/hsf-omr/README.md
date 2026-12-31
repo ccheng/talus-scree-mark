@@ -1,5 +1,9 @@
 # HSF-OMR research archive — 2026-12-30
 
+## Final checkpoint — 2026-12-30 Calgary
+
+R1–R3 completed; recommendation: suspend HSF research and return to V84. The previously missing executable comparator and benchmark8 module have been recovered and are now in `03-comparison/`. The new fixed-probe experiment, actual V83/V84 group controls, aggregate results and reproduction notes are in `07-final-cycle/CONCLUSION.md`. The archive still intentionally excludes images, per-bubble data, model binaries and private physical geometry. The historic statements below about missing comparison scripts are superseded by this checkpoint; the physical replay remains dependent on private geometry. No further research or product integration authorized by this checkpoint.
+
 Research only. Branched from development/dade-v84-3e19. No production integration or deployment authorized.
 
 Objective: unified hierarchical spatial feature classification with skip connections, not accumulated ink vetoes. Compare against complete frozen V83 printed-symbol OMR and V84 name reader.
