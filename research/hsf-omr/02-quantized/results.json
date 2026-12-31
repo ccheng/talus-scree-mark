@@ -1,0 +1,42 @@
+{
+  "seed": 451,
+  "train": 240,
+  "validation": 96,
+  "evaluation": 288,
+  "results": {
+    "scores": {
+      "threshold": 0.5,
+      "validation": {
+        "correct": 36,
+        "multiple": 12,
+        "hold": 48,
+        "unsafe": 0
+      },
+      "evaluation": {
+        "correct": 108,
+        "multiple": 36,
+        "hold": 140,
+        "unsafe": 4
+      }
+    },
+    "skip": {
+      "threshold": 0.5,
+      "validation": {
+        "correct": 36,
+        "multiple": 12,
+        "hold": 48,
+        "unsafe": 0
+      },
+      "evaluation": {
+        "correct": 108,
+        "multiple": 36,
+        "hold": 140,
+        "unsafe": 4
+      }
+    }
+  },
+  "sources": {
+    "IMG_1888.jpeg": "25160d327547d5b0e20276ff1f0932d686a61d6c31c966a79bfdc1de103f94ed",
+    "IMG_1890.jpeg": "06a99ee84512f17a3d3e098d33b742f53a8c417d1ef8677fc003587142cc885c"
+  }
+}
